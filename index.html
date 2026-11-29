@@ -485,7 +485,62 @@
   .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
   .reveal.in{opacity:1;transform:none}
   @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none}}
+
+  /* ---------- Theme toggle ---------- */
+  .nav-links{margin-left:auto}
+  .theme-toggle{
+    margin-left:22px;width:34px;height:34px;flex:none;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    background:transparent;border:1px solid rgba(255,255,255,.18);color:#AEB4BE;
+    transition:border-color .15s,color .15s,background .15s;
+  }
+  .theme-toggle:hover{border-color:var(--red);color:var(--red)}
+  .theme-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .theme-toggle .moon{display:none}
+  html[data-theme="light"] .theme-toggle .sun{display:none}
+  html[data-theme="light"] .theme-toggle .moon{display:block}
+  @media(max-width:640px){.theme-toggle{margin-left:auto}}
+  body,nav,header,.card,.cap,.finding,.lab,.chip,.edu-card,.gpt-card,.gpt-window{transition:background-color .3s ease,color .3s ease,border-color .3s ease}
+
+  /* ---------- Light theme ---------- */
+  html[data-theme="light"]{
+    --ink:#14161B;
+    --paper:#F6F7F9;
+    --card:#FFFFFF;
+    --steel:#5B626D;
+    --line:#DDE1E7;
+    --red:#D61F45;
+    --red-soft:rgba(214,31,69,.10);
+    --mono-bg:#EEF0F3;
+    color-scheme:light;
+  }
+  html[data-theme="light"] nav{background:rgba(255,255,255,.8);border-bottom-color:rgba(0,0,0,.08)}
+  html[data-theme="light"] .nav-brand{color:#14161B}
+  html[data-theme="light"] .nav-links a{color:#4A515C}
+  html[data-theme="light"] .nav-links a:hover{color:#000}
+  html[data-theme="light"] .theme-toggle{border-color:rgba(0,0,0,.15);color:#4A515C}
+  html[data-theme="light"] .theme-toggle:hover{border-color:var(--red);color:var(--red)}
+  html[data-theme="light"] header{background:radial-gradient(1200px 700px at 50% 30%, #FFFFFF 0%, #F0F2F5 62%, #E7EAEF 100%);color:#14161B}
+  html[data-theme="light"] .watermark{color:rgba(0,0,0,.04)}
+  html[data-theme="light"] .hero-name{color:#0B0C0F;text-shadow:none}
+  html[data-theme="light"] .hero-name .urdu{color:#5B626D}
+  html[data-theme="light"] .hero-line{color:#2A2E36}
+  html[data-theme="light"] .hero-sub{color:#4A515C}
+  html[data-theme="light"] .psu-badge{box-shadow:0 4px 14px rgba(30,64,124,.25)}
+  html[data-theme="light"] .cta.primary{background:#14161B;color:#fff}
+  html[data-theme="light"] .cta.primary:hover{background:#2A2E36}
+  html[data-theme="light"] .cta.ghost{border-color:rgba(0,0,0,.25);color:#14161B}
+  html[data-theme="light"] .cta.ghost:hover{border-color:#14161B}
+  html[data-theme="light"] .social-pill{box-shadow:0 10px 30px rgba(20,22,27,.12);border:1px solid var(--line)}
+  html[data-theme="light"] .scroll-hint{color:#8A919C}
+  html[data-theme="light"] .polaroid{box-shadow:0 14px 30px rgba(20,22,27,.16)}
+  html[data-theme="light"] .eng-logo{box-shadow:0 5px 14px rgba(20,22,27,.10)}
+  html[data-theme="light"] .chip img{filter:invert(1) brightness(.4)}
+  html[data-theme="light"] .gpt-window{background-color:#EEF0F3}
 </style>
+<script>
+  (function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
 </head>
 <body>
 
@@ -500,6 +555,10 @@
       <li><a href="#ayangpt">ASK AYAN</a></li>
       <li><a href="#contact">CONTACT</a></li>
     </ul>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" title="Switch theme">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
   </div>
 </nav>
 
@@ -1046,6 +1105,22 @@
       setTimeout(tick, delay);
     })();
   }
+</script>
+<script>
+  (function(){
+    var root=document.documentElement, btn=document.getElementById('themeToggle');
+    function sync(){
+      var light=root.getAttribute('data-theme')==='light';
+      btn.setAttribute('aria-label', light?'Switch to dark theme':'Switch to light theme');
+    }
+    btn.addEventListener('click',function(){
+      var next=root.getAttribute('data-theme')==='light'?'dark':'light';
+      root.setAttribute('data-theme',next);
+      try{localStorage.setItem('theme',next);}catch(e){}
+      sync();
+    });
+    sync();
+  })();
 </script>
 </body>
 </html>
