@@ -14,6 +14,7 @@ function toast(msg) {
 
 /* ---------- merging local + cloud ---------- */
 function xpFor(done) {
+  if (window.LearnIT.xpFor) return window.LearnIT.xpFor(done);
   const { TRACKS, XP } = window.LearnIT; let xp = 0;
   TRACKS.forEach((t) => t.lessons.forEach((l) => { if (done[`${t.id}/${l.id}`]) xp += XP[l.level]; }));
   return xp;

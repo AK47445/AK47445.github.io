@@ -169,6 +169,10 @@ function answer(raw) {
     return `For IT and cybersecurity: <b>Python</b> (scripting and automation) and <b>SQL</b> (every system has a database) give you the most for the least time. <b>JavaScript</b> and <b>HTML/CSS</b> help you understand web attacks and build real sites, and <b>Java</b> shows up in CS classes and enterprise jobs.`;
   for (const c of CONCEPTS) if (c.keys.some((k) => has(q, k))) return `${c.a}<br>${c.go.map((g) => "→ " + g).join("<br>")}`;
   for (const k of Object.keys(LANG_INFO)) if (LANG_INFO[k].re.test(q) && /(what|tell|about|is|explain|why|learn)/.test(q) && !/(slow|load|loading|stuck|wait)/.test(q)) return `${LANG_INFO[k].a}<br>→ ${LANG_INFO[k].go}`;
+  if (/\b(test|tests|exam|quiz|quizzes|locked|unlock|lock|level test|pass)\b/.test(q)) {
+    const c = window.LearnIT.current(), t = c ? c.track : null;
+    return `Every lesson ends with a <b>3-question quiz</b> (get 2 right for +5 XP). Every level ends with a <b>10-question test</b>: score 70% to unlock the next level and earn +50 XP. No time limit, and you can retake it as often as you like. Already know the basics? Take a test early to skip ahead.${t ? `<br>→ <a href="#/${t.id}/tests" data-go>${t.name} quizzes &amp; tests</a>` : ""}`;
+  }
   if (/\b(free|cost|price|pay|money)\b/.test(q)) return `It's completely free. No sign-up, no ads and no paywall.`;
   if (/\b(save|saved|progress|account|sign ?up|login|log in|lose|xp|streak)\b/.test(q))
     return `Your progress, XP, streak and code save in <b>this browser</b> automatically, no account needed. To keep it across devices, hit <b>Sign in to save</b> (top right) and use your Google account. Everything you've done so far comes with you. You earn 10, 20, 30 or 40 XP per lesson depending on the level, and your 🔥 streak counts the days in a row you finish something.`;
@@ -230,6 +234,7 @@ function open(fromLesson, question) {
 window.LearnITBot = { open, ask: (q) => { open(); ask(q); } };
 addEventListener("learnit:lesson", syncMode);
 addEventListener("learnit:home", syncMode);
+addEventListener("learnit:exam", syncMode);
 function close() { box.hidden = true; $("botFab").hidden = false; }
 syncMode();
 $("botChips").addEventListener("click", (e) => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); });
