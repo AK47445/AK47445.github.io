@@ -795,6 +795,15 @@
   html:not([data-theme="light"]) .ou-mark{color:#fff}
   .lock-tag{background:var(--mono-bg)!important;color:var(--steel)!important}
   .proj-note{color:var(--steel);font-size:14px}
+
+  .proj-art-li{background:linear-gradient(150deg,#17171A 0%,#22222A 60%,#2B2640 100%)}
+  .li-code{position:absolute;left:18px;top:56px;font:500 14px/1.7 'JetBrains Mono',ui-monospace,monospace;color:#E8E6E1}
+  .li-code i{font-style:normal;color:#FF8A7E}
+  .li-code b{font-weight:500;color:#A9E5BF}
+  .li-tags{position:absolute;left:18px;bottom:16px;display:flex;gap:6px}
+  .li-tags em{font:600 11px 'JetBrains Mono',monospace;font-style:normal;padding:3px 8px;border-radius:999px;color:#fff;background:var(--c);transition:transform .3s}
+  .proj-art-li:hover .li-tags em:nth-child(odd){transform:translateY(-4px)}
+  .li-mark{color:#fff}
 </style>
 <script>
   (function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){}})();
@@ -947,6 +956,20 @@
         <div class="proj-links"><a href="dayframe/">Try Dayframe&nbsp;↗</a><a href="dayframe/privacy.html">How privacy works&nbsp;↗</a></div>
       </div>
     </article>
+    <article class="proj">
+      <a class="proj-art proj-art-li" href="learn-it/" aria-label="Open Learn IT the Real Way">
+        <span class="li-code" aria-hidden="true"><i>def</i> learn():<br>&nbsp;&nbsp;<i>return</i> <b>"by doing"</b></span>
+        <span class="li-tags" aria-hidden="true"><em style="--c:#4B8BBE">py</em><em style="--c:#E76F00">java</em><em style="--c:#E34F26">html</em><em style="--c:#2F80ED">sql</em></span>
+        <span class="proj-mark li-mark">Learn IT</span>
+      </a>
+      <div class="proj-body">
+        <div class="job-top"><h3>Learn IT the Real Way <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
+        <div class="job-role">Free interactive coding lessons for IT students</div>
+        <p>I built the practice site I wish I had in my first year. It has 50 bite-sized lessons in Python, Java, HTML/CSS and SQL, from "hello world" up to classes, joins, recursion and window functions. Your code actually runs in the browser: Python through WebAssembly, a real SQLite database for SQL, a live preview for HTML, and the actual Java compiler. Each lesson checks your answer automatically, with XP, streaks and confetti to keep it fun.</p>
+        <div class="proj-tags"><span>JavaScript</span><span>WebAssembly</span><span>Pyodide</span><span>SQLite</span><span>Web Workers</span></div>
+        <div class="proj-links"><a href="learn-it/">Start learning&nbsp;↗</a></div>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -1054,7 +1077,7 @@
       { keys: ['consultant training','consulting program','training program','smeal'],
         a: "I'm in the Consultant Training Program at Penn State's Smeal College of Business, which builds consulting skills through workshops and case studies: problem-solving frameworks, teamwork, and client communication." },
       { keys: ['project','sunup','side project','build','startup'],
-        a: "My main side project is Sunup, a service that preps job applications overnight: it finds roles that fit you, tailors your résumé and cover letter, and you approve each one in the morning. The waitlist is open at sunup-wheat.vercel.app. I also built Dayframe (ayank.org/dayframe) with Manvir Saini, a private photo-a-day app for small groups of up to 8, using Firebase sign-in and locked-down database rules." },
+        a: "My main side project is Sunup, a service that preps job applications overnight: it finds roles that fit you, tailors your résumé and cover letter, and you approve each one in the morning. The waitlist is open at sunup-wheat.vercel.app. I also built Learn IT the Real Way (ayank.org/learn-it), free interactive coding lessons in Python, Java, HTML/CSS and SQL. And Dayframe (ayank.org/dayframe) with Manvir Saini, a private photo-a-day app for small groups of up to 8, using Firebase sign-in and locked-down database rules." },
       { keys: ['school','university','college','study','penn state','psu'],
         a: "I go to Penn State, working on a B.S. in Cyber Security and Analytics, GPA 3.6, graduating December 2026." },
       { keys: ['gpa','grade'],
