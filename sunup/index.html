@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunup · Your job search, done overnight</title>
+<meta name="description" content="Sunup finds jobs that fit you overnight, tailors your résumé and cover letter for each one, and has every application ready for your approval by morning.">
+<meta property="og:title" content="Sunup · Your job search, done overnight">
+<meta property="og:description" content="Go to bed with a job search. Wake up to applications ready to send.">
+<meta name="theme-color" content="#0B1026">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1026'/%3E%3Cpath d='M7 21a9 9 0 0118 0' fill='%23FFB347'/%3E%3Cpath d='M5 24h22' stroke='%23FFB347' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0B1026; --night-2:#141B3D; --dusk:#2A2358; --dawn:#FF8A5B; --sun:#FFB347; --gold:#FFD27A;
+    --ink:#171A2B; --paper:#FFF9F2; --card:#FFFFFF; --muted:#5E6378; --line:#EFE6DA; --ok:#22A36A;
+    --maxw:1140px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  h1,h2,h3{font-family:'Bricolage Grotesque','Inter',sans-serif;letter-spacing:-.025em;line-height:1.05}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font:600 16px/1 'Inter',sans-serif;padding:15px 24px;border-radius:12px;text-decoration:none;border:none;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-sun{background:linear-gradient(135deg,var(--sun),var(--dawn));color:#2A1400;box-shadow:0 10px 30px rgba(255,138,91,.35)}
+  .btn-sun:hover{box-shadow:0 14px 36px rgba(255,138,91,.5)}
+  .btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)}
+  .btn-ghost:hover{background:rgba(255,255,255,.14)}
+  .eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dawn)}
+
+  /* ---------- Nav ---------- */
+  nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,box-shadow .3s}
+  nav.scrolled{background:rgba(11,16,38,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(255,255,255,.06)}
+  .nav-in{max-width:var(--maxw);margin:0 auto;padding:16px 28px;display:flex;align-items:center;gap:28px}
+  .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:800 22px 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+  .logo svg{width:30px;height:30px}
+  .nav-links{display:flex;gap:26px;list-style:none;margin-left:auto}
+  .nav-links a{color:rgba(255,255,255,.72);text-decoration:none;font-size:15px;transition:color .15s}
+  .nav-links a:hover{color:#fff}
+  .nav-cta{padding:11px 18px;font-size:15px}
+  @media(max-width:860px){.nav-links{display:none}.nav-cta{margin-left:auto}}
+
+  /* ---------- Hero (night) ---------- */
+  .hero{position:relative;overflow:hidden;color:#fff;
+    background:linear-gradient(180deg,var(--night) 0%,var(--night-2) 45%,var(--dusk) 75%,#6B3A5E 92%,#C8636A 100%)}
+  .stars{position:absolute;inset:0;pointer-events:none}
+  .hero-in{position:relative;max-width:var(--maxw);margin:0 auto;padding:150px 28px 110px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+  .moon-pill{display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.85)}
+  .moon-pill .clock{font-variant-numeric:tabular-nums;font-weight:600;color:var(--gold)}
+  .hero h1{margin-top:22px;font-size:clamp(44px,5.6vw,74px);font-weight:800}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--gold),var(--dawn));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.sub{margin-top:22px;font-size:clamp(17px,1.6vw,20px);color:rgba(255,255,255,.75);max-width:32em}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+  .hero-note{margin-top:18px;font-size:14px;color:rgba(255,255,255,.55)}
+  .horizon{position:absolute;left:50%;bottom:-260px;transform:translateX(-50%);width:760px;height:520px;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(255,179,71,.55),rgba(255,138,91,.25) 55%,transparent 72%);filter:blur(10px);pointer-events:none}
+
+  /* Morning queue mock (interactive) */
+  .queue{background:rgba(255,255,255,.97);color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 30px 80px rgba(5,8,25,.55);position:relative}
+  .queue-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .queue-head h3{font-size:20px}
+  .queue-head .when{font-size:13px;color:var(--muted)}
+  .q-item{display:grid;grid-template-columns:42px 1fr auto;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;margin-top:10px;transition:background .3s,border-color .3s,opacity .4s}
+  .q-logo{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font:800 15px 'Bricolage Grotesque',sans-serif;color:#fff}
+  .q-main b{display:block;font-size:15px}
+  .q-main span{font-size:13px;color:var(--muted)}
+  .q-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .q-tags i{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:#F5EFE6;color:#6B5A44}
+  .q-tags i.fit{background:#E6F6EE;color:#17804F}
+  .q-btn{font:600 13.5px 'Inter',sans-serif;padding:9px 14px;border-radius:10px;border:none;cursor:pointer;background:var(--ink);color:#fff;transition:background .2s,transform .15s;white-space:nowrap}
+  .q-btn:hover{transform:translateY(-1px)}
+  .q-item.sent{background:#F2FBF6;border-color:#CDEBDB}
+  .q-item.sent .q-btn{background:var(--ok)}
+  .queue-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13px;color:var(--muted)}
+  .queue-foot b{color:var(--ink)}
+  .demo-tag{position:absolute;top:-12px;right:18px;background:var(--gold);color:#3A2400;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}
+  @media(max-width:920px){.hero-in{grid-template-columns:1fr;padding:120px 22px 90px}.horizon{width:520px}}
+
+  /* ---------- Sections ---------- */
+  section{padding:110px 0}
+  .sec-head{max-width:640px;margin-bottom:54px}
+  .sec-head h2{margin-top:12px;font-size:clamp(34px,4.4vw,54px);font-weight:800}
+  .sec-head p{margin-top:16px;font-size:18px;color:var(--muted)}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;position:relative;transition:transform .2s,box-shadow .2s}
+  .step:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(60,40,10,.08)}
+  .step .ic{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:#FFF1E4;color:var(--dawn)}
+  .step .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .step .t{display:block;margin-top:22px;font-size:13px;font-weight:600;color:var(--muted)}
+  .step h3{margin-top:6px;font-size:22px}
+  .step p{margin-top:10px;color:var(--muted);font-size:15.5px}
+  @media(max-width:960px){.steps{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.steps{grid-template-columns:1fr}}
+
+  /* Overnight timeline */
+  .night-band{background:linear-gradient(180deg,var(--paper),#FFEBD9);}
+  .timeline{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:10px}
+  .timeline::before{content:"";position:absolute;left:4%;right:4%;top:23px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--night),var(--dusk),var(--dawn),var(--sun))}
+  .tl{position:relative;text-align:center;padding-top:58px}
+  .tl .dot{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;border:4px solid #FFEBD9;background:var(--c)}
+  .tl b{display:block;font:700 20px 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+  .tl span{display:block;margin-top:6px;font-size:14.5px;color:var(--muted);max-width:16em;margin-inline:auto}
+  @media(max-width:820px){.timeline{grid-template-columns:1fr;gap:6px}.timeline::before{left:15px;right:auto;top:10px;bottom:10px;width:3px;height:auto;background:linear-gradient(180deg,var(--night),var(--dusk),var(--dawn),var(--sun))}
+    .tl{text-align:left;padding:8px 0 18px 52px}.tl .dot{left:16px;top:8px}.tl span{margin-inline:0}}
+
+  /* Why approve-first */
+  .why{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .why-card{border-radius:20px;padding:30px;border:1px solid var(--line);background:var(--card)}
+  .why-card h3{font-size:22px;display:flex;align-items:center;gap:10px}
+  .why-card ul{list-style:none;margin-top:18px}
+  .why-card li{display:flex;gap:10px;padding:9px 0;font-size:16px;color:var(--muted);border-top:1px dashed var(--line)}
+  .why-card li:first-child{border-top:none}
+  .why-card li svg{flex:none;width:20px;height:20px;margin-top:2px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .why-card.them li svg{stroke:#C2574B}
+  .why-card.us{background:var(--night);border-color:var(--night);color:#fff}
+  .why-card.us li{color:rgba(255,255,255,.78);border-color:rgba(255,255,255,.12)}
+  .why-card.us li svg{stroke:var(--sun)}
+  @media(max-width:820px){.why{grid-template-columns:1fr}}
+
+  /* Pricing */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px;display:flex;flex-direction:column}
+  .plan h3{font-size:22px}
+  .plan .price{margin-top:14px;font:800 46px 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+  .plan .price small{font:500 16px 'Inter',sans-serif;color:var(--muted);letter-spacing:0}
+  .plan p.d{margin-top:6px;color:var(--muted);font-size:15px}
+  .plan ul{list-style:none;margin:22px 0 26px;flex:1}
+  .plan li{display:flex;gap:10px;padding:7px 0;font-size:15.5px}
+  .plan li svg{flex:none;width:18px;height:18px;margin-top:3px;fill:none;stroke:var(--ok);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .plan .btn{justify-content:center}
+  .plan .btn-line{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
+  .plan.pop{background:linear-gradient(180deg,#1A2150,var(--night));color:#fff;border-color:transparent;position:relative;box-shadow:0 30px 60px rgba(11,16,38,.25)}
+  .plan.pop p.d,.plan.pop .price small{color:rgba(255,255,255,.65)}
+  .plan.pop li svg{stroke:var(--sun)}
+  .plan .badge{position:absolute;top:-12px;left:30px;background:var(--sun);color:#3A2400;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px}
+  .price-note{margin-top:22px;font-size:14px;color:var(--muted);text-align:center}
+  @media(max-width:900px){.plans{grid-template-columns:1fr;max-width:460px;margin:0 auto}}
+
+  /* FAQ */
+  .faq{max-width:780px}
+  .faq details{border-top:1px solid var(--line);padding:20px 0}
+  .faq details:last-child{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;font:700 19px 'Bricolage Grotesque',sans-serif;display:flex;justify-content:space-between;gap:20px;align-items:center}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font:500 26px 'Inter',sans-serif;color:var(--dawn);transition:transform .2s}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq details p{margin-top:12px;color:var(--muted);font-size:16.5px;max-width:42em}
+
+  /* Waitlist (sunrise) */
+  .join{position:relative;overflow:hidden;color:#fff;text-align:center;
+    background:radial-gradient(900px 420px at 50% 115%,rgba(255,210,122,.9),rgba(255,138,91,.75) 35%,transparent 70%),linear-gradient(180deg,var(--night) 0%,var(--dusk) 55%,#8E4A63 100%)}
+  .join h2{font-size:clamp(38px,5vw,64px);font-weight:800}
+  .join p.lead{margin:16px auto 0;max-width:34em;font-size:18px;color:rgba(255,255,255,.8)}
+  .form{margin:38px auto 0;max-width:640px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:14px;display:grid;grid-template-columns:1.4fr 1fr auto;gap:10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .form input,.form select{width:100%;font:500 16px 'Inter',sans-serif;padding:15px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.95);color:var(--ink);outline:none}
+  .form input:focus,.form select:focus{border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,179,71,.35)}
+  .form .btn{justify-content:center}
+  .form-msg{margin-top:18px;min-height:24px;font-size:15px;color:rgba(255,255,255,.9)}
+  .form-msg.ok{color:#fff;font-weight:600}
+  .hp{position:absolute;left:-9999px}
+  @media(max-width:720px){.form{grid-template-columns:1fr}}
+
+  footer{background:var(--paper);padding:34px 0;font-size:14px;color:var(--muted)}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .foot a{text-decoration:none}
+  .foot a:hover{color:var(--ink)}
+
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top" aria-label="Sunup home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 21a9 9 0 0118 0" fill="#FFB347"/><path d="M5 24.5h22" stroke="#FFB347" stroke-width="2.4" stroke-linecap="round"/><path d="M16 6v3M8.2 9.2l2 2M23.8 9.2l-2 2" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round"/></svg>
+      Sunup
+    </a>
+    <ul class="nav-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#why">Why approve-first</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn btn-sun nav-cta" href="#join">Join the waitlist</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas class="stars" id="stars" aria-hidden="true"></canvas>
+  <div class="horizon" aria-hidden="true"></div>
+  <div class="hero-in">
+    <div>
+      <span class="moon-pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFD27A" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>Working while you sleep · <span class="clock" id="clock">11:00 PM</span></span>
+      <h1>Go to bed with a job search. Wake up with <em>applications ready.</em></h1>
+      <p class="sub">Overnight, Sunup finds new roles that fit you, tailors your résumé and cover letter for each one, and fills in the application. In the morning you look them over with your coffee and send the ones you like.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-sun" href="#join">Get early access</a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+      <p class="hero-note">Free while in early access · Nothing gets sent without your OK</p>
+    </div>
+
+    <div class="queue" aria-label="Example of a morning queue">
+      <span class="demo-tag">Try it</span>
+      <div class="queue-head"><h3>Your morning queue</h3><span class="when">Prepared overnight · 7:02 AM</span></div>
+      <div class="q-item">
+        <div class="q-logo" style="background:#4F46E5">Nv</div>
+        <div class="q-main"><b>Security Analyst I</b><span>Northvale · Dallas, TX · Hybrid</span>
+          <div class="q-tags"><i class="fit">92% fit</i><i>Résumé tailored</i><i>Cover letter</i></div></div>
+        <button class="q-btn" type="button">Approve &amp; send</button>
+      </div>
+      <div class="q-item">
+        <div class="q-logo" style="background:#0F9D8A">Hx</div>
+        <div class="q-main"><b>Data Analyst, Platforms</b><span>Helix Labs · Remote (US)</span>
+          <div class="q-tags"><i class="fit">88% fit</i><i>Résumé tailored</i><i>6 answers filled</i></div></div>
+        <button class="q-btn" type="button">Approve &amp; send</button>
+      </div>
+      <div class="q-item">
+        <div class="q-logo" style="background:#E0663A">Or</div>
+        <div class="q-main"><b>Solutions Engineer, Early Career</b><span>Orbitly · Austin, TX</span>
+          <div class="q-tags"><i class="fit">84% fit</i><i>Résumé tailored</i><i>Cover letter</i></div></div>
+        <button class="q-btn" type="button">Approve &amp; send</button>
+      </div>
+      <div class="queue-foot"><span><b id="sentCount">0</b> of 3 sent</span><span>Every one logged to your Google Sheet</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">How it works</span>
+      <h2>Set it up once. Wake up to progress every day.</h2>
+      <p>Most of a job search is the same busywork over and over: searching, rewording your résumé, retyping the same answers. Sunup does that part at night, and you make the decisions.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></div>
+        <span class="t">5 minutes, once</span>
+        <h3>Tell it what you want</h3>
+        <p>Upload your résumé and take a short quiz: roles, locations, salary range, work authorization, and dealbreakers.</p>
+      </div>
+      <div class="step reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></div>
+        <span class="t">Every night</span>
+        <h3>It finds fresh roles</h3>
+        <p>Sunup checks company career pages for new postings and scores each one against your profile, so you only see real fits.</p>
+      </div>
+      <div class="step reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></div>
+        <span class="t">While you sleep</span>
+        <h3>It preps each application</h3>
+        <p>A tailored résumé, a cover letter that sounds like you, and the form answers pre-filled from your profile.</p>
+      </div>
+      <div class="step reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <span class="t">Over coffee</span>
+        <h3>You approve and send</h3>
+        <p>Read, tweak, send. Each approved application is logged to a Google Sheet so you always know where you applied.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="night-band">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">A night with Sunup</span>
+      <h2>From lights out to ready to send.</h2>
+    </div>
+    <div class="timeline reveal">
+      <div class="tl" style="--c:#0B1026"><span class="dot"></span><b>11:00 PM</b><span>Picks up where you left off and checks your settings</span></div>
+      <div class="tl" style="--c:#2A2358"><span class="dot"></span><b>12:30 AM</b><span>Scans career pages for roles posted since yesterday</span></div>
+      <div class="tl" style="--c:#6B3A5E"><span class="dot"></span><b>2:00 AM</b><span>Scores every match and drops the ones that don't fit</span></div>
+      <div class="tl" style="--c:#FF8A5B"><span class="dot"></span><b>4:30 AM</b><span>Writes tailored résumés, cover letters and answers</span></div>
+      <div class="tl" style="--c:#FFB347"><span class="dot"></span><b>7:00 AM</b><span>Your queue is ready, and so is your Google Sheet</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Why approve-first</span>
+      <h2>Fewer, better applications beat spray and pray.</h2>
+      <p>Bots that blast out hundreds of applications get flagged, get accounts banned, and end up in the reject pile. Sunup does the heavy lifting but leaves the final call to you.</p>
+    </div>
+    <div class="why">
+      <div class="why-card them reveal">
+        <h3>Auto-apply bots</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Same generic résumé sent everywhere</li>
+          <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Scrape job sites that ban bots, which puts your account at risk</li>
+          <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>You find out what was sent after it's already gone</li>
+          <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Volume up, interviews flat</li>
+        </ul>
+      </div>
+      <div class="why-card us reveal">
+        <h3>Sunup</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>A résumé and cover letter written for each role</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Finds roles on company career pages, not by scraping sites that forbid it</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Nothing goes out until you approve it</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Every application tracked in your own Google Sheet</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="background:#FFF4E8">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Pricing</span>
+      <h2>Free during early access.</h2>
+      <p>These are the plans we expect to launch with. Everyone on the waitlist gets early access for free, and founding members keep a lower price after launch.</p>
+    </div>
+    <div class="plans">
+      <div class="plan reveal">
+        <h3>Starter</h3>
+        <div class="price">$0<small> / month</small></div>
+        <p class="d">For dipping a toe in.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>3 prepared applications a week</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Fit score for every match</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pre-filled answers</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Google Sheet log</li>
+        </ul>
+        <a class="btn btn-line" href="#join" data-plan="Starter">Join the waitlist</a>
+      </div>
+      <div class="plan pop reveal">
+        <span class="badge">Most popular</span>
+        <h3>Plus</h3>
+        <div class="price">$15<small> / month</small></div>
+        <p class="d">For an active search.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Up to 5 prepared applications a night</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tailored résumé for every role</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pre-filled answers</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Full Google Sheet dashboard</li>
+        </ul>
+        <a class="btn btn-sun" href="#join" data-plan="Plus">Join the waitlist</a>
+      </div>
+      <div class="plan reveal">
+        <h3>Pro</h3>
+        <div class="price">$29<small> / month</small></div>
+        <p class="d">For going all in.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Up to 15 prepared applications a night</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tailored résumé and cover letter for every role</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Paste any job link and get it prepped</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Weekly progress report</li>
+        </ul>
+        <a class="btn btn-line" href="#join" data-plan="Pro">Join the waitlist</a>
+      </div>
+    </div>
+    <p class="price-note">Planned pricing. It may change before launch, and nobody is charged during early access.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">FAQ</span><h2>Questions people ask.</h2></div>
+    <div class="faq reveal">
+      <details open><summary>Does Sunup submit applications without me?</summary>
+        <p>No. Sunup prepares everything overnight, but each application waits in your morning queue until you approve it. You can edit anything before it's sent.</p></details>
+      <details><summary>Where does it find jobs?</summary>
+        <p>On company career pages, including the many companies that post jobs through hiring platforms like Greenhouse, Lever and Ashby. You can also paste in a link to any posting you find and Sunup will prep it for you.</p></details>
+      <details><summary>Does it use LinkedIn or Indeed?</summary>
+        <p>Sunup doesn't scrape or auto-apply on sites whose rules forbid bots. That's how other tools get people's accounts restricted. If you find a role there, paste the link and Sunup will prep your materials for it.</p></details>
+      <details><summary>What happens to my résumé and data?</summary>
+        <p>Your information is only used to find roles and prepare your applications. You can export or delete everything at any time, and we never sell your data.</p></details>
+      <details><summary>Who is it for?</summary>
+        <p>Students, new grads and early-career people looking for tech, data, security and business roles, plus anyone tired of rewriting the same résumé fifty times.</p></details>
+      <details><summary>When does it launch?</summary>
+        <p>Early access opens in small batches, in waitlist order. Join now and you'll get an email when your spot opens up.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="join" id="join">
+  <div class="wrap">
+    <h2 class="reveal">Let the night shift<br>do the busywork.</h2>
+    <p class="lead reveal">Join the waitlist for free early access. We'll email you when your spot opens.</p>
+    <form class="form reveal" id="waitlist" novalidate>
+      <input type="email" name="email" id="email" placeholder="you@email.com" required autocomplete="email" aria-label="Email address">
+      <select name="role" id="role" aria-label="What kind of role are you looking for?">
+        <option value="">Role you're after</option>
+        <option>Software engineering</option>
+        <option>Data / analytics</option>
+        <option>Cybersecurity</option>
+        <option>Consulting / business</option>
+        <option>Sales / solutions</option>
+        <option>Something else</option>
+      </select>
+      <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="plan" id="plan" value="">
+      <button class="btn btn-sun" type="submit" id="joinBtn">Join waitlist</button>
+    </form>
+    <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Sunup · Made by <a href="https://ayank.org">Ayan Khan</a></span>
+    <span><a href="mailto:ayanthekhan123@gmail.com">Contact</a></span>
+  </div>
+</footer>
+
+<script>
+/* -------- Waitlist settings --------
+   Paste your Google Apps Script web app URL here (see sunup/README.md).
+   Until it's set, the form opens an email to you instead. */
+const WAITLIST_URL = "";
+const CONTACT_EMAIL = "ayanthekhan123@gmail.com";
+
+/* Nav background on scroll */
+const nav=document.getElementById('nav');
+const onScroll=()=>nav.classList.toggle('scrolled',scrollY>30);
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* Night clock in the hero: runs from 11:00 PM to 7:00 AM, then loops */
+(function(){
+  const el=document.getElementById('clock'); let m=23*60;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  setInterval(()=>{m=(m+7)%(24*60); if(m>7*60&&m<23*60) m=23*60;
+    let h=Math.floor(m/60),mm=m%60,ap=h>=12?'PM':'AM'; h=h%12||12;
+    el.textContent=h+':'+String(mm).padStart(2,'0')+' '+ap;},180);
+})();
+
+/* Stars */
+(function(){
+  const cv=document.getElementById('stars'),ctx=cv.getContext('2d');let st=[],W,H,dpr;
+  function size(){dpr=Math.min(devicePixelRatio||1,2);W=cv.offsetWidth;H=cv.offsetHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    st=Array.from({length:Math.round(W*H/5200)},()=>({x:Math.random()*W,y:Math.random()*H*.72,r:Math.random()*1.3+.3,p:Math.random()*6.28,s:.6+Math.random()*1.6}));}
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function draw(t){ctx.clearRect(0,0,W,H);
+    st.forEach(s=>{const a=.35+.65*(still?1:(Math.sin(t/1000*s.s+s.p)*.5+.5))*(1-s.y/(H*.8));ctx.globalAlpha=Math.max(0,a);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();});
+    if(!still) requestAnimationFrame(draw);}
+  size();addEventListener('resize',size);requestAnimationFrame(draw);
+})();
+
+/* Interactive morning queue demo */
+(function(){
+  let sent=0;const count=document.getElementById('sentCount');
+  document.querySelectorAll('.q-item .q-btn').forEach(b=>b.addEventListener('click',()=>{
+    const item=b.closest('.q-item');
+    if(item.classList.contains('sent')){item.classList.remove('sent');b.innerHTML='Approve &amp; send';sent--;}
+    else{item.classList.add('sent');b.textContent='Sent ✓';sent++;}
+    count.textContent=sent;
+  }));
+})();
+
+/* Reveal on scroll */
+(function(){
+  const els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return;}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+  els.forEach(e=>io.observe(e));
+})();
+
+/* Remember which plan button was clicked */
+document.querySelectorAll('[data-plan]').forEach(a=>a.addEventListener('click',()=>{document.getElementById('plan').value=a.dataset.plan;}));
+
+/* Waitlist form */
+(function(){
+  const f=document.getElementById('waitlist'),msg=document.getElementById('formMsg'),btn=document.getElementById('joinBtn');
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const email=f.email.value.trim();
+    if(f.company.value) return; // spam trap
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.className='form-msg';msg.textContent='That email doesn\'t look quite right.';f.email.focus();return;}
+    const role=f.role.value||'Not specified', plan=f.plan.value||'Not specified';
+    if(!WAITLIST_URL){
+      const body=encodeURIComponent('Hi! Please add me to the Sunup waitlist.\n\nEmail: '+email+'\nRole: '+role+'\nPlan interest: '+plan);
+      location.href='mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent('Sunup waitlist')+'&body='+body;
+      msg.className='form-msg ok';msg.textContent='Your email app should open. Hit send and you\'re on the list.';return;
+    }
+    btn.disabled=true;btn.textContent='Joining…';
+    try{
+      const data=new URLSearchParams({email,role,plan,source:location.href,ts:new Date().toISOString()});
+      await fetch(WAITLIST_URL,{method:'POST',mode:'no-cors',body:data});
+      f.reset();msg.className='form-msg ok';msg.textContent='You\'re on the list. We\'ll email you when your spot opens. ☀️';
+      btn.textContent='You\'re in';
+    }catch(err){
+      msg.className='form-msg';msg.textContent='Something went wrong. Try again in a minute, or email '+CONTACT_EMAIL+'.';
+      btn.disabled=false;btn.textContent='Join waitlist';
+    }
+  });
+})();
+</script>
+</body>
+</html>
