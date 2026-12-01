@@ -14,7 +14,7 @@ const EMOJIS = ["📸","💛","🏠","👯","🌻","🍜","🏀","⛳","🎧","�
 const $ = (id) => document.getElementById(id);
 const show = (el, on = true) => { (typeof el === "string" ? $(el) : el).hidden = !on; };
 const VIEWS = ["v-setup","v-loading","v-landing","v-join","v-circles","v-circle"];
-const view = (id) => { VIEWS.forEach((v) => show(v, v === id)); window.scrollTo(0, 0); };
+const view = (id) => { VIEWS.forEach((v) => show(v, v === id)); show("appFoot", ["v-circles","v-circle","v-join"].includes(id)); window.scrollTo(0, 0); };
 
 /* ---------- theme (shared with ayank.org) ---------- */
 $("themeBtn").addEventListener("click", () => {
