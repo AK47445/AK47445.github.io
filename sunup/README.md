@@ -3,7 +3,9 @@
 Live at **https://ayank.org/sunup/**
 
 Until the Google Sheet below is connected, the waitlist form opens an email to
-ayanthekhan123@gmail.com with the person's details filled in.
+wakeupwithsunup@gmail.com with the person's details filled in.
+
+Create the Google Sheet while signed in to wakeupwithsunup@gmail.com.
 
 ## Send waitlist sign-ups to a Google Sheet (about 5 minutes, free)
 
