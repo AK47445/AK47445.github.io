@@ -1,11 +1,10 @@
-// Paste your Firebase web app config here
-// (Firebase console → Project settings → Your apps → Web app → "SDK setup and configuration" → Config).
+// Firebase web app config for the "dayframe" project.
 // These values are meant to be public. Photos are protected by the rules in firestore.rules.
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyDeZCETxENy_J-MqFbP2F4LSSdxIZMzTxo",
+  authDomain: "dayframe-9d8f0.firebaseapp.com",
+  projectId: "dayframe-9d8f0",
+  storageBucket: "dayframe-9d8f0.firebasestorage.app",
+  messagingSenderId: "187456887021",
+  appId: "1:187456887021:web:8810d2e9656753fe3394e4"
 };
