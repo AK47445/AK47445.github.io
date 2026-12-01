@@ -100,7 +100,7 @@ const tries = {};
 function lessonCtx() {
   const L = window.LearnIT, c = L.current();
   if (!c) return null;
-  const key = `${c.track.id}/${c.lesson.id}`;
+  const key = L.keyOf ? L.keyOf(c.track, c.lesson) : `${c.track.id}/${c.lesson.id}`;
   return { ...c, key, simple: L.SIMPLE[key], code: L.getCode(), run: L.lastRun && L.lastRun.key === key ? L.lastRun : null };
 }
 const btn = (act, label) => `<button type="button" class="bot-act" data-act="${act}">${label}</button>`;
@@ -169,7 +169,9 @@ function answer(raw) {
     return `For IT and cybersecurity: <b>Python</b> (scripting and automation) and <b>SQL</b> (every system has a database) give you the most for the least time. <b>JavaScript</b> and <b>HTML/CSS</b> help you understand web attacks and build real sites, and <b>Java</b> shows up in CS classes and enterprise jobs.`;
   for (const c of CONCEPTS) if (c.keys.some((k) => has(q, k))) return `${c.a}<br>${c.go.map((g) => "→ " + g).join("<br>")}`;
   for (const k of Object.keys(LANG_INFO)) if (LANG_INFO[k].re.test(q) && /(what|tell|about|is|explain|why|learn)/.test(q) && !/(slow|load|loading|stuck|wait)/.test(q)) return `${LANG_INFO[k].a}<br>→ ${LANG_INFO[k].go}`;
-  if (/\b(test|tests|exam|quiz|quizzes|locked|unlock|lock|level test|pass)\b/.test(q)) {
+  if (/\b(practice|practise|challenge|challenges|problems|exercises|leetcode|more questions)\b/.test(q))
+    return `Head to <b>⚡ Practice</b> (the last tab at the top) for ${window.LearnIT.PRACTICE.reduce((n, t) => n + t.lessons.length, 0)} coding problems in every language, labeled <b>Easy</b>, <b>Medium</b> and <b>Hard</b>. Filter by difficulty, flip between languages with the arrow keys, or hit 🎲 Random.<br>→ <a href="#/practice" data-go>Open Practice</a>`;
+    if (/\b(test|tests|exam|quiz|quizzes|locked|unlock|lock|level test|pass)\b/.test(q)) {
     const c = window.LearnIT.current(), t = c ? c.track : null;
     return `Every lesson ends with a <b>3-question quiz</b> (get 2 right for +5 XP). Every level ends with a <b>10-question test</b>: score 70% to unlock the next level and earn +50 XP. No time limit, and you can retake it as often as you like. Already know the basics? Take a test early to skip ahead.${t ? `<br>→ <a href="#/${t.id}/tests" data-go>${t.name} quizzes &amp; tests</a>` : ""}`;
   }
@@ -205,7 +207,7 @@ function syncMode() {
   $("botChips").innerHTML = (c ? LESSON_CHIPS : CHIPS).map((x) => `<button type="button">${x}</button>`).join("");
   $("botSub").textContent = c ? `Helping with: ${c.lesson.title}` : "Questions about coding, the lessons, or this site";
   $("botIn").placeholder = c ? "e.g. why isn't my code working?" : "e.g. what is a for loop?";
-  const key = c ? `${c.track.id}/${c.lesson.id}` : null;
+  const key = c ? window.LearnIT.keyOf(c.track, c.lesson) : null;
   if (!box.hidden && msgs.children.length && key && key !== helpingKey) add(`📘 Now helping with <b>${esc(c.lesson.title)}</b>. Ask me anything about it.`, "bot");
   helpingKey = key;
 }
@@ -225,7 +227,7 @@ function open(fromLesson, question) {
   if (!msgs.children.length) {
     add(c ? `Hi! I'm your helper for <b>${esc(c.lesson.title)}</b>. I can explain it in plain English, walk you through it one step at a time, or look at why your code isn't working. Tap a button below or type a question. No question is too basic.`
           : `Hi! I'm the Learn IT helper. Ask me about a coding concept, which language to learn, or how the site works. Inside a lesson I can also look at your code and help when you're stuck.`, "bot");
-    helpingKey = c ? `${c.track.id}/${c.lesson.id}` : null;
+    helpingKey = c ? window.LearnIT.keyOf(c.track, c.lesson) : null;
   }
   syncMode();
   if (question) ask(question);
