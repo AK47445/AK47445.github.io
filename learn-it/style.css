@@ -142,7 +142,7 @@ html:not([data-theme="light"]) .crumb .lv.e{background:#401A17;color:#FF9A8F}
 .explain .tip{margin-top:16px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--c) 10%,transparent);border-left:3px solid var(--c);font-size:15px}
 .task{margin-top:26px;border:1.5px solid var(--ink);border-radius:16px;padding:18px 20px;background:var(--card)}
 .task-h{font:800 18px 'Archivo',sans-serif;display:flex;gap:8px;align-items:center}
-.task div:last-child{margin-top:8px;font-size:16px}
+#lTask{margin-top:8px;font-size:16px}
 .task code{font-size:.88em;background:var(--soft);padding:2px 6px;border-radius:6px}
 .task ul{margin:6px 0 0 20px}
 .pager{display:flex;justify-content:space-between;margin-top:26px;gap:10px}
@@ -296,3 +296,32 @@ html:not([data-theme="light"]) .hint{background:#33290F;color:#F2D58A}
 .me-menu button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;padding:8px;font:inherit;font-size:13.5px;cursor:pointer}
 .me-menu button:hover{background:var(--soft)}
 @media(max-width:860px){.signin span{display:none}.signin{padding:7px}}
+
+/* ---------- beginner help: plain English, word definitions, steps, plain errors ---------- */
+.plain{margin-top:20px;padding:16px 18px;border-radius:16px;background:color-mix(in srgb,var(--c) 9%,var(--card));border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));font-size:16.5px;line-height:1.65}
+.plain-h{font:800 15px 'Archivo',sans-serif;display:flex;gap:7px;align-items:center;margin-bottom:6px;color:var(--ink)}
+.plain code,.steps code,.plain-err code,.bm code{font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:5px}
+.howto{margin-top:12px;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--c) 35%,var(--line));font-size:14.5px;color:var(--steel)}
+.howto b{color:var(--ink)}
+.term-demo{text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--c)}
+.term{position:relative;cursor:help;text-decoration:underline dotted 1.5px;text-underline-offset:3px;text-decoration-color:var(--c);border-radius:4px;outline:none}
+.term:hover,.term:focus,.term.show{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.term-tip{position:fixed;z-index:120;max-width:min(290px,calc(100vw - 20px));padding:9px 12px;border-radius:10px;background:var(--ink);color:var(--paper);font:500 13.5px/1.45 Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none;animation:pop .15s}
+.steps{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.steps li{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px;line-height:1.55;animation:pop .25s}
+.steps li b{color:var(--c)}
+.task-help{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.task-help .btn{padding:8px 13px;font-size:14px}
+.plain-err{margin-top:12px;padding:10px 12px;border-radius:10px;background:#FFF7E0;color:#4A3800;font:15px/1.55 Inter,system-ui,sans-serif;white-space:normal}
+html:not([data-theme="light"]) .plain-err{background:#33290F;color:#F2D58A}
+.plain-err code{background:rgba(0,0,0,.08)}
+.pe-line{font-weight:700}
+.sqlout .plain-err{margin:0 0 12px}
+.result .btn-line{color:var(--ink)}
+.bot-act{display:inline-block;margin-top:4px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.bot-act:hover{border-color:var(--ink)}
+.bot-pre{margin:8px 0;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:10px 12px;font:12.5px/1.5 'JetBrains Mono',monospace;overflow-x:auto;white-space:pre}
+/* In a lesson, the helper docks over the reading side so the editor and Check button stay free */
+@media(min-width:861px){
+  body.in-lesson .bot{left:20px;right:auto;width:min(400px,calc(50vw - 40px));height:min(600px,calc(100vh - 110px))}
+}

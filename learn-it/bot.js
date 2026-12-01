@@ -3,6 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const SITE = "https://ayank.org";
+import { define, explainError, lint } from "./helper.js";
 
 const L = (track, n, label) => `<a href="#/${track}/${n}" data-go>${label}</a>`;
 
@@ -92,6 +93,65 @@ function lessonSearch(q) {
   return scored.sort((a, b) => b.s - a.s).slice(0, 3).map((x) => x.link);
 }
 
+/* ---------- lesson helper: knows the lesson you're on and looks at your code ---------- */
+const strip = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
+const norm = (s) => String(s).replace(/\s+/g, " ").trim();
+const tries = {};
+function lessonCtx() {
+  const L = window.LearnIT, c = L.current();
+  if (!c) return null;
+  const key = `${c.track.id}/${c.lesson.id}`;
+  return { ...c, key, simple: L.SIMPLE[key], code: L.getCode(), run: L.lastRun && L.lastRun.key === key ? L.lastRun : null };
+}
+const btn = (act, label) => `<button type="button" class="bot-act" data-act="${act}">${label}</button>`;
+
+function explainMsg(c) {
+  const idea = c.simple ? c.simple.idea : c.lesson.body.split("</p>")[0].replace(/^<p>/, "");
+  return `${idea}<br><br><b>Your job:</b> ${c.lesson.task}<br><br>${btn("step", "👣 What do I do first?")}`;
+}
+function stepMsg(c) {
+  const s = window.LearnIT.nextStep();
+  if (!s) return `That's every step! Type it in, then press <b>✓ Check my answer</b>. If it doesn't pass, ask me <b>"why isn't it working?"</b><br>${btn("why", "🙋 Why isn't it working?")}`;
+  return `<b>Step ${s.n} of ${s.total}:</b> ${s.html}<br><br>${s.n < s.total ? btn("step", "👣 Next step") : "That was the last step. Now press <b>✓ Check my answer</b>."}`;
+}
+function solutionMsg(c) {
+  return `Here's one correct answer. Don't just copy it: read it line by line and compare it with yours. That's how it sticks.<pre class="bot-pre">${esc(c.lesson.solution.trim())}</pre>${btn("use", "Put it in my editor")}`;
+}
+function diagnose(c) {
+  const r = c.run, tips = lint(c.track.id, c.code);
+  const tipHtml = tips.length ? `<br><br><b>Something I spotted:</b><br>${tips.map((t) => "👀 " + t).join("<br>")}` : "";
+  if (r && r.pass && r.code === c.code) return `Your code already passes! 🎉 Hit <b>Next lesson</b> when you're ready.`;
+  if (norm(c.code) === norm(c.lesson.starter)) {
+    const s = window.LearnIT.nextStep();
+    return `You haven't changed the starting code yet, so there's nothing for me to check. Let's take it one small piece at a time.${s ? `<br><br><b>Step ${s.n} of ${s.total}:</b> ${s.html}` : `<br><br>${c.lesson.hint}`}`;
+  }
+  if (!r || r.code !== c.code) {
+    return `I need to see what your code does first. Press <b>✓ Check my answer</b>, then ask me again and I'll explain what happened.${tipHtml}`;
+  }
+  if (r.error) {
+    const why = explainError(c.track.id, r.error, c.code);
+    const line = (String(r.error).match(/line (\d+)/i) || String(r.error).match(/\.java:(\d+)/) || [])[1];
+    return `Your code crashed before it finished, so it couldn't be checked.<br><br>${why ? `<b>What the error means:</b> ${why}` : `Read the red message in the output. The last line says what went wrong.`}${line ? `<br><br>👉 Look at <b>line ${line}</b>.` : ""}${tipHtml}`;
+  }
+  if (r.msg) {
+    const n = (tries[c.key] = (tries[c.key] || 0) + 1);
+    let more = "";
+    if (n === 1) { const s = window.LearnIT.nextStep(); more = s ? `<br><br>Try this, <b>step ${s.n} of ${s.total}:</b> ${s.html}` : `<br><br>💡 ${c.lesson.hint}`; }
+    else if (n === 2) more = `<br><br>💡 <b>Hint:</b> ${c.lesson.hint}`;
+    else more = `<br><br>Still stuck? That's completely normal. Everyone gets stuck. You can look at the answer, then try typing it yourself.<br>${btn("answer", "Show me the answer")}`;
+    return `It ran, but it doesn't do exactly what the task asks yet.<br><br><b>The checker says:</b> ${r.msg}${tipHtml}${more}`;
+  }
+  return `It ran with no errors. Now press <b>✓ Check my answer</b> to see if it does what the task asks.${tipHtml}`;
+}
+function lessonAnswer(q, c) {
+  if (/(show (me )?(the )?(full )?(answer|solution)|give me the (answer|solution)|what'?s the (answer|solution)|^(the )?(answer|solution)$|just tell me|give up)/.test(q)) return solutionMsg(c);
+  if (/\b(hint|clue)\b/.test(q)) return `💡 ${c.lesson.hint}`;
+  if (/(wrong|why|not work|doesn'?t work|isn'?t working|won'?t work|fail|error|broken|\bbug\b|fix|mistake|not passing|didn'?t pass|check my code|look at my code|stuck|help me|^help)/.test(q)) return diagnose(c);
+  if (/(next step|what do i do|what should i do|where do i (start|begin)|first step|how do i (start|begin)|step by step|walk me|steps\b|what now|then what|what next)/.test(q)) return stepMsg(c);
+  if (/(explain|simpler|simply|plain english|don'?t (understand|get it)|do not understand|confus|what (is|does) this (lesson|task)|what am i (doing|supposed|learning)|make sense|eli5|i'?m lost)/.test(q)) return explainMsg(c);
+  return null;
+}
+
 function answer(raw) {
   const q = raw.toLowerCase().trim();
   const cur = window.LearnIT.current();
@@ -100,8 +160,8 @@ function answer(raw) {
   if (has(q, "thanks", "thank you", "thx", "ty")) return `Anytime. Go get that XP 💪`;
   if (/(who (made|built|created)|made by|creator|ayan|about you|your website|portfolio|contact)/.test(q))
     return `Learn IT was built by <b>Ayan Khan</b>, a Cyber Security and Analytics student at Penn State who's starting at IBM in Dallas as a Data Platforms Consultant. You can see his other projects at <a href="${SITE}" target="_blank" rel="noopener">ayank.org ↗</a>.`;
-  if (cur && /(stuck|hint|help me|i'?m lost|don'?t get|confused|this (lesson|task|one))/.test(q))
-    return `On "<b>${esc(cur.lesson.title)}</b>": ${cur.lesson.hint}<br><br>Still stuck? Press <b>Run</b> and read the output closely, or hit <b>Solution</b> to compare.`;
+  const lc = cur ? lessonCtx() : null;
+  if (lc) { const a = lessonAnswer(q, lc); if (a) return a; }
   if (/(where|what).*(start|begin|first)|beginner|new to (coding|programming)|never coded/.test(q))
     return `Start with <b>Python</b>. It's the easiest to read and you'll pick up concepts (variables, loops, functions) that carry over to every other language. Then try SQL. It's short and super useful for IT jobs.<br>${L("python", 1, "→ Start Python lesson 1")}`;
   if (/(which|what).*(language|learn).*(job|career|it|cyber|security|data)|best language/.test(q))
@@ -122,6 +182,9 @@ function answer(raw) {
 
   for (const k of Object.keys(LANG_INFO)) if (LANG_INFO[k].re.test(q)) return `${LANG_INFO[k].a}<br>→ ${LANG_INFO[k].go}`;
 
+  const dm = q.match(/^(?:what(?:'s| is| are| does)?|define|meaning of|whats)\s+(?:an?\s+|the\s+)?(.+?)(?:\s+mean)?\??$/);
+  const d = dm && define(dm[1], cur ? cur.track.id : "");
+  if (d) return `<b>${esc(dm[1])}</b>: ${esc(d)}`;
   const found = lessonSearch(q);
   if (found.length) return `These lessons look related:<br>${found.map((f) => "→ " + f).join("<br>")}`;
   return `I'm a simple helper, so I didn't catch that one. Try asking about a concept ("what is recursion?"), a language ("tell me about SQL"), or "where should I start?". You can also browse every lesson from the tabs at the top.`;
@@ -130,6 +193,17 @@ function answer(raw) {
 /* ---------- UI ---------- */
 const box = $("bot"), msgs = $("botMsgs");
 const CHIPS = ["Where should I start?", "What is a JOIN?", "Explain loops", "How does this work?", "Who made this?"];
+const LESSON_CHIPS = ["Explain this simply", "What do I do first?", "Why isn't my code working?", "Give me a hint", "Show me the answer"];
+let helpingKey = null;
+function syncMode() {
+  const c = window.LearnIT.current();
+  $("botChips").innerHTML = (c ? LESSON_CHIPS : CHIPS).map((x) => `<button type="button">${x}</button>`).join("");
+  $("botSub").textContent = c ? `Helping with: ${c.lesson.title}` : "Questions about coding, the lessons, or this site";
+  $("botIn").placeholder = c ? "e.g. why isn't my code working?" : "e.g. what is a for loop?";
+  const key = c ? `${c.track.id}/${c.lesson.id}` : null;
+  if (!box.hidden && msgs.children.length && key && key !== helpingKey) add(`📘 Now helping with <b>${esc(c.lesson.title)}</b>. Ask me anything about it.`, "bot");
+  helpingKey = key;
+}
 function add(html, who) {
   const d = document.createElement("div"); d.className = "bm " + (who === "bot" ? "bt" : who); d.innerHTML = html; msgs.appendChild(d);
   msgs.scrollTop = msgs.scrollHeight;
@@ -140,15 +214,31 @@ function ask(text) {
   const t = document.createElement("div"); t.className = "bm bt typing"; t.innerHTML = "<span></span><span></span><span></span>"; msgs.appendChild(t); msgs.scrollTop = msgs.scrollHeight;
   setTimeout(() => { t.remove(); add(answer(text), "bot"); }, 450 + Math.random() * 300);
 }
-function open() {
+function open(fromLesson, question) {
   box.hidden = false; $("botFab").hidden = true;
-  if (!msgs.children.length) add(`Hi! I'm the Learn IT helper. Ask me about a coding concept, which language to learn, or how the site works.${window.LearnIT.current() ? " Stuck on this lesson? Just say <b>\"I'm stuck\"</b>." : ""}`, "bot");
-  setTimeout(() => $("botIn").focus(), 50);
+  const c = window.LearnIT.current();
+  if (!msgs.children.length) {
+    add(c ? `Hi! I'm your helper for <b>${esc(c.lesson.title)}</b>. I can explain it in plain English, walk you through it one step at a time, or look at why your code isn't working. Tap a button below or type a question. No question is too basic.`
+          : `Hi! I'm the Learn IT helper. Ask me about a coding concept, which language to learn, or how the site works. Inside a lesson I can also look at your code and help when you're stuck.`, "bot");
+    helpingKey = c ? `${c.track.id}/${c.lesson.id}` : null;
+  }
+  syncMode();
+  if (question) ask(question);
+  else if (innerWidth > 700) setTimeout(() => $("botIn").focus(), 50);
 }
+window.LearnITBot = { open, ask: (q) => { open(); ask(q); } };
+addEventListener("learnit:lesson", syncMode);
+addEventListener("learnit:home", syncMode);
 function close() { box.hidden = true; $("botFab").hidden = false; }
-$("botChips").innerHTML = CHIPS.map((c) => `<button type="button">${c}</button>`).join("");
+syncMode();
 $("botChips").addEventListener("click", (e) => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); });
-$("botFab").addEventListener("click", open);
+$("botFab").addEventListener("click", () => open());
+msgs.addEventListener("click", (e) => {
+  const b = e.target.closest(".bot-act"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "use") { window.LearnIT.useSolution(); add("Done. It's in your editor now. Press <b>Run</b> and read each line to see how it works.", "bot"); return; }
+  ask({ step: "What do I do next?", why: "Why isn't my code working?", answer: "Show me the answer" }[act] || act);
+});
 $("botClose").addEventListener("click", close);
 $("botForm").addEventListener("submit", (e) => { e.preventDefault(); const v = $("botIn").value; $("botIn").value = ""; ask(v); });
 msgs.addEventListener("click", (e) => { if (e.target.closest("[data-go]") && innerWidth < 700) close(); });

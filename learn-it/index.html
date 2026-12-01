@@ -97,7 +97,7 @@
 
   <footer class="foot wrap">
     <span>© 2026 Learn IT the Real Way · made by <a href="https://ayank.org" target="_blank" rel="noopener">Ayan Khan</a></span>
-    <span>Your progress is saved in this browser only.</span>
+    <span>Progress saves in this browser. Sign in with Google to keep it on every device.</span>
   </footer>
 </main>
 
@@ -117,10 +117,16 @@
     <div class="crumb" id="crumb"></div>
     <h1 id="lTitle"></h1>
     <div class="chips" id="lChips"></div>
+    <div class="plain" id="lPlain" hidden></div>
     <div class="explain" id="lExplain"></div>
     <div class="task">
       <div class="task-h"><span>🎯</span> Your task</div>
       <div id="lTask"></div>
+      <ol class="steps" id="lSteps" hidden></ol>
+      <div class="task-help">
+        <button class="btn btn-line" id="stepBtn" type="button">👣 Walk me through it</button>
+        <button class="btn btn-line" id="helpBtn" type="button">🙋 Ask for help</button>
+      </div>
     </div>
     <div class="pager">
       <button class="btn btn-line" id="prevBtn" type="button">← Previous</button>
@@ -159,10 +165,10 @@
   </section>
 </main>
 
-<button class="bot-fab" id="botFab" type="button" aria-label="Ask a question"><span class="bot-dot"></span>Ask Learn IT</button>
+<button class="bot-fab" id="botFab" type="button" aria-label="Ask a question"><span class="bot-dot"></span>Ask for help</button>
 <section class="bot" id="bot" hidden aria-label="Learn IT helper">
   <div class="bot-head">
-    <div><b>Ask Learn IT</b><small>Questions about coding, the lessons, or this site</small></div>
+    <div><b>Ask Learn IT</b><small id="botSub">Questions about coding, the lessons, or this site</small></div>
     <button class="icon-btn" id="botClose" type="button" aria-label="Close">✕</button>
   </div>
   <div class="bot-msgs" id="botMsgs"></div>
