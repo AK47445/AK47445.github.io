@@ -411,8 +411,8 @@
 
 <footer>
   <div class="wrap foot">
-    <span>© 2026 Sunup · Made by <a href="https://ayank.org">Ayan Khan</a></span>
-    <span><a href="mailto:ayanthekhan123@gmail.com">Contact</a></span>
+    <span>© 2026 Sunup</span>
+    <span><a href="#faq">FAQ</a> · <a href="#join">Join the waitlist</a></span>
   </div>
 </footer>
 
@@ -492,7 +492,7 @@ document.querySelectorAll('[data-plan]').forEach(a=>a.addEventListener('click',(
       f.reset();msg.className='form-msg ok';msg.textContent='You\'re on the list. We\'ll email you when your spot opens. ☀️';
       btn.textContent='You\'re in';
     }catch(err){
-      msg.className='form-msg';msg.textContent='Something went wrong. Try again in a minute, or email '+CONTACT_EMAIL+'.';
+      msg.className='form-msg';msg.textContent='Something went wrong. Please try again in a minute.';
       btn.disabled=false;btn.textContent='Join waitlist';
     }
   });
