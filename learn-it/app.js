@@ -14,7 +14,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const KEY = "learnit-progress-v1";
 let P = { done: {}, xp: 0, days: [], code: {} };
 try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} if (window.LearnIT && window.LearnIT.onSave) window.LearnIT.onSave(); };
 const today = () => new Date().toISOString().slice(0, 10);
 function streak() {
   const set = new Set(P.days); let n = 0; const d = new Date();
@@ -203,6 +203,7 @@ function award() {
     ["xp", "streak"].forEach((id) => { const s = $(id).parentElement; s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump"); });
   }
   renderStats(); confetti();
+  if (first) window.dispatchEvent(new CustomEvent("learnit:award"));
   const d = doneCount(track);
   $("sideBar").style.width = `${(d / track.lessons.length) * 100}%`;
   $("sideCount").textContent = `${d} of ${track.lessons.length} lessons done`;
@@ -378,5 +379,19 @@ function confetti() {
 
 renderStats();
 route();
-window.LearnIT = { TRACKS, P, current: () => (lesson && !$("lesson").hidden ? { track, lesson, idx } : null) };
+window.LearnIT = {
+  TRACKS, XP, current: () => (lesson && !$("lesson").hidden ? { track, lesson, idx } : null),
+  getProgress: () => P,
+  // Replace progress (e.g. after merging with the cloud copy) and refresh whatever is on screen.
+  setProgress: (next) => {
+    P = Object.assign({ done: {}, xp: 0, days: [], code: {} }, next);
+    try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
+    renderStats();
+    if (!$("lesson").hidden && track) {
+      const keep = ta.value; showLesson(track, idx);
+      if (P.code[`${track.id}/${lesson.id}`] === undefined) setCode(keep);
+    } else if (!$("home").hidden) showHome();
+  },
+  onSave: null,
+};
 window.dispatchEvent(new CustomEvent("learnit:ready"));
