@@ -530,10 +530,10 @@ const RUNNERS = { python: runPython, javascript: runJs, sql: runSql, web: runWeb
 /* ---------------- toast + confetti ---------------- */
 let tt;
 function toast(m) { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 2200); }
-function confetti() {
+function confetti(color) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cv = $("confetti"), ctx = cv.getContext("2d"), W = (cv.width = innerWidth), H = (cv.height = innerHeight);
-  const cols = [track.color, "#46C37B", "#FFD166", "#FF6B5E", "#7C9CFF"];
+  const cols = [color || (track && track.color) || "#E0A800", "#46C37B", "#FFD166", "#FF6B5E", "#7C9CFF"];
   const ps = Array.from({ length: 130 }, () => ({ x: W * (0.3 + Math.random() * 0.4), y: H * 0.45, vx: (Math.random() - 0.5) * 16, vy: -8 - Math.random() * 12, s: 5 + Math.random() * 6, c: cols[(Math.random() * cols.length) | 0], r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4 }));
   let f = 0;
   (function tick() {
@@ -560,7 +560,7 @@ window.LearnIT = {
     } else if (!$("home").hidden) showHome();
   },
   onSave: null,
-  SIMPLE, lastRun: null,
+  SIMPLE, lastRun: null, confetti,
   getCode: () => ta.value,
   nextStep: () => (track && !$("lesson").hidden ? nextStep() : null),
   useSolution: () => { setCode(lesson.solution); P.code[`${track.id}/${lesson.id}`] = lesson.solution; save(); },

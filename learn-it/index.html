@@ -55,6 +55,7 @@
         <a class="btn btn-ghost" href="#maker" id="makerBtn">Who made this?</a>
       </div>
       <div class="hero-stats" id="heroStats"></div>
+      <p class="hero-hint" id="heroHint">✨ Click the background to add dots, or grab one and drag it</p>
     </div>
   </section>
 
@@ -63,33 +64,64 @@
     <div class="strip-row rev"><div class="strip-track" id="stripA"></div></div>
   </section>
 
-  <section class="wrap">
+  <section class="wrap play reveal" id="play">
+    <div class="play-head">
+      <span class="eyebrow">Try it right now</span>
+      <h2 class="sec-title">Write your first line of code in 10 seconds.</h2>
+      <p>This is real JavaScript. Change anything and it runs as you type. Can you finish all three challenges?</p>
+    </div>
+    <div class="play-grid">
+      <div class="play-ed">
+        <div class="ed-bar"><span class="ed-file">playground.js</span><span class="ed-actions"><button class="mini" id="pReset" type="button">Reset</button></span></div>
+        <textarea id="pCode" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Try-it code editor"></textarea>
+      </div>
+      <div class="play-side">
+        <div class="play-out"><div class="out-bar"><span>Output</span><span class="live" id="pLive">● live</span></div><pre id="pOut"></pre></div>
+        <ul class="goals" id="pGoals"></ul>
+      </div>
+    </div>
+    <div class="play-win" id="pWin" hidden></div>
+  </section>
+
+  <section class="wrap quiz reveal" id="quiz">
+    <div class="quiz-card">
+      <div class="quiz-left">
+        <span class="eyebrow">Not sure where to start?</span>
+        <h2 class="sec-title">Find your first language</h2>
+        <p>Three quick questions and I'll point you to the right first lesson.</p>
+        <div class="quiz-dots" id="qDots"></div>
+      </div>
+      <div class="quiz-right" id="qBody"></div>
+    </div>
+  </section>
+
+  <section class="wrap reveal">
     <h2 class="sec-title">Pick a language</h2>
     <div class="cards" id="langCards"></div>
   </section>
 
-  <section class="wrap how">
+  <section class="wrap how reveal">
     <div><b>1</b><h3>Read a little</h3><p>Each lesson explains one idea in plain English, with a tiny example.</p></div>
     <div><b>2</b><h3>Write the code</h3><p>Finish the task in the editor. Hints and full solutions are there if you get stuck.</p></div>
     <div><b>3</b><h3>Run and check</h3><p>Your code runs for real. Pass the check to earn XP, keep your streak alive and unlock the next level.</p></div>
   </section>
 
-  <section class="wrap maker" id="maker">
+  <section class="wrap maker reveal" id="maker">
     <div class="maker-card">
       <div class="maker-left">
         <span class="eyebrow">About the maker</span>
         <h2>Hi, I'm Ayan.</h2>
         <p>I'm a Cyber Security and Analytics student at Penn State, and I'm starting at IBM in Dallas as a Data Platforms Consultant in February 2027. I built Learn IT because most "learn to code" sites either hide the good stuff behind a paywall or make you install a pile of tools before you write a single line.</p>
-        <p>Here, everything runs right in your browser. Python runs through WebAssembly, SQL queries a real SQLite database, HTML renders live, and Java uses the actual Java compiler. No accounts and no setup. Just open a lesson and start typing.</p>
+        <p>Here, everything runs right in your browser. Python runs through WebAssembly, SQL queries a real SQLite database, HTML renders live, and Java uses the actual Java compiler. No account needed and no setup. Just open a lesson and start typing.</p>
         <div class="maker-links">
           <a class="btn btn-ink" href="https://ayank.org" target="_blank" rel="noopener">Visit my website ↗</a>
           <a class="btn btn-line" href="https://www.linkedin.com/in/ayan-khan-58477b301/" target="_blank" rel="noopener">LinkedIn ↗</a>
         </div>
       </div>
       <div class="maker-right">
-        <div class="mstat"><b>50</b><span>lessons, beginner to advanced</span></div>
-        <div class="mstat"><b>4</b><span>languages that run in your browser</span></div>
-        <div class="mstat"><b>$0</b><span>free forever, no sign-up</span></div>
+        <div class="mstat"><b>95</b><span>lessons, beginner to expert</span></div>
+        <div class="mstat"><b>5</b><span>languages that run in your browser</span></div>
+        <div class="mstat"><b>$0</b><span>free forever, no sign-up needed</span></div>
         <div class="mstat"><b>0</b><span>installs needed</span></div>
       </div>
     </div>
