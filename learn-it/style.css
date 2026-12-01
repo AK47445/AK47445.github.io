@@ -325,3 +325,12 @@ html:not([data-theme="light"]) .plain-err{background:#33290F;color:#F2D58A}
 @media(min-width:861px){
   body.in-lesson .bot{left:20px;right:auto;width:min(400px,calc(50vw - 40px));height:min(600px,calc(100vh - 110px))}
 }
+/* "So close!" near-miss result */
+.result.close{background:#FFF4D6;color:#8A5A00}
+html:not([data-theme="light"]) .result.close{background:#3A2C10;color:#F2C46B}
+.result.close p{color:var(--ink)}
+.near-cmp{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;margin-top:10px;font-size:13px;color:var(--steel)}
+.near-line{font:13.5px/1.5 'JetBrains Mono',monospace;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:3px 8px;border-radius:7px;white-space:pre-wrap;word-break:break-word}
+.near-line mark{background:#FFD166;color:#1d1d1f;border-radius:3px;padding:0 1px}
+.near-line mark.gap{display:inline-block;width:3px;height:1.15em;vertical-align:-3px;padding:0;margin:0 1px;background:#E8A400;border-radius:2px}
+.result p b{display:inline;font-size:inherit}

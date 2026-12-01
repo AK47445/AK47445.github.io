@@ -133,6 +133,7 @@ function diagnose(c) {
     const line = (String(r.error).match(/line (\d+)/i) || String(r.error).match(/\.java:(\d+)/) || [])[1];
     return `Your code crashed before it finished, so it couldn't be checked.<br><br>${why ? `<b>What the error means:</b> ${why}` : `Read the red message in the output. The last line says what went wrong.`}${line ? `<br><br>👉 Look at <b>line ${line}</b>.` : ""}${tipHtml}`;
   }
+  if (r.near) return `You're really close, just one small thing to fix.<br><br>${r.near}<br><br>Fix that, then press <b>✓ Check my answer</b> again.`;
   if (r.msg) {
     const n = (tries[c.key] = (tries[c.key] || 0) + 1);
     let more = "";

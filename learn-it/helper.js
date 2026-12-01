@@ -244,6 +244,21 @@ export function lint(track, src) {
     if (/^\s*SELECT\b/im.test(src) && !/\bFROM\b/i.test(src)) tips.push(`Your ${code("SELECT")} needs a ${code("FROM")} to say which table.`);
   }
   if (track === "web") {
+    const TAGS = ["html","head","body","title","meta","link","style","script","h1","h2","h3","h4","h5","h6","p","a","img","ul","ol","li","table","thead","tbody","tr","th","td","form","input","label","button","select","option","textarea","div","span","strong","em","b","i","br","hr","nav","main","header","footer","section","article","aside","figure","figcaption","small","code","pre","blockquote","iframe","video","audio","source","svg","path"];
+    const ATTRS = ["href","src","alt","id","class","style","type","name","for","placeholder","required","minlength","maxlength","target","value","width","height","lang","rel","title","onclick","action","method","colspan","rowspan","checked","disabled","min","max","aria-label","role","tabindex","charset","content","viewbox","d","fill"];
+    const PROPS = ["color","background","background-color","font-size","font-weight","font-family","padding","margin","border","border-radius","display","justify-content","align-items","gap","grid-template-columns","grid-column","flex-direction","flex","transition","transform","outline","outline-offset","width","height","max-width","min-height","text-align","box-shadow","line-height","text-decoration","cursor","opacity","position","top","left","right","bottom","overflow","list-style","letter-spacing","column-gap","row-gap","flex-wrap","align-self","z-index"];
+    for (const m of src.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9]*)/g)) {
+      const t = m[1].toLowerCase(); if (TAGS.includes(t)) continue;
+      const fix = closest(t, TAGS); if (fix) { tips.push(`So close: ${code(`<${m[1]}>`)} isn't a real tag. Did you mean ${code(`<${fix}>`)}?`); break; }
+    }
+    for (const tagm of src.matchAll(/<[a-zA-Z][^>]*>/g)) for (const m of tagm[0].matchAll(/\s([a-zA-Z-]+)\s*=/g)) {
+      const at = m[1].toLowerCase(); if (ATTRS.includes(at) || at.startsWith("data-") || at.startsWith("aria-") || at.startsWith("on")) continue;
+      const fix = closest(at, ATTRS); if (fix) { tips.push(`So close: ${code(m[1])} should be ${code(fix)}.`); break; }
+    }
+    for (const blk of src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) for (const m of blk[1].matchAll(/[{;]\s*([a-zA-Z-]+)\s*:/g)) {
+      const pr = m[1].toLowerCase(); if (PROPS.includes(pr) || pr.startsWith("--")) continue;
+      const fix = closest(pr, PROPS); if (fix) { tips.push(`So close: the CSS property ${code(m[1])} should be ${code(fix)}.`); break; }
+    }
     for (const tag of ["h1", "h2", "p", "ul", "ol", "li", "table", "tr", "form", "style", "script", "div", "nav", "main", "header", "footer"]) {
       const open = (src.match(new RegExp(`<${tag}(\\s[^>]*)?>`, "gi")) || []).length;
       const close = (src.match(new RegExp(`</${tag}>`, "gi")) || []).length;
@@ -251,4 +266,125 @@ export function lint(track, src) {
     }
   }
   return [...new Set(tips)].slice(0, 3);
+}
+
+/* ---------------- "so close" detection ---------------- */
+// Damerau-Levenshtein (optimal string alignment): how many single-character edits apart two strings are.
+export function editDistance(a, b) {
+  a = String(a); b = String(b);
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+// The candidate closest to `word`, if it's close enough to be a typo.
+export function closest(word, candidates) {
+  let best = null, bestD = Infinity;
+  const limit = word.length <= 4 ? 1 : word.length <= 8 ? 2 : 3;
+  for (const c of new Set(candidates)) {
+    if (!c || c === word) continue;
+    const dd = c.toLowerCase() === word.toLowerCase() ? 0.5 : editDistance(word, c);
+    if (dd < bestD) { bestD = dd; best = c; }
+  }
+  return bestD <= limit ? best : null;
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function charName(ch) {
+  const names = { " ": "a space", ",": "a comma", ".": "a period", "!": "an exclamation mark", "?": "a question mark", ":": "a colon", ";": "a semicolon", "'": "an apostrophe", '"': "a quote", "-": "a dash", "(": "a bracket (", ")": "a bracket )" };
+  if (names[ch]) return names[ch];
+  if (/[a-z]/i.test(ch)) return `the letter <b>${esc(ch)}</b>`;
+  if (/\d/.test(ch)) return `the number <b>${esc(ch)}</b>`;
+  return `<b>${esc(ch)}</b>`;
+}
+const show = (s, from, to) => `<code class="near-line">${esc(s.slice(0, from))}${from === to ? `<mark class="gap" title="something is missing here"></mark>` : `<mark>${esc(s.slice(from, to))}</mark>`}${esc(s.slice(to))}</code>`;
+
+// Explain exactly how one line differs from what it should be.
+export function lineHint(got, want) {
+  let p = 0; while (p < got.length && p < want.length && got[p] === want[p]) p++;
+  let s = 0; while (s < got.length - p && s < want.length - p && got[got.length - 1 - s] === want[want.length - 1 - s]) s++;
+  const gMid = got.slice(p, got.length - s), wMid = want.slice(p, want.length - s);
+  const where = p === 0 ? "at the start" : s === 0 ? "at the end" : `after <b>${esc(want.slice(Math.max(0, p - 12), p).trimStart())}</b>`;
+  let why;
+  if (got.toLowerCase() === want.toLowerCase()) why = `Just the capital letters are different. Code cares about capitals, so <b>${esc(gMid)}</b> should be <b>${esc(wMid)}</b>.`;
+  else if (!gMid && wMid) why = `You're missing ${wMid.length === 1 ? charName(wMid) : `<b>${esc(wMid)}</b>`} ${where}.`;
+  else if (gMid && !wMid) why = `There's an extra ${gMid.length === 1 ? charName(gMid) : `<b>${esc(gMid)}</b>`} ${where}.`;
+  else if (gMid.length === 2 && wMid.length === 2 && gMid[0] === wMid[1] && gMid[1] === wMid[0]) why = `Two letters are swapped: <b>${esc(gMid)}</b> should be <b>${esc(wMid)}</b>.`;
+  else if (gMid.replace(/\s/g, "") === wMid.replace(/\s/g, "")) why = `Only the spacing is different ${where}.`;
+  else why = `You have <b>${esc(gMid)}</b> where it should say <b>${esc(wMid)}</b>.`;
+  return `${why}<span class="near-cmp"><span>You printed</span>${show(got, p, got.length - s)}<span>It should be</span>${show(want, p, want.length - s)}</span>`;
+}
+
+// Compare a whole program's output with the expected output. Returns { close, msg } or null if they match.
+export function compareOutput(got, want) {
+  const clean = (t) => String(t).replace(/\r/g, "").split("\n").map((l) => l.trimEnd()).join("\n").replace(/\n+$/, "").split("\n");
+  const G = clean(got), W = clean(want);
+  if (G.join("\n") === W.join("\n")) return null;
+  if (!W.join("").trim()) return null;
+  if (!G.join("").trim()) return { close: false, msg: "Your code didn't print anything yet." };
+  const diffs = []; for (let i = 0; i < Math.max(G.length, W.length); i++) if (G[i] !== W[i]) diffs.push(i);
+  const i = diffs[0];
+  // a whole line missing or extra, with everything else right
+  if (G.length === W.length - 1 && G.slice(i).join("\n") === W.slice(i + 1).join("\n"))
+    return { close: true, msg: `Everything you printed is right, but you're missing ${W.length === 1 ? "the line" : `line ${i + 1}`}: <code>${esc(W[i])}</code>.` };
+  if (G.length === W.length + 1 && G.slice(i + 1).join("\n") === W.slice(i).join("\n"))
+    return { close: true, msg: `Almost: there's an extra line ${i + 1} (<code>${esc(G[i])}</code>) that shouldn't be printed.` };
+  if (G.length === W.length && diffs.length === 2 && G[diffs[0]] === W[diffs[1]] && G[diffs[1]] === W[diffs[0]])
+    return { close: true, msg: `You printed the right lines, just in the wrong order. <code>${esc(W[diffs[0]])}</code> should come first.` };
+  if (G.length !== W.length) return { close: false, msg: `You printed ${G.length} line${G.length === 1 ? "" : "s"}, but it should be ${W.length}.` };
+  // a different number is a logic mistake, not a typo, so never call it "close"
+  const numericDiff = (g, w) => {
+    let p = 0; while (p < g.length && p < w.length && g[p] === w[p]) p++;
+    let s = 0; while (s < g.length - p && s < w.length - p && g[g.length - 1 - s] === w[w.length - 1 - s]) s++;
+    const a = g.slice(Math.max(0, p - 1), g.length - s + 1), b = w.slice(Math.max(0, p - 1), w.length - s + 1);
+    return /\d/.test(a + b) && /^[\d.\-\s,\[\]e]*$/.test(g.slice(p, g.length - s) + w.slice(p, w.length - s));
+  };
+  const near = diffs.every((k) => !numericDiff(G[k], W[k]) && editDistance(G[k], W[k]) <= Math.max(2, Math.ceil(W[k].length * 0.25)));
+  if (!near) return { close: false, msg: null };
+  const more = diffs.length > 1 ? ` <br>(${diffs.length - 1} more line${diffs.length > 2 ? "s have" : " has"} a small difference too.)` : "";
+  return { close: true, msg: `${diffs.length === 1 && G.length > 1 ? `Line ${i + 1}: ` : ""}${lineHint(G[i], W[i])}${more}` };
+}
+
+// Typo'd names in error messages: "Pritn is not defined" → print.
+const BUILTINS = {
+  python: ["print", "len", "range", "input", "int", "str", "float", "list", "dict", "set", "tuple", "sorted", "sum", "min", "max", "abs", "round", "True", "False", "None", "append", "upper", "lower", "split", "join", "strip", "replace", "items", "keys", "values", "get", "enumerate", "zip", "isinstance", "open", "self", "return", "format", "startswith", "endswith", "count", "index"],
+  javascript: ["console", "log", "length", "push", "pop", "map", "filter", "reduce", "forEach", "includes", "indexOf", "slice", "splice", "toUpperCase", "toLowerCase", "trim", "split", "join", "JSON", "parse", "stringify", "Math", "floor", "Number", "String", "Object", "entries", "keys", "values", "Promise", "document", "getElementById", "addEventListener", "textContent", "true", "false", "null", "undefined", "const", "let", "return", "function"],
+  java: ["System", "out", "println", "print", "printf", "String", "Math", "Integer", "Double", "length", "charAt", "substring", "indexOf", "toLowerCase", "toUpperCase", "equals", "ArrayList", "HashMap", "Map", "List", "Arrays", "main", "args", "int", "double", "boolean", "true", "false", "null", "return", "static", "public", "class", "new"],
+  sql: ["SELECT", "FROM", "WHERE", "ORDER", "BY", "GROUP", "HAVING", "LIMIT", "JOIN", "LEFT", "INNER", "ON", "AND", "OR", "NOT", "IN", "LIKE", "AS", "COUNT", "AVG", "SUM", "MIN", "MAX", "ROUND", "DESC", "ASC", "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE", "CREATE", "TABLE", "INDEX", "UNIQUE", "PRIMARY", "KEY", "NULL", "IS", "DISTINCT", "WITH", "CASE", "WHEN", "THEN", "ELSE", "END", "OVER", "PARTITION", "RANK", "LAG", "UNION", "EXCEPT", "INTERSECT", "EXPLAIN", "QUERY", "PLAN",
+    "students", "courses", "enrollments", "id", "name", "major", "year", "gpa", "city", "code", "title", "credits", "dept", "student_id", "course_id", "semester", "grade"],
+};
+export function typoHint(track, err, names = []) {
+  const e = String(err);
+  const pats = {
+    python: [/NameError: name '(\w+)' is not defined/, /has no attribute '(\w+)'/],
+    javascript: [/ReferenceError: (\w+) is not defined/, /TypeError: (?:[\w.]+\.)?(\w+) is not a function/, /\(reading '(\w+)'\)/],
+    java: [/symbol:\s*(?:variable|method|class)\s+(\w+)/],
+    sql: [/no such column: (?:\w+\.)?(\w+)/, /no such table: (\w+)/, /near "(\w+)": syntax error/i],
+  }[track] || [];
+  for (const re of pats) {
+    const m = e.match(re); if (!m) continue;
+    const typed = m[1];
+    if (names.includes(typed)) continue; // it's a real name from the answer, just not written yet
+    const said = e.match(/Did you mean:? '?(\w+)'?\??/);
+    const fix = said ? said[1] : closest(typed, [...(BUILTINS[track] || []), ...names]);
+    if (!fix) continue;
+    if (track === "sql" && /syntax error/.test(re.source) && fix.toUpperCase() === typed.toUpperCase()) continue;
+    const caps = fix.toLowerCase() === typed.toLowerCase();
+    return `So close! You typed ${code(typed)} but it should be ${code(fix)}. ${caps ? "Only the capital letters are off, and code cares about capitals." : "Looks like a small typo."}`;
+  }
+  return null;
+}
+
+// Misspelled method/property names that don't crash (JavaScript gives undefined): ".lenght" → ".length".
+export function codeTypo(track, src, names = []) {
+  const known = new Set([...(BUILTINS[track] || []), ...names]);
+  for (const m of String(src).matchAll(/\.([A-Za-z_]\w*)/g)) {
+    const w = m[1]; if (known.has(w)) continue;
+    const fix = closest(w, [...known]);
+    if (fix) return `So close! ${code("." + w)} should be ${code("." + fix)}. ${fix.toLowerCase() === w.toLowerCase() ? "Only the capital letters are off, and code cares about capitals." : "Looks like a small typo."}`;
+  }
+  return null;
 }
