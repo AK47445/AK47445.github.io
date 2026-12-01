@@ -3,6 +3,8 @@ import javascript from "./lessons/javascript.js";
 import java from "./lessons/java.js";
 import web from "./lessons/web.js";
 import sql from "./lessons/sql.js";
+import SIMPLE from "./lessons/simple.js";
+import { glossify, explainError, lint } from "./helper.js";
 
 const TRACKS = [python, javascript, java, web, sql];
 const BY_ID = Object.fromEntries(TRACKS.map((t) => [t.id, t]));
@@ -58,6 +60,7 @@ function route() {
 /* ---------------- home ---------------- */
 function showHome() {
   $("lesson").hidden = true; $("home").hidden = false; renderTabs(null); renderStats();
+  document.body.classList.remove("in-lesson");
   document.title = "Learn IT the Real Way · Python, JavaScript, Java, HTML/CSS and SQL";
   const total = TRACKS.reduce((a, t) => a + t.lessons.length, 0);
   const done = Object.keys(P.done).length;
@@ -79,6 +82,7 @@ function showHome() {
 function showLesson(t, i) {
   track = t; idx = i; lesson = t.lessons[i];
   $("home").hidden = true; $("lesson").hidden = false; renderTabs(t.id); renderStats();
+  document.body.classList.add("in-lesson");
   document.title = `${lesson.title} · ${t.name} · Learn IT the Real Way`;
   document.querySelector(".lesson").style.setProperty("--c", t.color);
   $("side").classList.remove("open");
@@ -98,8 +102,15 @@ function showLesson(t, i) {
   $("crumb").innerHTML = `<span>${t.name}</span><span>·</span><span>Lesson ${i + 1} of ${t.lessons.length}</span><span class="lv ${lesson.level}">${LEVEL_NAME[lesson.level]} · +${XP[lesson.level]} XP</span>`;
   $("lTitle").textContent = lesson.title;
   $("lChips").innerHTML = lesson.learn.map((x) => `<span>${esc(x)}</span>`).join("");
+  const sx = SIMPLE[`${t.id}/${lesson.id}`];
+  $("lPlain").hidden = !sx;
+  $("lPlain").innerHTML = sx ? `<div class="plain-h"><span>🧠</span> In plain English</div><p>${sx.idea}</p>` +
+    (i === 0 ? `<div class="howto"><b>How this page works:</b> read on the left, then type your code in the dark box. <b>Run</b> tries it out. <b>Check my answer</b> grades it. Tap any <span class="term-demo">underlined word</span> to see what it means, and if you get stuck, press <b>🙋 Ask for help</b>.</div>` : "") : "";
   $("lExplain").innerHTML = lesson.body;
   $("lTask").innerHTML = lesson.task;
+  stepsShown = 0; renderSteps();
+  const used = glossify($("lPlain"), t.id);
+  glossify($("lExplain"), t.id, used); glossify($("lTask"), t.id, used, used.size + 2);
   $("prevBtn").disabled = i === 0;
   $("nextBtn").textContent = i === t.lessons.length - 1 ? "Back to all languages" : "Next →";
 
@@ -111,6 +122,49 @@ function showLesson(t, i) {
   if (t.id === "python") warmPython().catch(() => {});
   if (t.id === "sql") loadSqlJs().catch(() => {});
 }
+/* ---------------- step-by-step walkthrough ---------------- */
+let stepsShown = 0;
+function renderSteps() {
+  const sx = SIMPLE[`${track.id}/${lesson.id}`], steps = (sx && sx.steps) || [];
+  $("lSteps").innerHTML = steps.slice(0, stepsShown).map((s, k) => `<li><b>Step ${k + 1}.</b> ${s}</li>`).join("");
+  $("lSteps").hidden = stepsShown === 0;
+  const b = $("stepBtn");
+  b.hidden = !steps.length || stepsShown >= steps.length;
+  b.textContent = stepsShown === 0 ? `👣 Walk me through it (${steps.length} steps)` : `👣 Next step (${stepsShown + 1} of ${steps.length})`;
+}
+function nextStep() {
+  const sx = SIMPLE[`${track.id}/${lesson.id}`], steps = (sx && sx.steps) || [];
+  if (stepsShown >= steps.length) return null;
+  stepsShown++; renderSteps();
+  const li = $("lSteps").lastElementChild; if (li) { glossify(li, track.id, new Set(), 2); }
+  return { n: stepsShown, total: steps.length, html: steps[stepsShown - 1] };
+}
+$("stepBtn").addEventListener("click", () => { nextStep(); $("lSteps").lastElementChild && $("lSteps").lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+$("helpBtn").addEventListener("click", () => window.LearnITBot && window.LearnITBot.open(true));
+/* word definitions: one floating bubble that always stays on screen */
+const tip = document.createElement("div"); tip.className = "term-tip"; tip.hidden = true; document.body.appendChild(tip);
+let tipFor = null;
+function showTip(t) {
+  tipFor = t; tip.textContent = t.dataset.def; tip.hidden = false;
+  const r = t.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  const left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2));
+  const above = r.top - h - 10 > 70;
+  tip.style.left = left + "px"; tip.style.top = (above ? r.top - h - 8 : r.bottom + 8) + "px";
+  document.querySelectorAll(".term.show").forEach((x) => x.classList.remove("show")); t.classList.add("show");
+}
+function hideTip() { tip.hidden = true; if (tipFor) tipFor.classList.remove("show"); tipFor = null; }
+document.addEventListener("click", (e) => {
+  const t = e.target.closest(".term");
+  if (!t) return hideTip();
+  if (t !== tipFor || matchMedia("(hover: hover)").matches) showTip(t); else hideTip();
+});
+document.addEventListener("mouseover", (e) => { const t = e.target.closest && e.target.closest(".term"); if (t && matchMedia("(hover: hover)").matches) showTip(t); });
+document.addEventListener("mouseout", (e) => { const t = e.target.closest && e.target.closest(".term"); if (t && matchMedia("(hover: hover)").matches && !t.contains(e.relatedTarget)) hideTip(); });
+document.addEventListener("focusin", (e) => { if (e.target.classList && e.target.classList.contains("term")) showTip(e.target); });
+document.addEventListener("focusout", (e) => { if (e.target.classList && e.target.classList.contains("term")) hideTip(); });
+addEventListener("scroll", hideTip, true);
+addEventListener("hashchange", hideTip);
+
 $("prevBtn").addEventListener("click", () => { if (idx > 0) location.hash = `#/${track.id}/${idx}`; });
 $("nextBtn").addEventListener("click", () => { location.hash = idx < track.lessons.length - 1 ? `#/${track.id}/${idx + 2}` : "#/"; });
 $("sideToggle").addEventListener("click", () => $("side").classList.toggle("open"));
@@ -169,29 +223,50 @@ function resetOutput() {
 function status(s, busy) { const el = $("runStatus"); el.textContent = s; el.classList.toggle("busy", !!busy); }
 function showResult(pass, title, msg) {
   const r = $("result");
+  if (!pass) {
+    const tips = lint(track.id, ta.value).slice(0, 2);
+    if (tips.length) msg = (msg ? msg + "<br>" : "") + tips.map((x) => `👀 ${x}`).join("<br>");
+  }
   r.className = "result " + (pass ? "pass" : "fail");
   r.innerHTML = `<span style="font-size:22px">${pass ? "🎉" : "🤔"}</span><div><b>${esc(title)}</b>${msg ? `<p>${msg}</p>` : ""}</div>` +
-    (pass ? `<button class="btn btn-ink" type="button" id="goNext">${idx < track.lessons.length - 1 ? "Next lesson →" : "Finish track"}</button>` : "");
+    (pass ? `<button class="btn btn-ink" type="button" id="goNext">${idx < track.lessons.length - 1 ? "Next lesson →" : "Finish track"}</button>` : `<button class="btn btn-line" type="button" id="whyBtn">🙋 Why?</button>`);
   r.hidden = false;
   if (pass) $("goNext").onclick = () => $("nextBtn").click();
+  else $("whyBtn").onclick = () => window.LearnITBot && window.LearnITBot.open(true, "Why isn't my code working?");
   r.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 /* ---------------- run + check dispatcher ---------------- */
-let running = false;
+let running = false, lastError = null;
+// Put a plain-English explanation under an error message.
+function plainError(err, box) {
+  lastError = err;
+  const why = explainError(track.id, err, ta.value);
+  if (!why) return "";
+  const line = (String(err).match(/line (\d+)/i) || String(err).match(/\.java:(\d+)/) || [])[1];
+  const html = `<div class="plain-err"><b>💬 What this means:</b> ${why}${line ? ` <span class="pe-line">Look at line ${line}.</span>` : ""}</div>`;
+  if (box) box.insertAdjacentHTML("beforeend", html);
+  return html;
+}
 async function run(check) {
   if (running) return;
   running = true; $("runBtn").disabled = $("checkBtn").disabled = true; $("result").hidden = true;
   const code = ta.value;
+  lastError = null;
+  const rec = { key: `${track.id}/${lesson.id}`, code, checked: check, error: null, msg: null, pass: false };
   try {
     const r = await RUNNERS[track.id](code, check ? lesson.check : null);
+    rec.error = lastError;
     if (check) {
+      rec.pass = !!r.pass; rec.msg = r.msg || null;
       if (r.pass) award();
       else showResult(false, "Not quite yet", r.msg || "Compare your output with what the task asks for, or open the hint.");
     }
   } catch (e) {
     $("out").innerHTML = `<span class="err">${esc(e.message || e)}</span>`;
+    rec.error = String(e.message || e);
   } finally {
+    window.LearnIT.lastRun = rec;
     running = false; $("runBtn").disabled = $("checkBtn").disabled = false;
   }
 }
@@ -243,8 +318,9 @@ async function runPython(code, check) {
     return { pass: false, msg: "Your code didn't finish. Look for a loop that never stops." };
   }
   $("out").innerHTML = (r.stdout ? esc(r.stdout) : `<span class="dim">(nothing was printed)</span>`) + (r.error ? `\n<span class="err">${esc(r.error)}</span>` : "");
+  if (r.error) plainError(r.error, $("out"));
   if (!check) return {};
-  if (r.error) return { pass: false, msg: "Your code hit an error. Read the red message in the output, fix that line and try again." };
+  if (r.error) return { pass: false, msg: "Your code hit an error. Read the red message and the plain-English note under it in the output, fix that line and try again." };
   if (r.testError) return { pass: false, msg: esc(r.testError) };
   return { pass: true };
 }
@@ -278,8 +354,9 @@ async function runSql(code, check) {
   const box = $("sqlOut");
   box.innerHTML = (results.length ? results.map(tableHtml).join("") : (!error ? `<div class="msg">✓ Ran without errors. ${db.getRowsModified()} row(s) changed. (No SELECT results to show.)</div>` : "")) +
     (error ? `<div class="msg err">Error: ${esc(error)}</div>` : "");
+  if (error) plainError(error, box);
   if (!check) { db.close(); return {}; }
-  if (error) { db.close(); return { pass: false, msg: "Your SQL has an error. Read the red message, fix it and try again." }; }
+  if (error) { db.close(); return { pass: false, msg: "Your SQL has an error. Read the red message and the plain-English note under it, fix it and try again." }; }
   const ref = freshDb(); let want;
   try {
     if (check.verify) {
@@ -352,6 +429,8 @@ async function runJava(code, check) {
   status("");
   out = out.replace(/\r/g, "").replace(/\n+$/, "");
   $("out").innerHTML = ok ? (out ? esc(out) : `<span class="dim">(nothing was printed)</span>`) : `<span class="err">${esc(out.replace(/\/str\//g, "")) || "Your code didn't compile."}</span>`;
+  if (!ok) plainError(out.replace(/\/str\//g, "") || "error:", $("out"));
+  else if (/Exception in thread/.test(out)) plainError(out, $("out"));
   if (!check) return {};
   if (!ok) return { pass: false, msg: "Your code didn't compile. The red message tells you the line number and what Java expected." };
   const clean = (s) => s.split("\n").map((l) => l.trimEnd()).join("\n").trim();
@@ -375,8 +454,9 @@ async function runJs(code, check) {
     return { pass: false, msg: "Your code didn't finish. Look for a loop that never stops." };
   }
   $("out").innerHTML = (r.stdout ? esc(r.stdout) : `<span class="dim">(nothing was logged)</span>`) + (r.error ? `\n<span class="err">${esc(r.error)}</span>` : "");
+  if (r.error) plainError(r.error, $("out"));
   if (!check) return {};
-  if (r.error) return { pass: false, msg: "Your code hit an error. Read the red message in the output, fix that line and try again." };
+  if (r.error) return { pass: false, msg: "Your code hit an error. Read the red message and the plain-English note under it in the output, fix that line and try again." };
   if (r.testError) return { pass: false, msg: esc(r.testError).replace(/\n/g, "<br>") };
   return { pass: true };
 }
@@ -416,5 +496,9 @@ window.LearnIT = {
     } else if (!$("home").hidden) showHome();
   },
   onSave: null,
+  SIMPLE, lastRun: null,
+  getCode: () => ta.value,
+  nextStep: () => (track && !$("lesson").hidden ? nextStep() : null),
+  useSolution: () => { setCode(lesson.solution); P.code[`${track.id}/${lesson.id}`] = lesson.solution; save(); },
 };
 window.dispatchEvent(new CustomEvent("learnit:ready"));
