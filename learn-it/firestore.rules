@@ -1,0 +1,14 @@
+rules_version = '2';
+// Learn IT: each signed-in person can read and write only their own progress document.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /learnit/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['done', 'days', 'code', 'xp', 'updatedAt'])
+        && request.resource.data.xp is int
+        && request.resource.data.days is list
+        && request.resource.data.days.size() <= 400;
+    }
+  }
+}

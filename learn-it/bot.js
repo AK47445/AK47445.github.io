@@ -78,7 +78,7 @@ function answer(raw) {
   for (const k of Object.keys(LANG_INFO)) if (LANG_INFO[k].re.test(q) && /(what|tell|about|is|explain|why|learn)/.test(q) && !/(slow|load|loading|stuck|wait)/.test(q)) return `${LANG_INFO[k].a}<br>→ ${LANG_INFO[k].go}`;
   if (/\b(free|cost|price|pay|money)\b/.test(q)) return `It's completely free. No sign-up, no ads and no paywall.`;
   if (/\b(save|saved|progress|account|sign ?up|login|log in|lose|xp|streak)\b/.test(q))
-    return `There's no account. Your progress, XP, streak and code are saved in <b>this browser</b> automatically. Clearing your browser data or switching devices starts you fresh. You earn 10, 20 or 30 XP per lesson depending on the level, and your 🔥 streak counts the days in a row you finish something.`;
+    return `Your progress, XP, streak and code save in <b>this browser</b> automatically, no account needed. To keep it across devices, hit <b>Sign in to save</b> (top right) and use your Google account. Everything you've done so far comes with you. You earn 10, 20 or 30 XP per lesson depending on the level, and your 🔥 streak counts the days in a row you finish something.`;
   if (/(java).*(slow|loading|long|stuck|wait)|(slow|loading).*(java)/.test(q))
     return `The first Java run downloads a real Java compiler into your browser, so it can take 20–30 seconds. After that, runs are quick. If it seems stuck, refresh the page and try again.`;
   if (/\bhow\b.*\b(does|do) (this|it|the site|learn it)\b.*\b(work|run)|in (my|the) browser|\binstall/.test(q))
