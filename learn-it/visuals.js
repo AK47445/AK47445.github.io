@@ -28,8 +28,8 @@ const SCENES = {
   // 1. a rotating 3D wave surface
   surface() {
     const N = 22;
-    return (g, w, h, t) => {
-      const a = 0.65 + t * 0.18, b = 0.62, cx = w * 0.56, cy = h * 0.5, s = Math.min(w, h) * 0.13;
+    return (g, w, h, t, m) => {
+      const a = 0.65 + t * 0.18 + m.x * 1.1, b = 0.62 + m.y * 0.35, cx = w * 0.56, cy = h * 0.5, s = Math.min(w, h) * 0.13;
       const pt = (i, j) => { const x = -3 + (6 * i) / (N - 1), z = -3 + (6 * j) / (N - 1); const y = Math.sin(x * 1.25 + t * 1.3) * Math.cos(z * 1.05 - t * 0.8) * 1.15; return [proj(x, y, z, a, b, cx, cy, s), y]; };
       g.lineWidth = 1.1;
       for (let i = 0; i < N; i++) for (let j = 0; j < N - 1; j++) {
@@ -103,8 +103,8 @@ const SCENES = {
     const r = rng(21), cols = [C.coral, C.teal, C.blue, C.yellow, C.purple];
     const centers = [[-1.6, 0.6, -0.8], [1.4, -0.4, 1.1], [0.3, 1.5, 1.4], [-0.6, -1.3, 1.3], [1.5, 1.2, -1.2]];
     const pts = centers.flatMap((c, k) => Array.from({ length: 70 }, () => [c[0] + gauss(r) * 0.45, c[1] + gauss(r) * 0.45, c[2] + gauss(r) * 0.45, k]));
-    return (g, w, h, t) => {
-      const a = t * 0.3, b = 0.35, cx = w * 0.55, cy = h * 0.5, s = Math.min(w, h) * 0.16;
+    return (g, w, h, t, m) => {
+      const a = t * 0.3 + m.x * 1.4, b = 0.35 + m.y * 0.5, cx = w * 0.55, cy = h * 0.5, s = Math.min(w, h) * 0.16;
       // faint axes box
       g.strokeStyle = C.grid; g.lineWidth = 1;
       const E = [[-2.4, -2.4, -2.4], [2.4, -2.4, -2.4], [2.4, -2.4, 2.4], [-2.4, -2.4, 2.4]];
@@ -117,8 +117,8 @@ const SCENES = {
 
   // 5. a recursive tree swaying in the wind
   tree() {
-    return (g, w, h, t) => {
-      const sway = Math.sin(t * 0.9) * 0.07;
+    return (g, w, h, t, m) => {
+      const sway = Math.sin(t * 0.9) * 0.07 - m.x * 0.12;
       const branch = (x, y, len, ang, d) => {
         const x2 = x + Math.cos(ang) * len, y2 = y - Math.sin(ang) * len;
         g.strokeStyle = mix(C.teal, C.blue, d / 9); g.lineWidth = Math.max(0.6, 5 - d * 0.55);
@@ -312,7 +312,7 @@ export const TILES = [
 
 /* ---------------- render loop: only draws tiles that are on screen ---------------- */
 const live = new Set();
-let raf = 0, t0 = performance.now();
+let raf = 0;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function size(cv) {
   const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
@@ -323,11 +323,15 @@ function paint(cv, t) {
   const [w, h, d] = size(cv); if (!w) return;
   const g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
   g.fillStyle = C.bg; g.fillRect(0, 0, w, h);
-  g.save(); cv._draw(g, w, h, t); g.restore();
+  const m = cv._m || (cv._m = { x: 0, y: 0, tx: 0, ty: 0 });
+  m.x += (m.tx - m.x) * 0.08; m.y += (m.ty - m.y) * 0.08;
+  g.save(); cv._draw(g, w, h, t, m); g.restore();
 }
+// each tile keeps its own clock, which runs faster while you hover it
+let lastNow = performance.now();
 function loop(now) {
-  const t = (now - t0) / 1000;
-  live.forEach((cv) => paint(cv, t));
+  const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
+  live.forEach((cv) => { cv._t = (cv._t || 0) + dt * (cv._hover ? 2.4 : 1); paint(cv, cv._t); });
   raf = live.size ? requestAnimationFrame(loop) : 0;
 }
 const io = new IntersectionObserver((es) => es.forEach((e) => {
@@ -345,8 +349,15 @@ export function mountVisuals(root, tracks, esc) {
   }).join("");
   root.innerHTML = html + html.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
   root.querySelectorAll("canvas").forEach((cv) => {
-    const scene = cv.parentElement.dataset.scene;
+    const tile = cv.parentElement, scene = tile.dataset.scene;
     cv._draw = SCENES[scene]();
+    cv._t = Math.random() * 3;
+    tile.addEventListener("pointermove", (e) => {
+      const r = tile.getBoundingClientRect(), m = cv._m || (cv._m = { x: 0, y: 0, tx: 0, ty: 0 });
+      m.tx = ((e.clientX - r.left) / r.width - 0.5) * 2; m.ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      cv._hover = true;
+    });
+    tile.addEventListener("pointerleave", () => { cv._hover = false; if (cv._m) cv._m.tx = cv._m.ty = 0; });
     io.observe(cv);
   });
 }
