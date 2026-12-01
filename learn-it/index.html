@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn IT the Real Way · Python, Java, HTML/CSS and SQL by doing</title>
+<meta name="description" content="Free, interactive coding lessons for IT students. Learn Python, Java, HTML/CSS and SQL from the basics to advanced topics, with code that runs right in your browser. Made by Ayan Khan.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){}})();</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/" aria-label="Learn IT the Real Way home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--ink)"/><path d="M11 10l-5 6 5 6M21 10l5 6-5 6" stroke="var(--paper)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 9l-4 14" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>Learn IT <em>the Real Way</em></span>
+    </a>
+    <nav class="langs" id="langTabs" aria-label="Languages"></nav>
+    <div class="top-right">
+      <span class="stat" title="Experience points"><b id="xp">0</b> XP</span>
+      <span class="stat streak" title="Days in a row"><span aria-hidden="true">🔥</span><b id="streak">0</b></span>
+      <button class="icon-btn theme-toggle" id="themeBtn" type="button" aria-label="Switch theme">
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Home -->
+<main id="home" hidden>
+  <section class="hero wrap">
+    <div>
+      <span class="eyebrow">Free · No sign-up · Runs in your browser</span>
+      <h1>Learn to code<br>by actually coding.</h1>
+      <p class="lead">Bite-sized lessons in the four languages every IT student runs into: Python, Java, HTML/CSS and SQL. Read a short explanation, write real code, hit Run, and see exactly what it does. Start at "hello world" and work up to classes, joins and recursion.</p>
+      <div class="hero-stats" id="heroStats"></div>
+    </div>
+    <div class="hero-code" aria-hidden="true">
+      <div class="hc-bar"><span></span><span></span><span></span><em id="hcLang">python</em></div>
+      <pre id="hcCode"></pre>
+      <div class="hc-out"><span class="ok">✓</span> <span id="hcOut"></span></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2 class="sec-title">Pick a language</h2>
+    <div class="cards" id="langCards"></div>
+  </section>
+
+  <section class="wrap how">
+    <div><b>1</b><h3>Read a little</h3><p>Each lesson explains one idea in plain English, with a tiny example.</p></div>
+    <div><b>2</b><h3>Write the code</h3><p>Finish the task in the editor. Hints and full solutions are there if you get stuck.</p></div>
+    <div><b>3</b><h3>Run and check</h3><p>Your code runs for real. Pass the check to earn XP, keep your streak alive and unlock the next level.</p></div>
+  </section>
+
+  <footer class="foot wrap">
+    <span>© 2026 Learn IT the Real Way · made by <a href="../">Ayan Khan</a></span>
+    <span>Your progress is saved in this browser only.</span>
+  </footer>
+</main>
+
+<!-- Lesson -->
+<main id="lesson" class="lesson" hidden>
+  <aside class="side" id="side">
+    <div class="side-head">
+      <span class="side-lang" id="sideLang"></span>
+      <div class="bar"><span id="sideBar"></span></div>
+      <small id="sideCount"></small>
+    </div>
+    <div id="sideList"></div>
+  </aside>
+
+  <section class="learn" id="learn">
+    <button class="side-toggle" id="sideToggle" type="button">☰ Lessons</button>
+    <div class="crumb" id="crumb"></div>
+    <h1 id="lTitle"></h1>
+    <div class="chips" id="lChips"></div>
+    <div class="explain" id="lExplain"></div>
+    <div class="task">
+      <div class="task-h"><span>🎯</span> Your task</div>
+      <div id="lTask"></div>
+    </div>
+    <div class="pager">
+      <button class="btn btn-line" id="prevBtn" type="button">← Previous</button>
+      <button class="btn btn-line" id="nextBtn" type="button">Next →</button>
+    </div>
+  </section>
+
+  <section class="work">
+    <div class="editor-card">
+      <div class="ed-bar">
+        <span class="ed-file" id="edFile">main.py</span>
+        <span class="ed-actions">
+          <button class="mini" id="hintBtn" type="button">💡 Hint</button>
+          <button class="mini" id="solBtn" type="button">Solution</button>
+          <button class="mini" id="resetBtn" type="button">Reset</button>
+        </span>
+      </div>
+      <div class="editor">
+        <pre class="gutter" id="gutter" aria-hidden="true">1</pre>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor"></textarea>
+      </div>
+      <div class="run-bar">
+        <button class="btn btn-ink" id="runBtn" type="button">▶ Run <kbd>⌘↵</kbd></button>
+        <button class="btn btn-accent" id="checkBtn" type="button">✓ Check my answer</button>
+        <span class="run-status" id="runStatus"></span>
+      </div>
+    </div>
+    <div class="hint" id="hintBox" hidden></div>
+    <div class="result" id="result" hidden></div>
+    <div class="out-card">
+      <div class="out-bar"><span id="outLabel">Output</span></div>
+      <pre class="out" id="out"></pre>
+      <iframe class="preview" id="preview" title="Your web page" hidden></iframe>
+      <div class="sqlout" id="sqlOut" hidden></div>
+    </div>
+  </section>
+</main>
+
+<div id="cjHidden" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><pre id="console"></pre><div id="cjDisplay" style="width:1px;height:1px"></div></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
