@@ -1,7 +1,7 @@
 export default {
   id: "python", name: "Python", color: "#4B8BBE", badge: "py", file: "main.py",
   blurb: "The friendliest first language. Used for automation, data, security scripts and AI.",
-  topics: ["Variables", "Loops", "Functions", "Classes"],
+  topics: ["Variables", "Loops", "Classes", "Generators", "Algorithms"],
   lessons: [
     {
       id: "print", level: "b", title: "Hello, print()",
@@ -241,6 +241,362 @@ print(factorial(5))     # 5 * 4 * 3 * 2 * 1</pre>
       solution: `def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\n\nprint(fib(10))\n`,
       hint: `Base case: <code>if n &lt; 2: return n</code>. Otherwise <code>return fib(n - 1) + fib(n - 2)</code>.`,
       check: { test: `assert [fib(i) for i in range(8)] == [0, 1, 1, 2, 3, 5, 8, 13], "fib(0..7) should be 0, 1, 1, 2, 3, 5, 8, 13"\nassert fib(10) == 55, "fib(10) should be 55"` },
+    },
+    {
+      id: "sets", level: "a", title: "Sets and tuples",
+      learn: ["tuples and unpacking", "sets", "& | - set math"],
+      body: `<p>A <strong>tuple</strong> is like a list you can't change. It's great for fixed pairs like coordinates or (name, score), and you can unpack it in one line.</p>
+<pre data-out="10.0.0.5 22">server = ("10.0.0.5", 22)
+host, port = server       # unpacking
+print(host, port)</pre>
+<p>A <strong>set</strong> keeps only unique values and has no order. Sets make "which items are in both lists?" questions one-liners:</p>
+<pre data-out="{3}&#10;{1, 2, 3, 4}&#10;{1, 2}">a = {1, 2, 3}
+b = {3, 4}
+print(a &amp; b)   # in both (intersection)
+print(a | b)   # in either (union)
+print(a - b)   # in a but not b (difference)</pre>
+<div class="tip">Checking <code>x in some_set</code> is instant even with millions of items. Checking <code>x in some_list</code> has to scan the whole list.</div>`,
+      task: `Two days of server logs list the IPs that connected (with repeats). Create a set <code>both</code> of IPs seen on <b>both</b> days and a set <code>only_monday</code> of IPs seen Monday but <b>not</b> Tuesday. Print <code>len(both)</code>, then <code>sorted(only_monday)</code>.`,
+      starter: `monday = ["10.0.0.5", "10.0.0.7", "10.0.0.5", "192.168.1.20", "10.0.0.9"]
+tuesday = ["10.0.0.7", "172.16.0.3", "10.0.0.9", "10.0.0.7"]
+
+# build both and only_monday
+`,
+      solution: `monday = ["10.0.0.5", "10.0.0.7", "10.0.0.5", "192.168.1.20", "10.0.0.9"]
+tuesday = ["10.0.0.7", "172.16.0.3", "10.0.0.9", "10.0.0.7"]
+
+both = set(monday) & set(tuesday)
+only_monday = set(monday) - set(tuesday)
+print(len(both))
+print(sorted(only_monday))
+`,
+      hint: `Turn each list into a set with <code>set(monday)</code>. Then use <code>&amp;</code> for "in both" and <code>-</code> for "in the first but not the second".`,
+      check: { test: `assert isinstance(both, set) and isinstance(only_monday, set), "both and only_monday should be sets"
+assert both == {"10.0.0.7", "10.0.0.9"}, "both should hold the IPs that appear on both days"
+assert only_monday == {"10.0.0.5", "192.168.1.20"}, "only_monday should hold IPs seen Monday but not Tuesday"
+assert _output.split("\\n")[0].strip() == "2", "Print len(both) first"` },
+    },
+    {
+      id: "sorting", level: "a", title: "Sorting with key and lambda",
+      learn: ["sorted()", "key=", "lambda", "sorting by two things"],
+      body: `<p><code>sorted()</code> returns a new sorted list. The <code>key=</code> argument tells Python <em>what</em> to sort by, and a <strong>lambda</strong> is a tiny one-line function made for exactly this.</p>
+<pre data-out="['C', 'Go', 'Java', 'Python']&#10;['Python', 'Java', 'Go', 'C']">langs = ["Python", "Go", "C", "Java"]
+print(sorted(langs, key=lambda s: len(s)))
+print(sorted(langs, key=len, reverse=True))</pre>
+<p>To sort by two things, return a <strong>tuple</strong> from the key. Python compares the first item, and only looks at the second when there's a tie. A minus sign flips a number so bigger comes first.</p>
+<pre>sorted(people, key=lambda p: (-p["score"], p["name"]))</pre>`,
+      task: `Each student is a tuple <code>(name, gpa, year)</code>. Create <code>ranked</code>: the students sorted by GPA <b>highest first</b>, with ties broken by name A→Z. Then print each name on its own line.`,
+      starter: `students = [("Maya", 3.9, 3), ("Ayan", 3.6, 4), ("Noah", 3.9, 3), ("Sam", 3.4, 4), ("Priya", 3.8, 3)]
+
+ranked = students  # fix this line
+
+for s in ranked:
+    print(s[0])
+`,
+      solution: `students = [("Maya", 3.9, 3), ("Ayan", 3.6, 4), ("Noah", 3.9, 3), ("Sam", 3.4, 4), ("Priya", 3.8, 3)]
+
+ranked = sorted(students, key=lambda s: (-s[1], s[0]))
+
+for s in ranked:
+    print(s[0])
+`,
+      hint: `<code>key=lambda s: (-s[1], s[0])</code>: <code>-s[1]</code> puts the highest GPA first and <code>s[0]</code> breaks ties alphabetically.`,
+      check: { test: `assert [s[0] for s in ranked] == ["Maya", "Noah", "Priya", "Ayan", "Sam"], "Expected the order Maya, Noah, Priya, Ayan, Sam (GPA high to low, ties A to Z)"
+assert students[0][0] == "Maya" and students[1][0] == "Ayan", "Use sorted() so the original list isn't changed"
+assert _output.split() == ["Maya", "Noah", "Priya", "Ayan", "Sam"], "Print the names in ranked order"` },
+    },
+    {
+      id: "files", level: "a", title: "Reading files",
+      learn: ["open()", "with", "reading line by line"],
+      body: `<p>Real scripts read files: logs, CSVs, configs. <code>open()</code> gives you a file object, and <code>with</code> makes sure it gets closed when you're done, even if something goes wrong.</p>
+<pre data-out="3 lines&#10;first: alpha">with open("notes.txt", "w") as f:      # "w" = write
+    f.write("alpha\\nbeta\\ngamma\\n")
+
+with open("notes.txt") as f:            # default is "r" = read
+    lines = f.read().splitlines()
+print(len(lines), "lines")
+print("first:", lines[0])</pre>
+<p>You can also loop straight over a file: <code>for line in f:</code> gives you one line at a time, which works even for huge logs.</p>
+<div class="tip">Your code runs in a small virtual file system inside the browser, so it's safe to create and read files here.</div>`,
+      task: `The starter writes a login log to <code>access.log</code>. Read it back, count how many lines contain <code>FAILED</code>, store the count in <code>failed</code>, and print <code>failed logins: N</code>.`,
+      starter: `with open("access.log", "w") as f:
+    f.write("09:01 LOGIN ok ayan\\n09:02 LOGIN FAILED root\\n09:02 LOGIN FAILED root\\n09:05 LOGIN ok maya\\n09:07 LOGIN FAILED admin\\n")
+
+# read access.log and count the FAILED lines
+`,
+      solution: `with open("access.log", "w") as f:
+    f.write("09:01 LOGIN ok ayan\\n09:02 LOGIN FAILED root\\n09:02 LOGIN FAILED root\\n09:05 LOGIN ok maya\\n09:07 LOGIN FAILED admin\\n")
+
+failed = 0
+with open("access.log") as f:
+    for line in f:
+        if "FAILED" in line:
+            failed += 1
+print(f"failed logins: {failed}")
+`,
+      hint: `Open it with <code>with open("access.log") as f:</code>, loop <code>for line in f:</code> and add 1 when <code>"FAILED" in line</code>.`,
+      check: { test: `assert failed == 3, "There are 3 FAILED lines in the log"
+assert "failed logins: 3" in _output, "Print exactly: failed logins: 3"` },
+    },
+    {
+      id: "generators", level: "e", title: "Generators and yield",
+      learn: ["yield", "lazy evaluation", "next()", "infinite sequences"],
+      body: `<p>A <strong>generator</strong> is a function that uses <code>yield</code> instead of <code>return</code>. Each <code>yield</code> hands back one value and <em>pauses</em> the function until you ask for the next one.</p>
+<pre data-out="[1, 2, 3]&#10;a&#10;b">def up_to(n):
+    i = 1
+    while i &lt;= n:
+        yield i
+        i += 1
+
+print(list(up_to(3)))
+
+letters = iter("ab")
+print(next(letters))
+print(next(letters))</pre>
+<p>Because values are made on demand, a generator can even be <strong>infinite</strong>, and it uses almost no memory. That's how Python streams through log files with billions of lines.</p>
+<div class="tip">A generator expression is the lazy cousin of a list comprehension: <code>(x * x for x in nums)</code> with round brackets.</div>`,
+      task: `Write two generators: <code>countdown(n)</code> yields <code>n, n-1, … 1</code>, and <code>evens()</code> yields <code>0, 2, 4, 6, …</code> forever. Print <code>list(countdown(5))</code>, then print the first 5 even numbers using <code>next()</code>.`,
+      starter: `def countdown(n):
+    pass
+
+
+def evens():
+    pass
+
+
+print(list(countdown(5)))
+g = evens()
+for _ in range(5):
+    print(next(g))
+`,
+      solution: `def countdown(n):
+    while n > 0:
+        yield n
+        n -= 1
+
+
+def evens():
+    n = 0
+    while True:
+        yield n
+        n += 2
+
+
+print(list(countdown(5)))
+g = evens()
+for _ in range(5):
+    print(next(g))
+`,
+      hint: `Both use a <code>while</code> loop with <code>yield</code> inside. For <code>evens()</code> the loop is <code>while True:</code>. That's fine, because it pauses at every <code>yield</code>.`,
+      check: { test: `import types
+assert isinstance(countdown(3), types.GeneratorType), "countdown should use yield (it should be a generator)"
+assert list(countdown(4)) == [4, 3, 2, 1], "countdown(4) should give 4, 3, 2, 1"
+assert list(countdown(0)) == [], "countdown(0) should give nothing"
+_g = evens()
+assert isinstance(_g, types.GeneratorType), "evens should be a generator"
+assert [next(_g) for _ in range(6)] == [0, 2, 4, 6, 8, 10], "evens() should give 0, 2, 4, 6, 8, 10, ..."` },
+    },
+    {
+      id: "decorators", level: "e", title: "Decorators",
+      learn: ["functions as values", "wrapper functions", "@decorator", "*args, **kwargs"],
+      body: `<p>In Python, functions are values: you can pass them around and return them. A <strong>decorator</strong> takes a function and returns a new, upgraded version of it. The <code>@</code> line is shorthand for <code>greet = shout(greet)</code>.</p>
+<pre data-out="HI AYAN">def shout(func):
+    def wrapper(*args, **kwargs):
+        result = func(*args, **kwargs)
+        return result.upper()
+    return wrapper
+
+@shout
+def greet(name):
+    return f"hi {name}"
+
+print(greet("ayan"))</pre>
+<p><code>*args, **kwargs</code> lets the wrapper accept any arguments and pass them straight through. Frameworks like Flask use decorators everywhere: <code>@app.route("/")</code>, <code>@login_required</code>.</p>
+<div class="tip">Functions can have attributes too: <code>wrapper.calls = 0</code> attaches a counter right onto the function.</div>`,
+      task: `Write a decorator <code>count_calls</code> that tracks how many times a function was called in an attribute named <code>calls</code> on the returned function. Use it on <code>greet</code>, call it twice and print <code>greet.calls</code>.`,
+      starter: `def count_calls(func):
+    # build and return a wrapper that counts calls
+    pass
+
+
+@count_calls
+def greet(name):
+    return f"Hi {name}"
+
+
+greet("Ayan")
+greet("Maya")
+print(greet.calls)
+`,
+      solution: `def count_calls(func):
+    def wrapper(*args, **kwargs):
+        wrapper.calls += 1
+        return func(*args, **kwargs)
+    wrapper.calls = 0
+    return wrapper
+
+
+@count_calls
+def greet(name):
+    return f"Hi {name}"
+
+
+greet("Ayan")
+greet("Maya")
+print(greet.calls)
+`,
+      hint: `Inside <code>count_calls</code>, define <code>wrapper(*args, **kwargs)</code> that does <code>wrapper.calls += 1</code> and returns <code>func(*args, **kwargs)</code>. Set <code>wrapper.calls = 0</code> before returning it.`,
+      check: { test: `assert callable(greet) and hasattr(greet, "calls"), "The decorated function needs a calls attribute"
+_before = greet.calls
+assert greet("Ayan") == "Hi Ayan", "The wrapper must return what the original function returns"
+assert greet.calls == _before + 1, "Each call should add 1 to calls"
+@count_calls
+def _f(a, b=1):
+    return a + b
+_f(1); _f(2, b=5)
+assert _f.calls == 2, "Each decorated function should have its own counter starting at 0"
+assert _f(1, b=2) == 3, "Pass *args and **kwargs through to the original function"
+assert _output.strip().endswith("2"), "Print greet.calls after two calls"` },
+    },
+    {
+      id: "regex", level: "e", title: "Regex: hunting through logs",
+      learn: ["import re", "re.findall", "\\d+ and \\w+", "capture groups"],
+      body: `<p><strong>Regular expressions</strong> are patterns for finding text. They're a security analyst's best friend for digging IPs, usernames and errors out of logs.</p>
+<pre data-out="['22', '443']&#10;['root', 'admin']">import re
+text = "port 22 open, port 443 open"
+print(re.findall(r"\\d+", text))
+
+log = "user=root ok; user=admin fail"
+print(re.findall(r"user=(\\w+)", log))</pre>
+<p>The building blocks: <code>\\d</code> a digit, <code>\\w</code> a letter/digit/underscore, <code>+</code> one or more, <code>\\.</code> a literal dot. Wrap part of the pattern in <code>( )</code> to <strong>capture</strong> just that part.</p>
+<div class="tip">Always write patterns as raw strings, <code>r"..."</code>, so Python leaves your backslashes alone.</div>`,
+      task: `Use <code>re.findall</code> to build <code>failed_ips</code>: every IP that had a <b>Failed</b> password, in order (skip the accepted login). Then print the IP with the most failures.`,
+      starter: `import re
+
+log = """Failed password for root from 203.0.113.7 port 22
+Accepted password for ayan from 10.0.0.5 port 22
+Failed password for admin from 203.0.113.7 port 22
+Failed password for root from 198.51.100.23 port 22
+Failed password for test from 203.0.113.7 port 22"""
+
+failed_ips = []  # use re.findall
+`,
+      solution: `import re
+
+log = """Failed password for root from 203.0.113.7 port 22
+Accepted password for ayan from 10.0.0.5 port 22
+Failed password for admin from 203.0.113.7 port 22
+Failed password for root from 198.51.100.23 port 22
+Failed password for test from 203.0.113.7 port 22"""
+
+failed_ips = re.findall(r"Failed password for \\w+ from (\\d+\\.\\d+\\.\\d+\\.\\d+)", log)
+top = max(set(failed_ips), key=failed_ips.count)
+print(top)
+`,
+      hint: `Pattern: <code>r"Failed password for \\w+ from (\\d+\\.\\d+\\.\\d+\\.\\d+)"</code>. For the most common, <code>max(set(failed_ips), key=failed_ips.count)</code>.`,
+      check: { test: `assert failed_ips == ["203.0.113.7", "203.0.113.7", "198.51.100.23", "203.0.113.7"], "failed_ips should list the IP from each Failed line, in order"
+assert "203.0.113.7" in _output, "Print the IP with the most failures"` },
+    },
+    {
+      id: "binarysearch", level: "e", title: "Algorithms: binary search",
+      learn: ["big-O", "halving the search", "low / high pointers"],
+      body: `<p>Looking through a list one item at a time is <strong>O(n)</strong>: a million items can mean a million checks. If the list is <em>sorted</em>, <strong>binary search</strong> does it in about 20.</p>
+<p>Look at the middle item. If it's too small, throw away the left half; if it's too big, throw away the right half. Repeat until you find it or run out of list. That's <strong>O(log n)</strong>.</p>
+<pre>low, high = 0, len(items) - 1
+while low &lt;= high:
+    mid = (low + high) // 2
+    # compare items[mid] with target, then move low or high</pre>
+<div class="tip">This shows up in almost every technical interview. The bugs are always at the edges: an empty list, one item, or the target at the very start or end.</div>`,
+      task: `Write <code>binary_search(items, target)</code> that returns the index of <code>target</code> in the sorted list, or <code>-1</code> if it isn't there. Don't use <code>in</code>, <code>.index()</code> or a loop over every item; the checker counts how many items you look at.`,
+      starter: `def binary_search(items, target):
+    # items is sorted from smallest to largest
+    return -1
+
+
+nums = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+print(binary_search(nums, 23))
+print(binary_search(nums, 7))
+`,
+      solution: `def binary_search(items, target):
+    low, high = 0, len(items) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if items[mid] == target:
+            return mid
+        if items[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+
+
+nums = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+print(binary_search(nums, 23))
+print(binary_search(nums, 7))
+`,
+      hint: `Keep <code>low</code> and <code>high</code>. Each loop: <code>mid = (low + high) // 2</code>. If <code>items[mid] &lt; target</code> move <code>low = mid + 1</code>, otherwise <code>high = mid - 1</code>. Stop when <code>low &gt; high</code>.`,
+      check: { test: `class _Spy(list):
+    reads = 0
+    def __getitem__(self, i):
+        _Spy.reads += 1
+        return list.__getitem__(self, i)
+    def index(self, *a):
+        raise AssertionError("Don't use .index(). The point is to search it yourself")
+    def __contains__(self, x):
+        raise AssertionError("Don't use 'in'. The point is to search it yourself")
+    def __iter__(self):
+        raise AssertionError("Don't loop over every item. Halve the search each time")
+_data = _Spy(range(0, 300000, 3))
+assert binary_search(_data, 2997) == 999, "binary_search should return the index of the target"
+assert binary_search(_data, 0) == 0, "Check the very first item"
+assert binary_search(_data, 299997) == 99999, "Check the very last item"
+assert binary_search(_data, 4) == -1, "Return -1 when the target isn't there"
+assert binary_search([], 5) == -1, "An empty list should return -1"
+assert binary_search([7], 7) == 0, "A one-item list should work"
+_Spy.reads = 0
+binary_search(_data, 123456)
+assert _Spy.reads <= 60, f"You looked at {_Spy.reads} items. Binary search on 100,000 items needs about 17"` },
+    },
+    {
+      id: "memo", level: "e", title: "Speed up recursion with memoization",
+      learn: ["exponential blow-up", "caching results", "@lru_cache"],
+      body: `<p>Some recursive functions solve the same smaller problem over and over. A naive Fibonacci calls itself billions of times for <code>fib(50)</code>, and you'd wait minutes.</p>
+<p><strong>Memoization</strong> fixes this: save each answer the first time you compute it, and look it up after that. Python has it built in:</p>
+<pre data-out="12586269025">from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib(n):
+    if n &lt; 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(50))</pre>
+<p>You can also do it by hand with a dictionary: check <code>if n in cache</code> before doing the work, and store the result before returning it. This idea is the heart of <strong>dynamic programming</strong>.</p>`,
+      task: `You can climb a staircase 1 or 2 steps at a time. Write <code>ways(n)</code>: how many different ways to reach step <code>n</code>. (<code>ways(1)</code> is 1, <code>ways(2)</code> is 2, <code>ways(3)</code> is 3.) It must answer <code>ways(80)</code> instantly. Print <code>ways(80)</code>.`,
+      starter: `def ways(n):
+    if n <= 2:
+        return n
+    return ways(n - 1) + ways(n - 2)   # correct, but way too slow for 80
+
+
+print(ways(10))
+`,
+      solution: `from functools import lru_cache
+
+
+@lru_cache(maxsize=None)
+def ways(n):
+    if n <= 2:
+        return n
+    return ways(n - 1) + ways(n - 2)
+
+
+print(ways(80))
+`,
+      hint: `Add <code>from functools import lru_cache</code> and put <code>@lru_cache(maxsize=None)</code> on the line above <code>def ways</code>. Or keep a <code>cache = {}</code> dictionary yourself.`,
+      check: { test: `assert ways(1) == 1 and ways(2) == 2 and ways(3) == 3 and ways(5) == 8, "ways(5) should be 8"
+assert ways(80) == 37889062373143906, "ways(80) should be 37889062373143906"
+assert "37889062373143906" in _output, "Print ways(80)"` },
     },
   ],
 };

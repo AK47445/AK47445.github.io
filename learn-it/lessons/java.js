@@ -3,7 +3,7 @@ const wrap = (body) => `public class Main {\n    public static void main(String[
 export default {
   id: "java", name: "Java", color: "#E76F00", badge: "{ }", file: "Main.java",
   blurb: "The classic for computer science courses, Android apps and big enterprise systems.",
-  topics: ["Types", "Loops", "Methods", "OOP"],
+  topics: ["Types", "Loops", "OOP", "Generics", "Streams"],
   lessons: [
     {
       id: "hello", level: "b", title: "Hello, Java",
@@ -229,6 +229,403 @@ System.out.println(ports.get("ssh"));</pre>
       solution: `public class Main {\n    static int parsePort(String s) {\n        int p;\n        try {\n            p = Integer.parseInt(s);\n        } catch (NumberFormatException e) {\n            throw new IllegalArgumentException("bad port: " + s);\n        }\n        if (p < 1 || p > 65535) {\n            throw new IllegalArgumentException("bad port: " + s);\n        }\n        return p;\n    }\n\n    public static void main(String[] args) {\n        String[] inputs = {"443", "http", "70000"};\n        for (String in : inputs) {\n            try {\n                System.out.println("ok " + parsePort(in));\n            } catch (IllegalArgumentException e) {\n                System.out.println(e.getMessage());\n            }\n        }\n    }\n}\n`,
       hint: `Wrap <code>Integer.parseInt(s)</code> in try/catch for <code>NumberFormatException</code> and throw the new exception there. Then check the range separately.`,
       check: { expect: "ok 443\nbad port: http\nbad port: 70000" },
+    },
+    {
+      id: "interfaces", level: "a", title: "Interfaces",
+      learn: ["interface", "implements", "programming to an interface"],
+      body: `<p>An <strong>interface</strong> is a contract: a list of methods a class promises to have, with no code inside. Any class that <code>implements</code> it can be used wherever the interface is expected.</p>
+<pre data-out="Email to ayan: Hi&#10;SMS to 555-0100: Hi">interface Notifier {
+    void send(String msg);
+}
+
+class Email implements Notifier {
+    public void send(String msg) { System.out.println("Email to ayan: " + msg); }
+}
+
+class Sms implements Notifier {
+    public void send(String msg) { System.out.println("SMS to 555-0100: " + msg); }
+}
+
+// one loop, many types
+for (Notifier n : new Notifier[]{ new Email(), new Sms() }) n.send("Hi");</pre>
+<p>Your code only depends on <code>Notifier</code>, so you can add Slack or push notifications later without touching the loop. A class can implement <em>many</em> interfaces but extend only one class.</p>`,
+      task: `Create an interface <code>Shape</code> with <code>double area()</code>. Make <code>Circle</code> (radius) and <code>Rect</code> (width, height) implement it. Main already adds up the areas; make it print <code>Total area: 29.57</code>.`,
+      starter: `import java.util.*;
+
+// interface Shape goes here
+
+// class Circle implements Shape ...
+
+// class Rect implements Shape ...
+
+public class Main {
+    public static void main(String[] args) {
+        List<Shape> shapes = new ArrayList<>();
+        shapes.add(new Circle(2));
+        shapes.add(new Rect(3, 4));
+        shapes.add(new Rect(2.5, 2));
+        double total = 0;
+        for (Shape s : shapes) total += s.area();
+        System.out.printf("Total area: %.2f%n", total);
+    }
+}
+`,
+      solution: `import java.util.*;
+
+interface Shape {
+    double area();
+}
+
+class Circle implements Shape {
+    private final double r;
+    Circle(double r) { this.r = r; }
+    public double area() { return Math.PI * r * r; }
+}
+
+class Rect implements Shape {
+    private final double w, h;
+    Rect(double w, double h) { this.w = w; this.h = h; }
+    public double area() { return w * h; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<Shape> shapes = new ArrayList<>();
+        shapes.add(new Circle(2));
+        shapes.add(new Rect(3, 4));
+        shapes.add(new Rect(2.5, 2));
+        double total = 0;
+        for (Shape s : shapes) total += s.area();
+        System.out.printf("Total area: %.2f%n", total);
+    }
+}
+`,
+      hint: `<code>interface Shape { double area(); }</code>. In each class add a constructor that saves the sizes, plus <code>public double area()</code>. A circle's area is <code>Math.PI * r * r</code>.`,
+      check: { expect: "Total area: 29.57" },
+    },
+    {
+      id: "stringbuilder", level: "a", title: "StringBuilder and characters",
+      learn: ["StringBuilder", "charAt / toCharArray", "Character helpers"],
+      body: `<p>Java strings can't be changed. Every <code>+</code> in a loop builds a brand-new string, which gets slow. <strong>StringBuilder</strong> is the mutable version:</p>
+<pre data-out="olleh&#10;a-b-c">StringBuilder sb = new StringBuilder("hello");
+System.out.println(sb.reverse());
+
+StringBuilder out = new StringBuilder();
+for (char c : "abc".toCharArray()) {
+    if (out.length() &gt; 0) out.append("-");
+    out.append(c);
+}
+System.out.println(out.toString());</pre>
+<p>The <code>Character</code> class has helpers for single characters: <code>Character.isLetter(c)</code>, <code>isDigit</code>, <code>toLowerCase</code>.</p>`,
+      task: `Write <code>static boolean isPalindrome(String s)</code> that ignores spaces, punctuation and case. "Race car!" should be <code>true</code>. Use a <code>StringBuilder</code> to keep only the letters and digits.`,
+      starter: `public class Main {
+    static boolean isPalindrome(String s) {
+        // keep only letters/digits (lowercased), then compare with its reverse
+        return false;
+    }
+
+    public static void main(String[] args) {
+        String[] tests = {"Race car!", "Penn State", "Was it a car or a cat I saw?", "12321", "Java"};
+        for (String t : tests) {
+            System.out.println(t + " -> " + isPalindrome(t));
+        }
+    }
+}
+`,
+      solution: `public class Main {
+    static boolean isPalindrome(String s) {
+        StringBuilder clean = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            if (Character.isLetterOrDigit(c)) clean.append(Character.toLowerCase(c));
+        }
+        String forward = clean.toString();
+        return forward.equals(clean.reverse().toString());
+    }
+
+    public static void main(String[] args) {
+        String[] tests = {"Race car!", "Penn State", "Was it a car or a cat I saw?", "12321", "Java"};
+        for (String t : tests) {
+            System.out.println(t + " -> " + isPalindrome(t));
+        }
+    }
+}
+`,
+      hint: `Loop with <code>for (char c : s.toCharArray())</code> and append <code>Character.toLowerCase(c)</code> when <code>Character.isLetterOrDigit(c)</code>. Save <code>toString()</code> <em>before</em> calling <code>reverse()</code>, because reverse changes the builder.`,
+      check: { expect: "Race car! -> true\nPenn State -> false\nWas it a car or a cat I saw? -> true\n12321 -> true\nJava -> false" },
+    },
+    {
+      id: "generics", level: "e", title: "Generics",
+      learn: ["<T> type parameters", "generic classes", "bounded types"],
+      body: `<p><strong>Generics</strong> let you write code once and use it with any type, while the compiler still checks your types. <code>ArrayList&lt;String&gt;</code> is a generic class you already know.</p>
+<pre data-out="(ayan, 443)">class Pair&lt;A, B&gt; {
+    final A first; final B second;
+    Pair(A first, B second) { this.first = first; this.second = second; }
+    public String toString() { return "(" + first + ", " + second + ")"; }
+}
+
+Pair&lt;String, Integer&gt; p = new Pair&lt;&gt;("ayan", 443);
+System.out.println(p);</pre>
+<p>Methods can be generic too. A <strong>bound</strong> like <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> means "any T that can be compared", so you're allowed to call <code>compareTo</code> on it.</p>`,
+      task: `Write a generic method <code>static &lt;T extends Comparable&lt;T&gt;&gt; T maxOf(List&lt;T&gt; list)</code> that returns the largest item (throw <code>IllegalArgumentException</code> if the list is empty). Also finish the generic <code>Box&lt;T&gt;</code> class so main prints what it expects.`,
+      starter: `import java.util.*;
+
+class Box<T> {
+    // store one value of type T; add a constructor, get() and toString() -> "Box[value]"
+}
+
+public class Main {
+    // write maxOf here
+
+    public static void main(String[] args) {
+        System.out.println(maxOf(Arrays.asList(3, 41, 7, 19)));
+        System.out.println(maxOf(Arrays.asList("python", "java", "sql")));
+        Box<Double> b = new Box<>(3.6);
+        System.out.println(b + " holds " + b.get());
+        try {
+            maxOf(new ArrayList<Integer>());
+        } catch (IllegalArgumentException e) {
+            System.out.println("empty list");
+        }
+    }
+}
+`,
+      solution: `import java.util.*;
+
+class Box<T> {
+    private final T value;
+    Box(T value) { this.value = value; }
+    T get() { return value; }
+    public String toString() { return "Box[" + value + "]"; }
+}
+
+public class Main {
+    static <T extends Comparable<T>> T maxOf(List<T> list) {
+        if (list.isEmpty()) throw new IllegalArgumentException("empty");
+        T best = list.get(0);
+        for (T x : list) {
+            if (x.compareTo(best) > 0) best = x;
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(maxOf(Arrays.asList(3, 41, 7, 19)));
+        System.out.println(maxOf(Arrays.asList("python", "java", "sql")));
+        Box<Double> b = new Box<>(3.6);
+        System.out.println(b + " holds " + b.get());
+        try {
+            maxOf(new ArrayList<Integer>());
+        } catch (IllegalArgumentException e) {
+            System.out.println("empty list");
+        }
+    }
+}
+`,
+      hint: `Start with <code>T best = list.get(0);</code> and loop, replacing it when <code>x.compareTo(best) &gt; 0</code>. In <code>Box</code>, store a <code>private final T value</code>.`,
+      check: { expect: "41\nsql\nBox[3.6] holds 3.6\nempty list" },
+    },
+    {
+      id: "streams", level: "e", title: "Lambdas and streams",
+      learn: ["lambdas ->", "stream()", "filter / map / sorted", "Collectors"],
+      body: `<p>A <strong>lambda</strong> is a tiny unnamed function: <code>x -&gt; x * 2</code>. <strong>Streams</strong> chain lambdas into a data pipeline, much like SQL for your collections.</p>
+<pre data-out="[CYBER 221, CYBER 451]&#10;3">List&lt;String&gt; codes = Arrays.asList("CYBER 451", "IST 210", "CYBER 221", "DS 200");
+
+List&lt;String&gt; cyber = codes.stream()
+    .filter(c -&gt; c.startsWith("CYBER"))
+    .sorted()
+    .collect(Collectors.toList());
+System.out.println(cyber);
+
+long with2 = codes.stream().filter(c -&gt; c.contains("2")).count();
+System.out.println(with2);</pre>
+<p>Common steps: <code>filter</code> (keep some), <code>map</code> (transform each), <code>sorted</code>, then a finisher like <code>collect</code>, <code>count</code>, <code>sum</code> or <code>Collectors.joining(", ")</code>. <code>Comparator.comparing(...)</code> builds sort orders.</p>`,
+      task: `Using streams (no for loops), print: (1) the names of students with GPA ≥ 3.5, sorted by GPA highest first, joined with <code>", "</code>; (2) the average GPA to 2 decimals.`,
+      starter: `import java.util.*;
+import java.util.stream.*;
+
+class Student {
+    final String name; final double gpa;
+    Student(String name, double gpa) { this.name = name; this.gpa = gpa; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<Student> students = Arrays.asList(
+            new Student("Ayan", 3.6), new Student("Maya", 3.9), new Student("Jordan", 3.1),
+            new Student("Priya", 3.8), new Student("Sam", 3.4));
+
+        String honors = ""; // build with a stream
+        double avg = 0;     // build with a stream
+
+        System.out.println(honors);
+        System.out.printf("%.2f%n", avg);
+    }
+}
+`,
+      solution: `import java.util.*;
+import java.util.stream.*;
+
+class Student {
+    final String name; final double gpa;
+    Student(String name, double gpa) { this.name = name; this.gpa = gpa; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<Student> students = Arrays.asList(
+            new Student("Ayan", 3.6), new Student("Maya", 3.9), new Student("Jordan", 3.1),
+            new Student("Priya", 3.8), new Student("Sam", 3.4));
+
+        String honors = students.stream()
+            .filter(s -> s.gpa >= 3.5)
+            .sorted(Comparator.comparingDouble((Student s) -> s.gpa).reversed())
+            .map(s -> s.name)
+            .collect(Collectors.joining(", "));
+        double avg = students.stream().mapToDouble(s -> s.gpa).average().orElse(0);
+
+        System.out.println(honors);
+        System.out.printf("%.2f%n", avg);
+    }
+}
+`,
+      hint: `<code>.filter(s -&gt; s.gpa &gt;= 3.5)</code>, then <code>.sorted(Comparator.comparingDouble((Student s) -&gt; s.gpa).reversed())</code>, <code>.map(s -&gt; s.name)</code>, <code>.collect(Collectors.joining(", "))</code>. For the average: <code>mapToDouble(...).average().orElse(0)</code>.`,
+      check: { expect: "Maya, Priya, Ayan\n3.56" },
+    },
+    {
+      id: "stack", level: "e", title: "Build a stack from scratch",
+      learn: ["linked nodes", "push / pop / peek", "using a stack to check brackets"],
+      body: `<p>Data structures aren't magic. A <strong>stack</strong> (last in, first out) is just nodes pointing to the node below them:</p>
+<pre>class Node {
+    char value; Node next;
+    Node(char value, Node next) { this.value = value; this.next = next; }
+}
+// push: top = new Node(c, top);
+// pop:  char v = top.value; top = top.next; return v;</pre>
+<p>Stacks power undo buttons, the browser back button, and the call stack that runs your methods. A classic use is checking that brackets are balanced: push every opener, and every closer must match the opener on top.</p>`,
+      task: `Finish <code>CharStack</code> (<code>push</code>, <code>pop</code>, <code>peek</code>, <code>isEmpty</code>) using linked nodes, with no built-in collections. Then finish <code>balanced(String s)</code> so it returns true only if every <code>( [ {</code> is closed in the right order.`,
+      starter: `class CharStack {
+    private static class Node {
+        char value; Node next;
+        Node(char value, Node next) { this.value = value; this.next = next; }
+    }
+    private Node top;
+
+    void push(char c) { }
+    char pop() { return ' '; }
+    char peek() { return ' '; }
+    boolean isEmpty() { return true; }
+}
+
+public class Main {
+    static boolean balanced(String s) {
+        CharStack st = new CharStack();
+        // push openers; for closers, the top must be the matching opener
+        return false;
+    }
+
+    public static void main(String[] args) {
+        String[] tests = {"(a[b]{c})", "([)]", "((", "", "{[()()]}", ")("};
+        for (String t : tests) System.out.println("\\"" + t + "\\" " + balanced(t));
+    }
+}
+`,
+      solution: `class CharStack {
+    private static class Node {
+        char value; Node next;
+        Node(char value, Node next) { this.value = value; this.next = next; }
+    }
+    private Node top;
+
+    void push(char c) { top = new Node(c, top); }
+    char pop() {
+        if (top == null) throw new RuntimeException("empty stack");
+        char v = top.value; top = top.next; return v;
+    }
+    char peek() {
+        if (top == null) throw new RuntimeException("empty stack");
+        return top.value;
+    }
+    boolean isEmpty() { return top == null; }
+}
+
+public class Main {
+    static boolean balanced(String s) {
+        CharStack st = new CharStack();
+        for (char c : s.toCharArray()) {
+            if (c == '(' || c == '[' || c == '{') {
+                st.push(c);
+            } else if (c == ')' || c == ']' || c == '}') {
+                if (st.isEmpty()) return false;
+                char open = st.pop();
+                if ((c == ')' && open != '(') || (c == ']' && open != '[') || (c == '}' && open != '{')) return false;
+            }
+        }
+        return st.isEmpty();
+    }
+
+    public static void main(String[] args) {
+        String[] tests = {"(a[b]{c})", "([)]", "((", "", "{[()()]}", ")("};
+        for (String t : tests) System.out.println("\\"" + t + "\\" " + balanced(t));
+    }
+}
+`,
+      hint: `<code>push</code> is one line: <code>top = new Node(c, top);</code>. In <code>balanced</code>, a closer with an empty stack is false, a closer that doesn't match the popped opener is false, and at the end the stack must be empty.`,
+      check: { expect: "\"(a[b]{c})\" true\n\"([)]\" false\n\"((\" false\n\"\" true\n\"{[()()]}\" true\n\")(\" false" },
+    },
+    {
+      id: "twosum", level: "e", title: "HashMap speed: Two Sum",
+      learn: ["O(n²) vs O(n)", "HashMap lookups", "trading memory for speed"],
+      body: `<p>The famous interview question: given an array and a target, find two positions whose values add up to the target. The obvious way checks every pair, which is <strong>O(n²)</strong>. With 100,000 numbers that's 5 billion checks.</p>
+<p>The trick: walk the array once and remember what you've seen in a <strong>HashMap</strong> (value → index). For each number, ask "have I already seen <code>target - number</code>?" HashMap lookups are instant, so the whole thing is <strong>O(n)</strong>.</p>
+<pre>Map&lt;Integer, Integer&gt; seen = new HashMap&lt;&gt;();
+// for each i: int need = target - nums[i];
+//             if (seen.containsKey(need)) -> found it
+//             seen.put(nums[i], i);</pre>`,
+      task: `Write <code>static int[] twoSum(int[] nums, int target)</code> in one pass with a HashMap. Return the two indices (smaller first) or <code>null</code> if no pair exists. Main also runs it on 200,000 numbers, so the slow way will time out.`,
+      starter: `import java.util.*;
+
+public class Main {
+    static int[] twoSum(int[] nums, int target) {
+        return null;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(twoSum(new int[]{2, 7, 11, 15}, 9)));
+        System.out.println(Arrays.toString(twoSum(new int[]{3, 2, 4}, 6)));
+        System.out.println(Arrays.toString(twoSum(new int[]{1, 2, 3}, 100)));
+        int n = 200000;
+        int[] big = new int[n];
+        for (int i = 0; i < n; i++) big[i] = i * 2;
+        System.out.println(Arrays.toString(twoSum(big, (n - 1) * 2 + (n - 2) * 2)));
+    }
+}
+`,
+      solution: `import java.util.*;
+
+public class Main {
+    static int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        for (int i = 0; i < nums.length; i++) {
+            int need = target - nums[i];
+            if (seen.containsKey(need)) return new int[]{seen.get(need), i};
+            seen.put(nums[i], i);
+        }
+        return null;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(twoSum(new int[]{2, 7, 11, 15}, 9)));
+        System.out.println(Arrays.toString(twoSum(new int[]{3, 2, 4}, 6)));
+        System.out.println(Arrays.toString(twoSum(new int[]{1, 2, 3}, 100)));
+        int n = 200000;
+        int[] big = new int[n];
+        for (int i = 0; i < n; i++) big[i] = i * 2;
+        System.out.println(Arrays.toString(twoSum(big, (n - 1) * 2 + (n - 2) * 2)));
+    }
+}
+`,
+      hint: `Loop once. Compute <code>need = target - nums[i]</code>; if <code>seen.containsKey(need)</code>, return <code>new int[]{seen.get(need), i}</code>. Otherwise <code>seen.put(nums[i], i)</code>.`,
+      check: { expect: "[0, 1]\n[1, 2]\nnull\n[199998, 199999]" },
     },
   ],
 };

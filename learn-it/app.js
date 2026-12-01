@@ -1,12 +1,13 @@
 import python from "./lessons/python.js";
+import javascript from "./lessons/javascript.js";
 import java from "./lessons/java.js";
 import web from "./lessons/web.js";
 import sql from "./lessons/sql.js";
 
-const TRACKS = [python, java, web, sql];
+const TRACKS = [python, javascript, java, web, sql];
 const BY_ID = Object.fromEntries(TRACKS.map((t) => [t.id, t]));
-const XP = { b: 10, i: 20, a: 30 };
-const LEVEL_NAME = { b: "Beginner", i: "Intermediate", a: "Advanced" };
+const XP = { b: 10, i: 20, a: 30, e: 40 };
+const LEVEL_NAME = { b: "Beginner", i: "Intermediate", a: "Advanced", e: "Expert" };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -57,10 +58,10 @@ function route() {
 /* ---------------- home ---------------- */
 function showHome() {
   $("lesson").hidden = true; $("home").hidden = false; renderTabs(null); renderStats();
-  document.title = "Learn IT the Real Way · Python, Java, HTML/CSS and SQL";
+  document.title = "Learn IT the Real Way · Python, JavaScript, Java, HTML/CSS and SQL";
   const total = TRACKS.reduce((a, t) => a + t.lessons.length, 0);
   const done = Object.keys(P.done).length;
-  $("heroStats").innerHTML = `<div><b>${total}</b><span>lessons</span></div><div><b>4</b><span>languages</span></div><div><b>${done}</b><span>you've finished</span></div>`;
+  $("heroStats").innerHTML = `<div><b>${total}</b><span>lessons</span></div><div><b>${TRACKS.length}</b><span>languages</span></div><div><b>${done}</b><span>you've finished</span></div>`;
   $("langCards").innerHTML = TRACKS.map((t) => {
     const d = doneCount(t), pct = Math.round((d / t.lessons.length) * 100);
     return `<a class="lcard" href="#/${t.id}" style="--c:${t.color}">
@@ -358,7 +359,29 @@ async function runJava(code, check) {
   return { pass: false, msg: `Expected output:<br><code style="white-space:pre-wrap">${esc(check.expect)}</code>` };
 }
 
-const RUNNERS = { python: runPython, sql: runSql, web: runWeb, java: runJava };
+/* ---------------- JavaScript (in a worker) ---------------- */
+async function runJs(code, check) {
+  status("Running…", true);
+  const w = new Worker("js-worker.js");
+  const r = await new Promise((res) => {
+    const t = setTimeout(() => res({ timeout: true }), 5000);
+    w.onmessage = (e) => { if (e.data.type === "done") { clearTimeout(t); res(e.data); } };
+    w.onerror = (e) => { e.preventDefault && e.preventDefault(); clearTimeout(t); res({ error: e.message || "Your code couldn't run." }); };
+    w.postMessage({ id: 1, code, test: check ? check.test : null });
+  });
+  w.terminate(); status("");
+  if (r.timeout) {
+    $("out").innerHTML = `<span class="err">Your code ran for more than 5 seconds, so it was stopped. Is there a loop that never ends, or a promise that never resolves?</span>`;
+    return { pass: false, msg: "Your code didn't finish. Look for a loop that never stops." };
+  }
+  $("out").innerHTML = (r.stdout ? esc(r.stdout) : `<span class="dim">(nothing was logged)</span>`) + (r.error ? `\n<span class="err">${esc(r.error)}</span>` : "");
+  if (!check) return {};
+  if (r.error) return { pass: false, msg: "Your code hit an error. Read the red message in the output, fix that line and try again." };
+  if (r.testError) return { pass: false, msg: esc(r.testError).replace(/\n/g, "<br>") };
+  return { pass: true };
+}
+
+const RUNNERS = { python: runPython, javascript: runJs, sql: runSql, web: runWeb, java: runJava };
 
 /* ---------------- toast + confetti ---------------- */
 let tt;

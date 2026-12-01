@@ -6,7 +6,7 @@ const txt = (el) => (el ? el.textContent.trim() : "");
 export default {
   id: "web", name: "HTML & CSS", color: "#E34F26", badge: "</>", file: "index.html",
   blurb: "How every web page is built. Structure with HTML, style with CSS, and a little JavaScript.",
-  topics: ["Tags", "Forms", "CSS", "Flexbox"],
+  topics: ["Tags", "Forms", "Flexbox", "Grid", "Accessibility"],
   lessons: [
     {
       id: "tags", level: "b", title: "Your first tags",
@@ -287,6 +287,417 @@ ${pre(`<button id="btn">Click me</button>
         if (!b || !c) return "Keep the button with id=\"add\" and the span with id=\"count\".";
         b.click(); b.click(); b.click();
         if (txt(c) !== "3") return `After 3 clicks the counter should show 3, but it shows "${txt(c)}".`;
+        return true;
+      } },
+    },
+    {
+      id: "grid", level: "a", title: "CSS Grid",
+      learn: ["display: grid", "grid-template-columns", "fr units", "spanning cells"],
+      body: `<p>Flexbox handles one direction. <strong>CSS Grid</strong> handles rows <em>and</em> columns at once, which makes it perfect for galleries, dashboards and page layouts.</p>
+${pre(`<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);  /* 3 equal columns */
+    gap: 12px;
+  }
+  .wide { grid-column: span 2; }            /* take up 2 columns */
+</style>`)}
+<p><code>1fr</code> means "one share of the free space". <code>repeat(3, 1fr)</code> is shorthand for <code>1fr 1fr 1fr</code>.</p>
+<div class="tip">Try <code>grid-template-columns: repeat(auto-fit, minmax(150px, 1fr))</code> later. It makes a grid that adds or drops columns on its own as the screen changes size.</div>`,
+      task: `Make <code>.dashboard</code> a grid with <b>3 equal columns</b> and a <code>gap</code> of <code>12px</code>. Then make the <code>.hero</code> card stretch across <b>all 3 columns</b>.`,
+      starter: `<style>
+  .dashboard {
+
+  }
+  .card { padding: 18px; background: #E6F0FF; border-radius: 12px; }
+  .hero { background: #FFD166; }
+</style>
+
+<div class="dashboard">
+  <div class="card hero">Welcome back, Ayan</div>
+  <div class="card">XP</div>
+  <div class="card">Streak</div>
+  <div class="card">Lessons</div>
+</div>
+`,
+      solution: `<style>
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .card { padding: 18px; background: #E6F0FF; border-radius: 12px; }
+  .hero { background: #FFD166; grid-column: span 3; }
+</style>
+
+<div class="dashboard">
+  <div class="card hero">Welcome back, Ayan</div>
+  <div class="card">XP</div>
+  <div class="card">Streak</div>
+  <div class="card">Lessons</div>
+</div>
+`,
+      hint: `<code>display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;</code> on <code>.dashboard</code>, and <code>grid-column: span 3;</code> (or <code>1 / -1</code>) on <code>.hero</code>.`,
+      check: { fn: (d) => {
+        const g = d.querySelector(".dashboard"); if (!g) return "Keep the .dashboard div.";
+        if (css(g, "display") !== "grid") return "Set display: grid on .dashboard.";
+        const cols = css(g, "gridTemplateColumns").split(" ").filter(Boolean);
+        if (cols.length !== 3) return `.dashboard should have 3 columns, but it has ${cols.length}.`;
+        if (Math.abs(parseFloat(cols[0]) - parseFloat(cols[2])) > 1) return "Make the 3 columns equal width (use 1fr).";
+        if (css(g, "columnGap") !== "12px") return "Set gap: 12px.";
+        const cards = d.querySelectorAll(".card"), h = d.querySelector(".hero");
+        if (!h || cards.length < 4) return "Keep all four cards.";
+        if (Math.abs(h.getBoundingClientRect().width - g.getBoundingClientRect().width) > 2) return "Make .hero span all 3 columns (grid-column: span 3).";
+        if (Math.abs(cards[1].getBoundingClientRect().top - cards[3].getBoundingClientRect().top) > 2) return "The other three cards should sit side by side in the second row.";
+        return true;
+      } },
+    },
+    {
+      id: "states", level: "a", title: "Hover states and transitions",
+      learn: [":hover and :focus", "transition", "transform"],
+      body: `<p><strong>Pseudo-classes</strong> style an element in a certain state: <code>:hover</code> when the mouse is over it, <code>:focus</code> when it's selected with the keyboard, <code>:first-child</code>, <code>:nth-child(2)</code> and more.</p>
+<p>A <strong>transition</strong> animates the change instead of snapping, and <code>transform</code> moves, scales or rotates an element without shifting the layout around it.</p>
+${pre(`<style>
+  .btn {
+    background: #2F80ED; color: white;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .btn:hover {
+    background: #1B5FC1;
+    transform: translateY(-2px);
+  }
+</style>`)}
+<div class="tip">Always style <code>:focus-visible</code> too, so people using a keyboard can see where they are.</div>`,
+      task: `Give <code>.card</code> a <code>transition</code> (any duration above 0), and add a <code>.card:hover</code> rule that changes its <code>transform</code> (for example <code>translateY(-4px)</code> or <code>scale(1.03)</code>). Also add a <code>.card:focus-visible</code> rule with an <code>outline</code>. Hover over the card in the preview to see it.`,
+      starter: `<style>
+  .card {
+    display: inline-block; padding: 24px; border-radius: 14px;
+    background: white; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  }
+
+</style>
+
+<a class="card" href="#">CYBER 451: Penetration Testing</a>
+`,
+      solution: `<style>
+  .card {
+    display: inline-block; padding: 24px; border-radius: 14px;
+    background: white; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0,0,0,.18);
+  }
+  .card:focus-visible {
+    outline: 3px solid #2F80ED;
+    outline-offset: 3px;
+  }
+</style>
+
+<a class="card" href="#">CYBER 451: Penetration Testing</a>
+`,
+      hint: `Add <code>transition: transform 0.2s;</code> inside <code>.card</code>, then two new rules: <code>.card:hover { transform: translateY(-4px); }</code> and <code>.card:focus-visible { outline: 3px solid #2F80ED; }</code>.`,
+      check: { fn: (d) => {
+        const c = d.querySelector(".card"); if (!c) return "Keep the .card link.";
+        const dur = css(c, "transitionDuration").split(",").map(parseFloat);
+        if (!dur.some((x) => x > 0)) return "Give .card a transition with a duration, like transition: transform 0.2s;";
+        const rules = [...d.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r.selectorText);
+        const hover = rules.find((r) => /\.card:hover/.test(r.selectorText));
+        if (!hover || !hover.style.transform || hover.style.transform === "none") return "Add a .card:hover rule that sets a transform.";
+        const focus = rules.find((r) => /\.card:focus(-visible)?/.test(r.selectorText));
+        if (!focus || !(focus.style.outline || focus.style.outlineStyle)) return "Add a .card:focus-visible rule with an outline.";
+        return true;
+      } },
+    },
+    {
+      id: "variables", level: "e", title: "CSS variables and dark mode",
+      learn: ["--custom-properties", "var()", "toggling a class with JS"],
+      body: `<p><strong>CSS variables</strong> (custom properties) store a value once and reuse it everywhere. Change the variable and everything that uses it updates. That's how this site's light and dark themes work.</p>
+${pre(`<style>
+  :root { --bg: #ffffff; --text: #161615; --accent: #D9452F; }
+  body.dark { --bg: #121211; --text: #EDECE8; }
+
+  body { background: var(--bg); color: var(--text); }
+  a    { color: var(--accent); }
+</style>`)}
+<p>With a tiny bit of JavaScript, a button can flip the <code>dark</code> class on and off:</p>
+${pre(`<script>
+  btn.addEventListener("click", () => document.body.classList.toggle("dark"));
+</script>`)}`,
+      task: `Define <code>--bg</code> and <code>--text</code> on <code>:root</code> and use them for the body's <code>background</code> and <code>color</code>. Add a <code>body.dark</code> rule that changes both variables. Then make the <code>#theme</code> button toggle the <code>dark</code> class on <code>&lt;body&gt;</code>.`,
+      starter: `<style>
+  :root {
+
+  }
+  body { padding: 20px; }
+  button { padding: 8px 14px; border-radius: 8px; }
+</style>
+
+<h1>Learn IT</h1>
+<p>Switch themes with the button.</p>
+<button id="theme">Toggle theme</button>
+
+<script>
+  // toggle the "dark" class on document.body
+</script>
+`,
+      solution: `<style>
+  :root {
+    --bg: #ffffff;
+    --text: #161615;
+  }
+  body.dark {
+    --bg: #121211;
+    --text: #EDECE8;
+  }
+  body { padding: 20px; background: var(--bg); color: var(--text); }
+  button { padding: 8px 14px; border-radius: 8px; }
+</style>
+
+<h1>Learn IT</h1>
+<p>Switch themes with the button.</p>
+<button id="theme">Toggle theme</button>
+
+<script>
+  document.getElementById("theme").addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+  });
+</script>
+`,
+      hint: `Inside <code>:root</code> add <code>--bg: white; --text: black;</code>. Add <code>body.dark { --bg: #121211; --text: #EDECE8; }</code>, then <code>body { background: var(--bg); color: var(--text); }</code>. The script is <code>document.getElementById("theme").addEventListener("click", () =&gt; document.body.classList.toggle("dark"));</code>`,
+      check: { fn: (d) => {
+        const w = d.defaultView;
+        if (!w.getComputedStyle(d.documentElement).getPropertyValue("--bg").trim() || !w.getComputedStyle(d.documentElement).getPropertyValue("--text").trim()) return "Define --bg and --text inside :root.";
+        const src = [...d.querySelectorAll("style")].map((s) => s.textContent).join("\n");
+        if (!/background(-color)?\s*:\s*var\(\s*--bg/.test(src) || !/[^-]color\s*:\s*var\(\s*--text/.test(src)) return "Use var(--bg) for the body background and var(--text) for its color.";
+        const b = d.getElementById("theme"); if (!b) return "Keep the button with id=\"theme\".";
+        const bg1 = css(d.body, "backgroundColor"), c1 = css(d.body, "color");
+        b.click();
+        if (!d.body.classList.contains("dark")) return "Clicking #theme should add the dark class to <body>.";
+        const bg2 = css(d.body, "backgroundColor"), c2 = css(d.body, "color");
+        if (bg1 === bg2 || c1 === c2) return "body.dark should change both --bg and --text.";
+        b.click();
+        if (d.body.classList.contains("dark")) return "Clicking again should remove the dark class (use classList.toggle).";
+        return true;
+      } },
+    },
+    {
+      id: "render", level: "e", title: "Build the page from data",
+      learn: ["arrays of objects", "createElement", "filtering a list as you type"],
+      body: `<p>Real sites don't hard-code every list item. They keep the data in JavaScript (often from an API) and <strong>build the HTML from it</strong>. That's what React, Vue and every framework do under the hood.</p>
+${pre(`<ul id="list"></ul>
+<script>
+  const langs = ["Python", "Java", "SQL"];
+  const ul = document.getElementById("list");
+  for (const name of langs) {
+    const li = document.createElement("li");
+    li.textContent = name;
+    ul.appendChild(li);
+  }
+</script>`)}
+<p>Add an <code>input</code> listener and re-draw the list every time the user types, and you have a live search.</p>
+<div class="tip">Use <code>textContent</code>, not <code>innerHTML</code>, for data. If someone's name were <code>&lt;img src=x onerror=…&gt;</code>, innerHTML would run it. That bug is called <strong>XSS</strong>.</div>`,
+      task: `Write a <code>render(filter)</code> function that empties <code>#list</code> and adds one <code>&lt;li&gt;</code> per course whose code or title contains <code>filter</code> (ignore case), showing <code>CODE: Title</code>. Set <code>#count</code> to how many are shown. Call <code>render("")</code> on load and re-render whenever someone types in <code>#search</code>.`,
+      starter: `<input id="search" placeholder="Search courses…">
+<p><span id="count">0</span> courses</p>
+<ul id="list"></ul>
+
+<script>
+  const courses = [
+    { code: "CYBER 221", title: "Overview of Information Security" },
+    { code: "CYBER 451", title: "Penetration Testing" },
+    { code: "IST 210", title: "Organization of Data" },
+    { code: "CMPSC 131", title: "Programming in Python" },
+    { code: "DS 200", title: "Intro to Data Sciences" },
+  ];
+
+  function render(filter) {
+    // your code here
+  }
+
+</script>
+`,
+      solution: `<input id="search" placeholder="Search courses…">
+<p><span id="count">0</span> courses</p>
+<ul id="list"></ul>
+
+<script>
+  const courses = [
+    { code: "CYBER 221", title: "Overview of Information Security" },
+    { code: "CYBER 451", title: "Penetration Testing" },
+    { code: "IST 210", title: "Organization of Data" },
+    { code: "CMPSC 131", title: "Programming in Python" },
+    { code: "DS 200", title: "Intro to Data Sciences" },
+  ];
+
+  function render(filter) {
+    const q = filter.toLowerCase();
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    const shown = courses.filter((c) => (c.code + " " + c.title).toLowerCase().includes(q));
+    for (const c of shown) {
+      const li = document.createElement("li");
+      li.textContent = c.code + ": " + c.title;
+      list.appendChild(li);
+    }
+    document.getElementById("count").textContent = shown.length;
+  }
+
+  render("");
+  document.getElementById("search").addEventListener("input", (e) => render(e.target.value));
+</script>
+`,
+      hint: `In <code>render</code>: clear the list with <code>list.innerHTML = ""</code>, use <code>courses.filter(...)</code> with <code>.toLowerCase().includes(q)</code>, then create an <code>li</code> per match. Hook it up with <code>search.addEventListener("input", (e) =&gt; render(e.target.value))</code>.`,
+      check: { fn: (d) => {
+        const list = d.getElementById("list"), count = d.getElementById("count"), s = d.getElementById("search");
+        if (!list || !count || !s) return "Keep #search, #count and #list.";
+        if (list.querySelectorAll("li").length !== 5) return `On load, all 5 courses should be listed. Did you call render("")? Found ${list.querySelectorAll("li").length}.`;
+        if (txt(list.querySelector("li")) !== "CYBER 221: Overview of Information Security") return `Each item should read like "CYBER 221: Overview of Information Security".`;
+        if (txt(count) !== "5") return "#count should show 5 on load.";
+        const type = (v) => { s.value = v; s.dispatchEvent(new d.defaultView.Event("input", { bubbles: true })); };
+        type("cyber");
+        if (list.querySelectorAll("li").length !== 2 || txt(count) !== "2") return `Typing "cyber" should show 2 courses (ignore upper/lower case).`;
+        type("python");
+        if (list.querySelectorAll("li").length !== 1) return `Typing "python" should match the title "Programming in Python".`;
+        type("zzz");
+        if (list.querySelectorAll("li").length !== 0 || txt(count) !== "0") return "When nothing matches, the list should be empty and the count 0.";
+        type("");
+        if (list.querySelectorAll("li").length !== 5) return "Clearing the search should show all 5 again.";
+        return true;
+      } },
+    },
+    {
+      id: "validate", level: "e", title: "Validate a form with JavaScript",
+      learn: ["submit events", "preventDefault()", "showing errors"],
+      body: `<p>When a form is submitted, the browser normally reloads the page. Listen for the <code>submit</code> event and call <code>event.preventDefault()</code> to handle it yourself: check the input, show errors, or send it with JavaScript.</p>
+${pre(`<form id="f">
+  <input id="user">
+  <button>Sign up</button>
+</form>
+<p id="msg"></p>
+<script>
+  document.getElementById("f").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("user").value.trim();
+    document.getElementById("msg").textContent = name ? "Welcome!" : "Name is required";
+  });
+</script>`)}
+<div class="tip">Front-end checks are for a nicer experience only. Anyone can skip them, so a real server must check everything again. Never trust the browser.</div>`,
+      task: `Handle the form's <code>submit</code>: prevent the reload, then set <code>#msg</code> to <code>Enter a valid email</code> if the email has no <code>@</code> or no <code>.</code> after the @; <code>Password must be at least 8 characters</code> if the password is too short; otherwise <code>Account created!</code>. Add the class <code>error</code> to <code>#msg</code> for errors and remove it on success.`,
+      starter: `<style>
+  .error { color: #C2392B; }
+  form { display: grid; gap: 8px; max-width: 280px; }
+</style>
+
+<form id="signup">
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <button>Create account</button>
+</form>
+<p id="msg"></p>
+
+<script>
+  // listen for submit on #signup
+</script>
+`,
+      solution: `<style>
+  .error { color: #C2392B; }
+  form { display: grid; gap: 8px; max-width: 280px; }
+</style>
+
+<form id="signup">
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <button>Create account</button>
+</form>
+<p id="msg"></p>
+
+<script>
+  document.getElementById("signup").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const pw = document.getElementById("password").value;
+    const msg = document.getElementById("msg");
+    const at = email.indexOf("@");
+    let error = "";
+    if (at < 1 || email.indexOf(".", at) === -1) error = "Enter a valid email";
+    else if (pw.length < 8) error = "Password must be at least 8 characters";
+    msg.textContent = error || "Account created!";
+    msg.classList.toggle("error", !!error);
+  });
+</script>
+`,
+      hint: `Inside the submit handler: <code>e.preventDefault()</code>, read both values, find the @ with <code>email.indexOf("@")</code> and look for a dot after it with <code>email.indexOf(".", at)</code>. Use <code>msg.classList.toggle("error", isError)</code>.`,
+      check: { fn: (d) => {
+        const f = d.getElementById("signup"), em = d.getElementById("email"), pw = d.getElementById("password"), m = d.getElementById("msg");
+        if (!f || !em || !pw || !m) return "Keep #signup, #email, #password and #msg.";
+        const W = d.defaultView;
+        const sub = (a, b) => { em.value = a; pw.value = b; const ev = new W.Event("submit", { cancelable: true, bubbles: true }); f.dispatchEvent(ev); return ev.defaultPrevented; };
+        if (!sub("ayan", "longpassword")) return "Call e.preventDefault() in the submit handler so the page doesn't reload.";
+        if (txt(m) !== "Enter a valid email") return `With email "ayan" the message should be "Enter a valid email", but it was "${txt(m)}".`;
+        if (!m.classList.contains("error")) return "Add the error class to #msg when there's an error.";
+        sub("ayan@psu", "longpassword");
+        if (txt(m) !== "Enter a valid email") return `"ayan@psu" has no dot after the @, so it should be invalid.`;
+        sub("ayan@psu.edu", "short");
+        if (txt(m) !== "Password must be at least 8 characters") return `A 5-character password should show "Password must be at least 8 characters".`;
+        sub("ayan@psu.edu", "12345678");
+        if (txt(m) !== "Account created!") return `A valid email with an 8-character password should show "Account created!".`;
+        if (m.classList.contains("error")) return "Remove the error class when the form is valid.";
+        return true;
+      } },
+    },
+    {
+      id: "a11y", level: "e", title: "Accessibility: build for everyone",
+      learn: ["alt text", "<label for>", "aria-label", "lang and headings"],
+      body: `<p>About 1 in 4 adults has a disability, and many use screen readers, keyboards or zoom. <strong>Accessible</strong> HTML works for all of them, and it's often a legal requirement for company sites.</p>
+<ul>
+<li>Every meaningful <code>&lt;img&gt;</code> needs <code>alt</code> text that says what it shows.</li>
+<li>Every input needs a <code>&lt;label for="id"&gt;</code>, because placeholder text isn't a label.</li>
+<li>A button with only an icon needs <code>aria-label="…"</code> so it has a name.</li>
+<li>Headings go in order (<code>h1</code>, then <code>h2</code>…) and act like a table of contents.</li>
+<li>Use a real <code>&lt;button&gt;</code> for actions, not a clickable <code>&lt;div&gt;</code>; buttons work with the keyboard for free.</li>
+</ul>
+${pre(`<label for="q">Search</label>
+<input id="q" type="search">
+<button aria-label="Close menu">✕</button>`)}`,
+      task: `This page fails an accessibility audit. Fix it: give the logo image useful <code>alt</code> text, connect a <code>&lt;label&gt;</code> to each of the two inputs, give the ✕ button an <code>aria-label</code>, turn the clickable <code>&lt;div&gt;</code> into a real <code>&lt;button&gt;</code> (keep <code>id="submit"</code>), and change the <code>&lt;h4&gt;</code> into an <code>&lt;h2&gt;</code> so headings don't skip levels.`,
+      starter: `<h1>Contact us</h1>
+<img src="https://ayank.org/learn-it/icon.svg" width="48">
+<button>✕</button>
+
+<h4>Send a message</h4>
+<input id="name" placeholder="Your name">
+<input id="email" placeholder="Your email">
+<div id="submit" onclick="console.log('sent')">Send</div>
+`,
+      solution: `<h1>Contact us</h1>
+<img src="https://ayank.org/learn-it/icon.svg" width="48" alt="Learn IT logo">
+<button aria-label="Close">✕</button>
+
+<h2>Send a message</h2>
+<label for="name">Name</label>
+<input id="name" placeholder="Your name">
+<label for="email">Email</label>
+<input id="email" placeholder="Your email">
+<button id="submit" type="submit">Send</button>
+`,
+      hint: `Add <code>alt="Learn IT logo"</code> to the img, <code>&lt;label for="name"&gt;Name&lt;/label&gt;</code> before each input, <code>aria-label="Close"</code> on the ✕ button, swap <code>&lt;div id="submit"&gt;</code> for <code>&lt;button id="submit"&gt;</code>, and change h4 to h2.`,
+      check: { fn: (d) => {
+        const img = d.querySelector("img");
+        if (!img || !(img.getAttribute("alt") || "").trim()) return "Give the image a descriptive alt attribute.";
+        for (const id of ["name", "email"]) {
+          const inp = d.getElementById(id);
+          if (!inp) return `Keep the input with id="${id}".`;
+          if (!inp.labels || !inp.labels.length || !txt(inp.labels[0])) return `Add a <label for="${id}"> with text for the ${id} input.`;
+        }
+        const x = [...d.querySelectorAll("button")].find((b) => txt(b) === "✕");
+        if (!x) return "Keep the ✕ button.";
+        if (!(x.getAttribute("aria-label") || "").trim()) return "Give the ✕ button an aria-label like \"Close\".";
+        const s = d.getElementById("submit");
+        if (!s || s.tagName !== "BUTTON") return "Make #submit a real <button>, not a <div>.";
+        if (d.querySelector("h4")) return "Change the <h4> into an <h2>.";
+        if (!d.querySelector("h2")) return "Add the <h2> heading.";
         return true;
       } },
     },
