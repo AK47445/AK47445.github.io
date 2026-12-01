@@ -22,6 +22,7 @@
     </a>
     <nav class="langs" id="langTabs" aria-label="Languages"></nav>
     <div class="top-right">
+      <a class="by" href="https://ayank.org" target="_blank" rel="noopener">by Ayan Khan ↗</a>
       <span class="stat" title="Experience points"><b id="xp">0</b> XP</span>
       <span class="stat streak" title="Days in a row"><span aria-hidden="true">🔥</span><b id="streak">0</b></span>
       <button class="icon-btn theme-toggle" id="themeBtn" type="button" aria-label="Switch theme">
@@ -34,18 +35,23 @@
 
 <!-- Home -->
 <main id="home" hidden>
-  <section class="hero wrap">
-    <div>
-      <span class="eyebrow">Free · No sign-up · Runs in your browser</span>
-      <h1>Learn to code<br>by actually coding.</h1>
-      <p class="lead">Bite-sized lessons in the four languages every IT student runs into: Python, Java, HTML/CSS and SQL. Read a short explanation, write real code, hit Run, and see exactly what it does. Start at "hello world" and work up to classes, joins and recursion.</p>
+  <section class="hero3">
+    <canvas id="net" aria-hidden="true"></canvas>
+    <div class="hero3-in">
+      <span class="eyebrow">Free · No sign-up · Code runs in your browser</span>
+      <h1><span class="h1-line">Learn <span class="typed" id="typed">Python</span><span class="tcaret" aria-hidden="true"></span></span><br><span class="h1-sub">the real way.</span></h1>
+      <p class="lead">Interactive lessons in the four languages every IT student needs. Read a little, write real code, hit Run, and watch it work. From "hello world" all the way to classes, joins and recursion.</p>
+      <div class="hero3-cta">
+        <a class="btn btn-big" id="startBtn" href="#/python">Get started</a>
+        <a class="btn btn-ghost" href="#maker" id="makerBtn">Who made this?</a>
+      </div>
       <div class="hero-stats" id="heroStats"></div>
     </div>
-    <div class="hero-code" aria-hidden="true">
-      <div class="hc-bar"><span></span><span></span><span></span><em id="hcLang">python</em></div>
-      <pre id="hcCode"></pre>
-      <div class="hc-out"><span class="ok">✓</span> <span id="hcOut"></span></div>
-    </div>
+  </section>
+
+  <section class="strip" aria-label="Everything you can learn">
+    <div class="strip-row"><div class="strip-track" id="stripA"></div></div>
+    <div class="strip-row rev"><div class="strip-track" id="stripB"></div></div>
   </section>
 
   <section class="wrap">
@@ -59,8 +65,29 @@
     <div><b>3</b><h3>Run and check</h3><p>Your code runs for real. Pass the check to earn XP, keep your streak alive and unlock the next level.</p></div>
   </section>
 
+  <section class="wrap maker" id="maker">
+    <div class="maker-card">
+      <div class="maker-left">
+        <span class="eyebrow">About the maker</span>
+        <h2>Hi, I'm Ayan.</h2>
+        <p>I'm a Cyber Security and Analytics student at Penn State, and I'm starting at IBM in Dallas as a Data Platforms Consultant in February 2027. I built Learn IT because most "learn to code" sites either hide the good stuff behind a paywall or make you install a pile of tools before you write a single line.</p>
+        <p>Here, everything runs right in your browser. Python runs through WebAssembly, SQL queries a real SQLite database, HTML renders live, and Java uses the actual Java compiler. No accounts and no setup. Just open a lesson and start typing.</p>
+        <div class="maker-links">
+          <a class="btn btn-ink" href="https://ayank.org" target="_blank" rel="noopener">Visit my website ↗</a>
+          <a class="btn btn-line" href="https://www.linkedin.com/in/ayan-khan-58477b301/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </div>
+      </div>
+      <div class="maker-right">
+        <div class="mstat"><b>50</b><span>lessons, beginner to advanced</span></div>
+        <div class="mstat"><b>4</b><span>languages that run in your browser</span></div>
+        <div class="mstat"><b>$0</b><span>free forever, no sign-up</span></div>
+        <div class="mstat"><b>0</b><span>installs needed</span></div>
+      </div>
+    </div>
+  </section>
+
   <footer class="foot wrap">
-    <span>© 2026 Learn IT the Real Way · made by <a href="../">Ayan Khan</a></span>
+    <span>© 2026 Learn IT the Real Way · made by <a href="https://ayank.org" target="_blank" rel="noopener">Ayan Khan</a></span>
     <span>Your progress is saved in this browser only.</span>
   </footer>
 </main>
@@ -123,10 +150,23 @@
   </section>
 </main>
 
+<button class="bot-fab" id="botFab" type="button" aria-label="Ask a question"><span class="bot-dot"></span>Ask Learn IT</button>
+<section class="bot" id="bot" hidden aria-label="Learn IT helper">
+  <div class="bot-head">
+    <div><b>Ask Learn IT</b><small>Questions about coding, the lessons, or this site</small></div>
+    <button class="icon-btn" id="botClose" type="button" aria-label="Close">✕</button>
+  </div>
+  <div class="bot-msgs" id="botMsgs"></div>
+  <div class="bot-chips" id="botChips"></div>
+  <form class="bot-form" id="botForm"><input id="botIn" type="text" placeholder="e.g. what is a for loop?" autocomplete="off"><button class="btn btn-ink" type="submit">Send</button></form>
+</section>
+
 <div id="cjHidden" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><pre id="console"></pre><div id="cjDisplay" style="width:1px;height:1px"></div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div class="toast" id="toast" hidden></div>
 
 <script type="module" src="app.js"></script>
+<script type="module" src="home.js"></script>
+<script type="module" src="bot.js"></script>
 </body>
 </html>

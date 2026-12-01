@@ -43,7 +43,7 @@ window.addEventListener("hashchange", route);
 function route() {
   const [, tid, n] = location.hash.split("/");
   const t = BY_ID[tid];
-  if (!t) return showHome();
+  if (!t) { if (tid === "maker" || location.hash === "#maker") { showHome(); document.getElementById("maker").scrollIntoView({ behavior: "smooth" }); return; } return showHome(); }
   let i = parseInt(n, 10);
   if (!(i >= 1 && i <= t.lessons.length)) {
     const firstOpen = t.lessons.findIndex((l) => !P.done[`${t.id}/${l.id}`]);
@@ -51,6 +51,7 @@ function route() {
     history.replaceState(null, "", `#/${t.id}/${i}`);
   }
   showLesson(t, i - 1);
+  window.dispatchEvent(new CustomEvent("learnit:lesson"));
 }
 
 /* ---------------- home ---------------- */
@@ -69,28 +70,8 @@ function showHome() {
       <div class="meta"><span>${d} of ${t.lessons.length} done</span><span>${pct}%</span></div>
       <span class="go">${d === 0 ? "Start learning →" : d === t.lessons.length ? "Review →" : "Continue →"}</span></a>`;
   }).join("");
-  window.scrollTo(0, 0);
-  typeDemo();
-}
-
-const DEMOS = [
-  { lang: "python", code: 'name = "Ayan"\nfor i in range(3):\n    print(f"Hi {name}! #{i + 1}")', out: "Hi Ayan! #1  Hi Ayan! #2  Hi Ayan! #3" },
-  { lang: "sql", code: "SELECT name, gpa\nFROM students\nWHERE major = 'Cybersecurity'\nORDER BY gpa DESC;", out: "4 rows returned" },
-  { lang: "java", code: 'public class Main {\n  public static void main(String[] a) {\n    System.out.println("Hello, Java!");\n  }\n}', out: "Hello, Java!" },
-  { lang: "html", code: '<h1>My first page</h1>\n<p style="color: tomato">\n  I built this myself.\n</p>', out: "Page rendered" },
-];
-let demoTimer = null, demoI = 0;
-function typeDemo() {
-  clearTimeout(demoTimer);
-  const d = DEMOS[demoI++ % DEMOS.length]; let k = 0;
-  $("hcLang").textContent = d.lang; $("hcOut").textContent = "";
-  const step = () => {
-    if ($("home").hidden) return;
-    $("hcCode").innerHTML = esc(d.code.slice(0, k)) + '<span class="caret"></span>';
-    if (k++ < d.code.length) demoTimer = setTimeout(step, 28 + Math.random() * 40);
-    else { $("hcOut").textContent = d.out; demoTimer = setTimeout(typeDemo, 2600); }
-  };
-  step();
+  if (!location.hash.includes("maker")) window.scrollTo(0, 0);
+  window.dispatchEvent(new CustomEvent("learnit:home"));
 }
 
 /* ---------------- lesson view ---------------- */
@@ -397,3 +378,5 @@ function confetti() {
 
 renderStats();
 route();
+window.LearnIT = { TRACKS, P, current: () => (lesson && !$("lesson").hidden ? { track, lesson, idx } : null) };
+window.dispatchEvent(new CustomEvent("learnit:ready"));
