@@ -2,7 +2,8 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const LV = { b: "Beginner", i: "Intermediate", a: "Advanced" };
+const LV = { b: "Beginner", i: "Intermediate", a: "Advanced", e: "Expert" };
+import { mountVisuals } from "./visuals.js";
 
 /* ---------- typing headline ---------- */
 const WORDS = ["Python", "JavaScript", "Java", "SQL", "CSS Grid", "loops", "JOINs", "classes", "async", "algorithms"];
@@ -112,10 +113,12 @@ function buildStrip() {
       <b>${esc(l.title)}</b>
       <pre>${esc(snippet(l.solution))}</pre>
       <span class="tc-learn">${l.learn.slice(0, 3).map(esc).join(" · ")}</span></a>`;
-  const half = Math.ceil(mixed.length / 2);
-  const rowA = mixed.slice(0, half).map(card).join(""), rowB = mixed.slice(half).map(card).join("");
-  $("stripA").innerHTML = rowA + rowA.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
-  $("stripB").innerHTML = rowB + rowB.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
+  const row = mixed.map(card).join("");
+  $("stripA").innerHTML = row + row.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
+  // keep a steady, readable speed however many lessons there are
+  $("stripA").style.animationDuration = `${Math.round((mixed.length * 264) / 45)}s`;
+  mountVisuals($("stripV"), TRACKS, esc);
+  $("stripV").style.animationDuration = `${Math.round((12 * 434) / 38)}s`;
   void all;
 }
 
