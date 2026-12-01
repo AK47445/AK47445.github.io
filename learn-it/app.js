@@ -4,6 +4,7 @@ import java from "./lessons/java.js";
 import web from "./lessons/web.js";
 import sql from "./lessons/sql.js";
 import SIMPLE from "./lessons/simple.js";
+import { initExams, levelUnlocked, nextTarget, sideTestItem, lockCard, renderLessonQuiz, showTest, showHub, LEVELS, QUIZ_XP, TEST_XP } from "./exams.js";
 import { glossify, explainError, lint, compareOutput, typoHint, codeTypo, closest } from "./helper.js";
 
 const TRACKS = [python, javascript, java, web, sql];
@@ -26,6 +27,13 @@ function streak() {
   return n;
 }
 const doneCount = (t) => t.lessons.filter((l) => P.done[`${t.id}/${l.id}`]).length;
+// XP from everything finished: lessons by level, plus quizzes and level tests
+function xpFor(done) {
+  let xp = 0;
+  TRACKS.forEach((t) => t.lessons.forEach((l) => { if (done[`${t.id}/${l.id}`]) xp += XP[l.level]; }));
+  for (const k of Object.keys(done)) { if (k.startsWith("quiz:")) xp += QUIZ_XP; else if (k.startsWith("test:")) xp += TEST_XP; }
+  return xp;
+}
 function renderStats() { $("xp").textContent = P.xp; $("streak").textContent = streak(); }
 
 /* ---------------- theme ---------------- */
@@ -44,8 +52,10 @@ function renderTabs(active) {
 let track = null, lesson = null, idx = 0;
 window.addEventListener("hashchange", route);
 function route() {
-  const [, tid, n] = location.hash.split("/");
+  const [, tid, n, extra] = location.hash.split("/");
   const t = BY_ID[tid];
+  if (t && n === "tests") { showHub(t); window.dispatchEvent(new CustomEvent("learnit:exam")); return; }
+  if (t && n === "test" && LEVELS.includes(extra)) { showTest(t, extra); window.dispatchEvent(new CustomEvent("learnit:exam")); return; }
   if (!t) { if (tid === "maker" || location.hash === "#maker") { showHome(); document.getElementById("maker").scrollIntoView({ behavior: "smooth" }); return; } return showHome(); }
   let i = parseInt(n, 10);
   if (!(i >= 1 && i <= t.lessons.length)) {
@@ -54,16 +64,17 @@ function route() {
     history.replaceState(null, "", `#/${t.id}/${i}`);
   }
   showLesson(t, i - 1);
+  if (extra === "quiz" && !$("lQuiz").hidden) setTimeout(() => $("lQuiz").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   window.dispatchEvent(new CustomEvent("learnit:lesson"));
 }
 
 /* ---------------- home ---------------- */
 function showHome() {
-  $("lesson").hidden = true; $("home").hidden = false; renderTabs(null); renderStats();
+  $("lesson").hidden = true; $("exam").hidden = true; $("home").hidden = false; renderTabs(null); renderStats();
   document.body.classList.remove("in-lesson");
   document.title = "Learn IT the Real Way · Python, JavaScript, Java, HTML/CSS and SQL";
   const total = TRACKS.reduce((a, t) => a + t.lessons.length, 0);
-  const done = Object.keys(P.done).length;
+  const done = Object.keys(P.done).filter((k) => !k.includes(":")).length;
   $("heroStats").innerHTML = `<div><b>${total}</b><span>lessons</span></div><div><b>${TRACKS.length}</b><span>languages</span></div><div><b>${done}</b><span>you've finished</span></div>`;
   $("langCards").innerHTML = TRACKS.map((t) => {
     const d = doneCount(t), pct = Math.round((d / t.lessons.length) * 100);
@@ -81,7 +92,7 @@ function showHome() {
 /* ---------------- lesson view ---------------- */
 function showLesson(t, i) {
   track = t; idx = i; lesson = t.lessons[i];
-  $("home").hidden = true; $("lesson").hidden = false; renderTabs(t.id); renderStats();
+  $("home").hidden = true; $("exam").hidden = true; $("lesson").hidden = false; renderTabs(t.id); renderStats();
   document.body.classList.add("in-lesson");
   document.title = `${lesson.title} · ${t.name} · Learn IT the Real Way`;
   document.querySelector(".lesson").style.setProperty("--c", t.color);
@@ -91,13 +102,17 @@ function showLesson(t, i) {
   $("sideLang").innerHTML = `<i></i>${t.name}`;
   $("sideBar").style.width = `${(d / t.lessons.length) * 100}%`;
   $("sideCount").textContent = `${d} of ${t.lessons.length} lessons done`;
-  let html = "", lastLv = "";
+  let html = `<a class="side-tests" href="#/${t.id}/tests">📝 Quizzes &amp; tests</a>`, lastLv = "";
   t.lessons.forEach((l, j) => {
-    if (l.level !== lastLv) { html += `<div class="lvl">${LEVEL_NAME[l.level]}</div>`; lastLv = l.level; }
-    const done = P.done[`${t.id}/${l.id}`];
-    html += `<a class="litem${j === i ? " on" : ""}${done ? " done" : ""}" href="#/${t.id}/${j + 1}"><span class="dot">${done ? "✓" : j + 1}</span>${esc(l.title)}</a>`;
+    if (l.level !== lastLv) { html += `<div class="lvl">${levelUnlocked(t, l.level) ? "" : "🔒 "}${LEVEL_NAME[l.level]}</div>`; lastLv = l.level; }
+    const done = P.done[`${t.id}/${l.id}`], locked = !levelUnlocked(t, l.level);
+    html += `<a class="litem${j === i ? " on" : ""}${done ? " done" : ""}${locked ? " locked" : ""}" href="#/${t.id}/${j + 1}"><span class="dot">${done ? "✓" : locked ? "🔒" : j + 1}</span>${esc(l.title)}</a>`;
+    if (!t.lessons[j + 1] || t.lessons[j + 1].level !== l.level) html += sideTestItem(t, l.level);
   });
   $("sideList").innerHTML = html;
+  const locked = !levelUnlocked(t, lesson.level);
+  document.querySelector(".lesson").classList.toggle("locked", locked);
+  $("lLock").innerHTML = locked ? lockCard(t, lesson.level) : "";
 
   $("crumb").innerHTML = `<span>${t.name}</span><span>·</span><span>Lesson ${i + 1} of ${t.lessons.length}</span><span class="lv ${lesson.level}">${LEVEL_NAME[lesson.level]} · +${XP[lesson.level]} XP</span>`;
   $("lTitle").textContent = lesson.title;
@@ -112,7 +127,8 @@ function showLesson(t, i) {
   const used = glossify($("lPlain"), t.id);
   glossify($("lExplain"), t.id, used); glossify($("lTask"), t.id, used, used.size + 2);
   $("prevBtn").disabled = i === 0;
-  $("nextBtn").textContent = i === t.lessons.length - 1 ? "Back to all languages" : "Next →";
+  $("nextBtn").textContent = nextTarget(t, i).label;
+  renderLessonQuiz(t, lesson, $("lQuiz"));
 
   $("edFile").textContent = t.file;
   setCode(P.code[`${t.id}/${lesson.id}`] ?? lesson.starter);
@@ -166,7 +182,7 @@ addEventListener("scroll", hideTip, true);
 addEventListener("hashchange", hideTip);
 
 $("prevBtn").addEventListener("click", () => { if (idx > 0) location.hash = `#/${track.id}/${idx}`; });
-$("nextBtn").addEventListener("click", () => { location.hash = idx < track.lessons.length - 1 ? `#/${track.id}/${idx + 2}` : "#/"; });
+$("nextBtn").addEventListener("click", () => { location.hash = nextTarget(track, idx).hash; });
 $("sideToggle").addEventListener("click", () => $("side").classList.toggle("open"));
 
 /* ---------------- editor ---------------- */
@@ -230,7 +246,7 @@ function showResult(state, title, msg) {
   }
   r.className = "result " + (pass ? "pass" : close ? "close" : "fail");
   r.innerHTML = `<span style="font-size:22px">${pass ? "🎉" : close ? "🤏" : "🤔"}</span><div><b>${esc(title)}</b>${msg ? `<p>${msg}</p>` : ""}</div>` +
-    (pass ? `<button class="btn btn-ink" type="button" id="goNext">${idx < track.lessons.length - 1 ? "Next lesson →" : "Finish track"}</button>` : `<button class="btn btn-line" type="button" id="whyBtn">🙋 Why?</button>`);
+    (pass ? `<button class="btn btn-ink" type="button" id="goNext">${nextTarget(track, idx).label.replace(/^Next →$/, "Next lesson →")}</button>` : `<button class="btn btn-line" type="button" id="whyBtn">🙋 Why?</button>`);
   r.hidden = false;
   if (pass) $("goNext").onclick = () => $("nextBtn").click();
   else $("whyBtn").onclick = () => window.LearnITBot && window.LearnITBot.open(true, "Why isn't my code working?");
@@ -339,7 +355,9 @@ function award() {
   if (item) { item.classList.add("done"); item.querySelector(".dot").textContent = "✓"; }
   const lines = ["Nailed it.", "Clean work.", "That's it!", "Look at you go.", "Correct!"];
   showResult(true, lines[Math.floor(Math.random() * lines.length)],
-    first ? `+${XP[lesson.level]} XP. ${d === track.lessons.length ? `You finished the whole ${track.name} track! 🏆` : ""}` : "You already finished this one. Nice refresher.");
+    (first ? `+${XP[lesson.level]} XP. ` : "You already finished this one. ") + `Now try the <a href="#" data-goquiz>3-question quiz</a> below for +${QUIZ_XP} XP.`);
+  const gq = $("result").querySelector("[data-goquiz]");
+  if (gq) gq.onclick = (e) => { e.preventDefault(); $("lQuiz").scrollIntoView({ behavior: "smooth", block: "start" }); };
 }
 
 /* ---------------- Python (Pyodide in a worker) ---------------- */
@@ -544,6 +562,10 @@ function confetti(color) {
   })();
 }
 
+initExams({
+  $, esc, getP: () => P, save, LEVEL_NAME, XP, renderTabs, renderStats, today, toast: (m) => toast(m), confetti: (c) => confetti(c),
+  bumpStats: () => ["xp", "streak"].forEach((id) => { const s = $(id).parentElement; s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump"); }),
+});
 renderStats();
 route();
 window.LearnIT = {
@@ -560,7 +582,7 @@ window.LearnIT = {
     } else if (!$("home").hidden) showHome();
   },
   onSave: null,
-  SIMPLE, lastRun: null, confetti,
+  SIMPLE, lastRun: null, confetti, xpFor,
   getCode: () => ta.value,
   nextStep: () => (track && !$("lesson").hidden ? nextStep() : null),
   useSolution: () => { setCode(lesson.solution); P.code[`${track.id}/${lesson.id}`] = lesson.solution; save(); },

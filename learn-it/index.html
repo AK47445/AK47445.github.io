@@ -148,6 +148,7 @@
     <button class="side-toggle" id="sideToggle" type="button">☰ Lessons</button>
     <div class="crumb" id="crumb"></div>
     <h1 id="lTitle"></h1>
+    <div id="lLock"></div>
     <div class="chips" id="lChips"></div>
     <div class="plain" id="lPlain" hidden></div>
     <div class="explain" id="lExplain"></div>
@@ -160,6 +161,7 @@
         <button class="btn btn-line" id="helpBtn" type="button">🙋 Ask for help</button>
       </div>
     </div>
+    <section class="lquiz" id="lQuiz" hidden></section>
     <div class="pager">
       <button class="btn btn-line" id="prevBtn" type="button">← Previous</button>
       <button class="btn btn-line" id="nextBtn" type="button">Next →</button>
@@ -196,6 +198,9 @@
     </div>
   </section>
 </main>
+
+<!-- Quizzes, level tests and the tests hub -->
+<main id="exam" class="exam" hidden><div class="wrap exam-in" id="examIn"></div></main>
 
 <button class="bot-fab" id="botFab" type="button" aria-label="Ask a question"><span class="bot-dot"></span>Ask for help</button>
 <section class="bot" id="bot" hidden aria-label="Learn IT helper">
