@@ -4,7 +4,7 @@ import java from "./lessons/java.js";
 import web from "./lessons/web.js";
 import sql from "./lessons/sql.js";
 import SIMPLE from "./lessons/simple.js";
-import { glossify, explainError, lint } from "./helper.js";
+import { glossify, explainError, lint, compareOutput, typoHint, codeTypo, closest } from "./helper.js";
 
 const TRACKS = [python, javascript, java, web, sql];
 const BY_ID = Object.fromEntries(TRACKS.map((t) => [t.id, t]));
@@ -221,14 +221,15 @@ function resetOutput() {
   status("");
 }
 function status(s, busy) { const el = $("runStatus"); el.textContent = s; el.classList.toggle("busy", !!busy); }
-function showResult(pass, title, msg) {
-  const r = $("result");
-  if (!pass) {
+function showResult(state, title, msg) {
+  const r = $("result"), pass = state === true, close = state === "close";
+  if (close && msg) msg = msg.replace(/^So close[!:]\s*/, "").replace(/^\w/, (c) => c.toUpperCase());
+  if (!pass && !close) {
     const tips = lint(track.id, ta.value).slice(0, 2);
     if (tips.length) msg = (msg ? msg + "<br>" : "") + tips.map((x) => `👀 ${x}`).join("<br>");
   }
-  r.className = "result " + (pass ? "pass" : "fail");
-  r.innerHTML = `<span style="font-size:22px">${pass ? "🎉" : "🤔"}</span><div><b>${esc(title)}</b>${msg ? `<p>${msg}</p>` : ""}</div>` +
+  r.className = "result " + (pass ? "pass" : close ? "close" : "fail");
+  r.innerHTML = `<span style="font-size:22px">${pass ? "🎉" : close ? "🤏" : "🤔"}</span><div><b>${esc(title)}</b>${msg ? `<p>${msg}</p>` : ""}</div>` +
     (pass ? `<button class="btn btn-ink" type="button" id="goNext">${idx < track.lessons.length - 1 ? "Next lesson →" : "Finish track"}</button>` : `<button class="btn btn-line" type="button" id="whyBtn">🙋 Why?</button>`);
   r.hidden = false;
   if (pass) $("goNext").onclick = () => $("nextBtn").click();
@@ -237,11 +238,58 @@ function showResult(pass, title, msg) {
 }
 
 /* ---------------- run + check dispatcher ---------------- */
-let running = false, lastError = null;
+let running = false, lastError = null, lastStdout = "", lastTypo = null;
+const lessonNames = () => [...new Set(`${lesson.solution}\n${lesson.starter}`.match(/[A-Za-z_]\w*/g) || [])];
+const expectedCache = {};
+// What the correct answer prints, so we can tell people exactly how close they are.
+async function expectedOutput() {
+  const key = `${track.id}/${lesson.id}`;
+  if (key in expectedCache) return expectedCache[key];
+  let out = null;
+  if (track.id === "java") out = lesson.check.expect;
+  else if (track.id === "python") { const r = await pyExec(lesson.solution, null); out = r.error || r.timeout ? null : r.stdout; }
+  else if (track.id === "javascript") { const r = await jsExec(lesson.solution, null); out = r.error || r.timeout ? null : r.stdout; }
+  return (expectedCache[key] = out);
+}
+// SQL: a text value in quotes that's almost (but not quite) something in the data.
+function sqlNear(code) {
+  if (/\b(INSERT|CREATE)\b/i.test(code)) return null;
+  const db = freshDb(), vals = new Set();
+  for (const t of ["students", "courses", "enrollments"]) {
+    const r = db.exec(`SELECT * FROM ${t}`)[0];
+    if (r) r.values.forEach((row) => row.forEach((v) => { if (typeof v === "string") vals.add(v); }));
+  }
+  db.close();
+  for (const m of code.matchAll(/'((?:[^']|'')*)'/g)) {
+    const lit = m[1].replace(/''/g, "'");
+    if (!lit || /[%_]/.test(lit) || vals.has(lit)) continue;
+    const same = [...vals].find((v) => v.toLowerCase() === lit.toLowerCase());
+    if (same) return `So close! SQL text matching cares about capital letters: <code>'${esc(lit)}'</code> should be <code>'${esc(same)}'</code>, exactly like it's stored in the table.`;
+    const fix = closest(lit, [...vals]);
+    if (fix) return `So close! <code>'${esc(lit)}'</code> isn't in the data, so nothing matches. Did you mean <code>'${esc(fix)}'</code>? Looks like a small typo.`;
+  }
+  return null;
+}
+async function nearMiss(code) {
+  try {
+    if (track.id === "sql") { const m = sqlNear(code); return m ? { close: true, msg: m } : null; }
+    if (track.id === "web") {
+      const t = lint("web", code).find((x) => x.startsWith("So close"));
+      return t ? { close: true, msg: t } : null;
+    }
+    const want = await expectedOutput();
+    const cmp = want == null ? null : compareOutput(lastStdout, want);
+    if (cmp && cmp.close) return cmp;
+    const t = track.id === "javascript" ? codeTypo("javascript", code, lessonNames()) : null;
+    return t ? { close: true, msg: t } : cmp;
+  } catch (e) { return null; }
+}
 // Put a plain-English explanation under an error message.
 function plainError(err, box) {
   lastError = err;
-  const why = explainError(track.id, err, ta.value);
+  const typo = typoHint(track.id, err, lessonNames());
+  lastTypo = typo;
+  const why = typo || explainError(track.id, err, ta.value);
   if (!why) return "";
   const line = (String(err).match(/line (\d+)/i) || String(err).match(/\.java:(\d+)/) || [])[1];
   const html = `<div class="plain-err"><b>💬 What this means:</b> ${why}${line ? ` <span class="pe-line">Look at line ${line}.</span>` : ""}</div>`;
@@ -252,7 +300,7 @@ async function run(check) {
   if (running) return;
   running = true; $("runBtn").disabled = $("checkBtn").disabled = true; $("result").hidden = true;
   const code = ta.value;
-  lastError = null;
+  lastError = null; lastTypo = null;
   const rec = { key: `${track.id}/${lesson.id}`, code, checked: check, error: null, msg: null, pass: false };
   try {
     const r = await RUNNERS[track.id](code, check ? lesson.check : null);
@@ -260,7 +308,11 @@ async function run(check) {
     if (check) {
       rec.pass = !!r.pass; rec.msg = r.msg || null;
       if (r.pass) award();
-      else showResult(false, "Not quite yet", r.msg || "Compare your output with what the task asks for, or open the hint.");
+      else {
+        const near = lastError ? (lastTypo ? { close: true, msg: `${lastTypo} Fix it and check again.` } : null) : await nearMiss(code);
+        if (near && near.close) { rec.near = near.msg; showResult("close", "So close!", near.msg); }
+        else showResult(false, "Not quite yet", r.msg || "Compare your output with what the task asks for, or open the hint.");
+      }
     }
   } catch (e) {
     $("out").innerHTML = `<span class="err">${esc(e.message || e)}</span>`;
@@ -302,17 +354,22 @@ function warmPython() {
   return pyReady;
 }
 function killPython() { if (pyWorker) pyWorker.terminate(); pyWorker = null; pyReady = null; }
+async function pyExec(code, test) {
+  await warmPython();
+  const id = ++pyId;
+  return new Promise((res) => {
+    const t = setTimeout(() => { killPython(); res({ timeout: true }); }, 10000);
+    pyWorker.onmessage = (e) => { if (e.data.type === "done" && e.data.id === id) { clearTimeout(t); res(e.data); } };
+    pyWorker.postMessage({ id, code, test });
+  });
+}
 async function runPython(code, check) {
   status("Starting Python… (first run takes a few seconds)", true);
   await warmPython();
   status("Running…", true);
-  const id = ++pyId;
-  const r = await new Promise((res) => {
-    const t = setTimeout(() => { killPython(); res({ timeout: true }); }, 10000);
-    pyWorker.onmessage = (e) => { if (e.data.type === "done" && e.data.id === id) { clearTimeout(t); res(e.data); } };
-    pyWorker.postMessage({ id, code, test: check ? check.test : null });
-  });
+  const r = await pyExec(code, check ? check.test : null);
   status("");
+  lastStdout = r.stdout || "";
   if (r.timeout) {
     $("out").innerHTML = `<span class="err">Your code ran for more than 10 seconds, so it was stopped. Is there a loop that never ends?</span>`;
     return { pass: false, msg: "Your code didn't finish. Look for a loop that never stops." };
@@ -352,7 +409,7 @@ async function runSql(code, check) {
   let results = [], error = null;
   try { results = db.exec(code); } catch (e) { error = e.message; }
   const box = $("sqlOut");
-  box.innerHTML = (results.length ? results.map(tableHtml).join("") : (!error ? `<div class="msg">✓ Ran without errors. ${db.getRowsModified()} row(s) changed. (No SELECT results to show.)</div>` : "")) +
+  box.innerHTML = (results.length ? results.map(tableHtml).join("") : (!error ? (/\b(INSERT|UPDATE|DELETE|CREATE|DROP|ALTER)\b/i.test(code) ? `<div class="msg">✓ Ran without errors. ${db.getRowsModified()} row(s) changed.</div>` : `<div class="msg">✓ Your query ran, but <b>no rows matched</b>. Check your WHERE filter for typos.</div>`) : "")) +
     (error ? `<div class="msg err">Error: ${esc(error)}</div>` : "");
   if (error) plainError(error, box);
   if (!check) { db.close(); return {}; }
@@ -428,6 +485,7 @@ async function runJava(code, check) {
   }
   status("");
   out = out.replace(/\r/g, "").replace(/\n+$/, "");
+  lastStdout = ok ? out : "";
   $("out").innerHTML = ok ? (out ? esc(out) : `<span class="dim">(nothing was printed)</span>`) : `<span class="err">${esc(out.replace(/\/str\//g, "")) || "Your code didn't compile."}</span>`;
   if (!ok) plainError(out.replace(/\/str\//g, "") || "error:", $("out"));
   else if (/Exception in thread/.test(out)) plainError(out, $("out"));
@@ -439,16 +497,22 @@ async function runJava(code, check) {
 }
 
 /* ---------------- JavaScript (in a worker) ---------------- */
-async function runJs(code, check) {
-  status("Running…", true);
+async function jsExec(code, test) {
   const w = new Worker("js-worker.js");
   const r = await new Promise((res) => {
     const t = setTimeout(() => res({ timeout: true }), 5000);
     w.onmessage = (e) => { if (e.data.type === "done") { clearTimeout(t); res(e.data); } };
     w.onerror = (e) => { e.preventDefault && e.preventDefault(); clearTimeout(t); res({ error: e.message || "Your code couldn't run." }); };
-    w.postMessage({ id: 1, code, test: check ? check.test : null });
+    w.postMessage({ id: 1, code, test });
   });
-  w.terminate(); status("");
+  w.terminate();
+  return r;
+}
+async function runJs(code, check) {
+  status("Running…", true);
+  const r = await jsExec(code, check ? check.test : null);
+  status("");
+  lastStdout = r.stdout || "";
   if (r.timeout) {
     $("out").innerHTML = `<span class="err">Your code ran for more than 5 seconds, so it was stopped. Is there a loop that never ends, or a promise that never resolves?</span>`;
     return { pass: false, msg: "Your code didn't finish. Look for a loop that never stops." };
