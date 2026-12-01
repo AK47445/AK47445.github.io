@@ -5,7 +5,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const LV = { b: "Beginner", i: "Intermediate", a: "Advanced" };
 
 /* ---------- typing headline ---------- */
-const WORDS = ["Python", "Java", "SQL", "HTML", "CSS", "loops", "JOINs", "classes", "functions"];
+const WORDS = ["Python", "JavaScript", "Java", "SQL", "CSS Grid", "loops", "JOINs", "classes", "async", "algorithms"];
 let wi = 0, typeTimer = null;
 function typeLoop() {
   clearTimeout(typeTimer);

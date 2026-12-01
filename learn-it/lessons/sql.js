@@ -40,7 +40,7 @@ It resets every time you press Run, so experiment freely.</p>`;
 export default {
   id: "sql", name: "SQL", color: "#2F80ED", badge: "db", file: "query.sql", seed,
   blurb: "The language of databases. Every IT, data and security job touches it eventually.",
-  topics: ["SELECT", "JOINs", "GROUP BY", "Windows"],
+  topics: ["SELECT", "JOINs", "GROUP BY", "CTEs", "Windows"],
   lessons: [
     {
       id: "select", level: "b", title: "Your first query",
@@ -223,6 +223,170 @@ FROM students;</pre>
       starter: `SELECT name, major, gpa,\n       \nFROM students;\n`,
       solution: `SELECT name, major, gpa,\n       RANK() OVER (PARTITION BY major ORDER BY gpa DESC) AS major_rank\nFROM students;\n`,
       hint: `<code>RANK() OVER (PARTITION BY major ORDER BY gpa DESC)</code>.`,
+      check: {},
+    },
+    {
+      id: "case", level: "a", title: "CASE: if/else inside SQL",
+      learn: ["CASE WHEN … THEN … END", "labeling rows", "escaping quotes"],
+      body: `<p><code>CASE</code> is SQL's version of if / elif / else. It builds a new column by checking conditions in order and using the first one that matches.</p>
+<pre>SELECT name, year,
+       CASE
+         WHEN year = 1 THEN 'Freshman'
+         WHEN year = 4 THEN 'Senior'
+         ELSE 'Middle'
+       END AS label
+FROM students;</pre>
+<p>Order matters: once a <code>WHEN</code> matches, the rest are skipped. Without an <code>ELSE</code>, unmatched rows get <code>NULL</code>.</p>
+<div class="tip">To put an apostrophe inside a SQL string, double it: <code>'Dean''s List'</code>.</div>${schema}`,
+      task: `Show each student's <code>name</code>, <code>gpa</code>, and a <code>standing</code> column: <code>Dean's List</code> for a GPA of 3.7 or higher, <code>Good standing</code> for 3.0 or higher, otherwise <code>Probation</code>. Sort by GPA, highest first.`,
+      starter: `SELECT name, gpa
+FROM students;
+`,
+      solution: `SELECT name, gpa,
+       CASE
+         WHEN gpa >= 3.7 THEN 'Dean''s List'
+         WHEN gpa >= 3.0 THEN 'Good standing'
+         ELSE 'Probation'
+       END AS standing
+FROM students
+ORDER BY gpa DESC;
+`,
+      hint: `Add <code>CASE WHEN gpa &gt;= 3.7 THEN 'Dean''s List' WHEN gpa &gt;= 3.0 THEN 'Good standing' ELSE 'Probation' END AS standing</code> as a third column, then <code>ORDER BY gpa DESC</code>.`,
+      check: { ordered: true },
+    },
+    {
+      id: "threejoin", level: "a", title: "Joining three tables",
+      learn: ["chaining JOINs", "join tables", "table aliases"],
+      body: `<p><code>enrollments</code> is a <strong>join table</strong>: it links students to courses by ID. To see names and course codes together, join through it, adding one JOIN per table.</p>
+<pre>SELECT s.name, c.code
+FROM enrollments e
+JOIN students s ON s.id = e.student_id
+JOIN courses  c ON c.id = e.course_id;</pre>
+<p>The short names (<code>e</code>, <code>s</code>, <code>c</code>) are <strong>aliases</strong>. They keep long queries readable and make it clear which table each column comes from.</p>${schema}`,
+      task: `List every <b>Fall 2026</b> enrollment as three columns: the student's <code>name</code>, the course <code>code</code>, and the <code>grade</code>. Sort by name, then by course code.`,
+      starter: `SELECT
+FROM enrollments e
+`,
+      solution: `SELECT s.name, c.code, e.grade
+FROM enrollments e
+JOIN students s ON s.id = e.student_id
+JOIN courses c ON c.id = e.course_id
+WHERE e.semester = 'Fall 2026'
+ORDER BY s.name, c.code;
+`,
+      hint: `Two JOINs: <code>JOIN students s ON s.id = e.student_id</code> and <code>JOIN courses c ON c.id = e.course_id</code>. Then <code>WHERE e.semester = 'Fall 2026'</code> and <code>ORDER BY s.name, c.code</code>.`,
+      check: { ordered: true },
+    },
+    {
+      id: "cte", level: "e", title: "CTEs: queries in steps with WITH",
+      learn: ["WITH … AS", "naming a sub-result", "joining to a CTE"],
+      body: `<p>A <strong>Common Table Expression</strong> (CTE) gives a sub-query a name so you can build a big query in readable steps, like variables in code.</p>
+<pre>WITH busy AS (
+  SELECT student_id, COUNT(*) AS classes
+  FROM enrollments
+  GROUP BY student_id
+)
+SELECT s.name, b.classes
+FROM busy b
+JOIN students s ON s.id = b.student_id
+WHERE b.classes &gt;= 2;</pre>
+<p>You can define several CTEs separated by commas, and later ones can use earlier ones. Data engineers write these all day.</p>${schema}`,
+      task: `Using a CTE named <code>major_avg</code> (each major and its average GPA), list students whose GPA is <b>above their own major's average</b>. Show <code>name</code>, <code>major</code>, <code>gpa</code> and the major's average rounded to 2 decimals. Sort by major, then GPA highest first.`,
+      starter: `WITH major_avg AS (
+  -- each major and its average gpa
+)
+SELECT
+`,
+      solution: `WITH major_avg AS (
+  SELECT major, AVG(gpa) AS avg_gpa
+  FROM students
+  GROUP BY major
+)
+SELECT s.name, s.major, s.gpa, ROUND(m.avg_gpa, 2) AS major_avg
+FROM students s
+JOIN major_avg m ON m.major = s.major
+WHERE s.gpa > m.avg_gpa
+ORDER BY s.major, s.gpa DESC;
+`,
+      hint: `Inside the CTE: <code>SELECT major, AVG(gpa) AS avg_gpa FROM students GROUP BY major</code>. Then join <code>students s</code> to <code>major_avg m ON m.major = s.major</code> and filter <code>WHERE s.gpa &gt; m.avg_gpa</code>.`,
+      check: { ordered: true },
+    },
+    {
+      id: "lag", level: "e", title: "LAG: comparing a row to the one before",
+      learn: ["LAG() / LEAD()", "row-to-row differences", "window ORDER BY"],
+      body: `<p><code>LAG(column)</code> reads the value from the <em>previous</em> row (in the order you give it) and <code>LEAD</code> reads the next one. They're how analysts compute day-over-day changes, gaps between events, or spikes in login attempts.</p>
+<pre>SELECT name, year,
+       LAG(name) OVER (ORDER BY year) AS before_them
+FROM students;</pre>
+<p>The first row has no previous row, so <code>LAG</code> gives <code>NULL</code> there.</p>${schema}`,
+      task: `Rank students by GPA (highest first) and show <code>name</code>, <code>gpa</code>, and <code>gap</code>: how far their GPA is below the student just above them (the previous GPA minus theirs), rounded to 2 decimals. The top student's gap is NULL.`,
+      starter: `SELECT name, gpa
+FROM students
+ORDER BY gpa DESC;
+`,
+      solution: `SELECT name, gpa,
+       ROUND(LAG(gpa) OVER (ORDER BY gpa DESC) - gpa, 2) AS gap
+FROM students
+ORDER BY gpa DESC;
+`,
+      hint: `<code>ROUND(LAG(gpa) OVER (ORDER BY gpa DESC) - gpa, 2) AS gap</code>, and keep <code>ORDER BY gpa DESC</code> at the end.`,
+      check: { ordered: true },
+    },
+    {
+      id: "indexes", level: "e", title: "Indexes and query speed",
+      learn: ["CREATE INDEX", "UNIQUE indexes", "EXPLAIN QUERY PLAN"],
+      body: `<p>Without an index, <code>WHERE major = 'Cybersecurity'</code> makes the database read <em>every</em> row (a full table scan). An <strong>index</strong> is a sorted lookup structure, like the index in the back of a textbook, so it can jump straight to the matches.</p>
+<pre>CREATE INDEX idx_students_city ON students(city);
+
+EXPLAIN QUERY PLAN
+SELECT * FROM students WHERE city = 'Allentown';
+-- SEARCH students USING INDEX idx_students_city (city=?)</pre>
+<p>A <strong>UNIQUE</strong> index also blocks duplicate values, which is useful for emails or course codes. The trade-off: every index makes inserts and updates a little slower, so you add them for the columns you search on often.</p>${schema}`,
+      task: `Create an index named <code>idx_students_major</code> on <code>students(major)</code>, and a <b>unique</b> index named <code>idx_courses_code</code> on <code>courses(code)</code>. Then run <code>EXPLAIN QUERY PLAN</code> on a query that filters by major to see it being used.`,
+      starter: `-- create the two indexes
+
+
+EXPLAIN QUERY PLAN
+SELECT name FROM students WHERE major = 'Cybersecurity';
+`,
+      solution: `CREATE INDEX idx_students_major ON students(major);
+CREATE UNIQUE INDEX idx_courses_code ON courses(code);
+
+EXPLAIN QUERY PLAN
+SELECT name FROM students WHERE major = 'Cybersecurity';
+`,
+      hint: `<code>CREATE INDEX idx_students_major ON students(major);</code> and <code>CREATE UNIQUE INDEX idx_courses_code ON courses(code);</code>`,
+      check: { verify: `SELECT (SELECT COUNT(*) FROM pragma_index_list('students') WHERE name = 'idx_students_major'), (SELECT name FROM pragma_index_info('idx_students_major')), (SELECT "unique" FROM pragma_index_list('courses') WHERE name = 'idx_courses_code'), (SELECT name FROM pragma_index_info('idx_courses_code'))` },
+    },
+    {
+      id: "setops", level: "e", title: "UNION, INTERSECT and EXCEPT",
+      learn: ["combining result sets", "EXCEPT for 'A but not B'", "set logic"],
+      body: `<p>Set operators stack the results of two queries that return the same columns:</p>
+<ul>
+<li><code>UNION</code>: rows from either query (duplicates removed; <code>UNION ALL</code> keeps them)</li>
+<li><code>INTERSECT</code>: rows in both</li>
+<li><code>EXCEPT</code>: rows in the first but not the second</li>
+</ul>
+<pre>SELECT city FROM students WHERE major = 'Cybersecurity'
+INTERSECT
+SELECT city FROM students WHERE major = 'Data Science';</pre>
+<p>"Who did A but never B?" questions are perfect for <code>EXCEPT</code>, like users who logged in but never finished setup.</p>${schema}`,
+      task: `Find the <code>name</code> of every student who took a course in the <code>CYBER</code> department but <b>never</b> took one in the <code>IST</code> department. Use <code>EXCEPT</code> on student IDs.`,
+      starter: `SELECT name FROM students
+WHERE id IN (
+  -- student_ids with a CYBER course
+  -- EXCEPT
+  -- student_ids with an IST course
+);
+`,
+      solution: `SELECT name FROM students
+WHERE id IN (
+  SELECT e.student_id FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE c.dept = 'CYBER'
+  EXCEPT
+  SELECT e.student_id FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE c.dept = 'IST'
+);
+`,
+      hint: `Each half is <code>SELECT e.student_id FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE c.dept = '…'</code>. Put <code>EXCEPT</code> between them.`,
       check: {},
     },
   ],
