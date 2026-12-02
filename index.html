@@ -804,6 +804,13 @@
   .li-tags em{font:600 11px 'JetBrains Mono',monospace;font-style:normal;padding:3px 8px;border-radius:999px;color:#fff;background:var(--c);transition:transform .3s}
   .proj-art-li:hover .li-tags em:nth-child(odd){transform:translateY(-4px)}
   .li-mark{color:#fff}
+  .proj-art-ga{background:linear-gradient(150deg,#1B1640 0%,#2B1F5C 55%,#3E2A6E 100%)}
+  .ga-grid{position:absolute;right:16px;top:50px;display:grid;grid-template-columns:repeat(2,52px);gap:10px}
+  .ga-grid span{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);transition:transform .3s cubic-bezier(.2,.8,.2,1.4)}
+  .ga-grid svg{width:28px;height:28px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .proj-art-ga:hover .ga-grid span:nth-child(odd){transform:translateY(-5px) rotate(-4deg)}
+  .proj-art-ga:hover .ga-grid span:nth-child(even){transform:translateY(4px) rotate(4deg)}
+  .ga-mark{color:#fff}
 </style>
 <script>
   (function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){}})();
@@ -970,6 +977,24 @@
         <div class="proj-links"><a href="learn-it/">Start learning&nbsp;↗</a></div>
       </div>
     </article>
+    <article class="proj">
+      <a class="proj-art proj-art-ga" href="games/" aria-label="Open the Arcade">
+        <span class="ga-grid" aria-hidden="true">
+          <span style="--c:#2EAD62"><svg viewBox="0 0 24 24"><path d="M4 18h6a3 3 0 000-6H8a3 3 0 010-6h10"/></svg></span>
+          <span style="--c:#FFD23F"><svg viewBox="0 0 24 24"><path d="M3 4h7v6H6v4h4M21 4h-7v6h4v4h-4M3 20h18"/></svg></span>
+          <span style="--c:#F07A2B"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/></svg></span>
+          <span style="--c:#B9A6FF"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 3h-4zM10 7c-1.5 3-1.5 6 0 8h4c1.5-2 1.5-5 0-8M7 18h10v2H7z"/></svg></span>
+        </span>
+        <span class="proj-mark ga-mark">Arcade</span>
+      </a>
+      <div class="proj-body">
+        <div class="job-top"><h3>Arcade <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
+        <div class="job-role">Four browser games, one page</div>
+        <p>A little arcade you can switch between with one tap: Snake, Glowbug (my own maze chase where a firefly dodges shades), Hoops (a 60-second basketball shootout with real ball physics), and Chess against an AI with three difficulty levels. I wrote the chess engine from scratch, including castling, en passant, promotion and draw rules, and checked its move generation against standard test positions. Everything works with a keyboard or a phone.</p>
+        <div class="proj-tags"><span>JavaScript</span><span>Canvas</span><span>Game physics</span><span>Minimax / alpha-beta</span><span>GitHub Pages</span></div>
+        <div class="proj-links"><a href="games/">Play now&nbsp;↗</a><a href="games/#chess">Challenge the chess AI&nbsp;↗</a></div>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -1077,7 +1102,9 @@
       { keys: ['consultant training','consulting program','training program','smeal'],
         a: "I'm in the Consultant Training Program at Penn State's Smeal College of Business, which builds consulting skills through workshops and case studies: problem-solving frameworks, teamwork, and client communication." },
       { keys: ['project','sunup','side project','build','startup'],
-        a: "My main side project is Sunup, a service that preps job applications overnight: it finds roles that fit you, tailors your résumé and cover letter, and you approve each one in the morning. The waitlist is open at sunup-wheat.vercel.app. I also built Learn IT the Real Way (ayank.org/learn-it), 95 free interactive coding lessons in Python, JavaScript, Java, HTML/CSS and SQL, from beginner to expert. And Dayframe (ayank.org/dayframe) with Manvir Saini, a private photo-a-day app for small groups of up to 8, using Firebase sign-in and locked-down database rules." },
+        a: "My main side project is Sunup, a service that preps job applications overnight: it finds roles that fit you, tailors your résumé and cover letter, and you approve each one in the morning. The waitlist is open at sunup-wheat.vercel.app. I also built Learn IT the Real Way (ayank.org/learn-it), 95 free interactive coding lessons in Python, JavaScript, Java, HTML/CSS and SQL, from beginner to expert. And Dayframe (ayank.org/dayframe) with Manvir Saini, a private photo-a-day app for small groups of up to 8, using Firebase sign-in and locked-down database rules. For fun there's also an Arcade (ayank.org/games) with Snake, a maze chase called Glowbug, a basketball shootout and chess against an AI I wrote from scratch." },
+      { keys: ['game','arcade','chess','snake','basketball'],
+        a: "Check out my Arcade at ayank.org/games: Snake, Glowbug (a maze chase), Hoops (a 60-second basketball shootout) and Chess vs AI with Easy, Medium and Hard levels. The chess engine is my own, written from scratch in JavaScript." },
       { keys: ['school','university','college','study','penn state','psu'],
         a: "I go to Penn State, working on a B.S. in Cyber Security and Analytics, GPA 3.6, graduating December 2026." },
       { keys: ['gpa','grade'],
