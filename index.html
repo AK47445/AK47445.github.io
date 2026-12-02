@@ -883,6 +883,7 @@
             <option value="hoop">Basketball</option>
             <option value="snake">Snake</option>
             <option value="maze">Maze Run</option>
+            <option value="arcade">More games in the Arcade →</option>
           </select>
         </label>
         <div class="hoop-score" data-game="hoop" aria-live="polite"><span>Buckets <b id="hoopMakes">0</b></span><span>Streak <b id="hoopStreak">0</b></span><span>Best <b id="hoopBest">0</b></span></div>
@@ -1709,8 +1710,12 @@ var MiniGame={
     try{localStorage.setItem('heroGame',id);}catch(e){}
   }
   var saved; try{saved=localStorage.getItem('heroGame');}catch(e){}
-  if(saved&&pick.querySelector('option[value="'+saved+'"]')) pick.value=saved;
-  pick.addEventListener('change',function(){show(pick.value);});
+  if(saved&&saved!=='arcade'&&pick.querySelector('option[value="'+saved+'"]')) pick.value=saved;
+  var cur=pick.value;
+  pick.addEventListener('change',function(){
+    if(pick.value==='arcade'){pick.value=cur;window.location.href='/games/';return;}
+    cur=pick.value;show(cur);
+  });
   show(pick.value);
 })();
 </script>
