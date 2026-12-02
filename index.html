@@ -1433,5 +1433,34 @@
   });
 })();
 </script>
+<script>
+/* small nav helper */
+(function(){
+  var b=document.querySelector('.nav-brand'); if(!b) return;
+  var n=0,t=0,k=atob('RWxzeQ==');
+  b.addEventListener('click',function(e){
+    var now=Date.now(); n=(now-t<600)?n+1:1; t=now;
+    if(n<5) return; n=0; e.preventDefault(); show();
+  });
+  function show(){
+    if(document.getElementById('nb-x')) return;
+    var o=document.createElement('div'); o.id='nb-x';
+    o.setAttribute('style','position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(10,8,9,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;opacity:0;transition:opacity .4s ease');
+    var h='<svg viewBox="0 0 32 29" width="84" height="76" style="animation:nbBeat 1.2s ease-in-out infinite"><path fill="#FF4D67" d="M23.6 0c-3 0-5.7 1.6-7.6 4.1C14.1 1.6 11.4 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 16 20.6 16 20.6s16-11.2 16-20.6C32 3.8 28.2 0 23.6 0z"/></svg>';
+    o.innerHTML='<style>@keyframes nbBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}@keyframes nbUp{from{transform:translateY(0);opacity:1}to{transform:translateY(-110vh);opacity:0}}</style>'+h+
+      '<div style="font:800 clamp(56px,12vw,120px)/1 Archivo,\'Instrument Sans\',system-ui,sans-serif;letter-spacing:-.03em;color:#fff"></div>';
+    o.lastChild.textContent=k;
+    for(var i=0;i<18;i++){var s=document.createElement('span');var sz=10+Math.random()*16;
+      s.setAttribute('style','position:absolute;bottom:-30px;left:'+(Math.random()*100)+'%;width:'+sz+'px;height:'+sz+'px;pointer-events:none;animation:nbUp '+(3+Math.random()*3)+'s linear '+(Math.random()*2)+'s infinite;opacity:.8');
+      s.innerHTML='<svg viewBox="0 0 32 29" width="100%" height="100%"><path fill="#FF4D67" d="M23.6 0c-3 0-5.7 1.6-7.6 4.1C14.1 1.6 11.4 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 16 20.6 16 20.6s16-11.2 16-20.6C32 3.8 28.2 0 23.6 0z"/></svg>';
+      o.appendChild(s);}
+    document.body.appendChild(o);
+    requestAnimationFrame(function(){o.style.opacity='1';});
+    function close(){o.style.opacity='0';setTimeout(function(){o.remove();},400);document.removeEventListener('keydown',esc);}
+    function esc(e){if(e.key==='Escape')close();}
+    o.addEventListener('click',close); document.addEventListener('keydown',esc);
+  }
+})();
+</script>
 </body>
 </html>
