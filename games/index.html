@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Arcade · Snake, Glowbug, Hoops and Chess · Ayan Khan</title>
-<meta name="description" content="Four free browser games by Ayan Khan: Snake, Glowbug (a maze chase), Hoops (basketball shooting) and Chess against an AI. No sign-up, works on phone and desktop.">
+<title>Arcade · Free browser games · Ayan Khan</title>
+<meta name="description" content="Free browser games by Ayan Khan: Snake, Glowbug, Hoops, Chess vs AI, Brick Break, Mines, Four in a Row and Doubles. No sign-up, works on phone and desktop.">
 <link rel="icon" href="/games/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,24 +31,7 @@
 </header>
 
 <main class="wrap">
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Pick a game">
-    <button role="tab" data-game="snake" type="button" style="--c:#2EAD62">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h6a3 3 0 000-6H8a3 3 0 010-6h10"/><circle cx="19.5" cy="6" r="1.6" fill="currentColor" stroke="none"/></svg>
-      <span>Snake</span>
-    </button>
-    <button role="tab" data-game="glowbug" type="button" style="--c:#E8B10A">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7v6H6v4h4M21 4h-7v6h4v4h-4M3 20h18"/><circle cx="12" cy="14" r="2" fill="currentColor" stroke="none"/></svg>
-      <span>Glowbug</span>
-    </button>
-    <button role="tab" data-game="hoops" type="button" style="--c:#F07A2B">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 2.6 3 10.2 0 12.8M18.4 5.6c-3 2.6-3 10.2 0 12.8"/></svg>
-      <span>Hoops</span>
-    </button>
-    <button role="tab" data-game="chess" type="button" style="--c:#7C5CE0">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 3h-4zM10 7c-1.5 3-1.5 6 0 8h4c1.5-2 1.5-5 0-8M8 15h8l1 3H7zM6 18h12v2H6z"/></svg>
-      <span>Chess vs AI</span>
-    </button>
-  </nav>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Pick a game"></nav>
 
   <section class="stage" id="stage" aria-live="polite"></section>
 
@@ -56,11 +39,8 @@
 </main>
 
 <script src="/games/core.js"></script>
-<script src="/games/snake.js"></script>
-<script src="/games/glowbug.js"></script>
-<script src="/games/hoops.js"></script>
-<script src="/games/chess-engine.js"></script>
-<script src="/games/chess.js"></script>
+<!-- Which games show up is set in games.js -->
+<script src="/games/games.js"></script>
 <script src="/games/app.js"></script>
 </body>
 </html>
