@@ -831,6 +831,15 @@
   .proj-art-ga:hover .ga-grid span:nth-child(odd){transform:translateY(-5px) rotate(-4deg)}
   .proj-art-ga:hover .ga-grid span:nth-child(even){transform:translateY(4px) rotate(4deg)}
   .ga-mark{color:#fff}
+  .proj-art-sp{background:linear-gradient(150deg,#0E2233 0%,#13324A 55%,#1B4B5E 100%)}
+  .sp-kpis{position:absolute;left:18px;right:18px;top:52px;display:flex;gap:8px}
+  .sp-kpis span{flex:1;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.08);font:600 10px 'JetBrains Mono',ui-monospace,monospace;color:#9FC3D6;line-height:1.3}
+  .sp-kpis b{display:block;font:700 15px 'Archivo',sans-serif;color:#fff}
+  .sp-bars{position:absolute;left:18px;right:18px;bottom:16px;height:42%;display:flex;align-items:flex-end;gap:6px}
+  .sp-bars i{flex:1;height:var(--h);border-radius:4px 4px 0 0;background:#3FB6A8;transition:height .45s cubic-bezier(.2,.8,.2,1)}
+  .sp-bars i:nth-child(10){background:#F2A65A}
+  .proj-art-sp:hover .sp-bars i{height:calc(var(--h) + 8%)}
+  .sp-mark{color:#fff}
 </style>
 <script>
   (function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){}})();
@@ -1022,6 +1031,20 @@
       </div>
     </article>
     <article class="proj">
+      <a class="proj-art proj-art-sp" href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener" aria-label="Open the Sales Performance dashboard">
+        <span class="sp-kpis" aria-hidden="true"><span><b>$</b>Revenue</span><span><b>#</b>Orders</span><span><b>%</b>Margin</span></span>
+        <span class="sp-bars" aria-hidden="true"><i style="--h:38%"></i><i style="--h:46%"></i><i style="--h:42%"></i><i style="--h:55%"></i><i style="--h:50%"></i><i style="--h:61%"></i><i style="--h:58%"></i><i style="--h:66%"></i><i style="--h:63%"></i><i style="--h:78%"></i><i style="--h:70%"></i><i style="--h:74%"></i></span>
+        <span class="proj-mark sp-mark">Sales Performance</span>
+      </a>
+      <div class="proj-body">
+        <div class="job-top"><h3>Sales Performance <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
+        <div class="job-role">An interactive sales dashboard with a built-in data assistant</div>
+        <p>A dashboard for digging into a year of sales across four regions. You can filter by region, month and product and watch revenue, orders and gross margin update, along with the monthly trend, region and product breakdowns, and the order-level detail underneath. It also points out what's worth a look, like a region whose sales went up while its margin dropped. You can drop in your own CSV with the same columns and the whole dashboard runs on it. The file never leaves your browser. There's also a chat assistant you can ask questions about whatever data is loaded. The demo uses made-up data.</p>
+        <div class="proj-tags"><span>JavaScript</span><span>Data visualization</span><span>CSV import</span><span>AI assistant</span><span>Vercel</span></div>
+        <div class="proj-links"><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener">Open the dashboard&nbsp;↗</a></div>
+      </div>
+    </article>
+    <article class="proj">
       <a class="proj-art proj-art-ga" href="games/" aria-label="Open the Arcade">
         <span class="ga-grid" aria-hidden="true">
           <span style="--c:#2EAD62"><svg viewBox="0 0 24 24"><path d="M4 18h6a3 3 0 000-6H8a3 3 0 010-6h10"/></svg></span>
@@ -1145,8 +1168,8 @@
         a: "I'm a Learning Assistant at Penn State for an intro programming course. I lead small-group sessions and office hours, help students debug their code, and grade assignments with detailed feedback." },
       { keys: ['consultant training','consulting program','training program','smeal'],
         a: "I'm in the Consultant Training Program at Penn State's Smeal College of Business, which builds consulting skills through workshops and case studies: problem-solving frameworks, teamwork, and client communication." },
-      { keys: ['project','sunup','side project','build','startup'],
-        a: "My main side project is Sunup, a service that preps job applications overnight: it finds roles that fit you, tailors your résumé and cover letter, and you approve each one in the morning. The waitlist is open at sunup-wheat.vercel.app. I also built Learn IT the Real Way (ayank.org/learn-it), 95 free interactive coding lessons in Python, JavaScript, Java, HTML/CSS and SQL, from beginner to expert. And Dayframe (ayank.org/dayframe) with Manvir Saini, a private photo-a-day app for small groups of up to 8, using Firebase sign-in and locked-down database rules. For fun there's also an Arcade (ayank.org/games) with Snake, a maze chase called Glowbug, a basketball shootout and chess against an AI I wrote from scratch." },
+      { keys: ['project','sunup','side project','build','startup','dashboard','sales'],
+        a: "My main side project is Sunup, a service that preps job applications overnight: it finds roles that fit you, tailors your résumé and cover letter, and you approve each one in the morning. The waitlist is open at sunup-wheat.vercel.app. I also built Learn IT the Real Way (ayank.org/learn-it), 95 free interactive coding lessons in Python, JavaScript, Java, HTML/CSS and SQL, from beginner to expert. And Dayframe (ayank.org/dayframe) with Manvir Saini, a private photo-a-day app for small groups of up to 8, using Firebase sign-in and locked-down database rules. On the data side there's a Sales Performance dashboard (sales-performance-demo.vercel.app) where you can filter a year of sales by region, month and product, load your own CSV, and ask a built-in assistant about the numbers. For fun there's also an Arcade (ayank.org/games) with Snake, a maze chase called Glowbug, a basketball shootout and chess against an AI I wrote from scratch." },
       { keys: ['game','arcade','chess','snake','basketball','mines','minesweeper','2048','brick'],
         a: "Check out my Arcade at ayank.org/games: Snake, Glowbug (a maze chase), Hoops (a 60-second basketball shootout), Chess vs AI with Easy, Medium and Hard levels, Brick Break, Mines, Four in a Row and Doubles. The chess engine is my own, written from scratch in JavaScript." },
       { keys: ['school','university','college','study','penn state','psu'],
