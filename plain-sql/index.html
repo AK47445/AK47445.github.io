@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plain SQL: any query, explained in plain English</title>
+<meta name="description" content="Paste a SQL query and read it back in plain English, step by step in the order the database runs it. Flags missing WHERE clauses, SELECT *, joins that multiply rows, NULL traps and more. Runs in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232747D8'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  /* VOICE: a sharp, friendly code reviewer.  IDEA: the query plan, translated.
+     PICTURE: the editor, then the steps in run order with a row-count bar for each.
+     COLOUR: white page, near-black editor, one "query blue", severity amber/red.
+     TYPE: Schibsted Grotesk for words, JetBrains Mono only for code. */
+  :root{
+    --bg:#FFFFFF;--ink:#17181C;--muted:#5D6270;--line:#E4E6EC;--soft:#F5F6F9;
+    --blue:#2747D8;--blue-soft:#EBEFFF;
+    --crit:#C42B1C;--crit-soft:#FDECEA;
+    --warn:#8F5A00;--warn-soft:#FFF3D6;--warn-bar:#E9A23B;
+    --ok:#18794E;--ok-soft:#E6F4EC;
+    --ed:#1B1D24;--ed-line:#2A2D37;--ed-ink:#E6E8EF;--ed-dim:#7D8396;
+    --sans:'Schibsted Grotesk',system-ui,-apple-system,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  body{font:17px/1.55 var(--sans);color:var(--ink);background:var(--bg);overflow-x:clip}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+  code{font-family:var(--mono);font-size:.86em;background:var(--soft);border:1px solid var(--line);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  .top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.02em;text-decoration:none}
+  .brand svg{width:30px;height:30px}
+  .top nav{display:flex;gap:22px;font-size:15px}
+  .top nav a{color:var(--muted);text-decoration:none}
+  .top nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+  .intro{padding:26px 0 22px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+  h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.03em;font-weight:800;max-width:16ch;text-wrap:balance}
+  .intro p{color:var(--muted);max-width:44ch;font-size:17.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./" aria-label="Plain SQL home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2747D8"/><path d="M9 11h14M9 16h10M9 21h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+      Plain SQL
+    </a>
+    <nav><a class="hide-sm" href="#checks">What it checks</a><a href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a></nav>
+  </header>
+
+  <section class="intro">
+    <h1>Read any SQL query in plain English.</h1>
+    <p>Paste a query to see what it does, step by step, in the order the database actually runs it. Plain SQL also flags mistakes that cost people data and hours.</p>
+  </section>
+
+<style>
+  .samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .samples span{font-size:14.5px;color:var(--muted);margin-right:4px}
+  .chip{font:500 14.5px var(--sans);padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink);min-height:36px}
+  .chip:hover{border-color:var(--blue);color:var(--blue)}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  .editor{background:var(--ed);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -36px rgba(23,24,28,.6)}
+  .ed-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--ed-line)}
+  .ed-bar .hint{font-size:13.5px;color:var(--ed-dim)}
+  .ed-bar .hint kbd{font:500 12px var(--mono);border:1px solid var(--ed-line);border-radius:4px;padding:1px 5px;color:var(--ed-ink)}
+  .ed-actions{display:flex;gap:8px}
+  .btn{font:600 15.5px var(--sans);border-radius:9px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:8px}
+  .btn.go{background:var(--blue);color:#fff}
+  .btn.go:hover{background:#1C36B0}
+  .btn.quiet{background:transparent;color:var(--ed-ink);border-color:var(--ed-line)}
+  .btn.quiet:hover{border-color:var(--ed-dim)}
+  .code{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);font:14.5px/1.7 var(--mono)}
+  .gutter{padding:14px 10px 14px 0;text-align:right;color:#4C5263;user-select:none;white-space:pre;border-right:1px solid var(--ed-line)}
+  .field{position:relative;min-height:260px}
+  .field pre,.field textarea{margin:0;padding:14px 16px;font:inherit;white-space:pre-wrap;word-break:break-word;tab-size:2}
+  .field pre{position:absolute;inset:0;color:var(--ed-ink);pointer-events:none;overflow:hidden}
+  .field textarea{position:relative;width:100%;min-height:260px;height:100%;resize:vertical;background:transparent;border:0;outline:0;color:transparent;caret-color:#fff;display:block;font-size:16px;font-size:14.5px}
+  .field textarea::selection{background:rgba(120,150,255,.35);color:transparent}
+  .field textarea:focus-visible{outline:none}
+  .editor:focus-within{box-shadow:0 0 0 3px rgba(39,71,216,.45),0 30px 60px -36px rgba(23,24,28,.6)}
+  .k{color:#8FB0FF;font-weight:500}.s{color:#F2C58A}.n{color:#F29A9A}.c{color:#6E7488;font-style:italic}.f{color:#7FD8BE}.o{color:#C7CBD8}
+  .ed-foot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px 16px;border-top:1px solid var(--ed-line);font-size:13.5px;color:var(--ed-dim)}
+  .ed-foot label{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ed-ink)}
+  .ed-foot input{accent-color:var(--blue);width:16px;height:16px}
+  .ed-foot button{font:inherit;background:none;border:0;color:#AFC1FF;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0}
+  .schema{display:none;padding:4px 16px 16px;border-top:1px solid var(--ed-line);color:var(--ed-ink);font:13px/1.6 var(--mono);gap:10px 26px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .schema.open{display:grid}
+  .schema b{color:#8FB0FF;font-weight:500}
+  .schema i{font-style:normal;color:var(--ed-dim)}
+  @media(max-width:600px){.ed-bar .hint{display:none}.code{grid-template-columns:34px minmax(0,1fr)}.gutter{padding-right:6px}}
+</style>
+  <section aria-label="Query editor">
+    <div class="samples" role="group" aria-label="Example queries"><span>Try one:</span><div id="chips" style="display:contents"></div></div>
+    <div class="editor">
+      <div class="ed-bar">
+        <span class="hint">Paste or type a query, then press <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+        <div class="ed-actions">
+          <button class="btn quiet" type="button" id="clear">Clear</button>
+          <button class="btn go" type="button" id="explain">Explain query</button>
+        </div>
+      </div>
+      <div class="code">
+        <div class="gutter" id="gutter" aria-hidden="true">1</div>
+        <div class="field">
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="SQL query"></textarea>
+        </div>
+      </div>
+      <div class="ed-foot">
+        <label><input type="checkbox" id="useSample" checked> Count rows using the sample store database</label>
+        <button type="button" id="schemaBtn" aria-expanded="false" aria-controls="schema">Show sample tables</button>
+      </div>
+      <div class="schema" id="schema"></div>
+    </div>
+  </section>
+
+<style>
+  .out{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;padding:36px 0 30px;align-items:start}
+  .out h2{font-size:23px;letter-spacing:-.015em;line-height:1.2}
+  .out .sub{color:var(--muted);font-size:15px;margin-top:4px}
+  .verdict{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;margin-bottom:20px;font-weight:600}
+  .verdict svg{width:22px;height:22px;flex:none}
+  .verdict.crit{background:var(--crit-soft);color:var(--crit)}
+  .verdict.warn{background:var(--warn-soft);color:var(--warn)}
+  .verdict.ok{background:var(--ok-soft);color:var(--ok)}
+  .verdict b{flex:none}.verdict span{font-weight:500;color:var(--ink);flex:1 1 auto}.verdict{flex-wrap:wrap}
+
+  .steps{list-style:none;margin-top:16px;border-top:1px solid var(--line)}
+  .step{display:grid;grid-template-columns:34px minmax(0,1fr) 150px;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+  .step .num{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font:700 13px var(--mono);display:grid;place-items:center;margin-top:1px}
+  .step .tag{font:700 12.5px var(--mono);color:var(--blue);letter-spacing:.02em}
+  .step .what{margin-top:2px}
+  .step .what ul{margin:6px 0 0 18px;color:var(--ink)}
+  .step .what li{margin-top:3px}
+  .step .what em{font-style:normal;color:var(--muted)}
+  .rows{font:500 13px var(--mono);color:var(--muted);text-align:right;padding-top:2px}
+  .rows b{display:block;font:700 17px var(--sans);color:var(--ink)}
+  .bar{height:6px;border-radius:3px;background:var(--soft);margin-top:7px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--blue);border-radius:3px;width:0;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .step.jump .rows b{color:var(--warn)}
+  .step.jump .bar i{background:var(--warn-bar)}
+  .sublist{list-style:none;margin:10px 0 0;padding:4px 0 4px 14px;border-left:2px solid var(--line)}
+  .sublist li{font-size:15.5px;padding:3px 0}
+  .sublist b{font:700 12px var(--mono);color:var(--blue);margin-right:6px}
+  @media(max-width:600px){.step{grid-template-columns:28px minmax(0,1fr)}.rows{grid-column:2;text-align:left}.rows b{display:inline;margin-right:6px}.bar{max-width:220px}}
+
+  .issues{list-style:none;margin-top:16px;display:grid;gap:12px}
+  .issue{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+  .issue .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sev{font:700 12px var(--sans);padding:3px 9px;border-radius:999px}
+  .sev.crit{background:var(--crit-soft);color:var(--crit)}
+  .sev.warn{background:var(--warn-soft);color:var(--warn)}
+  .sev.tip{background:var(--blue-soft);color:var(--blue)}
+  .issue h3{font-size:16.5px;line-height:1.3;margin-top:8px}
+  .issue .line{font:500 12.5px var(--mono);color:var(--muted);margin-left:auto}
+  .issue p{margin-top:6px;font-size:15.5px;color:#30333B}
+  .issue .fix{margin-top:8px;font-size:15px;color:var(--muted)}
+  .issue.crit{border-color:#F2C4BE}
+  .none{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:15.5px;margin-top:16px}
+  .empty{grid-column:1/-1;padding:40px 0;color:var(--muted);text-align:center}
+  .err{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--crit-soft);color:var(--crit);font-size:15.5px}
+  .note{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--soft);color:var(--muted);font-size:15px}
+  @media(max-width:900px){.out{grid-template-columns:1fr}}
+</style>
+  <main class="out" id="out" aria-live="polite"></main>
+
+<style>
+  .result{padding-bottom:40px}
+  .result h2{font-size:21px;letter-spacing:-.01em}
+  .result .sub{color:var(--muted);font-size:15px;margin-top:2px}
+  .scroll{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px}
+  .scroll table{border-collapse:collapse;font:13.5px var(--mono);width:100%}
+  .scroll th,.scroll td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  .scroll th{background:var(--soft);font:600 13.5px var(--sans);position:sticky;top:0}
+  .scroll td.num{text-align:right}
+  .scroll td.null{color:#A0A5B2;font-style:italic}
+
+  .checks{border-top:2px solid var(--ink);padding:26px 0 56px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px}
+  .checks h2{font-size:23px;letter-spacing:-.015em;line-height:1.2}
+  .checks h2 + p{color:var(--muted);font-size:15.5px;margin-top:8px}
+  .checks ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 30px}
+  .checks li{font-size:15.5px;display:flex;gap:10px}
+  .checks li .sev{flex:none;align-self:flex-start;margin-top:2px;min-width:64px;text-align:center}
+  @media(max-width:900px){.checks{grid-template-columns:1fr}}
+  @media(max-width:640px){.checks ul{grid-template-columns:1fr}.wrap{padding:0 18px}.hide-sm{display:none}}
+
+  footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:14px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--ink)}
+</style>
+  <section class="result" id="result" hidden></section>
+
+  <section class="checks" id="checks" aria-labelledby="checksTitle">
+    <div><h2 id="checksTitle">What it checks for</h2><p>Plain SQL reads your query the way a careful reviewer would. Nothing is sent anywhere.</p></div>
+    <ul>
+      <li><span class="sev crit">Critical</span>UPDATE or DELETE with no WHERE, which changes every row in the table</li>
+      <li><span class="sev crit">Critical</span>Joins with no condition, which pair every row with every other row</li>
+      <li><span class="sev crit">Critical</span><code>= NULL</code> comparisons, which never match anything</li>
+      <li><span class="sev crit">Critical</span>Columns in SELECT that aren't grouped or aggregated</li>
+      <li><span class="sev warn">Warning</span>Joins that multiply rows and inflate SUM and COUNT totals</li>
+      <li><span class="sev warn">Warning</span>A LEFT JOIN quietly turned into an inner join by the WHERE clause</li>
+      <li><span class="sev warn">Warning</span>NOT IN with a subquery that can contain NULL</li>
+      <li><span class="sev warn">Warning</span>AND and OR mixed without parentheses</li>
+      <li><span class="sev warn">Warning</span>SELECT *, and LIMIT without ORDER BY</li>
+      <li><span class="sev tip">Tip</span>Functions on columns and leading % wildcards that can't use an index</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Plain SQL runs entirely in your browser. The sample database is made-up data.</span>
+    <span>Built by <a href="https://ayank.org" target="_blank" rel="noopener">Ayan Khan</a></span>
+  </footer>
+</div>
+
+<script>
+{
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ======================= tokenizer ======================= */
+const KW=new Set("SELECT FROM WHERE GROUP BY HAVING ORDER LIMIT OFFSET JOIN INNER LEFT RIGHT FULL OUTER CROSS NATURAL ON USING AS AND OR NOT IN IS NULL LIKE ILIKE BETWEEN EXISTS DISTINCT ALL UNION INTERSECT EXCEPT INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE DROP ALTER TRUNCATE WITH RECURSIVE CASE WHEN THEN ELSE END ASC DESC OVER PARTITION WINDOW TOP FETCH FIRST ROWS ONLY RETURNING REPLACE INDEX VIEW IF PRIMARY KEY DEFAULT TRUE FALSE".split(" "));
+const FN=/^(COUNT|SUM|AVG|MIN|MAX|ROUND|COALESCE|IFNULL|NULLIF|LOWER|UPPER|TRIM|LTRIM|RTRIM|LENGTH|SUBSTR|SUBSTRING|CAST|DATE|DATETIME|STRFTIME|YEAR|MONTH|DAY|NOW|CURRENT_DATE|ROW_NUMBER|RANK|DENSE_RANK|NTILE|LAG|LEAD|FIRST_VALUE|LAST_VALUE|GROUP_CONCAT|STRING_AGG|ARRAY_AGG|ABS|CONCAT|REPLACE|INSTR|DATE_TRUNC|EXTRACT|TO_CHAR|JULIANDAY)$/i;
+function tokenize(src){
+  const t=[];let i=0;const n=src.length;
+  while(i<n){
+    const c=src[i],s=i;
+    if(/\s/.test(c)){while(i<n&&/\s/.test(src[i]))i++;t.push({t:"ws",s,e:i});continue;}
+    if(c==="-"&&src[i+1]==="-"){while(i<n&&src[i]!=="\n")i++;t.push({t:"cm",s,e:i});continue;}
+    if(c==="/"&&src[i+1]==="*"){i+=2;while(i<n&&!(src[i]==="*"&&src[i+1]==="/"))i++;i=Math.min(n,i+2);t.push({t:"cm",s,e:i});continue;}
+    if(c==="'"){i++;while(i<n){if(src[i]==="'"){if(src[i+1]==="'"){i+=2;continue;}i++;break;}i++;}t.push({t:"str",s,e:i});continue;}
+    if(c==='"'||c==="`"||c==="["){const close=c==="["?"]":c;i++;while(i<n&&src[i]!==close)i++;i=Math.min(n,i+1);t.push({t:"id",s,e:i});continue;}
+    if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(src[i+1]||""))){while(i<n&&/[0-9.eE]/.test(src[i]))i++;t.push({t:"num",s,e:i});continue;}
+    if(/[A-Za-z_]/.test(c)){while(i<n&&/[A-Za-z0-9_$]/.test(src[i]))i++;t.push({t:"w",s,e:i});continue;}
+    if(c==="(")      {i++;t.push({t:"lp",s,e:i});continue;}
+    if(c===")")      {i++;t.push({t:"rp",s,e:i});continue;}
+    if(c===",")      {i++;t.push({t:"cma",s,e:i});continue;}
+    if(c===";")      {i++;t.push({t:"semi",s,e:i});continue;}
+    if(c===".")      {i++;t.push({t:"dot",s,e:i});continue;}
+    const two=src.slice(i,i+2);
+    if(["<=",">=","<>","!=","||","::"].includes(two)){i+=2;t.push({t:"op",s,e:i});continue;}
+    i++;t.push({t:"op",s,e:i});
+  }
+  for(const k of t){k.v=src.slice(k.s,k.e);k.u=k.t==="w"?k.v.toUpperCase():k.v;}
+  return t;
+}
+
+/* ======================= highlighter ======================= */
+function highlight(src){
+  const toks=tokenize(src);let h="";
+  toks.forEach((k,idx)=>{
+    const v=esc(k.v);
+    if(k.t==="w"){
+      const next=toks.slice(idx+1).find(x=>x.t!=="ws");
+      if(KW.has(k.u))h+='<span class="k">'+v+"</span>";
+      else if(next&&next.t==="lp"&&FN.test(k.v))h+='<span class="f">'+v+"</span>";
+      else h+=v;
+    }else if(k.t==="str")h+='<span class="s">'+v+"</span>";
+    else if(k.t==="num")h+='<span class="n">'+v+"</span>";
+    else if(k.t==="cm")h+='<span class="c">'+v+"</span>";
+    else if(k.t==="op")h+='<span class="o">'+v+"</span>";
+    else h+=v;
+  });
+  return h+"\n";
+}
+
+/* ======================= parsing helpers ======================= */
+// work on "meaningful" tokens (no whitespace/comments), each with its paren depth
+function sig(toks){let d=0;return toks.filter(k=>k.t!=="ws"&&k.t!=="cm").map(k=>{if(k.t==="rp")d--;const o=Object.assign({},k,{d});if(k.t==="lp")d++;return o;});}
+const textOf=(src,a,b)=>a&&b?src.slice(a.s,b.e).trim():"";
+const lineOf=(src,pos)=>src.slice(0,pos).split("\n").length;
+
+function splitStatements(src){
+  const toks=sig(tokenize(src)),out=[];let start=0;
+  toks.forEach((k,i)=>{if(k.t==="semi"&&k.d===0){if(i>start)out.push(toks.slice(start,i));start=i+1;}});
+  if(start<toks.length)out.push(toks.slice(start));
+  return out.filter(s=>s.length);
+}
+function splitTop(toks,isSep){ // split a token list at depth-relative-0 separators
+  const base=toks.length?toks[0].d:0,parts=[];let cur=[];
+  toks.forEach((k,i)=>{ if(k.d===base&&isSep(k,i,cur)){parts.push(cur);cur=[];} else cur.push(k); });
+  parts.push(cur);return parts.filter(p=>p.length);
+}
+
+/* ---------- SELECT ---------- */
+const CLAUSES=["SELECT","FROM","WHERE","GROUP","HAVING","ORDER","LIMIT","OFFSET","WINDOW","FETCH"];
+function parseSelect(src,toks){
+  const q={src,toks,ctes:[],clauses:{},compound:null};
+  let i=0;const base=toks.length?toks[0].d:0;
+  if(toks[0]&&toks[0].u==="WITH"){
+    i=1;if(toks[i]&&toks[i].u==="RECURSIVE")i++;
+    while(i<toks.length){
+      const name=toks[i];let j=i+1;
+      if(toks[j]&&toks[j].t==="lp"){let d=toks[j].d;j++;while(j<toks.length&&!(toks[j].t==="rp"&&toks[j].d===d))j++;j++;}
+      if(!toks[j]||toks[j].u!=="AS")break;
+      j++;if(toks[j]&&/^(NOT|MATERIALIZED)$/.test(toks[j].u))j++;if(toks[j]&&toks[j].u==="MATERIALIZED")j++;
+      if(!toks[j]||toks[j].t!=="lp")break;
+      const open=toks[j];let k=j+1;while(k<toks.length&&!(toks[k].t==="rp"&&toks[k].d===open.d))k++;
+      const inner=toks.slice(j+1,k);
+      q.ctes.push({name:name.v,body:inner,text:textOf(src,inner[0],inner[inner.length-1]),pos:name.s});
+      i=k+1;
+      if(toks[i]&&toks[i].t==="cma"){i++;continue;}
+      break;
+    }
+    q.withText=textOf(src,toks[0],toks[i-1]);
+  }
+  const body=toks.slice(i);
+  // compound queries
+  const setOps=[];body.forEach((k,idx)=>{if(k.d===base&&/^(UNION|INTERSECT|EXCEPT)$/.test(k.u))setOps.push(idx);});
+  if(setOps.length){
+    const parts=[];let st=0;
+    setOps.forEach(idx=>{parts.push({toks:body.slice(st,idx)});st=idx+1+(body[idx+1]&&body[idx+1].u==="ALL"?1:0);});
+    parts.push({toks:body.slice(st)});
+    q.compound={ops:setOps.map(idx=>body[idx].u+(body[idx+1]&&body[idx+1].u==="ALL"?" ALL":"")),opPos:setOps.map(idx=>body[idx].s),parts:parts.map(p=>parseSelect(src,p.toks))};
+    return q;
+  }
+  // clause boundaries
+  const marks=[];
+  body.forEach((k,idx)=>{ if(k.d===base&&CLAUSES.includes(k.u)){ if((k.u==="GROUP"||k.u==="ORDER")&&!(body[idx+1]&&body[idx+1].u==="BY"))return; marks.push({u:k.u,idx,pos:k.s}); } });
+  marks.forEach((m,mi)=>{
+    const from=m.idx+((m.u==="GROUP"||m.u==="ORDER")?2:1),to=mi+1<marks.length?marks[mi+1].idx:body.length;
+    const ct=body.slice(from,to);
+    q.clauses[m.u]={toks:ct,text:ct.length?textOf(src,ct[0],ct[ct.length-1]):"",pos:m.pos};
+  });
+  if(q.clauses.SELECT)parseSelectList(q);
+  if(q.clauses.FROM)parseFrom(q);
+  return q;
+}
+function parseSelectList(q){
+  let t=q.clauses.SELECT.toks.slice();
+  q.distinct=false;
+  if(t[0]&&t[0].u==="DISTINCT"){q.distinct=true;t=t.slice(1);}
+  else if(t[0]&&t[0].u==="ALL")t=t.slice(1);
+  if(t[0]&&t[0].u==="TOP"){q.top=t[1]?t[1].v:"";t=t.slice(2);}
+  q.items=splitTop(t,k=>k.t==="cma").map(it=>{
+    let alias=null,expr=it;
+    const last=it[it.length-1],prev=it[it.length-2];
+    if(it.length>=3&&prev.u==="AS"){alias=last.v;expr=it.slice(0,-2);}
+    else if(it.length>=2&&(last.t==="w"||last.t==="id")&&!KW.has(last.u)&&prev.t!=="dot"&&prev.t!=="op"&&!(prev.t==="w"&&KW.has(prev.u))){alias=last.v;expr=it.slice(0,-1);}
+    const text=textOf(q.src,expr[0],expr[expr.length-1]);
+    return {alias:alias&&alias.replace(/^["`\[]|["`\]]$/g,""),text,pos:it[0].s,agg:hasAgg(expr),win:expr.some(k=>k.u==="OVER"),star:/^(\w+\.)?\*$/.test(text.replace(/\s/g,"")),sub:expr.some(k=>k.u==="SELECT")};
+  });
+}
+function hasAgg(toks){const base=toks.length?toks[0].d:0;return toks.some((k,i)=>/^(COUNT|SUM|AVG|MIN|MAX|GROUP_CONCAT|STRING_AGG|ARRAY_AGG|TOTAL)$/.test(k.u)&&toks[i+1]&&toks[i+1].t==="lp"&&!toksAfterParen(toks,i+1).some(x=>x.u==="OVER")&&!insideSub(toks,i));}
+function toksAfterParen(toks,lpIdx){const d=toks[lpIdx].d;let j=lpIdx+1;while(j<toks.length&&!(toks[j].t==="rp"&&toks[j].d===d))j++;return toks.slice(j+1,j+2);}
+function insideSub(toks,i){ // is token i inside a (SELECT ...) subquery?
+  for(let j=i-1;j>=0;j--){if(toks[j].t==="lp"&&toks[j].d<toks[i].d&&toks[j+1]&&toks[j+1].u==="SELECT")return true;}return false;}
+function parseFrom(q){
+  const t=q.clauses.FROM.toks,base=t.length?t[0].d:0,src=q.src;
+  const segs=[];let cur={type:"FROM",toks:[]};
+  for(let i=0;i<t.length;i++){
+    const k=t[i];
+    if(k.d===base&&k.t==="cma"){segs.push(cur);cur={type:"COMMA",toks:[],pos:k.s};continue;}
+    if(k.d===base&&/^(INNER|LEFT|RIGHT|FULL|CROSS|NATURAL|JOIN)$/.test(k.u)){
+      let j=i,words=[];while(j<t.length&&/^(INNER|LEFT|RIGHT|FULL|OUTER|CROSS|NATURAL|JOIN)$/.test(t[j].u)){words.push(t[j].u);if(t[j].u==="JOIN"){j++;break;}j++;}
+      if(words.includes("JOIN")){segs.push(cur);cur={type:words.filter(w=>w!=="OUTER").join(" "),toks:[],pos:k.s};i=j-1;continue;}
+    }
+    cur.toks.push(k);
+  }
+  segs.push(cur);
+  q.from=segs.map(sg=>{
+    const tk=sg.toks;let ci=tk.findIndex(k=>k.d===base&&(k.u==="ON"||k.u==="USING"));
+    const refT=ci<0?tk:tk.slice(0,ci),condT=ci<0?[]:tk.slice(ci+1);
+    let name="",alias="",isSub=false;
+    if(refT[0]&&refT[0].t==="lp"){isSub=true;const close=refT.findIndex((k,ix)=>ix>0&&k.t==="rp"&&k.d===refT[0].d);name="(subquery)";const rest=refT.slice(close+1).filter(k=>k.u!=="AS");alias=rest.length?rest[rest.length-1].v:"";}
+    else{const dotted=[];let ix=0;while(ix<refT.length&&(refT[ix].t==="w"||refT[ix].t==="id"||refT[ix].t==="dot")&&!(refT[ix].t==="w"&&KW.has(refT[ix].u)&&ix>0)){dotted.push(refT[ix].v);ix++;if(refT[ix]&&refT[ix].t!=="dot"&&refT[ix-1].t!=="dot")break;}
+      name=dotted.join("");const rest=refT.slice(ix).filter(k=>k.u!=="AS");alias=rest.length?rest[rest.length-1].v:"";}
+    return {type:sg.type,pos:sg.pos!==undefined?sg.pos:(tk[0]?tk[0].s:q.clauses.FROM.pos),refText:textOf(src,refT[0],refT[refT.length-1]),name:name.replace(/["`\[\]]/g,""),alias:alias.replace(/["`\[\]]/g,""),isSub,
+      using:ci>=0&&tk[ci].u==="USING",cond:textOf(src,condT[0],condT[condT.length-1]),condToks:condT,end:tk.length?tk[tk.length-1].e:sg.pos};
+  });
+}
+
+/* ======================= plain-English describers ======================= */
+const AGGW={COUNT:"number of",SUM:"total",AVG:"average",MIN:"smallest",MAX:"largest",GROUP_CONCAT:"list of",STRING_AGG:"list of",TOTAL:"total"};
+const WINW={ROW_NUMBER:"a row number",RANK:"a rank",DENSE_RANK:"a rank with no gaps",NTILE:"a bucket number",LAG:"the previous row's value of",LEAD:"the next row's value of",FIRST_VALUE:"the first value of",LAST_VALUE:"the last value of",SUM:"a running total of",AVG:"a moving average of",COUNT:"a running count of",MIN:"a running minimum of",MAX:"a running maximum of"};
+const C=s=>"<code>"+esc(s)+"</code>";
+function describeExpr(txt){
+  const t=txt.trim();let m;
+  if((m=t.match(/^COUNT\s*\(\s*\*\s*\)$/i)))return "the number of rows";
+  if((m=t.match(/^COUNT\s*\(\s*DISTINCT\s+([\s\S]+)\)$/i)))return "the number of different "+C(m[1]);
+  if((m=t.match(/^(COUNT|SUM|AVG|MIN|MAX|TOTAL)\s*\(([\s\S]+)\)$/i))&&balanced(m[2]))return "the "+AGGW[m[1].toUpperCase()]+" "+C(m[2].trim());
+  if((m=t.match(/^(\w+)\s*\(([\s\S]*?)\)\s*OVER\s*\(([\s\S]*)\)$/i))){
+    const fn=m[1].toUpperCase(),arg=m[2].trim(),over=m[3];
+    const part=over.match(/PARTITION\s+BY\s+([\s\S]+?)(?=ORDER\s+BY|ROWS|RANGE|$)/i),ord=over.match(/ORDER\s+BY\s+([\s\S]+?)(?=ROWS|RANGE|$)/i);
+    let d=(WINW[fn]||("the window function "+fn))+(arg&&!/^\d*$/.test(arg)&&WINW[fn]&&/of$/.test(WINW[fn])?" "+C(arg):"");
+    if(ord)d+=", ordered by "+orderWords(ord[1]);
+    if(part)d+=", restarting for each "+C(part[1].trim());
+    return d+". Unlike GROUP BY, this keeps every row";
+  }
+  if(/^CASE\b/i.test(t))return "a value picked by the CASE conditions";
+  if(/^\(\s*SELECT\b/i.test(t))return "the result of a subquery, run once for every row";
+  if((m=t.match(/^COALESCE\s*\(([\s\S]+)\)$/i)))return "the first of "+C(m[1])+" that isn't NULL";
+  return null;
+}
+function balanced(s){let d=0;for(const c of s){if(c==="(")d++;if(c===")"){d--;if(d<0)return false;}}return d===0;}
+function orderWords(txt){
+  return splitText(txt).map(p=>{const m=p.match(/^([\s\S]+?)\s+(ASC|DESC)(\s+NULLS\s+(FIRST|LAST))?$/i);const e=m?m[1]:p,dir=m?m[2].toUpperCase():"ASC";
+    return C(e)+(dir==="DESC"?" (highest first)":" (lowest first)");}).join(", then ");
+}
+function splitText(txt){const out=[];let d=0,cur="";for(const c of txt){if(c==="(")d++;if(c===")")d--;if(c===","&&d===0){out.push(cur.trim());cur="";}else cur+=c;}if(cur.trim())out.push(cur.trim());return out;}
+function splitOr(toks){const base=toks.length?toks[0].d:0,parts=[];let cur=[];toks.forEach(k=>{if(k.d===base&&k.u==="OR"){parts.push(cur);cur=[];}else cur.push(k);});parts.push(cur);return parts.filter(p=>p.length);}
+function describeWhere(toks,src){
+  const ors=splitOr(toks);
+  if(ors.length>1)return "Keep rows where at least one of these is true. SQL checks AND before OR, so the conditions group like this:<ul>"+ors.map(o=>{const a=splitAnd(o,src);return "<li>"+a.map(describeCond).join(" <em>and</em> ")+"</li>";}).join("")+"</ul>";
+  const conds=splitAnd(toks,src);
+  return conds.length>1?"Keep only rows where all of these are true:<ul>"+conds.map(c=>"<li>"+describeCond(c)+"</li>").join("")+"</ul>":"Keep only rows where "+describeCond(conds[0]||"")+".";
+}
+function splitAnd(toks,src){ // top-level AND, respecting BETWEEN x AND y
+  const base=toks.length?toks[0].d:0,parts=[];let cur=[],between=false;
+  toks.forEach(k=>{
+    if(k.d===base&&k.u==="BETWEEN")between=true;
+    if(k.d===base&&k.u==="AND"){if(between){between=false;cur.push(k);return;}parts.push(cur);cur=[];return;}
+    cur.push(k);
+  });
+  parts.push(cur);return parts.filter(p=>p.length).map(p=>textOf(src,p[0],p[p.length-1]));
+}
+function describeCond(c){
+  let m;const t=c.trim();
+  const lit=v=>esc(v.trim());
+  if((m=t.match(/^\(([\s\S]+)\)$/))&&balanced(m[1]))return "either of these is true: "+esc(m[1].replace(/\s+/g," "));
+  if((m=t.match(/^([\s\S]+?)\s*(=|<>|!=)\s*NULL$/i)))return C(m[1].trim())+" "+esc(m[2])+" NULL <b>(never true, see review)</b>";
+  if((m=t.match(/^([\w."]+)\s+IS\s+NOT\s+NULL$/i)))return C(m[1])+" has a value";
+  if((m=t.match(/^([\w."]+)\s+IS\s+NULL$/i)))return C(m[1])+" is empty (NULL)";
+  if((m=t.match(/^([\s\S]+?)\s+NOT\s+IN\s*\(\s*SELECT\b([\s\S]*)\)$/i)))return C(m[1])+" is not in the results of a subquery";
+  if((m=t.match(/^([\s\S]+?)\s+IN\s*\(\s*SELECT\b([\s\S]*)\)$/i)))return C(m[1])+" appears in the results of a subquery";
+  if((m=t.match(/^([\s\S]+?)\s+NOT\s+IN\s*\(([\s\S]+)\)$/i)))return C(m[1])+" is none of "+lit(m[2]);
+  if((m=t.match(/^([\s\S]+?)\s+IN\s*\(([\s\S]+)\)$/i)))return C(m[1])+" is one of "+lit(m[2]);
+  if((m=t.match(/^([\s\S]+?)\s+BETWEEN\s+([\s\S]+?)\s+AND\s+([\s\S]+)$/i)))return C(m[1])+" is between "+lit(m[2])+" and "+lit(m[3])+" (both included)";
+  if((m=t.match(/^([\s\S]+?)\s+(NOT\s+)?I?LIKE\s+'([^']*)'$/i))){
+    const p=m[3],neg=m[2]?"doesn't ":"";let what;
+    if(/^%[^%]+%$/.test(p))what=(neg?"doesn't contain ":"contains ")+"“"+esc(p.slice(1,-1))+"”";
+    else if(/^[^%]+%$/.test(p))what=(neg?neg+"start":"starts")+" with “"+esc(p.slice(0,-1))+"”";
+    else if(/^%[^%]+$/.test(p))what=(neg?neg+"end":"ends")+" with “"+esc(p.slice(1))+"”";
+    else what=(neg?"doesn't match":"matches")+" the pattern “"+esc(p)+"”";
+    return C(m[1])+" "+what;
+  }
+  if((m=t.match(/^NOT\s+EXISTS\s*\(/i)))return "no matching row exists in the subquery";
+  if((m=t.match(/^EXISTS\s*\(/i)))return "at least one matching row exists in the subquery";
+  if((m=t.match(/^([^<>=!]+?)\s*(>=|<=|<>|!=|=|>|<)\s*([\s\S]+)$/))){
+    const w={">=":"is at least","<=":"is at most","<>":"is not","!=":"is not","=":"is",">":"is more than","<":"is less than"}[m[2]];
+    return C(m[1].trim())+" "+w+" "+C(m[3].trim());
+  }
+  return C(t);
+}
+const JOINW={"JOIN":"inner","INNER JOIN":"inner","LEFT JOIN":"left","RIGHT JOIN":"right","FULL JOIN":"full","CROSS JOIN":"cross","NATURAL JOIN":"natural","NATURAL LEFT JOIN":"natural left"};
+function refName(f){return f.isSub?"a subquery"+(f.alias?" called "+C(f.alias):""):C(f.name)+(f.alias&&f.alias!==f.name?" (called "+C(f.alias)+")":"");}
+
+function explainSelect(q,depth){
+  const steps=[];
+  q.ctes.forEach(cte=>{
+    const inner=parseSelect(q.src,cte.body);
+    steps.push({tag:"WITH",html:"Build a temporary result called "+C(cte.name)+". The rest of the query can read from it like a table.",sub:explainSelect(inner,depth+1).map(s=>({tag:s.tag,html:s.html}))});
+  });
+  if(q.compound){
+    q.compound.parts.forEach((p,i)=>{
+      steps.push({tag:"PART "+(i+1),html:i===0?"Run the first query:":"Then run query "+(i+1)+" and combine it with "+(q.compound.ops[i-1]==="UNION ALL"?"UNION ALL (keeps every row, including duplicates)":q.compound.ops[i-1]==="UNION"?"UNION (stacks the rows and removes duplicates)":q.compound.ops[i-1]==="INTERSECT"?"INTERSECT (keeps only rows found in both)":"EXCEPT (removes rows found in this query)")+":",sub:explainSelect(p,depth+1).map(s=>({tag:s.tag,html:s.html}))});
+    });
+    return steps;
+  }
+  const cl=q.clauses;
+  if(q.from){
+    q.from.forEach((f,i)=>{
+      if(i===0){steps.push({tag:"FROM",html:"Start with every row in "+refName(f)+".",key:"from0"});return;}
+      let h;
+      if(f.type==="COMMA")h="Pair every row so far with every row in "+refName(f)+" (a comma join). Without a matching condition in WHERE, this is every possible combination.";
+      else if(f.type==="CROSS JOIN")h="Pair every row so far with every row in "+refName(f)+". That's every possible combination.";
+      else{
+        const kind=JOINW[f.type]||"inner";
+        h="Match rows to "+refName(f)+(f.cond?(f.using?" on the shared column "+C(f.cond.replace(/[()]/g,"")):" where "+describeCond(f.cond)):"")+". ";
+        h+=kind==="inner"?"Rows without a match are dropped.":kind==="left"?"Every row from the left side is kept. If there's no match, its "+C(f.alias||f.name)+" columns are NULL.":kind==="right"?"Every row from "+C(f.alias||f.name)+" is kept, even with no match on the left.":kind==="full"?"Rows from both sides are kept, matched or not.":"Columns with the same name are matched automatically.";
+        if(!f.cond&&!/CROSS|NATURAL/.test(f.type))h+=" <b>There's no join condition, so every row pairs with every row.</b>";
+      }
+      steps.push({tag:f.type==="COMMA"?"FROM ,":f.type,html:h,key:"join"+i});
+    });
+  }
+  if(cl.WHERE)steps.push({tag:"WHERE",html:describeWhere(cl.WHERE.toks,q.src),key:"where"});
+  if(cl.GROUP){
+    const g=splitText(cl.GROUP.text);
+    steps.push({tag:"GROUP BY",html:"Collapse the rows into one row for each "+(g.length>1?"combination of ":"")+g.map(C).join(", ")+". Aggregates like SUM and COUNT are calculated per group.",key:"group"});
+  }
+  if(cl.HAVING){
+    const conds=splitAnd(cl.HAVING.toks,q.src);
+    steps.push({tag:"HAVING",html:"Keep only groups where "+conds.map(c=>{const d=describeExpr(c.replace(/\s*(>=|<=|<>|!=|=|>|<)[\s\S]*$/,""));const m=c.match(/(>=|<=|<>|!=|=|>|<)\s*([\s\S]+)$/);return d&&m?d+" "+({">=":"is at least","<=":"is at most","<>":"is not","!=":"is not","=":"is",">":"is more than","<":"is less than"}[m[1]])+" "+C(m[2]):describeCond(c);}).join(" and ")+".",key:"having"});
+  }
+  if(q.items){
+    const lis=q.items.map(it=>{
+      if(it.star)return "<li>"+(it.text.includes(".")?"every column from "+C(it.text.split(".")[0]):"every column")+"</li>";
+      const d=describeExpr(it.text);
+      const name=it.alias?C(it.alias)+": ":"";
+      return "<li>"+name+(d?d:C(it.text))+(d&&!it.alias?"":"")+"</li>";
+    });
+    steps.push({tag:"SELECT",html:"Return these columns:<ul>"+lis.join("")+"</ul>",key:"select"});
+  }
+  if(q.distinct)steps.push({tag:"DISTINCT",html:"Remove result rows that are exact duplicates of each other.",key:"distinct"});
+  if(cl.ORDER)steps.push({tag:"ORDER BY",html:"Sort by "+orderWords(cl.ORDER.text)+".",key:"order"});
+  if(cl.LIMIT){
+    const lt=cl.LIMIT.text.trim();let m=lt.match(/^(\d+)\s*,\s*(\d+)$/),lim,off;
+    if(m){off=m[1];lim=m[2];}else{const m2=lt.match(/^(\d+)(?:\s+OFFSET\s+(\d+))?$/i);if(m2){lim=m2[1];off=m2[2];}}
+    if(cl.OFFSET)off=cl.OFFSET.text;
+    steps.push({tag:"LIMIT",html:lim?(off&&+off>0?"Skip the first "+esc(off)+" rows, then return the next "+esc(lim)+".":"Return only the first "+esc(lim)+" "+(+lim===1?"row":"rows")+"."):"Limit the result to "+C(lt)+".",key:"limit"});
+  }
+  if(q.top)steps.push({tag:"TOP",html:"Return only the first "+esc(q.top)+" rows.",key:"limit"});
+  return steps;
+}
+
+/* ---------- other statement types ---------- */
+function explainOther(src,toks){
+  const u=toks.map(k=>k.u),txt=textOf(src,toks[0],toks[toks.length-1]);
+  const first=u[0];let m;
+  const whereIdx=toks.findIndex(k=>k.d===0&&k.u==="WHERE");
+  const where=whereIdx>=0?textOf(src,toks[whereIdx+1],toks[toks.length-1]).replace(/\s+RETURNING[\s\S]*$/i,""):"";
+  const whereHtml=()=>describeWhere(toks.slice(whereIdx+1).filter(k=>k.u!=="RETURNING"),src).replace(/^Keep only rows where /,"").replace(/\.$/,"");
+  if(first==="DELETE"){
+    const t=toks[u.indexOf("FROM")+1];const table=t?t.v:"?";
+    return {kind:"DELETE",table,where,steps:[{tag:"DELETE",html:"Permanently delete rows from "+C(table)+(where?" where "+whereHtml():". <b>There's no WHERE clause, so that's every row in the table.</b>"),key:"dml"}]};
+  }
+  if(first==="UPDATE"){
+    const table=toks[1]?toks[1].v:"?",si=u.indexOf("SET");
+    const setEnd=whereIdx>=0?whereIdx:toks.length;
+    const sets=splitText(textOf(src,toks[si+1],toks[setEnd-1])).map(s=>{const p=s.split(/=(.*)/s);return "<li>"+C(p[0].trim())+" becomes "+C((p[1]||"").trim())+"</li>";});
+    return {kind:"UPDATE",table,where,steps:[{tag:"UPDATE",html:"Change rows in "+C(table)+":<ul>"+sets.join("")+"</ul>",key:"dml"},{tag:where?"WHERE":"(no WHERE)",html:where?"Only for rows where "+whereHtml():"<b>There's no WHERE clause, so every row in the table gets changed.</b>"}]};
+  }
+  if(first==="INSERT"||first==="REPLACE"){
+    const ii=u.indexOf("INTO"),table=toks[ii+1]?toks[ii+1].v:"?";
+    const cols=(m=txt.match(/INTO\s+[\w."`\[\]]+\s*\(([^)]*)\)/i))?m[1]:"";
+    const nVals=toks.filter((k,i)=>k.t==="lp"&&k.d===0&&u.slice(0,i).includes("VALUES")).length;
+    const fromSel=u.includes("SELECT");
+    return {kind:"INSERT",table,steps:[{tag:"INSERT",html:"Add "+(fromSel?"the rows returned by a SELECT":nVals+" new "+(nVals===1?"row":"rows"))+" to "+C(table)+(cols?", filling in "+splitText(cols).map(C).join(", "):"")+".",key:"dml"}]};
+  }
+  if(first==="CREATE")return {kind:"DDL",steps:[{tag:"CREATE",html:"Create a new "+esc((u[1]==="TEMP"||u[1]==="TEMPORARY"?"temporary ":"")+(u.find(x=>/^(TABLE|VIEW|INDEX)$/.test(x))||"object").toLowerCase())+" called "+C((toks.find((k,i)=>i>1&&k.t!=="lp"&&!KW.has(k.u))||{v:"?"}).v)+"."}]};
+  if(first==="DROP")return {kind:"DDL",steps:[{tag:"DROP",html:"<b>Permanently remove</b> the "+esc((u[1]||"").toLowerCase())+" "+C((toks.find((k,i)=>i>1&&!KW.has(k.u))||{v:"?"}).v)+" and everything in it."}]};
+  if(first==="TRUNCATE")return {kind:"DDL",steps:[{tag:"TRUNCATE",html:"<b>Delete every row</b> from "+C((toks.find((k,i)=>i>0&&!KW.has(k.u))||{v:"?"}).v)+" in one shot. Most databases can't roll this back."}]};
+  if(first==="ALTER")return {kind:"DDL",steps:[{tag:"ALTER",html:"Change the structure of "+C(toks[2]?toks[2].v:"?")+": "+C(txt.replace(/^ALTER\s+TABLE\s+\S+\s*/i,""))+"."}]};
+  return {kind:"UNKNOWN",steps:[{tag:first||"?",html:"Plain SQL doesn't explain "+C(first)+" statements yet."}]};
+}
+
+/* ======================= lint rules ======================= */
+function lint(src,stmt,q){
+  const out=[];const add=(sev,title,body,fix,pos)=>out.push({sev,title,body,fix,line:pos!=null?lineOf(src,pos):null});
+  const toks=stmt,u=toks.map(k=>k.u),first=u[0];
+  // NULL comparisons anywhere
+  toks.forEach((k,i)=>{ if(k.u==="NULL"&&toks[i-1]&&toks[i-1].t==="op"&&/^(=|<>|!=)$/.test(toks[i-1].v)) add("crit","“"+toks[i-1].v+" NULL” never matches anything","In SQL, NULL means unknown, so comparing anything to it with "+C(toks[i-1].v)+" is never true, so this condition never matches a single row.","Write "+C(toks[i-1].v==="="?"IS NULL":"IS NOT NULL")+" instead.",k.s); });
+  if(first==="DELETE"||first==="UPDATE"){
+    const wi=toks.findIndex(k=>k.d===0&&k.u==="WHERE");
+    if(wi<0)add("crit",first+" with no WHERE clause","This "+first.toLowerCase()+"s every row in the table. If that's not what you meant, it's the kind of mistake that ends up needing a backup restore.","Add a WHERE clause. Run it as a SELECT with the same WHERE first to see which rows it hits.",toks[0].s);
+    else{const w=src.slice(toks[wi].e,toks[toks.length-1].e).trim();if(/^(1\s*=\s*1|true|'1'\s*=\s*'1')$/i.test(w))add("crit","WHERE clause that matches everything","“"+esc(w)+"” is always true, so this still hits every row.","Replace it with the condition that picks the rows you mean.",toks[wi].s);}
+  }
+  if(first==="TRUNCATE"||first==="DROP")add("warn",first+" can't be undone",first==="DROP"?"This removes the table and all of its data.":"This deletes every row at once and usually skips the transaction log.","Double-check the table name, and make sure you have a backup.",toks[0].s);
+  if(!q)return out;
+  const all=q.compound?q.compound.parts:[q];
+  if(q.compound)q.compound.ops.forEach((op,i)=>{if(op==="UNION")add("tip","UNION removes duplicates, which costs time","UNION sorts and de-duplicates the combined rows. If the parts can't overlap, or you want the duplicates, that work is wasted.","Use UNION ALL when duplicates are fine.",q.compound.opPos[i]);});
+  all.concat(q.ctes.map(c=>parseSelect(src,c.body))).forEach(p=>lintSelect(src,p,add));
+  return out;
+}
+function lintSelect(src,q,add){
+  if(q.compound){q.compound.parts.forEach(p=>lintSelect(src,p,add));return;}
+  const cl=q.clauses;
+  (q.items||[]).forEach(it=>{
+    if(it.star&&q.items.length===1)add("warn","SELECT * returns every column","You get every column whether you need it or not, which is slower over a network, breaks reports when someone adds a column, and with joins brings back duplicate column names.","List the columns you actually need.",it.pos);
+    else if(it.star)add("tip","Mixing * with other columns","Spelling out the columns keeps the output stable when the table changes.","List the columns you need.",it.pos);
+    if(it.sub)add("tip","Subquery inside SELECT runs once per row","A subquery in the column list is usually re-run for every row returned, which gets slow on big tables.","Move it into a JOIN or a CTE when you can.",it.pos);
+  });
+  // joins
+  const from=q.from||[];
+  from.forEach((f,i)=>{
+    if(i===0)return;
+    if(f.type==="COMMA"){
+      const w=cl.WHERE?cl.WHERE.text:"";const a=f.alias||f.name;
+      const linked=w&&new RegExp("\\b"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\.\\w+\\s*=|=\\s*"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\.\\w+","i").test(w);
+      if(!linked)add("crit","Comma join with nothing linking the tables",C(f.refText)+" is joined with a comma and nothing in WHERE ties it to the other table, so every row pairs with every other row. Two tables of 1,000 rows become 1,000,000.","Use "+C("JOIN … ON")+" with the column that links them.",f.pos);
+      else add("tip","Old-style comma join","Joining with commas and linking in WHERE works, but it's easy to drop the condition by accident.","Use "+C("JOIN … ON")+" so the condition sits right next to the table.",f.pos);
+      return;
+    }
+    if(f.type==="CROSS JOIN")add("warn","CROSS JOIN pairs every row with every row","That's fine for small lookup lists, but the row count is the two tables multiplied together.","Make sure that's what you want, or switch to JOIN … ON.",f.pos);
+    else if(!f.cond&&!/NATURAL/.test(f.type))add("crit","JOIN with no ON condition",C(f.refText)+" has no ON or USING, so most databases error out, and the ones that don't pair every row with every row.","Add "+C("ON")+" with the column that links the two tables.",f.pos);
+    else if(f.cond&&!f.using){
+      if(/\bOR\b/i.test(f.cond))add("warn","OR inside a join condition","Joins with OR often match more rows than intended and can't use indexes well.","Check the matches, or split it into two queries joined with UNION ALL.",f.pos);
+      else if(!/=/.test(f.cond.replace(/[<>!]=/g,"")))add("warn","Join without an equality","Joining on "+C(f.cond)+" (no =) can match each row many times.","Join on matching key columns where you can.",f.pos);
+    }
+    if(/NATURAL/.test(f.type))add("tip","NATURAL JOIN guesses the columns","It joins on every column with the same name, so adding a column like "+C("updated_at")+" later can silently break it.","Use "+C("JOIN … USING (col)")+" or ON.",f.pos);
+    // LEFT JOIN undone by WHERE
+    if(f.type==="LEFT JOIN"&&cl.WHERE){
+      const a=(f.alias||f.name).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+      const conds=splitAnd(cl.WHERE.toks,src);
+      if(conds.some(c=>new RegExp("\\b"+a+"\\.\\w+","i").test(c)&&!/IS\s+NULL/i.test(c)&&!/COALESCE|IFNULL/i.test(c)))
+        add("warn","The WHERE clause turns this LEFT JOIN into an inner join","A LEFT JOIN keeps rows with no match by filling "+C(f.alias||f.name)+"'s columns with NULL. Filtering on those columns in WHERE throws those rows away again.","Move the condition into the ON clause if you want to keep unmatched rows.",cl.WHERE.pos);
+    }
+  });
+  if(cl.WHERE){
+    const w=cl.WHERE,base=w.toks.length?w.toks[0].d:0;
+    const top=w.toks.filter(k=>k.d===base).map(k=>k.u);
+    if(top.includes("OR")&&top.includes("AND"))add("warn","AND and OR mixed without parentheses","AND is applied before OR, so "+C("a OR b AND c")+" means "+C("a OR (b AND c)")+". It usually isn't what people mean.","Add parentheses to say exactly which conditions go together.",w.pos);
+    if(hasAgg(w.toks))add("crit","Aggregate inside WHERE","WHERE runs before rows are grouped, so SUM, COUNT and friends can't be used there.","Move that condition to HAVING.",w.pos);
+    let m;
+    const fnRe=/\b(LOWER|UPPER|TRIM|YEAR|MONTH|DATE|STRFTIME|SUBSTR|SUBSTRING|CAST|DATE_TRUNC|COALESCE|IFNULL)\s*\(\s*([\w.]+)/ig;
+    if((m=fnRe.exec(w.text)))add("tip","Function wrapped around a column in WHERE",C(m[0]+"…)")+" has to be calculated for every row, so the database can't use an index on "+C(m[2])+".","Compare the raw column instead, for example a date range instead of "+C("YEAR(col) = 2025")+".",w.pos);
+    if((m=w.text.match(/LIKE\s+'%[^']*'/i)))add("tip","LIKE starting with %",C(m[0])+" can't use an index, so the database checks every row.","Fine for small tables. For big ones, consider full-text search.",w.pos);
+    if((m=w.text.match(/NOT\s+IN\s*\(\s*SELECT/i)))add("warn","NOT IN with a subquery","If the subquery returns even one NULL, NOT IN matches nothing at all, and the query quietly returns zero rows.","Use "+C("NOT EXISTS")+" or add "+C("WHERE col IS NOT NULL")+" inside the subquery.",w.pos);
+  }
+  // grouping
+  const items=q.items||[],anyAgg=items.some(i=>i.agg);
+  if(cl.GROUP){
+    const groups=splitText(cl.GROUP.text).map(s=>s.toLowerCase().replace(/\s+/g,""));
+    items.forEach(it=>{
+      if(it.agg||it.win||it.star||/^('.*'|\d+(\.\d+)?|NULL)$/i.test(it.text))return;
+      const t=it.text.toLowerCase().replace(/\s+/g,""),bare=t.replace(/^\w+\./,"");
+      const ok=groups.some(g=>g===t||g.replace(/^\w+\./,"")===bare||(it.alias&&g===it.alias.toLowerCase())||/^\d+$/.test(g));
+      if(!ok)add("crit","“"+esc(it.text)+"” isn't grouped or aggregated","Each group has many values of "+C(it.text)+", so the database has to pick one. Most databases refuse to run this, and the ones that do return an arbitrary value.","Add it to GROUP BY, or wrap it in an aggregate like "+C("MAX("+it.text+")")+".",it.pos);
+    });
+    if(/^\s*\d+(\s*,\s*\d+)*\s*$/.test(cl.GROUP.text))add("tip","GROUP BY uses column numbers","GROUP BY 1, 2 breaks silently when someone reorders the SELECT list.","Name the columns.",cl.GROUP.pos);
+  }else if(anyAgg){
+    items.forEach(it=>{if(!it.agg&&!it.win&&!it.star&&!/^('.*'|\d+(\.\d+)?)$/.test(it.text))add("crit","Mixing totals and plain columns with no GROUP BY","The aggregates collapse everything into one row, so there's no single value of "+C(it.text)+" to show.","Add "+C("GROUP BY "+it.text)+".",it.pos);});
+  }
+  if(cl.HAVING&&!hasAgg(cl.HAVING.toks))add("tip","HAVING without an aggregate","HAVING filters after grouping. A condition with no SUM or COUNT can go in WHERE, which filters earlier and runs faster.","Move it to WHERE.",cl.HAVING.pos);
+  if(q.distinct&&from.length>1)add("tip","DISTINCT on a joined query","DISTINCT is sometimes added to hide duplicate rows a join created. If so, the join is the real problem, and any SUM or COUNT is still inflated.","Check that each join matches on a unique key.",q.clauses.SELECT.pos);
+  if((cl.LIMIT||q.top)&&!cl.ORDER)add("warn","LIMIT without ORDER BY","Without a sort, the database can return any rows it likes, and they can change between runs.","Add ORDER BY so you get the same rows every time.",(cl.LIMIT||q.clauses.SELECT).pos);
+  if(cl.ORDER&&/^\s*\d+(\s+(ASC|DESC))?(\s*,\s*\d+(\s+(ASC|DESC))?)*\s*$/i.test(cl.ORDER.text))add("tip","ORDER BY uses column numbers","ORDER BY 2 breaks silently if the SELECT list changes.","Name the column.",cl.ORDER.pos);
+}
+
+/* ======================= sample database ======================= */
+const SQLJS="https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/";
+let sqlPromise=null;
+function loadSQL(){
+  if(sqlPromise)return sqlPromise;
+  sqlPromise=new Promise((res,rej)=>{const s=document.createElement("script");s.src=SQLJS+"sql-wasm.js";s.onload=()=>window.initSqlJs({locateFile:f=>SQLJS+f}).then(res,rej);s.onerror=rej;document.head.appendChild(s);});
+  return sqlPromise;
+}
+function seedSQL(){
+  let r=20251;const rnd=()=>(r=(r*1103515245+12345)%2147483648)/2147483648,pick=a=>a[Math.floor(rnd()*a.length)];
+  const first=["Maria","Dev","Sam","Priya","Jordan","Alex","Chris","Taylor","Morgan","Riley","Jamie","Casey","Avery","Quinn","Drew","Rowan","Elena","Marcus","Nina","Omar"],last=["Lopez","Patel","Reed","Nair","Kim","Moreno","Young","Brooks","Lee","Chen","Ortiz","Diaz","Shah","Walker","Bennett"];
+  const regions=["West","South","Midwest","Northeast"],cats=["Electronics","Home Office","Stationery","Accessories"];
+  const prods=[["Wireless Mouse","Electronics",29.99],["USB-C Cable","Electronics",12.5],["Webcam 1080p","Electronics",64],["Desk Lamp","Home Office",39],["Ergonomic Chair","Home Office",249],["Monitor Stand","Home Office",45],["Notebook A5","Stationery",6.5],["Gel Pens 12pk","Stationery",9],["Sticky Notes","Stationery",4.25],["Laptop Sleeve","Accessories",32],["Backpack","Accessories",79],["Cable Organizer","Accessories",15],["Bluetooth Speaker","Electronics",89],["Standing Desk Mat","Home Office",55],["Planner 2026","Stationery",18]];
+  const q=s=>"'"+String(s).replace(/'/g,"''")+"'";
+  let sql="CREATE TABLE customers(id INTEGER PRIMARY KEY,name TEXT,email TEXT,region TEXT,signup_date TEXT);CREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT,category TEXT,price REAL);CREATE TABLE orders(id INTEGER PRIMARY KEY,customer_id INTEGER,order_date TEXT,status TEXT);CREATE TABLE order_items(id INTEGER PRIMARY KEY,order_id INTEGER,product_id INTEGER,quantity INTEGER,unit_price REAL);CREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,amount REAL,paid_at TEXT);";
+  const custs=[];
+  for(let i=1;i<=40;i++){const f=pick(first),l=pick(last);const nm=f+" "+l;custs.push(i);
+    const email=i%13===0?"NULL":q((f+"."+l+i).toLowerCase()+"@example.com");
+    sql+="INSERT INTO customers VALUES("+i+","+q(nm)+","+email+","+q(pick(regions))+","+q("2024-"+String(1+Math.floor(rnd()*12)).padStart(2,"0")+"-"+String(1+Math.floor(rnd()*28)).padStart(2,"0"))+");";}
+  prods.forEach((p,i)=>{sql+="INSERT INTO products VALUES("+(i+1)+","+q(p[0])+","+q(p[1])+","+p[2]+");";});
+  let item=1,pay=1;const status=["shipped","shipped","shipped","delivered","pending","cancelled"];
+  for(let o=1;o<=120;o++){
+    const m=1+Math.floor(rnd()*11),d=1+Math.floor(rnd()*28);
+    sql+="INSERT INTO orders VALUES("+o+","+(1+Math.floor(rnd()*36))+","+q("2025-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"))+","+q(pick(status))+");";
+    const n=1+Math.floor(rnd()*4);let tot=0;
+    for(let k=0;k<n;k++){const pi=Math.floor(rnd()*prods.length),qt=1+Math.floor(rnd()*3);tot+=qt*prods[pi][2];
+      const pid=(o===17&&k===0)||(o===64&&k===0)?"NULL":(pi+1);
+      sql+="INSERT INTO order_items VALUES("+(item++)+","+o+","+pid+","+qt+","+prods[pi][2]+");";}
+    tot=Math.round(tot*100)/100;
+    if(o%5===0){const a=Math.round(tot*60)/100;sql+="INSERT INTO payments VALUES("+(pay++)+","+o+","+a+","+q("2025-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"))+");INSERT INTO payments VALUES("+(pay++)+","+o+","+Math.round((tot-a)*100)/100+","+q("2025-"+String(m).padStart(2,"0")+"-"+String(Math.min(28,d+7)).padStart(2,"0"))+");";}
+    else sql+="INSERT INTO payments VALUES("+(pay++)+","+o+","+tot+","+q("2025-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"))+");";
+  }
+  return sql;
+}
+let SEED=null;
+async function freshDB(){const SQL=await loadSQL();if(!SEED)SEED=seedSQL();const db=new SQL.Database();db.exec(SEED);return db;}
+function count(db,sql){const r=db.exec(sql);return r.length?Number(r[0].values[0][0]):0;}
+
+/* ======================= samples ======================= */
+const SAMPLES=[
+ {name:"Revenue by region",sql:`-- Shipped revenue by region this year
+SELECT c.region,
+       COUNT(DISTINCT o.id) AS orders,
+       SUM(oi.quantity * oi.unit_price) AS revenue
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.id
+WHERE o.status = 'shipped'
+  AND o.order_date >= '2025-01-01'
+GROUP BY c.region
+HAVING SUM(oi.quantity * oi.unit_price) > 1000
+ORDER BY revenue DESC
+LIMIT 5;`},
+ {name:"A join that double counts",sql:`-- How much have customers paid us in total?
+SELECT SUM(p.amount) AS total_paid
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.id
+JOIN payments p ON p.order_id = o.id;`},
+ {name:"DELETE with no WHERE",sql:`-- Clean up items from cancelled orders
+DELETE FROM order_items;`},
+ {name:"Six mistakes in one",sql:`SELECT *
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'shipped' OR o.status = 'pending'
+  AND c.email = NULL
+  AND LOWER(c.name) LIKE '%son'
+LIMIT 20;`},
+ {name:"NOT IN trap",sql:`-- Products nobody has ever ordered
+SELECT name
+FROM products
+WHERE id NOT IN (SELECT product_id FROM order_items);`},
+ {name:"CTE + ranking",sql:`WITH customer_spend AS (
+  SELECT o.customer_id,
+         SUM(oi.quantity * oi.unit_price) AS spend
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.id
+  GROUP BY o.customer_id
+)
+SELECT c.name,
+       cs.spend,
+       RANK() OVER (ORDER BY cs.spend DESC) AS spend_rank
+FROM customer_spend cs
+JOIN customers c ON c.id = cs.customer_id
+ORDER BY spend_rank
+LIMIT 10;`}
+];
+
+/* ======================= UI ======================= */
+const ta=$("sql"),hl=$("hl"),gut=$("gutter");
+function sync(){hl.innerHTML=highlight(ta.value);const n=ta.value.split("\n").length;gut.textContent=Array.from({length:n},(_,i)=>i+1).join("\n");ta.style.height="auto";ta.style.height=Math.max(260,ta.scrollHeight)+"px";}
+ta.addEventListener("input",()=>{sync();document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));});
+ta.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();run();}
+  if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();const s=ta.selectionStart;ta.setRangeText("  ",s,ta.selectionEnd,"end");sync();}
+});
+$("chips").innerHTML=SAMPLES.map((s,i)=>'<button class="chip" type="button" aria-pressed="false" data-i="'+i+'">'+esc(s.name)+"</button>").join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;ta.value=SAMPLES[+b.dataset.i].sql;sync();document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));run();});
+$("explain").addEventListener("click",run);
+$("clear").addEventListener("click",()=>{ta.value="";sync();$("out").innerHTML='<p class="empty">Paste a query above, or pick an example.</p>';$("result").hidden=true;ta.focus();});
+$("useSample").addEventListener("change",run);
+$("schemaBtn").addEventListener("click",async()=>{
+  const sc=$("schema"),open=!sc.classList.contains("open");sc.classList.toggle("open",open);$("schemaBtn").setAttribute("aria-expanded",open);$("schemaBtn").textContent=open?"Hide sample tables":"Show sample tables";
+  if(open&&!sc.dataset.done){sc.textContent="Loading…";try{const db=await freshDB();
+    sc.innerHTML=["customers","products","orders","order_items","payments"].map(t=>{const cols=db.exec("PRAGMA table_info("+t+")")[0].values.map(v=>v[1]);return "<div><b>"+t+"</b> <i>"+count(db,"SELECT COUNT(*) FROM "+t)+" rows</i><br>"+cols.map(esc).join(", ")+"</div>";}).join("");sc.dataset.done=1;db.close();}
+    catch(e){sc.textContent="Couldn't load the sample database. Check your connection and try again.";}}
+});
+
+const ICON={crit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/></svg>',warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>',ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>'};
+const SEV={crit:"Critical",warn:"Warning",tip:"Tip"};
+let runId=0;
+async function run(){
+  const id=++runId,src=ta.value;
+  const out=$("out"),res=$("result");
+  if(!src.trim()){out.innerHTML='<p class="empty">Paste a query above, or pick an example.</p>';res.hidden=true;return;}
+  const stmts=splitStatements(src);
+  if(!stmts.length){out.innerHTML='<p class="empty">That only has comments in it. Add a query to explain.</p>';res.hidden=true;return;}
+  const stmt=stmts[0];
+  // strip leading parens around a whole SELECT
+  const first=stmt[0].u;
+  let q=null,info;
+  if(first==="SELECT"||first==="WITH"){q=parseSelect(src,stmt);info={kind:"SELECT",steps:explainSelect(q,0)};}
+  else info=explainOther(src,stmt);
+  const issues=lint(src,stmt,q);
+  // sample-data row counts
+  let counts={},runErr=null,result=null,dmlNote=null;
+  if($("useSample").checked&&(info.kind==="SELECT"||info.kind==="DELETE"||info.kind==="UPDATE"||info.kind==="INSERT")){
+    try{
+      const db=await freshDB();if(id!==runId)return;
+      const stmtText=textOf(src,stmt[0],stmt[stmt.length-1]);
+      if(info.kind==="SELECT"&&q&&!q.compound&&q.from){
+        const pre=q.withText?q.withText+" ":"";const fromStart=q.clauses.FROM.toks[0].s;
+        const tableSize=f=>f.isSub?null:(()=>{try{return count(db,pre+"SELECT COUNT(*) FROM "+f.refText);}catch(e){return null;}})();
+        let prev=null;
+        q.from.forEach((f,i)=>{
+          const c=count(db,pre+"SELECT COUNT(*) FROM "+src.slice(fromStart,f.end));
+          counts[i===0?"from0":"join"+i]=c;
+          // many-to-many check: rows from the new table got repeated AND rows from the left side got repeated
+          let dupNew=0;if(i>0&&!f.isSub){try{dupNew=count(db,pre+"SELECT COUNT("+(f.alias||f.name)+".rowid) - COUNT(DISTINCT "+(f.alias||f.name)+".rowid) FROM "+src.slice(fromStart,f.end));}catch(e){dupNew=0;}}
+          if(i>0&&prev!=null){const ts=tableSize(f);if(c>prev&&dupNew>0&&ts!=null){
+            const st=info.steps.find(s=>s.key==="join"+i);if(st)st.jump=true;
+            const hasSum=(q.items||[]).some(it=>/\b(SUM|COUNT|AVG)\s*\(/i.test(it.text));
+            issues.push({sev:"warn",title:"This join multiplies the rows",body:"Rows went from "+prev.toLocaleString()+" to "+c.toLocaleString()+" here, and "+dupNew.toLocaleString()+" of the "+C(f.name)+" rows now appear more than once. That happens when two tables that both have several rows per key are joined through the same parent: every row on one side is paired with every matching row on the other."+(hasSum?" <b>Any SUM or COUNT over these rows will be too high.</b>":""),fix:"Join on a unique key, or aggregate "+C(f.name)+" in a subquery before joining it.",line:lineOf(src,f.pos)});
+          }}
+          prev=c;
+        });
+        const fromText=src.slice(fromStart,q.from[q.from.length-1].end);
+        if(q.clauses.WHERE)counts.where=count(db,pre+"SELECT COUNT(*) FROM "+fromText+" WHERE "+q.clauses.WHERE.text);
+        const wh=q.clauses.WHERE?" WHERE "+q.clauses.WHERE.text:"";
+        if(q.clauses.GROUP)counts.group=count(db,pre+"SELECT COUNT(*) FROM (SELECT 1 FROM "+fromText+wh+" GROUP BY "+q.clauses.GROUP.text+")");
+        else if((q.items||[]).some(i=>i.agg))counts.group=1;
+        const final=count(db,(q.withText?q.withText+" ":"")+"SELECT COUNT(*) FROM ("+src.slice(q.clauses.SELECT.pos,stmt[stmt.length-1].e)+")");
+        if(q.clauses.HAVING)counts.having=count(db,pre+"SELECT COUNT(*) FROM ("+src.slice(q.clauses.SELECT.pos,(q.clauses.ORDER||q.clauses.LIMIT)?(q.clauses.ORDER||q.clauses.LIMIT).pos:stmt[stmt.length-1].e)+")");
+        if(q.distinct)counts.distinct=q.clauses.LIMIT?count(db,pre+"SELECT COUNT(*) FROM ("+src.slice(q.clauses.SELECT.pos,q.clauses.LIMIT.pos)+")"):final;
+        if(q.clauses.LIMIT||q.top)counts.limit=final;
+        counts.select=q.clauses.HAVING?counts.having:q.clauses.GROUP?counts.group:(q.items||[]).some(i=>i.agg)?1:(counts.where!=null?counts.where:prev);
+      }
+      if(info.kind==="SELECT"){
+        const r=db.exec(stmtText);
+        result=r.length?r[0]:{columns:[],values:[]};
+        if(!q.from||q.compound)counts.final=result.values.length;
+        if(result.values.length===0&&/NOT\s+IN\s*\(\s*SELECT/i.test(stmtText)){const nt=issues.find(x=>x.title==="NOT IN with a subquery");if(nt){nt.sev="crit";nt.body+=" <b>That's exactly what happened here: the subquery returned a NULL, and the result is empty.</b>";}}
+      }else{
+        const t=info.table;let before=null;try{before=count(db,"SELECT COUNT(*) FROM "+t);}catch(e){}
+        db.exec(stmtText);const changed=db.getRowsModified();
+        dmlNote="On the sample data, this would "+(info.kind==="DELETE"?"delete":info.kind==="UPDATE"?"change":"add")+" <b>"+changed.toLocaleString()+"</b>"+(before!=null&&info.kind!=="INSERT"?" of "+before.toLocaleString():"")+" rows in "+C(t)+". (Nothing was saved. The sample resets every time.)";
+        counts.dml=changed;
+      }
+      db.close();
+    }catch(e){runErr=String(e.message||e);}
+  }
+  if(id!==runId)return;
+  // render
+  const order={crit:0,warn:1,tip:2};issues.sort((a,b)=>order[a.sev]-order[b.sev]);
+  const nC=issues.filter(i=>i.sev==="crit").length,nW=issues.filter(i=>i.sev==="warn").length,nT=issues.length-nC-nW;
+  const verdict=nC?'<div class="verdict crit">'+ICON.crit+"<b>"+(nC===1?"1 critical problem":nC+" critical problems")+'</b><span>Fix before running this on real data.</span></div>'
+    :nW?'<div class="verdict warn">'+ICON.warn+"<b>"+(nW===1?"1 thing to double-check":nW+" things to double-check")+"</b></div>"
+    :'<div class="verdict ok">'+ICON.ok+"<b>No problems found</b>"+(nT?'<span>plus '+nT+(nT===1?" tip":" tips")+"</span>":"")+"</div>";
+  const max=Math.max(1,...Object.values(counts).filter(v=>typeof v==="number"));
+  const stepsHtml=info.steps.map((s,i)=>{
+    const c=s.key&&counts[s.key]!=null?counts[s.key]:null;
+    const rows=c!=null?'<div class="rows"><b>'+c.toLocaleString()+"</b>"+(c===1?"row":"rows")+'<div class="bar"><i data-w="'+Math.max(2,Math.round(c/max*100))+'"></i></div></div>':"<div></div>";
+    const sub=s.sub?'<ul class="sublist">'+s.sub.map(x=>"<li><b>"+esc(x.tag)+"</b>"+x.html+"</li>").join("")+"</ul>":"";
+    return '<li class="step'+(s.jump?" jump":"")+'"><span class="num">'+(i+1)+'</span><div><div class="tag">'+esc(s.tag)+'</div><div class="what">'+s.html+sub+"</div></div>"+rows+"</li>";
+  }).join("");
+  const issuesHtml=issues.length?'<ul class="issues">'+issues.map(it=>'<li class="issue '+it.sev+'"><div class="head"><span class="sev '+it.sev+'">'+SEV[it.sev]+"</span>"+(it.line?'<span class="line">line '+it.line+"</span>":"")+"</div><h3>"+it.title+"</h3><p>"+it.body+'</p><p class="fix"><b>Fix:</b> '+it.fix+"</p></li>").join("")+"</ul>":'<p class="none">Nothing to flag. Nice and clean.</p>';
+  const more=stmts.length>1?'<p class="note">This explains the first of '+stmts.length+" statements. Paste the others one at a time.</p>":"";
+  const errHtml=runErr?'<p class="note">Couldn’t count rows on the sample data: '+esc(runErr.replace(/^Error:\s*/,""))+". The explanation and checks still apply.</p>":"";
+  out.innerHTML='<div><h2>What it does</h2><p class="sub">'+(info.kind==="SELECT"?"In the order the database runs it, which isn’t the order it’s written in."+(Object.keys(counts).length?" Row counts come from the sample store database.":""):"Step by step.")+'</p><ol class="steps">'+stepsHtml+"</ol>"+(dmlNote?'<p class="note">'+dmlNote+"</p>":"")+errHtml+more+'</div><div><h2>Review</h2><p class="sub">'+(issues.length?issues.length+(issues.length===1?" note":" notes")+", most serious first.":"Checked for common mistakes.")+'</p><div style="height:16px"></div>'+verdict+issuesHtml+"</div>";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>out.querySelectorAll(".bar i").forEach(b=>b.style.width=b.dataset.w+"%")));
+  // result table
+  if(result&&result.columns.length){
+    const n=result.values.length,show=result.values.slice(0,25);
+    res.innerHTML='<h2>Result on the sample data</h2><p class="sub">'+(n>25?"First 25 of "+n.toLocaleString()+" rows.":n+(n===1?" row.":" rows."))+'</p><div class="scroll"><table><thead><tr>'+result.columns.map(c=>"<th>"+esc(c)+"</th>").join("")+"</tr></thead><tbody>"+show.map(r=>"<tr>"+r.map(v=>v===null?'<td class="null">NULL</td>':typeof v==="number"?'<td class="num">'+esc(Number.isInteger(v)?v:Math.round(v*100)/100)+"</td>":"<td>"+esc(v)+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+    res.hidden=false;
+  }else if(result){res.innerHTML='<h2>Result on the sample data</h2><p class="sub">The query ran and returned no rows.</p>';res.hidden=false;}
+  else res.hidden=true;
+}
+
+// open mid-use with the first example
+ta.value=SAMPLES[0].sql;sync();document.querySelector(".chip").setAttribute("aria-pressed","true");
+$("out").innerHTML='<p class="empty">Explaining…</p>';
+run();
+}
+</script>
+</body>
+</html>

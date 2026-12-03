@@ -865,6 +865,18 @@
   .sc-sheet s{color:#C23A2E}
   .sc-sheet b{font-weight:500;color:#17855A}
   .sc-sheet .sc-gone{background:#FBE9E6;color:#C23A2E;text-decoration:line-through}
+  .proj-art-ps{background:#1B1D24}
+  .proj-body p code{font:500 .88em "JetBrains Mono",ui-monospace,monospace;background:var(--mono-bg);padding:1px 5px;border-radius:4px}
+  .ps-code{position:absolute;left:18px;right:18px;top:54px;font:500 12.5px/1.75 'JetBrains Mono',ui-monospace,monospace;color:#E6E8EF;white-space:pre}
+  .ps-code i{font-style:normal;color:#8FB0FF}
+  .ps-code b{font-weight:500;color:#F2C58A}
+  .ps-rows{position:absolute;left:18px;right:18px;bottom:16px;display:grid;gap:5px}
+  .ps-rows span{display:flex;align-items:center;gap:8px;font:500 11px 'JetBrains Mono',monospace;color:#7D8396}
+  .ps-rows span::after{content:"";height:5px;border-radius:3px;background:#2747D8;width:var(--w);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+  .ps-rows span.hot::after{background:#E9A23B}
+  .proj-art-ps:hover .ps-rows span.hot::after{width:calc(var(--w) + 14%)}
+  .ps-mark{color:#fff}
+  html:not([data-theme="light"]) .proj-art-ps{box-shadow:inset 0 0 0 1px #30333F}
   .sc-mark{color:#1C2321}
   html:not([data-theme="light"]) .sc-mark{color:#fff}
 </style>
@@ -890,6 +902,7 @@
             <li><a href="learn-it/"><i style="--c:#4B8BBE"></i><span><b>Learn IT the Real Way</b><small>Free interactive coding lessons</small></span></a></li>
             <li><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener"><i style="--c:#3FB6A8"></i><span><b>Sales Performance</b><small>Interactive sales dashboard</small></span></a></li>
             <li><a href="scrubbed/"><i style="--c:#17855A"></i><span><b>Scrubbed</b><small>Clean up a messy CSV in your browser</small></span></a></li>
+            <li><a href="plain-sql/"><i style="--c:#2747D8"></i><span><b>Plain SQL</b><small>SQL queries explained in plain English</small></span></a></li>
             <li><a href="games/"><i style="--c:#B9A6FF"></i><span><b>Arcade</b><small>Browser games, including chess vs. AI</small></span></a></li>
             <li><a class="nav-dd-all" href="#projects">See all project details &darr;</a></li>
           </ul>
@@ -1104,6 +1117,22 @@
       </div>
     </article>
     <article class="proj">
+      <a class="proj-art proj-art-ps" href="plain-sql/" aria-label="Open Plain SQL">
+        <span class="ps-code" aria-hidden="true"><i>SELECT</i> SUM(p.amount)
+<i>FROM</i> orders o
+<i>JOIN</i> payments p <i>ON</i> …</span>
+        <span class="ps-rows" aria-hidden="true"><span style="--w:30%">120</span><span style="--w:52%">280</span><span class="hot" style="--w:62%">333</span></span>
+        <span class="proj-mark ps-mark">Plain SQL</span>
+      </a>
+      <div class="proj-body">
+        <div class="job-top"><h3>Plain SQL <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
+        <div class="job-role">Any SQL query, explained in plain English</div>
+        <p>Paste a query and it walks you through what it does, step by step, in the order the database actually runs it, which isn't the order it's written in. It also reviews the query like a careful teammate would, flagging a DELETE with no WHERE, <code>= NULL</code> checks that never match, a LEFT JOIN that the WHERE clause quietly turns into an inner join, the NOT IN trap and about 25 other mistakes. A built-in sample store database (running in the browser with SQLite) shows how many rows survive each step, so you can actually watch a bad join multiply the rows and inflate a total.</p>
+        <div class="proj-tags"><span>JavaScript</span><span>SQL parsing</span><span>SQLite / WebAssembly</span><span>sql.js</span><span>GitHub Pages</span></div>
+        <div class="proj-links"><a href="plain-sql/">Explain a query&nbsp;↗</a></div>
+      </div>
+    </article>
+    <article class="proj">
       <a class="proj-art proj-art-ga" href="games/" aria-label="Open the Arcade">
         <span class="ga-grid" aria-hidden="true">
           <span style="--c:#2EAD62"><svg viewBox="0 0 24 24"><path d="M4 18h6a3 3 0 000-6H8a3 3 0 010-6h10"/></svg></span>
@@ -1227,8 +1256,8 @@
         a: "I'm a Learning Assistant at Penn State for an intro programming course. I lead small-group sessions and office hours, help students debug their code, and grade assignments with detailed feedback." },
       { keys: ['consultant training','consulting program','training program','smeal'],
         a: "I'm in the Consultant Training Program at Penn State's Smeal College of Business, which builds consulting skills through workshops and case studies: problem-solving frameworks, teamwork, and client communication." },
-      { keys: ['project','sunup','side project','build','startup','dashboard','sales','csv','scrubbed','clean'],
-        a: "My main side project is Sunup, a service that preps job applications overnight: it finds roles that fit you, tailors your résumé and cover letter, and you approve each one in the morning. The waitlist is open at sunup-wheat.vercel.app. I also built Learn IT the Real Way (ayank.org/learn-it), 95 free interactive coding lessons in Python, JavaScript, Java, HTML/CSS and SQL, from beginner to expert. And Dayframe (ayank.org/dayframe) with Manvir Saini, a private photo-a-day app for small groups of up to 8, using Firebase sign-in and locked-down database rules. On the data side there's a Sales Performance dashboard (sales-performance-demo.vercel.app) where you can filter a year of sales by region, month and product, load your own CSV, and ask a built-in assistant about the numbers, and Scrubbed (ayank.org/scrubbed), a browser-based CSV cleaner that fixes dates, spacing, spellings and duplicates and shows every change it made. For fun there's also an Arcade (ayank.org/games) with Snake, a maze chase called Glowbug, a basketball shootout and chess against an AI I wrote from scratch." },
+      { keys: ['project','sunup','side project','build','startup','dashboard','sales','csv','scrubbed','clean','sql','query','plain sql'],
+        a: "My main side project is Sunup, a service that preps job applications overnight: it finds roles that fit you, tailors your résumé and cover letter, and you approve each one in the morning. The waitlist is open at sunup-wheat.vercel.app. I also built Learn IT the Real Way (ayank.org/learn-it), 95 free interactive coding lessons in Python, JavaScript, Java, HTML/CSS and SQL, from beginner to expert. And Dayframe (ayank.org/dayframe) with Manvir Saini, a private photo-a-day app for small groups of up to 8, using Firebase sign-in and locked-down database rules. On the data side there's a Sales Performance dashboard (sales-performance-demo.vercel.app) where you can filter a year of sales by region, month and product, load your own CSV, and ask a built-in assistant about the numbers, and Scrubbed (ayank.org/scrubbed), a browser-based CSV cleaner that fixes dates, spacing, spellings and duplicates and shows every change it made. And Plain SQL (ayank.org/plain-sql), which explains any SQL query in plain English, step by step, and flags mistakes like a DELETE with no WHERE or a join that double counts. For fun there's also an Arcade (ayank.org/games) with Snake, a maze chase called Glowbug, a basketball shootout and chess against an AI I wrote from scratch." },
       { keys: ['game','arcade','chess','snake','basketball','mines','minesweeper','2048','brick'],
         a: "Check out my Arcade at ayank.org/games: Snake, Glowbug (a maze chase), Hoops (a 60-second basketball shootout), Chess vs AI with Easy, Medium and Hard levels, Brick Break, Mines, Four in a Row and Doubles. The chess engine is my own, written from scratch in JavaScript." },
       { keys: ['school','university','college','study','penn state','psu'],
