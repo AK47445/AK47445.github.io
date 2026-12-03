@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flowline: build a data pipeline step by step</title>
+<meta name="description" content="Build a small data pipeline in your browser: pick a source, then filter, clean, join, calculate, group and sort. Watch the rows flow through every step, preview the data anywhere, and get the whole thing as SQL.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2324272E'/%3E%3Cpath d='M10 7v6a3 3 0 003 3h6a3 3 0 013 3v6' stroke='%23F2610D' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='7' r='2.4' fill='white'/%3E%3Ccircle cx='22' cy='25' r='2.4' fill='white'/%3E%3C/svg%3E">
+<style>
+  /* VOICE: a calm workshop tool for people who move data around for a living.
+     IDEA: an industrial pipe line: data enters at the top and drips down through each fitting.
+     PICTURE: the pipeline itself, a graphite pipe joining step cards, an orange pulse running down it.
+     COLOUR & TYPE: white, graphite #24272E, safety orange #F2610D, Familjen Grotesk + Fira Code.
+     LAYOUT: steps on the left, a sticky inspector (data / SQL) on the right; stacks on phones. */
+  :root{
+    --bg:#FFFFFF;--panel:#F6F7F8;--ink:#1C1F25;--muted:#5F6670;--line:#E3E6EA;
+    --pipe:#24272E;--orange:#F2610D;--orange-soft:#FFEDE2;--orange-ink:#B54203;
+    --new:#EAF2FF;--new-ink:#2453B8;--warn:#8A5A00;--warn-soft:#FFF3D6;--err:#B42318;--err-soft:#FDECEA;
+    --sans:'Familjen Grotesk',system-ui,-apple-system,sans-serif;--mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  body{font:16.5px/1.5 var(--sans);color:var(--ink);background:var(--bg);overflow-x:clip}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:4px}
+  button,input,select{font:inherit;color:inherit}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  .top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;letter-spacing:-.02em;text-decoration:none}
+  .brand svg{width:30px;height:30px}
+  .top nav{display:flex;gap:22px;font-size:15px}
+  .top nav a{color:var(--muted);text-decoration:none}
+  .top nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+  .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:end;padding:22px 0 20px;border-bottom:1px solid var(--line)}
+  h1{font-size:clamp(32px,4.3vw,50px);line-height:1.04;letter-spacing:-.03em;font-weight:700;text-wrap:balance;max-width:17ch}
+  .head p{color:var(--muted);max-width:52ch;margin-top:10px}
+  .head-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--pipe);background:var(--pipe);color:#fff;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:hover{background:#000}
+  .btn.ghost{background:#fff;color:var(--ink)}
+  .btn.ghost:hover{background:var(--panel)}
+  .btn svg{width:18px;height:18px}
+  .templates{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0 4px}
+  .templates > span{font-size:14.5px;color:var(--muted);margin-right:2px}
+  .chip{font-size:14.5px;font-weight:500;padding:7px 13px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .chip:hover{border-color:var(--orange);color:var(--orange-ink)}
+  .chip[aria-pressed="true"]{background:var(--pipe);border-color:var(--pipe);color:#fff}
+  @media(max-width:760px){.head{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./" aria-label="Flowline home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#24272E"/><path d="M10 7v6a3 3 0 003 3h6a3 3 0 013 3v6" stroke="#F2610D" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="10" cy="7" r="2.4" fill="#fff"/><circle cx="22" cy="25" r="2.4" fill="#fff"/></svg>
+      Flowline
+    </a>
+    <nav><a href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a></nav>
+  </header>
+
+  <section class="head">
+    <div>
+      <h1>Build a data pipeline, one step at a time.</h1>
+      <p>Pick a source, then filter, clean, join, calculate and group it. Every step shows how many rows made it through, you can open the data at any point, and the whole pipeline is written out as SQL as you go.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn ghost" type="button" id="reset">Start over</button>
+      <button class="btn" type="button" id="download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Download output</button>
+    </div>
+  </section>
+  <div class="templates" role="group" aria-label="Templates"><span>Start from:</span><span id="tpls" style="display:contents"></span></div>
+
+<style>
+  .work{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:32px;padding:18px 0 60px;align-items:start}
+  /* the pipe */
+  .flow{list-style:none;position:relative}
+  .step{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px 14px 16px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+  .step:hover{border-color:#C9CED6}
+  .step.sel{border-color:var(--pipe);box-shadow:0 0 0 3px rgba(36,39,46,.08),0 18px 30px -24px rgba(36,39,46,.6)}
+  .step.err{border-color:var(--err)}
+  .s-top{display:flex;align-items:center;gap:10px}
+  .s-ico{width:30px;height:30px;border-radius:8px;background:var(--pipe);display:grid;place-items:center;flex:none}
+  .s-ico svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  .s-title{font-weight:700;font-size:16.5px;flex:1}
+  .s-count{font:500 13px var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+  .s-count b{font:700 16px var(--sans);color:var(--ink)}
+  .s-delta{font:500 12.5px var(--mono);padding:1px 7px;border-radius:999px;margin-left:6px}
+  .s-delta.down{background:var(--panel);color:var(--muted)}
+  .s-delta.up{background:var(--orange-soft);color:var(--orange-ink)}
+  .s-tools{display:flex;gap:2px;margin-left:4px}
+  .s-tools button{width:30px;height:30px;border:0;background:none;border-radius:7px;cursor:pointer;color:var(--muted);display:grid;place-items:center}
+  .s-tools button:hover{background:var(--panel);color:var(--ink)}
+  .s-tools button:disabled{opacity:.25;cursor:default;background:none}
+  .s-tools svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .s-body{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:15px}
+  .s-body .w{color:var(--muted)}
+  .s-body select,.s-body input{min-height:38px;border:1px solid #CDD2D9;border-radius:8px;padding:6px 9px;background:#fff;font-size:15px;max-width:100%}
+  .s-body input[type=number]{width:90px}
+  .s-body input.name{width:130px;font-family:var(--mono);font-size:14px}
+  .s-body select:focus,.s-body input:focus{border-color:var(--pipe);outline:none;box-shadow:0 0 0 3px rgba(242,97,13,.25)}
+  .s-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+  .agg{width:100%;background:var(--panel);border-radius:10px;padding:8px;display:grid;gap:8px}
+  .agg-a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .agg-a select:only-child{grid-column:1/-1}
+  .agg-b{display:flex;align-items:center;gap:8px}
+  .agg-b input.name{flex:1;width:auto}
+  .agg select{width:100%}
+  .mini{border:0;background:none;color:var(--orange-ink);font-weight:600;cursor:pointer;padding:6px 2px;text-decoration:underline;text-underline-offset:3px;font-size:14.5px}
+  .x{border:0;background:none;width:30px;height:30px;border-radius:7px;cursor:pointer;color:var(--muted);font-size:18px;line-height:1}
+  .x:hover{background:var(--panel);color:var(--ink)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{display:inline-flex;align-items:center;gap:4px;font:500 13.5px var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px 4px 3px 9px}
+  .tag button{border:0;background:none;cursor:pointer;color:var(--muted);width:22px;height:22px;border-radius:5px}
+  .tag button:hover{background:#fff;color:var(--ink)}
+  .checks{display:flex;flex-wrap:wrap;gap:6px 14px}
+  .checks label{display:flex;align-items:center;gap:6px;font:500 14px var(--mono);cursor:pointer}
+  .checks input{accent-color:var(--orange);width:16px;height:16px;min-height:0}
+  .s-note{margin-top:10px;font-size:14.5px;border-radius:8px;padding:8px 10px;line-height:1.4}
+  .s-note.info{background:var(--panel);color:var(--muted)}
+  .s-note.warn{background:var(--warn-soft);color:var(--warn)}
+  .s-note.err{background:var(--err-soft);color:var(--err)}
+  .s-note b{font-weight:700}
+
+  .link{position:relative;height:40px;display:flex;justify-content:center}
+  .link::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--pipe);border-radius:2px}
+  .link .pulse{position:absolute;left:50%;top:-6px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(242,97,13,.25);opacity:0}
+  .flow.run .link .pulse{animation:drip .55s ease-in forwards;animation-delay:calc(var(--i) * 90ms)}
+  @keyframes drip{0%{opacity:1;transform:translateY(0)}100%{opacity:1;transform:translateY(42px)}}
+  .link .ins{position:relative;z-index:1;align-self:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--pipe);background:#fff;color:var(--pipe);cursor:pointer;font-weight:700;font-size:17px;line-height:1;opacity:0;transition:opacity .12s}
+  .link:hover .ins,.link .ins:focus-visible{opacity:1}
+  @media(hover:none){.link .ins{opacity:1}}
+
+  .add{margin-top:0;border:2px dashed #C9CED6;border-radius:14px;padding:14px 16px}
+  .add h3{font-size:15px;font-weight:600;color:var(--muted)}
+  .add-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .add-grid button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:600;font-size:14.5px;text-align:left}
+  .add-grid button:hover{border-color:var(--orange);color:var(--orange-ink)}
+  .add-grid svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  .add .cancel{margin-top:8px}
+  @media(max-width:460px){.add-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+  <div class="work">
+    <section aria-label="Pipeline steps">
+      <ol class="flow" id="flow"></ol>
+      <div class="link" aria-hidden="true" style="--i:0"></div>
+      <div class="add" id="add"></div>
+    </section>
+
+<style>
+  .inspect{position:sticky;top:16px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .i-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .i-head h2{font-size:16px;font-weight:700}
+  .i-head h2 small{font-weight:500;color:var(--muted);font-size:14px;margin-left:6px}
+  .tabs{display:flex;gap:4px}
+  .tab{border:0;background:none;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14.5px;color:var(--muted);min-height:36px}
+  .tab[aria-selected="true"]{background:var(--pipe);color:#fff}
+  .pane{max-height:calc(100vh - 140px);overflow:auto}
+  table.data{border-collapse:separate;border-spacing:0;font:13.5px var(--mono);min-width:100%}
+  table.data th,table.data td{padding:7px 12px;border-bottom:1px solid var(--line);border-right:1px solid #F0F2F4;text-align:left;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+  table.data th{position:sticky;top:0;background:#fff;font:600 13.5px var(--sans);z-index:1}
+  table.data th small{display:block;font:400 12px var(--sans);color:var(--muted)}
+  table.data td.num{text-align:right}
+  table.data td.nul{color:#A3A9B2;font-style:italic}
+  table.data .new{background:var(--new)}
+  table.data th.new{color:var(--new-ink)}
+  .p-foot{padding:10px 16px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+  pre.sql{margin:0;padding:16px 18px;font:13.5px/1.65 var(--mono);background:#1C1F25;color:#E7E9EE;white-space:pre;overflow:auto;min-height:300px}
+  pre.sql .k{color:#FFA66B}pre.sql .s{color:#B5E3A1}pre.sql .n{color:#8EC5FF}pre.sql .c{color:#7C838F;font-style:italic}
+  .copy{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:14px;min-height:36px}
+  .empty{padding:40px 20px;text-align:center;color:var(--muted)}
+  @media(max-width:900px){.work{grid-template-columns:1fr}.inspect{position:static}.pane{max-height:70vh}}
+  @media(max-width:640px){.wrap{padding:0 16px}}
+</style>
+    <aside class="inspect" aria-label="Inspector">
+      <div class="i-head">
+        <h2 id="iTitle">Data</h2>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" aria-selected="true" data-tab="data" type="button">Data</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="sql" type="button">SQL</button>
+        </div>
+      </div>
+      <div class="pane" id="pane"></div>
+      <div class="p-foot" id="pfoot"></div>
+    </aside>
+  </div>
+
+<style>
+  .about{border-top:2px solid var(--pipe);padding:24px 0 50px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+  .about h3{font-size:17px}
+  .about p{color:var(--muted);font-size:15.5px;margin-top:6px}
+  footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:14px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--ink)}
+  @media(max-width:760px){.about{grid-template-columns:1fr}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+  <section class="about">
+    <div><h3>What's a data pipeline?</h3><p>It's the series of steps that takes raw data from where it lives, like orders, customers and product lists, and turns it into something useful, like a monthly revenue table. Teams run pipelines like this every night to feed their dashboards.</p></div>
+    <div><h3>Why the row counts matter</h3><p>The quickest way to catch a broken pipeline is to watch the row count at each step. A filter that drops everything, or a join that suddenly doubles the rows, shows up right away, before a wrong number lands in a report.</p></div>
+    <div><h3>Your data stays here</h3><p>The sample tables are made-up store data. If you load your own CSV, it never leaves this browser tab. Your pipeline is saved in this browser so you can come back to it.</p></div>
+  </section>
+  <footer><span>Flowline runs entirely in your browser.</span><span>Built by <a href="https://ayank.org" target="_blank" rel="noopener">Ayan Khan</a></span></footer>
+</div>
+<input class="sr" type="file" id="file" accept=".csv,text/csv">
+
+<script>
+{
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ======================= sample data ======================= */
+function makeData(){
+  let r=4242;const rnd=()=>(r=(r*1103515245+12345)%2147483648)/2147483648,pick=a=>a[Math.floor(rnd()*a.length)];
+  const fn=["Maria","Dev","Sam","Priya","Jordan","Alex","Chris","Taylor","Morgan","Riley","Jamie","Casey","Avery","Quinn","Drew","Rowan","Elena","Marcus","Nina","Omar"],ln=["Lopez","Patel","Reed","Nair","Kim","Moreno","Young","Brooks","Lee","Chen","Ortiz","Diaz","Shah","Walker","Bennett"];
+  const regions=["West","South","Midwest","Northeast"];
+  const customers=[];
+  for(let i=1;i<=40;i++){
+    const f=pick(fn),l=pick(ln);let name=f+" "+l,region=pick(regions),email=(f+"."+l+i).toLowerCase()+"@example.com";
+    // a little mess for the cleaning steps
+    if(i%9===0)name="  "+name.toLowerCase()+" ";
+    if(i%11===0)region=region.toUpperCase()+" ";
+    if(i%13===0)email="";
+    if(i%17===0)region="";
+    customers.push({customer_id:i,name,email,region,signup_date:"2024-"+String(1+Math.floor(rnd()*12)).padStart(2,"0")+"-"+String(1+Math.floor(rnd()*28)).padStart(2,"0")});
+  }
+  // a raw CRM export of the same list: duplicate rows included, for the cleaning steps
+  const customers_export=customers.concat([Object.assign({},customers[4]),Object.assign({},customers[21]),Object.assign({},customers[30])]);
+  const prods=[["Wireless Mouse","Electronics",29.99],["USB-C Cable","Electronics",12.5],["Webcam 1080p","Electronics",64],["Bluetooth Speaker","Electronics",89],["Desk Lamp","Home Office",39],["Ergonomic Chair","Home Office",249],["Monitor Stand","Home Office",45],["Standing Desk Mat","Home Office",55],["Notebook A5","Stationery",6.5],["Gel Pens 12pk","Stationery",9],["Sticky Notes","Stationery",4.25],["Planner 2026","Stationery",18],["Laptop Sleeve","Accessories",32],["Backpack","Accessories",79],["Cable Organizer","Accessories",15]];
+  const products=prods.map((p,i)=>({product_id:i+1,product_name:p[0],category:p[1],price:p[2]}));
+  const orders=[],items=[];let it=1;const st=["shipped","shipped","shipped","delivered","delivered","pending","cancelled"];
+  for(let o=1;o<=150;o++){
+    const m=1+Math.floor(rnd()*12),d=1+Math.floor(rnd()*28);
+    const n=1+Math.floor(rnd()*4);let tot=0;
+    for(let k=0;k<n;k++){const p=products[Math.floor(rnd()*products.length)],q=1+Math.floor(rnd()*3);tot+=q*p.price;items.push({item_id:it++,order_id:o,product_id:p.product_id,quantity:q,unit_price:p.price});}
+    orders.push({order_id:o,customer_id:1+Math.floor(rnd()*40),order_date:"2025-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"),status:pick(st),order_total:Math.round(tot*100)/100});
+  }
+  return {orders,order_items:items,customers,products,customers_export};
+}
+const BUILTIN=makeData();
+const DS={};Object.keys(BUILTIN).forEach(k=>{DS[k]={rows:BUILTIN[k],cols:Object.keys(BUILTIN[k][0]),builtin:true};});
+
+/* ======================= CSV ======================= */
+function parseCSV(text){
+  if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+  const first=text.split(/\r?\n/)[0]||"";const delim=[",",";","\t"].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"')q=true;else if(c===delim){row.push(f);f="";}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f="";}
+    else f+=c;}
+  if(f!==""||row.length){row.push(f);rows.push(row);}
+  while(rows.length&&rows[rows.length-1].every(v=>v===""))rows.pop();
+  if(rows.length<2)return null;
+  const head=rows[0].map((h,i)=>h.trim()||"column_"+(i+1));
+  const uniq=[];head.forEach(h=>{let n=h,k=2;while(uniq.includes(n))n=h+"_"+(k++);uniq.push(n);});
+  const data=rows.slice(1).map(r=>{const o={};uniq.forEach((h,i)=>{const v=r[i]==null?"":r[i];o[h]=/^-?\d+(\.\d+)?$/.test(v.trim())&&!/^0\d/.test(v.trim())?Number(v):v;});return o;});
+  return {cols:uniq,rows:data};
+}
+function toCSV(cols,rows){const q=v=>{v=v==null?"":String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};return [cols.map(q).join(",")].concat(rows.map(r=>cols.map(c=>q(r[c])).join(","))).join("\r\n")+"\r\n";}
+
+/* ======================= step types ======================= */
+const ICONS={
+  source:'<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/>',
+  filter:'<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
+  clean:'<path d="M14 4l6 6M4 20l9-9M12 6l6 6-4 4-6-6z"/>',
+  join:'<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>',
+  calc:'<path d="M5 5h14v14H5zM8.5 9.5h3M10 8v3M13 9.5h3M8.5 15h3M13 14h3M13 16h3"/>',
+  group:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>',
+  sort:'<path d="M7 4v16M4 17l3 3 3-3M14 6h6M14 11h4.5M14 16h3"/>',
+  select:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M10 4v16M16 4v16"/>',
+  limit:'<path d="M5 6h14M5 11h14M5 16h7"/>'
+};
+const TYPES={source:"Source",filter:"Filter rows",clean:"Clean",join:"Join",calc:"Add a column",group:"Group & total",sort:"Sort",select:"Keep columns",limit:"Keep first rows"};
+const ADDABLE=["filter","clean","join","calc","group","sort","select","limit"];
+const OPS=[["=","is"],["!=","is not"],[">","is more than"],[">=","is at least"],["<","is less than"],["<=","is at most"],["contains","contains"],["starts","starts with"],["empty","is empty"],["notempty","is not empty"]];
+const CLEANS=[["trim","Trim extra spaces in every text column"],["title","Capitalize words in"],["lower","Lowercase"],["fill","Fill blanks in"],["dropEmpty","Drop rows where this is blank:"],["dedupe","Remove duplicate rows"]];
+const AGGS=[["sum","total of"],["avg","average of"],["count","number of rows"],["countd","number of different"],["min","smallest"],["max","largest"]];
+const CALCS=[["mul","×"],["add","+"],["sub","−"],["div","÷"],["month","month of"],["year","year of"],["round","round to 2 decimals"]];
+
+function defaults(type,cols){
+  const c0=cols[0]||"",num=cols.find(c=>/price|total|amount|qty|quantity|revenue|spend|cost|quota/i.test(c))||cols.find(c=>!/_id$|^id$/i.test(c))||c0;
+  return {
+    filter:{col:c0,op:"=",val:""},clean:{action:"trim",col:c0,val:""},
+    join:(()=>{for(const k of Object.keys(DS)){const shared=DS[k].cols.find(x=>/_id$/.test(x)&&cols.includes(x));if(shared&&!DS[k].cols.every(x=>cols.includes(x)))return {ds:k,left:shared,right:shared,kind:"inner"};}
+      const k=Object.keys(DS).find(k=>!DS[k].cols.every(x=>cols.includes(x)))||"customers";return {ds:k,left:c0,right:DS[k].cols[0],kind:"inner"};})(),
+    calc:{name:"new_column",a:num,op:"mul",b:"",bnum:"2"},
+    group:{by:[cols.find(c=>/region|category|status|month/i.test(c))||c0],aggs:[{fn:"count",col:"",name:"rows"}]},
+    sort:{col:c0,dir:"desc"},select:{cols:cols.slice()},limit:{n:10}
+  }[type]||{};
+}
+
+/* ======================= engine ======================= */
+const isNum=v=>typeof v==="number"&&isFinite(v);
+const blank=v=>v==null||String(v).trim()==="";
+const toNum=v=>isNum(v)?v:(typeof v==="string"&&v.trim()!==""&&!isNaN(+v)?+v:null);
+const round2=x=>Math.round(x*100)/100;
+function cmp(a,b){const x=toNum(a),y=toNum(b);if(x!==null&&y!==null)return x-y;return String(a==null?"":a).localeCompare(String(b==null?"":b));}
+
+function runStep(step,input){
+  const c=step.cfg,out={cols:input.cols.slice(),rows:input.rows,rep:Object.assign({},input.rep),notes:[],newCols:[]};
+  const need=(...cols)=>{const miss=cols.filter(x=>x&&!input.cols.includes(x));if(miss.length)throw new Error("The column "+miss.map(m=>"“"+m+"”").join(", ")+" doesn't exist at this point. Pick another one, or move this step lower.");};
+  switch(step.type){
+    case "source":{
+      const d=DS[c.ds];if(!d)throw new Error("Pick a data source.");
+      out.cols=d.cols.slice();out.rows=d.rows;out.rep={};break;}
+    case "filter":{
+      need(c.col);const v=c.val;
+      out.rows=input.rows.filter(row=>{const x=row[c.col];
+        switch(c.op){case "empty":return blank(x);case "notempty":return !blank(x);
+          case "contains":return String(x==null?"":x).toLowerCase().includes(String(v).toLowerCase());
+          case "starts":return String(x==null?"":x).toLowerCase().startsWith(String(v).toLowerCase());
+          case "=":return toNum(x)!==null&&toNum(v)!==null?toNum(x)===toNum(v):String(x==null?"":x).trim().toLowerCase()===String(v).trim().toLowerCase();
+          case "!=":return toNum(x)!==null&&toNum(v)!==null?toNum(x)!==toNum(v):String(x==null?"":x).trim().toLowerCase()!==String(v).trim().toLowerCase();
+          default:{if(blank(x))return false;const d=cmp(x,v);return c.op===">"?d>0:c.op===">="?d>=0:c.op==="<"?d<0:d<=0;}}
+      });
+      if(!out.rows.length&&input.rows.length)out.notes.push(["warn","<b>Nothing made it through this filter.</b> Check the value. Text matches ignore upper and lower case, but not spelling."]);
+      break;}
+    case "clean":{
+      const a=c.action;
+      if(a==="trim"){let n=0;out.rows=input.rows.map(row=>{const o={};for(const k of input.cols){const v=row[k];if(typeof v==="string"){const t=v.replace(/\s+/g," ").trim();if(t!==v)n++;o[k]=t;}else o[k]=v;}return o;});out.notes.push(["info",n+" "+(n===1?"value":"values")+" had extra spaces."]);}
+      else if(a==="title"||a==="lower"){need(c.col);let n=0;out.rows=input.rows.map(row=>{const v=row[c.col];if(typeof v!=="string")return row;let t=v.toLowerCase();if(a==="title")t=t.replace(/(^|[\s-])([a-z])/g,(m,p,ch)=>p+ch.toUpperCase());if(t===v)return row;n++;return Object.assign({},row,{[c.col]:t});});out.notes.push(["info",n+" "+(n===1?"value":"values")+" changed."]);}
+      else if(a==="fill"){need(c.col);let n=0;out.rows=input.rows.map(row=>{if(!blank(row[c.col]))return row;n++;return Object.assign({},row,{[c.col]:toNum(c.val)!==null&&c.val.trim()!==""?toNum(c.val):c.val});});out.notes.push(["info",n+" blank "+(n===1?"value":"values")+" filled."]);}
+      else if(a==="dropEmpty"){need(c.col);out.rows=input.rows.filter(row=>!blank(row[c.col]));}
+      else if(a==="dedupe"){const seen=new Set();out.rows=input.rows.filter(row=>{const k=input.cols.map(x=>String(row[x]==null?"":row[x]).trim().toLowerCase()).join("\u0001");if(seen.has(k))return false;seen.add(k);return true;});}
+      break;}
+    case "join":{
+      const d=DS[c.ds];if(!d)throw new Error("Pick a table to join.");
+      need(c.left);if(!d.cols.includes(c.right))throw new Error("“"+c.right+"” isn't a column in "+c.ds+".");
+      const idx=new Map();d.rows.forEach(r=>{const k=String(r[c.right]==null?"":r[c.right]).trim();if(k==="")return;if(!idx.has(k))idx.set(k,[]);idx.get(k).push(r);});
+      const rename={};d.cols.forEach(col=>{if(col===c.right&&c.left===c.right){rename[col]=null;return;}rename[col]=input.cols.includes(col)?c.ds+"_"+col:col;});
+      const newCols=d.cols.filter(col=>rename[col]).map(col=>rename[col]);
+      const rows=[];let unmatched=0,leftDup=0;const usedRight=new Map();
+      input.rows.forEach(row=>{const m=idx.get(String(row[c.left]==null?"":row[c.left]).trim())||[];
+        if(!m.length){unmatched++;if(c.kind==="left"){const o=Object.assign({},row);newCols.forEach(nc=>o[nc]=null);rows.push(o);}return;}
+        if(m.length>1)leftDup++;
+        m.forEach(rr=>{usedRight.set(rr,(usedRight.get(rr)||0)+1);const o=Object.assign({},row);d.cols.forEach(col=>{if(rename[col])o[rename[col]]=rr[col];});rows.push(o);});});
+      out.rows=rows;out.cols=input.cols.concat(newCols);out.newCols=newCols;
+      const rightDup=[...usedRight.values()].some(n=>n>1);
+      if(leftDup){input.cols.forEach(col=>out.rep[col]=true);}
+      if(rightDup){newCols.forEach(col=>out.rep[col]=true);}
+      if(leftDup)out.notes.push(["info","Some rows matched more than one "+esc(c.ds)+" row, so they were copied: <b>"+input.rows.length.toLocaleString()+" → "+rows.length.toLocaleString()+" rows</b>. The columns you had before now repeat. If you add them up later, they'll double count."]);
+      if(unmatched)out.notes.push([c.kind==="inner"&&unmatched===input.rows.length?"warn":"info",(c.kind==="inner"?unmatched.toLocaleString()+" "+(unmatched===1?"row had":"rows had")+" no match and "+(unmatched===1?"was":"were")+" dropped.":unmatched.toLocaleString()+" "+(unmatched===1?"row had":"rows had")+" no match and "+(unmatched===1?"was":"were")+" kept with empty "+esc(c.ds)+" columns.")+(unmatched===input.rows.length?" <b>Nothing matched.</b> Check that the two key columns hold the same kind of value.":"")]);
+      break;}
+    case "calc":{
+      const name=(c.name||"").trim();if(!name)throw new Error("Give the new column a name.");
+      need(c.a);const useCol=c.b&&c.b!=="__num";if(["mul","add","sub","div"].includes(c.op)&&useCol)need(c.b);
+      let bad=0;
+      out.rows=input.rows.map(row=>{let v=null;const a=row[c.a];
+        if(["mul","add","sub","div"].includes(c.op)){const x=toNum(a),y=toNum(useCol?row[c.b]:c.bnum);if(x===null||y===null||(c.op==="div"&&y===0)){bad++;v=null;}else v=round2(c.op==="mul"?x*y:c.op==="add"?x+y:c.op==="sub"?x-y:x/y);}
+        else if(c.op==="month"||c.op==="year"){const s=String(a==null?"":a);const m=s.match(/^(\d{4})-(\d{2})/);if(!m){bad++;v=null;}else v=c.op==="month"?m[1]+"-"+m[2]:Number(m[1]);}
+        else if(c.op==="round"){const x=toNum(a);if(x===null){bad++;v=null;}else v=round2(x);}
+        return Object.assign({},row,{[name]:v});});
+      if(!input.cols.includes(name))out.cols=input.cols.concat([name]);out.newCols=[name];
+      out.rep[name]=!!(input.rep[c.a]||(useCol&&input.rep[c.b]));
+      if(bad)out.notes.push([bad===input.rows.length?"warn":"info",bad.toLocaleString()+" "+(bad===1?"row":"rows")+" couldn't be calculated"+(c.op==="month"||c.op==="year"?" (the date wasn't in YYYY-MM-DD form)":" (blank or not a number)")+" and got an empty value."]);
+      break;}
+    case "group":{
+      const by=(c.by||[]).filter(Boolean);need(...by);
+      const aggs=(c.aggs||[]).filter(a=>a.fn==="count"||a.col);aggs.forEach(a=>{if(a.fn!=="count")need(a.col);});
+      if(!by.length&&!aggs.length)throw new Error("Add something to group by or a total to calculate.");
+      const groups=new Map();
+      input.rows.forEach(row=>{const k=by.map(b=>String(row[b]==null?"":row[b])).join("\u0001");if(!groups.has(k))groups.set(k,[]);groups.get(k).push(row);});
+      const names=aggs.map(a=>(a.name||"").trim()||(a.fn==="count"?"rows":a.fn+"_"+a.col));
+      out.rows=[...groups.values()].map(rows=>{const o={};by.forEach(b=>o[b]=rows[0][b]);
+        aggs.forEach((a,i)=>{const vals=a.fn==="count"?[]:rows.map(r=>r[a.col]);const nums=vals.map(toNum).filter(x=>x!==null);let v;
+          if(a.fn==="count")v=rows.length;else if(a.fn==="countd")v=new Set(vals.filter(x=>!blank(x)).map(String)).size;
+          else if(a.fn==="sum")v=round2(nums.reduce((s,x)=>s+x,0));else if(a.fn==="avg")v=nums.length?round2(nums.reduce((s,x)=>s+x,0)/nums.length):null;
+          else if(a.fn==="min")v=nums.length?Math.min(...nums):(vals.filter(x=>!blank(x)).sort()[0]??null);else v=nums.length?Math.max(...nums):(vals.filter(x=>!blank(x)).sort().pop()??null);
+          o[names[i]]=v;});return o;});
+      out.cols=by.concat(names);out.newCols=names;out.rep={};
+      const dbl=aggs.filter(a=>["sum","avg","count"].includes(a.fn)&&(a.fn==="count"?Object.values(input.rep).some(Boolean)&&false:input.rep[a.col]));
+      if(dbl.length)out.notes.push(["warn","<b>"+dbl.map(a=>"“"+esc(a.col)+"”").join(", ")+" got copied by an earlier join</b>, so "+(dbl.length>1?"these totals are":"this total is")+" too high. Total it before the join, or use “number of different” on an ID instead."]);
+      break;}
+    case "sort":{need(c.col);const dir=c.dir==="asc"?1:-1;out.rows=input.rows.slice().sort((a,b)=>{const ba=blank(a[c.col]),bb=blank(b[c.col]);if(ba||bb)return ba===bb?0:ba?1:-1;return dir*cmp(a[c.col],b[c.col]);});break;}
+    case "select":{const keep=(c.cols||[]).filter(x=>input.cols.includes(x));if(!keep.length)throw new Error("Keep at least one column.");out.cols=keep;out.rows=input.rows.map(row=>{const o={};keep.forEach(k=>o[k]=row[k]);return o;});break;}
+    case "limit":{const n=Math.max(0,Math.floor(+c.n||0));out.rows=input.rows.slice(0,n);break;}
+  }
+  return out;
+}
+function runAll(){
+  const res=[];let cur={cols:[],rows:[],rep:{}};let broken=false;
+  steps.forEach((s,i)=>{
+    if(broken){res.push({skipped:true,cols:[]});return;}
+    try{const o=runStep(s,cur);o.inCount=cur.rows.length;o.inCols=cur.cols;res.push(o);cur=o;}
+    catch(e){res.push({error:e.message,cols:cur.cols,inCols:cur.cols});broken=true;}
+  });
+  return res;
+}
+
+/* ======================= SQL generation ======================= */
+const qi=n=>/^[a-z_][a-z0-9_]*$/i.test(n)?n:'"'+String(n).replace(/"/g,'""')+'"';
+const qv=v=>toNum(v)!==null&&String(v).trim()!==""?String(toNum(v)):"'"+String(v).replace(/'/g,"''")+"'";
+function stepSQL(s,prev,inCols,outCols,prevRows){
+  const isText=col=>(prevRows||[]).slice(0,200).some(r=>typeof r[col]==="string");
+  const c=s.cfg,P=prev;
+  switch(s.type){
+    case "source":return "SELECT * FROM "+qi(c.ds);
+    case "filter":{const col=qi(c.col),v=qv(c.val);
+      const w={"=":col+" = "+v,"!=":col+" <> "+v,">":col+" > "+v,">=":col+" >= "+v,"<":col+" < "+v,"<=":col+" <= "+v,
+        contains:"LOWER("+col+") LIKE '%"+String(c.val).toLowerCase().replace(/'/g,"''")+"%'",starts:"LOWER("+col+") LIKE '"+String(c.val).toLowerCase().replace(/'/g,"''")+"%'",
+        empty:"("+col+" IS NULL OR TRIM("+col+") = '')",notempty:"TRIM("+col+") <> ''"}[c.op];
+      return "SELECT * FROM "+P+"\n  WHERE "+w;}
+    case "clean":{
+      if(c.action==="dedupe")return "SELECT DISTINCT * FROM "+P;
+      if(c.action==="dropEmpty")return "SELECT * FROM "+P+"\n  WHERE TRIM("+qi(c.col)+") <> ''";
+      const sel=inCols.map(col=>{
+        if(c.action==="trim")return isText(col)?"TRIM("+qi(col)+") AS "+qi(col):qi(col);
+        if(col!==c.col)return qi(col);
+        if(c.action==="lower")return "LOWER("+qi(col)+") AS "+qi(col);
+        if(c.action==="title")return "INITCAP("+qi(col)+") AS "+qi(col);
+        if(c.action==="fill")return "COALESCE(NULLIF(TRIM("+qi(col)+"), ''), "+qv(c.val)+") AS "+qi(col);
+        return qi(col);});
+      return "SELECT "+sel.join(",\n         ")+"\n  FROM "+P;}
+    case "join":{
+      const d=DS[c.ds],extra=d.cols.filter(col=>!(col===c.right&&c.left===c.right)).map(col=>"j."+qi(col)+(inCols.includes(col)?" AS "+qi(c.ds+"_"+col):""));
+      return "SELECT p.*"+(extra.length?", "+extra.join(", "):"")+"\n  FROM "+P+" p\n  "+(c.kind==="left"?"LEFT JOIN ":"JOIN ")+qi(c.ds)+" j ON j."+qi(c.right)+" = p."+qi(c.left);}
+    case "calc":{
+      const a=qi(c.a),b=c.b&&c.b!=="__num"?qi(c.b):qv(c.bnum);
+      const e={mul:a+" * "+b,add:a+" + "+b,sub:a+" - "+b,div:a+" / NULLIF("+b+", 0)",month:"SUBSTR("+a+", 1, 7)",year:"CAST(SUBSTR("+a+", 1, 4) AS INTEGER)",round:"ROUND("+a+", 2)"}[c.op];
+      return "SELECT *, "+e+" AS "+qi((c.name||"").trim())+"\n  FROM "+P;}
+    case "group":{
+      const by=(c.by||[]).filter(Boolean).map(qi);
+      const ag=(c.aggs||[]).filter(a=>a.fn==="count"||a.col).map(a=>{const nm=qi((a.name||"").trim()||(a.fn==="count"?"rows":a.fn+"_"+a.col));const col=qi(a.col);
+        return ({sum:"ROUND(SUM("+col+"), 2)",avg:"ROUND(AVG("+col+"), 2)",count:"COUNT(*)",countd:"COUNT(DISTINCT "+col+")",min:"MIN("+col+")",max:"MAX("+col+")"}[a.fn])+" AS "+nm;});
+      return "SELECT "+by.concat(ag).join(",\n         ")+"\n  FROM "+P+(by.length?"\n  GROUP BY "+by.join(", "):"");}
+    case "sort":return "SELECT * FROM "+P+"\n  ORDER BY "+qi(c.col)+(c.dir==="asc"?" ASC":" DESC");
+    case "select":return "SELECT "+(c.cols||[]).filter(x=>inCols.includes(x)).map(qi).join(", ")+"\n  FROM "+P;
+    case "limit":return "SELECT * FROM "+P+"\n  LIMIT "+Math.max(0,Math.floor(+c.n||0));
+  }
+}
+function buildSQL(res){
+  const names=[],parts=[];const used={};
+  steps.forEach((s,i)=>{if(res[i].error||res[i].skipped)return;
+    let base={source:"src_"+(s.cfg.ds||"data"),filter:"filtered",clean:"cleaned",join:"with_"+(s.cfg.ds||"join"),calc:"with_"+((s.cfg.name||"col").trim().replace(/\W+/g,"_")),group:"grouped",sort:"sorted",select:"trimmed_cols",limit:"top_rows"}[s.type].toLowerCase();
+    used[base]=(used[base]||0)+1;if(used[base]>1)base+="_"+used[base];
+    parts.push("-- "+(i+1)+". "+TYPES[s.type]+"\n"+base+" AS (\n  "+stepSQL(s,names[names.length-1],res[i].inCols||[],res[i].cols,i>0&&res[i-1].rows?res[i-1].rows:[])+"\n)");names.push(base);});
+  if(!names.length)return "-- Add a source to start.";
+  const note=steps.some(s=>s.type==="clean"&&s.cfg.action==="title")?"-- INITCAP (capitalize each word) is built into PostgreSQL, Oracle and Snowflake.\n\n":"";
+  return note+"WITH "+parts.join(",\n\n")+"\n\nSELECT * FROM "+names[names.length-1]+";";
+}
+function hlSQL(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/(--[^\n]*)|('(?:[^']|'')*')|\b(WITH|AS|SELECT|FROM|WHERE|JOIN|LEFT|ON|GROUP|BY|ORDER|ASC|DESC|LIMIT|DISTINCT|AND|OR|IS|NULL|LIKE|COUNT|SUM|AVG|MIN|MAX|ROUND|TRIM|LOWER|COALESCE|NULLIF|SUBSTR|CAST|INTEGER|INITCAP)\b|\b(\d+(?:\.\d+)?)\b/g,(m,c,s1,k,n)=>c?'<span class="c">'+c+"</span>":s1?'<span class="s">'+s1+"</span>":k?'<span class="k">'+k+"</span>":'<span class="n">'+n+"</span>");}
+
+/* ======================= templates ======================= */
+const S=(type,cfg)=>({id:Math.random().toString(36).slice(2,9),type,cfg});
+const TEMPLATES=[
+  {name:"Monthly revenue by region",steps:()=>[S("source",{ds:"orders"}),S("filter",{col:"status",op:"!=",val:"cancelled"}),S("join",{ds:"order_items",left:"order_id",right:"order_id",kind:"inner"}),S("join",{ds:"customers",left:"customer_id",right:"customer_id",kind:"inner"}),S("clean",{action:"trim",col:"",val:""}),S("clean",{action:"title",col:"region",val:""}),S("calc",{name:"line_total",a:"quantity",op:"mul",b:"unit_price",bnum:"1"}),S("calc",{name:"month",a:"order_date",op:"month",b:"",bnum:""}),S("group",{by:["region","month"],aggs:[{fn:"sum",col:"line_total",name:"revenue"},{fn:"countd",col:"order_id",name:"orders"}]}),S("sort",{col:"month",dir:"asc"})]},
+  {name:"Top 10 customers",steps:()=>[S("source",{ds:"orders"}),S("filter",{col:"status",op:"!=",val:"cancelled"}),S("join",{ds:"customers",left:"customer_id",right:"customer_id",kind:"inner"}),S("clean",{action:"trim",col:"",val:""}),S("clean",{action:"title",col:"name",val:""}),S("group",{by:["customer_id","name"],aggs:[{fn:"sum",col:"order_total",name:"spend"},{fn:"count",col:"",name:"orders"}]}),S("sort",{col:"spend",dir:"desc"}),S("limit",{n:10})]},
+  {name:"Clean the customer list",steps:()=>[S("source",{ds:"customers_export"}),S("clean",{action:"trim",col:"",val:""}),S("clean",{action:"title",col:"name",val:""}),S("clean",{action:"title",col:"region",val:""}),S("clean",{action:"fill",col:"region",val:"Unknown"}),S("clean",{action:"dedupe",col:"",val:""}),S("filter",{col:"email",op:"notempty",val:""}),S("select",{cols:["customer_id","name","email","region"]})]},
+  {name:"Best sellers by category",steps:()=>[S("source",{ds:"order_items"}),S("join",{ds:"products",left:"product_id",right:"product_id",kind:"inner"}),S("calc",{name:"line_total",a:"quantity",op:"mul",b:"unit_price",bnum:"1"}),S("group",{by:["category","product_name"],aggs:[{fn:"sum",col:"quantity",name:"units"},{fn:"sum",col:"line_total",name:"revenue"}]}),S("sort",{col:"revenue",dir:"desc"})]},
+  {name:"The double-counting trap",steps:()=>[S("source",{ds:"orders"}),S("join",{ds:"order_items",left:"order_id",right:"order_id",kind:"inner"}),S("group",{by:["status"],aggs:[{fn:"sum",col:"order_total",name:"revenue"},{fn:"countd",col:"order_id",name:"orders"}]}),S("sort",{col:"revenue",dir:"desc"})]}
+];
+
+/* ======================= state ======================= */
+let steps,selIdx=0,tab="data",adding=null,lastRes=[];
+function save(){try{localStorage.setItem("flowline.v1",JSON.stringify({steps,up:Object.keys(DS).filter(k=>!DS[k].builtin).map(k=>({k,cols:DS[k].cols,rows:DS[k].rows.length<=5000?DS[k].rows:[]}))}));}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem("flowline.v1")||"null");if(j&&Array.isArray(j.steps)&&j.steps.length){(j.up||[]).forEach(u=>{if(u.rows.length)DS[u.k]={cols:u.cols,rows:u.rows};});return j.steps.filter(s=>s.type!=="source"||DS[s.cfg.ds]);}}catch(e){}return null;}
+steps=load();
+if(!steps||!steps.length||steps[0].type!=="source"){steps=TEMPLATES[0].steps();}
+
+/* ======================= rendering ======================= */
+const sel=(key,val,opts,attrs)=>'<select data-k="'+key+'"'+(attrs||"")+">"+opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return '<option value="'+esc(v)+'"'+(String(v)===String(val)?" selected":"")+">"+esc(l)+"</option>";}).join("")+"</select>";
+const colOpts=(cols,val)=>{const list=cols.slice();if(val&&!list.includes(val))list.unshift(val);return list;};
+const inp=(key,val,cls,ph,type)=>'<input data-k="'+key+'" class="'+(cls||"")+'" type="'+(type||"text")+'" value="'+esc(val==null?"":val)+'"'+(ph?' placeholder="'+esc(ph)+'"':"")+' aria-label="'+esc(ph||key)+'">';
+function bodyHTML(s,cols){
+  const c=s.cfg;
+  switch(s.type){
+    case "source":return '<span class="w">Table</span>'+sel("ds",c.ds,Object.keys(DS).map(k=>[k,k+(DS[k].builtin?"":" (your file)")]).concat([["__upload","Load your own CSV…"]]));
+    case "filter":return '<span class="w">Keep rows where</span>'+sel("col",c.col,colOpts(cols,c.col))+sel("op",c.op,OPS)+(c.op==="empty"||c.op==="notempty"?"":inp("val",c.val,"","value"));
+    case "clean":return sel("action",c.action,CLEANS)+(["title","lower","fill","dropEmpty"].includes(c.action)?sel("col",c.col,colOpts(cols,c.col)):"")+(c.action==="fill"?'<span class="w">with</span>'+inp("val",c.val,"","value"):"");
+    case "join":{const d=DS[c.ds];return '<div class="s-row">'+sel("kind",c.kind,[["inner","Match with"],["left","Add info from"]])+sel("ds",c.ds,Object.keys(DS))+'</div><div class="s-row"><span class="w">where</span>'+sel("left",c.left,colOpts(cols,c.left))+'<span class="w">=</span>'+sel("right",c.right,d?colOpts(d.cols,c.right):[c.right])+"</div>";}
+    case "calc":{const arith=["mul","add","sub","div"].includes(c.op);return '<div class="s-row">'+inp("name",c.name,"name","column name")+'<span class="w">=</span></div><div class="s-row">'+(arith?sel("a",c.a,colOpts(cols,c.a))+sel("op",c.op,CALCS)+sel("b",c.b||"__num",[["__num","a number…"]].concat(cols))+(c.b&&c.b!=="__num"?"":inp("bnum",c.bnum,"","number","number")):sel("op",c.op,CALCS)+sel("a",c.a,colOpts(cols,c.a)))+"</div>";}
+    case "group":{
+      const by=(c.by||[]);
+      return '<div class="s-row"><span class="w">One row per</span><span class="tags">'+by.map((b,i)=>'<span class="tag">'+esc(b)+'<button type="button" data-act="rmby" data-i="'+i+'" aria-label="Remove '+esc(b)+'">×</button></span>').join("")+"</span>"+sel("addby","",[["","+ add column"]].concat(cols.filter(x=>!by.includes(x))))+"</div>"+
+        (c.aggs||[]).map((a,i)=>'<div class="agg"><div class="agg-a">'+sel("agg."+i+".fn",a.fn,AGGS)+(a.fn==="count"?"":sel("agg."+i+".col",a.col,colOpts(cols,a.col)))+'</div><div class="agg-b"><span class="w">called</span>'+inp("agg."+i+".name",a.name,"name","name")+'<button class="x" type="button" data-act="rmagg" data-i="'+i+'" aria-label="Remove this total">×</button></div></div>').join("")+
+        '<div class="s-row"><button class="mini" type="button" data-act="addagg">+ Add a total</button></div>';}
+    case "sort":return '<span class="w">By</span>'+sel("col",c.col,colOpts(cols,c.col))+sel("dir",c.dir,[["desc","highest first"],["asc","lowest first"]]);
+    case "select":return '<div class="checks">'+cols.map(x=>'<label><input type="checkbox" data-k="keep" value="'+esc(x)+'"'+((c.cols||[]).includes(x)?" checked":"")+">"+esc(x)+"</label>").join("")+"</div>";
+    case "limit":return '<span class="w">Keep the first</span>'+inp("n",c.n,"","rows","number")+'<span class="w">rows</span>';
+  }
+}
+function render(animate){
+  const res=lastRes=runAll();
+  const flow=$("flow");
+  const max=Math.max(1,...res.map(r=>r.rows?r.rows.length:0));
+  flow.innerHTML=steps.map((s,i)=>{
+    const r=res[i],cols=r.inCols||(i?res[i-1].cols||[]:[]);
+    const n=r.rows?r.rows.length:null,delta=n!=null&&i>0&&r.inCount!=null?n-r.inCount:0;
+    const count=r.error?'<span class="s-count">error</span>':r.skipped?'<span class="s-count">waiting</span>':'<span class="s-count"><b>'+n.toLocaleString()+"</b> rows"+(delta?'<span class="s-delta '+(delta>0?"up":"down")+'">'+(delta>0?"+":"−")+Math.abs(delta).toLocaleString()+"</span>":"")+"</span>";
+    const tools=i===0?"":'<span class="s-tools"><button type="button" data-act="up" aria-label="Move up"'+(i<2?" disabled":"")+'><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" data-act="down" aria-label="Move down"'+(i===steps.length-1?" disabled":"")+'><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button type="button" data-act="del" aria-label="Delete step"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></span>';
+    const notes=r.error?'<p class="s-note err">'+esc(r.error)+"</p>":r.skipped?'<p class="s-note info">Fix the step above to run this one.</p>':(r.notes||[]).map(([k,t])=>'<p class="s-note '+k+'">'+t+"</p>").join("");
+    const link=i===0?"":'<div class="link" style="--i:'+i+'"><span class="pulse"></span><button class="ins" type="button" data-act="ins" data-i="'+i+'" aria-label="Insert a step here">+</button></div>';
+    return link+'<li class="step'+(i===selIdx?" sel":"")+(r.error?" err":"")+'" data-i="'+i+'" tabindex="0" aria-label="Step '+(i+1)+": "+esc(TYPES[s.type])+'"><div class="s-top"><span class="s-ico" aria-hidden="true"><svg viewBox="0 0 24 24">'+ICONS[s.type]+'</svg></span><span class="s-title">'+esc(TYPES[s.type])+"</span>"+count+tools+'</div><div class="s-body">'+bodyHTML(s,cols)+"</div>"+notes+"</li>";
+  }).join("");
+  // add panel
+  const add=$("add");
+  if(adding!=null){
+    add.innerHTML='<h3>'+(adding<steps.length?"Insert a step before step "+(adding+1):"Add a step")+'</h3><div class="add-grid">'+ADDABLE.map(t=>'<button type="button" data-add="'+t+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[t]+"</svg>"+esc(TYPES[t])+"</button>").join("")+'</div><button class="mini cancel" type="button" data-act="cancel">Cancel</button>';
+  }else add.innerHTML='<div class="add-grid" style="margin:0">'+ADDABLE.map(t=>'<button type="button" data-add="'+t+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[t]+"</svg>"+esc(TYPES[t])+"</button>").join("")+"</div>";
+  if(animate){flow.classList.remove("run");void flow.offsetWidth;flow.classList.add("run");}
+  renderInspector();
+  save();
+}
+function renderInspector(){
+  const res=lastRes;if(selIdx>=steps.length)selIdx=steps.length-1;
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===tab?"true":"false"));
+  const r=res[selIdx],pane=$("pane"),foot=$("pfoot");
+  if(tab==="sql"){
+    $("iTitle").innerHTML='SQL <small>the whole pipeline</small>';
+    const sql=buildSQL(res);
+    pane.innerHTML='<pre class="sql">'+hlSQL(sql)+"</pre>";
+    foot.innerHTML='<button class="copy" type="button" id="copySql">Copy SQL</button> <span style="margin-left:8px">Each step becomes a named block (a CTE) you can run in most databases.</span>';
+    $("copySql").onclick=()=>{navigator.clipboard.writeText(sql).then(()=>{$("copySql").textContent="Copied";setTimeout(()=>{const b=$("copySql");if(b)b.textContent="Copy SQL";},1500);},()=>{$("copySql").textContent="Select the text to copy";});};
+    return;
+  }
+  $("iTitle").innerHTML="After step "+(selIdx+1)+" <small>"+esc(TYPES[steps[selIdx].type])+"</small>";
+  if(!r||r.error||r.skipped){pane.innerHTML='<p class="empty">'+(r&&r.error?"This step has a problem: "+esc(r.error):"Fix the step above to see data here.")+"</p>";foot.textContent="";return;}
+  const show=r.rows.slice(0,100),nw=new Set(r.newCols||[]);
+  const typeOf=col=>{const v=r.rows.slice(0,50).map(x=>x[col]).filter(x=>!blank(x));if(!v.length)return "empty";if(v.every(x=>toNum(x)!==null))return "number";if(v.every(x=>/^\d{4}-\d{2}(-\d{2})?$/.test(String(x))))return "date";return "text";};
+  pane.innerHTML=r.rows.length?'<table class="data"><thead><tr>'+r.cols.map(c=>'<th class="'+(nw.has(c)?"new":"")+'">'+esc(c)+"<small>"+typeOf(c)+(nw.has(c)?", new":"")+"</small></th>").join("")+"</tr></thead><tbody>"+show.map(row=>"<tr>"+r.cols.map(c=>{const v=row[c];const cls=(nw.has(c)?"new ":"")+(blank(v)?"nul":isNum(v)?"num":"");return '<td class="'+cls+'">'+(blank(v)?(v==null?"null":"blank"):esc(isNum(v)?v.toLocaleString(undefined,{maximumFractionDigits:2}):v))+"</td>";}).join("")+"</tr>").join("")+"</tbody></table>":'<p class="empty">No rows at this step.</p>';
+  foot.textContent=r.rows.length>100?"Showing the first 100 of "+r.rows.length.toLocaleString()+" rows and "+r.cols.length+" columns.":r.rows.length.toLocaleString()+" rows and "+r.cols.length+" columns.";
+}
+
+/* ======================= events ======================= */
+const flow=$("flow");
+function setCfg(i,key,val,el){
+  const s=steps[i],c=s.cfg;
+  if(key==="ds"&&s.type==="source"&&val==="__upload"){pendingUpload=i;$("file").click();render(false);return;}
+  if(key==="keep"){c.cols=[...flow.querySelectorAll('li[data-i="'+i+'"] input[data-k="keep"]:checked')].map(x=>x.value);return;}
+  if(key==="addby"){if(val){c.by=(c.by||[]).concat([val]);}return;}
+  if(key.startsWith("agg.")){const [,ix,f]=key.split(".");c.aggs[+ix][f]=val;if(f==="fn"&&val!=="count"&&!c.aggs[+ix].col){c.aggs[+ix].col=(lastRes[i].inCols||[])[0]||"";}return;}
+  c[key]=val;
+  if(s.type==="join"&&key==="ds"){const d=DS[val];if(d){const shared=(lastRes[i].inCols||[]).find(x=>d.cols.includes(x)&&/_id$/.test(x));c.right=shared||d.cols[0];if(shared)c.left=shared;}}
+  if(s.type==="calc"&&key==="b"&&val==="__num"&&!c.bnum)c.bnum="1";
+}
+flow.addEventListener("change",e=>{const el=e.target,li=el.closest("li.step");if(!li||!el.dataset.k)return;setCfg(+li.dataset.i,el.dataset.k,el.type==="checkbox"?el.checked:el.value,el);const f=el.dataset.k,ix=li.dataset.i;render(true);restoreFocus(ix,f);});
+flow.addEventListener("input",e=>{const el=e.target,li=el.closest("li.step");if(!li||el.tagName!=="INPUT"||el.type==="checkbox")return;setCfg(+li.dataset.i,el.dataset.k,el.value,el);clearTimeout(window._t);window._t=setTimeout(()=>{const ix=li.dataset.i,k=el.dataset.k,pos=el.selectionStart;render(false);restoreFocus(ix,k,pos);},280);});
+function restoreFocus(ix,k,pos){const el=flow.querySelector('li[data-i="'+ix+'"] [data-k="'+k+'"]');if(el){el.focus();if(pos!=null&&el.setSelectionRange&&el.type==="text")try{el.setSelectionRange(pos,pos);}catch(e){}}}
+flow.addEventListener("click",e=>{
+  const b=e.target.closest("button"),li=e.target.closest("li.step");
+  if(b&&b.dataset.act){
+    const act=b.dataset.act;
+    if(act==="ins"){adding=+b.dataset.i;render(false);$("add").scrollIntoView({block:"nearest",behavior:"smooth"});return;}
+    const i=+li.dataset.i,c=steps[i].cfg;
+    if(act==="up"&&i>1){[steps[i-1],steps[i]]=[steps[i],steps[i-1]];selIdx=i-1;}
+    else if(act==="down"&&i<steps.length-1){[steps[i+1],steps[i]]=[steps[i],steps[i+1]];selIdx=i+1;}
+    else if(act==="del"){steps.splice(i,1);selIdx=Math.min(selIdx,steps.length-1);}
+    else if(act==="rmby")c.by.splice(+b.dataset.i,1);
+    else if(act==="rmagg")c.aggs.splice(+b.dataset.i,1);
+    else if(act==="addagg"){const prevRows=(lastRes[i-1]&&lastRes[i-1].rows)||[],ic=lastRes[i].inCols||[];
+      const numCols=ic.filter(x=>!/_id$|^id$/i.test(x)&&prevRows.slice(0,20).some(r=>toNum(r[x])!==null));
+      const col=numCols.find(x=>/total|price|amount|revenue|spend|quantity/i.test(x))||numCols[0]||"";
+      c.aggs.push(col?{fn:"sum",col,name:"total_"+col}:{fn:"count",col:"",name:"rows_"+(c.aggs.length+1)});}
+    render(true);return;
+  }
+  if(li&&!e.target.closest("select,input,label,button")){selIdx=+li.dataset.i;tab="data";flow.querySelectorAll("li.step").forEach(x=>x.classList.toggle("sel",x===li));renderInspector();}
+});
+flow.addEventListener("keydown",e=>{const li=e.target.closest("li.step");if(li&&e.target===li&&(e.key==="Enter"||e.key===" ")){e.preventDefault();selIdx=+li.dataset.i;tab="data";render(false);}});
+$("add").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.act==="cancel"){adding=null;render(false);return;}
+  const t=b.dataset.add;if(!t)return;
+  const at=adding!=null?adding:steps.length,cols=(at>0&&lastRes[at-1]&&lastRes[at-1].cols)||[];
+  steps.splice(at,0,{id:Math.random().toString(36).slice(2,9),type:t,cfg:defaults(t,cols)});
+  selIdx=at;adding=null;tab="data";render(true);
+  const li=flow.querySelector('li[data-i="'+at+'"]');if(li)li.scrollIntoView({block:"nearest",behavior:"smooth"});
+});
+document.querySelector(".tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(!t)return;tab=t.dataset.tab;renderInspector();});
+// templates
+$("tpls").innerHTML=TEMPLATES.map((t,i)=>'<button class="chip" type="button" aria-pressed="false" data-t="'+i+'">'+esc(t.name)+"</button>").join("");
+$("tpls").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;steps=TEMPLATES[+b.dataset.t].steps();selIdx=steps.length-1;tab="data";adding=null;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));render(true);});
+$("reset").addEventListener("click",()=>{steps=[S("source",{ds:"orders"})];selIdx=0;adding=null;tab="data";document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));render(true);});
+// upload
+let pendingUpload=null;
+$("file").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  const rd=new FileReader();rd.onload=()=>{const p=parseCSV(String(rd.result));if(!p){alertStep("That file doesn't have a header row and at least one data row.");return;}
+    let k=f.name.replace(/\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")||"my_file";while(DS[k]&&DS[k].builtin)k+="_csv";
+    DS[k]={cols:p.cols,rows:p.rows};const i=pendingUpload!=null?pendingUpload:0;steps[i].cfg.ds=k;selIdx=i;tab="data";pendingUpload=null;render(true);};
+  rd.readAsText(f);});
+function alertStep(msg){const li=flow.querySelector("li.step");if(li){const p=document.createElement("p");p.className="s-note err";p.textContent=msg;li.appendChild(p);}}
+// download
+let dl=null;if(window.claude&&typeof window.claude.use==="function")window.claude.use("downloads").then(d=>{dl=d;}).catch(()=>{});
+$("download").addEventListener("click",()=>{
+  const last=[...lastRes].reverse().find(r=>r.rows&&!r.error);if(!last)return;
+  const csv=toCSV(last.cols,last.rows),name="flowline-output.csv";
+  if(dl){dl.save({filename:name,data:csv}).catch(()=>{});return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+
+selIdx=steps.length-1;
+render(true);
+if(location.hash==="#selftest")window.__flowline={DS,TEMPLATES,res:()=>lastRes,steps:()=>steps,sql:()=>buildSQL(lastRes)};
+}
+</script>
+</body>
+</html>

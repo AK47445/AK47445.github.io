@@ -876,6 +876,21 @@
   .ps-rows span.hot::after{background:#E9A23B}
   .proj-art-ps:hover .ps-rows span.hot::after{width:calc(var(--w) + 14%)}
   .ps-mark{color:#fff}
+  .proj-art-fl{background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E6EA}
+  html:not([data-theme="light"]) .proj-art-fl{background:#1E2127;box-shadow:inset 0 0 0 1px #30343C}
+  .fl-pipe{position:absolute;left:28px;top:56px;bottom:18px;width:5px;border-radius:2px;background:#24272E}
+  html:not([data-theme="light"]) .fl-pipe{background:#4A505B}
+  .fl-steps{position:absolute;left:18px;right:18px;top:52px;display:grid;gap:9px}
+  .fl-steps span{position:relative;display:flex;justify-content:space-between;align-items:center;margin-left:26px;padding:6px 10px;border-radius:8px;background:#fff;border:1.5px solid #E3E6EA;font:600 12.5px 'Archivo',sans-serif;color:#1C1F25}
+  html:not([data-theme="light"]) .fl-steps span{background:#262A31;border-color:#363B45;color:#EDEFF2}
+  .fl-steps span::before{content:"";position:absolute;left:-23px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#F2610D;box-shadow:0 0 0 3px rgba(242,97,13,.22)}
+  .fl-steps em{font:500 11px 'JetBrains Mono',monospace;font-style:normal;color:#6B7280}
+  .fl-steps .fl-up em{color:#B54203}
+  .proj-art-fl:hover .fl-steps span{transform:translateX(3px)}
+  .fl-steps span{transition:transform .3s ease}
+  .fl-steps span:nth-child(2){transition-delay:.05s}.fl-steps span:nth-child(3){transition-delay:.1s}.fl-steps span:nth-child(4){transition-delay:.15s}
+  .fl-mark{color:#1C1F25}
+  html:not([data-theme="light"]) .fl-mark{color:#fff}
   html:not([data-theme="light"]) .proj-art-ps{box-shadow:inset 0 0 0 1px #30333F}
   .sc-mark{color:#1C2321}
   html:not([data-theme="light"]) .sc-mark{color:#fff}
@@ -897,6 +912,7 @@
         <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="navProjectsMenu" aria-label="Show all projects"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
         <div class="nav-dd-menu" id="navProjectsMenu">
           <ul class="nav-dd-panel">
+            <li><a href="flowline/"><i style="--c:#F2610D"></i><span><b>Flowline</b><small>Build a data pipeline step by step</small></span></a></li>
             <li><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener"><i style="--c:#3FB6A8"></i><span><b>Sales Performance</b><small>Interactive sales dashboard</small></span></a></li>
             <li><a href="plain-sql/"><i style="--c:#2747D8"></i><span><b>Plain SQL</b><small>SQL queries explained in plain English</small></span></a></li>
             <li><a href="scrubbed/"><i style="--c:#17855A"></i><span><b>Scrubbed</b><small>Clean up a messy CSV in your browser</small></span></a></li>
@@ -1042,6 +1058,20 @@
 <section id="projects" class="s2 reveal">
   <div class="s2-label"><h2>Projects</h2></div>
   <div class="s2-body">
+    <article class="proj">
+      <a class="proj-art proj-art-fl" href="flowline/" aria-label="Open Flowline">
+        <span class="fl-pipe" aria-hidden="true"></span>
+        <span class="fl-steps" aria-hidden="true"><span>orders<em>150 rows</em></span><span>filter<em>131</em></span><span class="fl-up">join items<em>+189</em></span><span>group<em>48</em></span></span>
+        <span class="proj-mark fl-mark">Flowline</span>
+      </a>
+      <div class="proj-body">
+        <div class="job-top"><h3>Flowline <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
+        <div class="job-role">Build a data pipeline, one step at a time</div>
+        <p>A small ETL pipeline builder that runs in the browser. You stack steps (a source, then filter, clean, join, calculate, group and sort) and the data flows through live. Every step shows how many rows made it through, so a filter that drops everything or a join that quietly copies rows stands out right away, and Flowline warns you when a total is about to double count. Click any step to see the data at that point, or open the SQL tab to get the whole pipeline written out as SQL, one named step per block. It comes with sample store data and five templates, and you can load your own CSV. I checked every template's output against its generated SQL running in a real database, and they match row for row.</p>
+        <div class="proj-tags"><span>JavaScript</span><span>ETL</span><span>Data pipelines</span><span>SQL generation</span><span>Data quality</span></div>
+        <div class="proj-links"><a href="flowline/">Build a pipeline&nbsp;↗</a></div>
+      </div>
+    </article>
     <article class="proj">
       <a class="proj-art proj-art-sp" href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener" aria-label="Open the Sales Performance dashboard">
         <span class="sp-kpis" aria-hidden="true"><span><b>$</b>Revenue</span><span><b>#</b>Orders</span><span><b>%</b>Margin</span></span>
@@ -1256,8 +1286,8 @@
         a: "I'm a Learning Assistant at Penn State for an intro programming course. I lead small-group sessions and office hours, help students debug their code, and grade assignments with detailed feedback." },
       { keys: ['consultant training','consulting program','training program','smeal'],
         a: "I'm in the Consultant Training Program at Penn State's Smeal College of Business, which builds consulting skills through workshops and case studies: problem-solving frameworks, teamwork, and client communication." },
-      { keys: ['project','sunup','side project','build','startup','dashboard','sales','csv','scrubbed','clean','sql','query','plain sql'],
-        a: "My main side project is Sunup, a service that preps job applications overnight: it finds roles that fit you, tailors your résumé and cover letter, and you approve each one in the morning. The waitlist is open at sunup-wheat.vercel.app. I also built Learn IT the Real Way (ayank.org/learn-it), 95 free interactive coding lessons in Python, JavaScript, Java, HTML/CSS and SQL, from beginner to expert. And Dayframe (ayank.org/dayframe) with Manvir Saini, a private photo-a-day app for small groups of up to 8, using Firebase sign-in and locked-down database rules. On the data side there's a Sales Performance dashboard (sales-performance-demo.vercel.app) where you can filter a year of sales by region, month and product, load your own CSV, and ask a built-in assistant about the numbers, and Scrubbed (ayank.org/scrubbed), a browser-based CSV cleaner that fixes dates, spacing, spellings and duplicates and shows every change it made. And Plain SQL (ayank.org/plain-sql), which explains any SQL query in plain English, step by step, and flags mistakes like a DELETE with no WHERE or a join that double counts. For fun there's also an Arcade (ayank.org/games) with Snake, a maze chase called Glowbug, a basketball shootout and chess against an AI I wrote from scratch." },
+      { keys: ['project','sunup','side project','build','startup','dashboard','sales','csv','scrubbed','clean','sql','query','plain sql','pipeline','etl','flowline'],
+        a: "My main side project is Sunup, a service that preps job applications overnight: it finds roles that fit you, tailors your résumé and cover letter, and you approve each one in the morning. The waitlist is open at sunup-wheat.vercel.app. I also built Learn IT the Real Way (ayank.org/learn-it), 95 free interactive coding lessons in Python, JavaScript, Java, HTML/CSS and SQL, from beginner to expert. And Dayframe (ayank.org/dayframe) with Manvir Saini, a private photo-a-day app for small groups of up to 8, using Firebase sign-in and locked-down database rules. On the data side there's a Sales Performance dashboard (sales-performance-demo.vercel.app) where you can filter a year of sales by region, month and product, load your own CSV, and ask a built-in assistant about the numbers, and Scrubbed (ayank.org/scrubbed), a browser-based CSV cleaner that fixes dates, spacing, spellings and duplicates and shows every change it made. Flowline (ayank.org/flowline) is a step-by-step data pipeline builder: filter, clean, join and group sample data, watch the row counts at each step, and get the whole pipeline as SQL. And Plain SQL (ayank.org/plain-sql), which explains any SQL query in plain English, step by step, and flags mistakes like a DELETE with no WHERE or a join that double counts. For fun there's also an Arcade (ayank.org/games) with Snake, a maze chase called Glowbug, a basketball shootout and chess against an AI I wrote from scratch." },
       { keys: ['game','arcade','chess','snake','basketball','mines','minesweeper','2048','brick'],
         a: "Check out my Arcade at ayank.org/games: Snake, Glowbug (a maze chase), Hoops (a 60-second basketball shootout), Chess vs AI with Easy, Medium and Hard levels, Brick Break, Mines, Four in a Row and Doubles. The chess engine is my own, written from scratch in JavaScript." },
       { keys: ['school','university','college','study','penn state','psu'],
