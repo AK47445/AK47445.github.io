@@ -1,0 +1,26 @@
+Employee ID;Full Name;Department;Work Email;Start Date;Salary;Office ZIP;Manager
+E1040;  Hannah Fischer  ;Marketing;Hfischer@company.com;27/11/2023;$108,000;02139;N/A
+E1041;Luca Bianchi;Engineering;lbianchi@company.com;2024-08-16;109000;07302;hannah fischer
+E1042;Sofia Martins;sales;smartins@company.com;19 Aug 2020;72,000;02134;hannah fischer
+E1043;Ethan Brooks;engineering;Ebrooks@company.com;13.10.2020;$ 126000;94105;Hannah Fischer
+E1044;Aisha Khan;ENGINEERING;akhan@company.com;15/04/2023;$106,000;73301;aisha khan
+E1045;  Noah Turner  ;marketing;NTURNER@COMPANY.COM;2019-08-24;72000;08540;none
+E1046;Mia Johansson;engineering;Mjohansson@company.com;28 May 2019;76,000;94105;Aisha Khan
+E1043;Ethan Brooks;engineering;Ebrooks@company.com;13.10.2020;$ 126000;94105;Hannah Fischer
+E1047;Leo Dubois;Engineering;ldubois@company.com;28.12.2020;$ 124000;07302;aisha khan
+E1048;Zara Ahmed;human resources;zahmed@company.com;17/12/2023;$61,000;73301;hannah fischer
+E1049;Owen Price;sales;Oprice@company.com;2021-09-21;79000;07302;aisha khan
+E1050;  Isla Murphy  ;Engineering ;imurphy@company.com;20 Oct 2020;161,000;02139;ETHAN BROOKS
+E1051;Kai Nakamura;Human Resources;KNAKAMURA@COMPANY.COM;19.09.2022;$ 103000;02134;Hannah Fischer
+E1052;Ella Novak;Human Resources;Enovak@company.com;21/08/2021;$82,000;94105;none
+;;;;;;;
+E1053;Ben Carter;engineering;bcarter@company.com;2019-06-24;86000;07302;none
+E1054;Ruby Singh;Finance;rsingh@company.com;19 Jun 2020;119,000;02134;none
+E1055;  Felix Wagner  ;finance;Fwagner@company.com;24.11.2019;$ 164000;02134;N/A
+E1056;Grace Kim;human resources;gkim@company.com;19/08/2020;$113,000;94105;hannah fischer
+E1057;Theo Laurent;engineering;TLAURENT@COMPANY.COM;2022-08-25;153000;10001;Ethan Brooks
+E1058;Lily Evans;marketing;Levans@company.com;17 Jan 2020;133,000;10001;none
+E1059;Adam Cohen;ENGINEERING;acohen@company.com;24.03.2023;$ 128000;02134;Hannah Fischer
+E1060;  Maya Rossi  ;Marketing;mrossi@company.com;16/09/2024;$75,000;07302;ETHAN BROOKS
+E1061;Sam Okafor;MARKETING;Sokafor@company.com;2020-05-13;95000;07302;aisha khan
+E1050;  Isla Murphy  ;Engineering ;imurphy@company.com;20 Oct 2020;161,000;02139;ETHAN BROOKS

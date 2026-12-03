@@ -1,0 +1,36 @@
+Order ID,Customer, Email ,State,Order Date,Amount,Status
+1001,Maria Lopez,maria.lopez@example.com,ohio,2025-04-21,"$2,275.92",Shipped
+1002,Dev Patel,DEV.PATEL@EXAMPLE.COM,texas,01/12/2025,1974.63,Shipped
+1003,  Sam Reed ,sam.reed@example.com,california,1/14/25,$ 530.98,pending 
+1004,Priya Nair,priya.nair@example.com,texas,"May 14, 2025",592.78,Shipped
+1005,Jordan  Kim,jordan.kim@example.com,CALIFORNIA,21-Feb-2025,314.65,Shipped
+1004,Priya Nair,priya.nair@example.com,texas,"May 14, 2025",592.78,Shipped
+1006,Alex Moreno,Alex.Moreno@Example.Com,CALIFORNIA,2025/01/08,"$1,413.59",Shipped
+1007,Chris Young,chris.young@example.com,california,2025-03-14,2063.15,SHIPPED
+1008,Taylor Brooks,taylor.brooks@example.com,california,03/18/2025,$ 300.35,SHIPPED
+1009,Morgan Lee,morgan.lee@example.com,texas,6/7/25,N/A,Pending
+1010,  Riley Chen ,RILEY.CHEN@EXAMPLE.COM,texas,"Jan 19, 2025",1323.63,Shipped
+1011,Jamie Ortiz,jamie.ortiz@example.com,CALIFORNIA,18-Jun-2025,$510.18,pending 
+1012,Casey Diaz,null,ohio,2025/04/12,1128.13,delivered
+1013,Avery Shah,avery.shah@example.com,Texas ,2025-06-25,$ 1910.62,Delivered
+,,,,,,
+1014,Quinn  Walker,Quinn.Walker@Example.Com,texas,05/16/2025,(1387.13),Pending
+1015,Drew Bennett,drew.bennett@example.com,new york,5/3/25,1088.23,shipped
+1016,Rowan Price,rowan.price@example.com,california,"Mar 5, 2025","$1,015.13",Refunded
+1017,  Elena Ruiz ,elena.ruiz@example.com,OHIO,3-Jun-2025,113.31,Pending
+1018,Marcus Hill,MARCUS.HILL@EXAMPLE.COM,-,2025/05/16,$ 1674.80,Refunded
+1017,  Elena Ruiz ,elena.ruiz@example.com,OHIO,3-Jun-2025,113.31,Pending
+1019,Nina Kowalski,nina.kowalski@example.com,texas,2025-03-16,"2,019.12",shipped
+1020,Omar Haddad,omar.haddad@example.com,Texas,03/21/2025,1760.16,Refunded
+1021,Maria Lopez,maria.lopez@example.com,Ohio,6/12/25,"$1,725.57",Shipped
+1022,Dev Patel,Dev.Patel@Example.Com,California,"May 4, 2025",,Refunded
+1023,Sam  Reed,sam.reed@example.com,Texas,5-Mar-2025,$ 539.33,Delivered
+,,,,,,
+1024,  Priya Nair ,priya.nair@example.com,OHIO,2025/04/03,950.46,SHIPPED
+1025,Jordan Kim,jordan.kim@example.com,California,2025-03-05,975.91,pending 
+1026,Alex Moreno,ALEX.MORENO@EXAMPLE.COM,california,04/12/2025,$682.64,pending 
+1027,Chris Young,chris.young@example.com,Texas ,2/5/25,379.19,Delivered
+1028,Taylor Brooks,taylor.brooks@example.com,New York,"Apr 27, 2025",$ 575.34,SHIPPED
+1029,Morgan Lee,morgan.lee@example.com,Ohio,14-Feb-2025,691.00,Pending
+1030,Riley Chen,Riley.Chen@Example.Com,CALIFORNIA,2025/02/23,1367.89,Shipped
+1009,Morgan Lee,morgan.lee@example.com,texas,6/7/25,N/A,Pending

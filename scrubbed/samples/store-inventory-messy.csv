@@ -1,0 +1,23 @@
+  SKU,Product   Name,category, Unit Cost ,Qty On Hand,Last Restocked,Supplier,Notes
+SKU-2201,Wireless Mouse  ,Electronics,$84.48,858,8/2/2025,Globex,
+SKU-2202,USB-C Cable 2m,electronics,287.47,1356,2025-11-27,globex ,N/A
+SKU-2203,Desk Lamp,Home Office,$ 265.03,1027,"Aug 18, 2025",ACME SUPPLY,Reorder soon
+SKU-2204,Ergonomic Chair,home office,168.48,38,10-25-2025,ACME SUPPLY,null
+SKU-2205,Notebook A5,Stationery,$195.52,306,8/5/2025,-,
+SKU-2202,USB-C Cable 2m,electronics,287.47,1356,2025-11-27,globex ,N/A
+SKU-2206,Gel Pens (12 pack)  ,stationery,198.87,246,2025-11-02,Globex,  fragile  
+SKU-2207,Monitor Stand,HOME OFFICE,$ 218.98,1086,"Oct 26, 2025",acme supply,--
+SKU-2208,Laptop Sleeve 14in,Accessories,282.87,116,08-07-2025,northwind,
+SKU-2209,Webcam 1080p,ELECTRONICS,$15.42,200,11/15/2025,Acme Supply,
+SKU-2210,Sticky Notes,Stationery ,243.68,129,2025-10-11,Northwind,N/A
+,,,,,,,
+,,,,,,,
+SKU-2211,Phone Charger  ,Electronics,$ 222.29,926,"Nov 18, 2025",-,Reorder soon
+SKU-2212,Cable Organizer,accessories,163.47,507,11-09-2025,Northwind,null
+SKU-2213,Standing Desk Mat,Home Office,$269.12,280,10/4/2025,globex ,
+SKU-2214,Whiteboard Markers,STATIONERY,142.59,148,2025-08-14,acme supply,  fragile  
+SKU-2215,Bluetooth Speaker,Electronics,$ 69.64,620,"Jul 25, 2025",ACME SUPPLY,--
+SKU-2216,Backpack  ,Accessories,300.76,1317,09-05-2025,northwind,
+SKU-2217,Paper Shredder,Home Office,$282.74,957,8/24/2025,acme supply,
+SKU-2218,Highlighters (6 pack),stationery,128.65,997,2025-08-22,Northwind,N/A
+SKU-2209,Webcam 1080p,ELECTRONICS,$15.42,200,11/15/2025,Acme Supply,

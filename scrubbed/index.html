@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrubbed: fix a messy CSV in your browser</title>
+<meta name="description" content="Drop in a messy CSV. Scrubbed finds duplicates, blank rows, mixed date formats, stray spaces and inconsistent spellings, shows every change, and gives you a clean file back. Nothing is uploaded.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231C2321'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='%2337C88A' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ledger:#F3F6F5;   /* page: cool ledger paper */
+    --sheet:#FFFFFF;
+    --ink:#1C2321;
+    --muted:#5E6B66;
+    --grid:#D6DFDB;
+    --grid-soft:#E6ECE9;
+    --fix:#17855A;      /* corrected */
+    --fix-soft:#E3F4EC;
+    --strike:#C23A2E;   /* removed */
+    --strike-soft:#FBE9E6;
+    --mark:#FFE14D;     /* highlighter: still needs a look */
+    --mark-soft:#FFF6C2;
+    --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:var(--sans);font-size:17px;line-height:1.55;color:var(--ink);
+    background-color:var(--ledger);
+    background-image:linear-gradient(var(--grid-soft) 1px,transparent 1px),linear-gradient(90deg,var(--grid-soft) 1px,transparent 1px);
+    background-size:28px 28px;background-position:-1px -1px}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--fix);outline-offset:2px;border-radius:4px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+  /* top bar */
+  .top{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em;text-decoration:none}
+  .brand svg{width:28px;height:28px}
+  .top nav{display:flex;gap:22px;font-size:15px}
+  .top nav a{color:var(--muted);text-decoration:none}
+  .top nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;padding:48px 0 72px}
+  h1{font-size:clamp(38px,5.2vw,60px);line-height:1.04;letter-spacing:-.025em;font-weight:700;max-width:12ch}
+  .lede{margin-top:20px;font-size:19px;color:var(--muted);max-width:46ch}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .btn{font:600 16px var(--sans);border-radius:10px;padding:13px 20px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{background:#000}
+  .btn.ghost{background:var(--sheet);color:var(--ink)}
+  .btn.ghost:hover{background:var(--fix-soft);border-color:var(--fix)}
+  .btn.go{background:var(--fix);border-color:var(--fix)}
+  .btn.go:hover{background:#0F6B47}
+  .privacy{margin-top:18px;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .privacy svg{width:16px;height:16px;flex:none}
+
+  /* drop target wraps the whole page when dragging */
+  .drop-veil{position:fixed;inset:0;z-index:40;background:rgba(23,133,90,.12);border:4px dashed var(--fix);display:none;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--fix)}
+  body.dragging .drop-veil{display:flex}
+
+  /* the demo sheet: the one memorable thing */
+  .demo{background:var(--sheet);border:1px solid var(--grid);border-radius:6px;box-shadow:0 1px 0 var(--grid),0 24px 48px -28px rgba(28,35,33,.35);overflow:hidden;transform:rotate(.6deg)}
+  .demo-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--grid);font-size:13px;color:var(--muted)}
+  .demo-bar b{color:var(--ink);font-weight:600}
+  .demo table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13.5px}
+  .demo th,.demo td{border-right:1px solid var(--grid-soft);border-bottom:1px solid var(--grid-soft);padding:9px 12px;text-align:left;white-space:nowrap}
+  .demo th{font-family:var(--sans);font-weight:600;font-size:13px;color:var(--muted);background:#FAFBFB}
+  .demo td{position:relative;height:42px}
+  .demo .rn{color:#9AA7A2;width:34px;text-align:right;font-size:12px}
+  .cv-old,.cv-new{transition:opacity .35s ease,transform .35s ease}
+  .cv-new{color:var(--fix);font-weight:500;position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:0}
+  .cv-old{display:inline-block;background:var(--mark-soft);box-shadow:inset 0 -.55em 0 var(--mark);padding:0 2px}
+  .demo .done .cv-old{opacity:0;transform:translateY(-6px)}
+  .demo .done .cv-new{opacity:1}
+  .demo tr.gone td{transition:background .4s,color .4s}
+  .demo tr.gone.done td{background:var(--strike-soft);color:var(--strike);text-decoration:line-through}
+  .demo-foot{padding:10px 14px;font-size:13px;color:var(--muted);min-height:40px}
+  .demo-foot b{color:var(--fix)}
+
+  /* how it works */
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1.5px solid var(--ink);margin-bottom:64px}
+  .how div{padding:22px 24px 0 0}
+  .how h3{font-size:17px;font-weight:600}
+  .how h3 span{color:var(--fix);font-family:var(--mono);font-weight:500;margin-right:8px}
+  .how p{color:var(--muted);font-size:15.5px;margin-top:6px;max-width:34ch}
+  .checks{background:var(--sheet);border:1px solid var(--grid);border-radius:6px;padding:26px 28px;margin-bottom:80px;display:grid;grid-template-columns:240px 1fr;gap:28px}
+  .checks h2{font-size:22px;letter-spacing:-.01em;line-height:1.25}
+  .checks ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;font-size:15.5px}
+  .checks li{display:flex;gap:10px}
+  .checks li svg{width:18px;height:18px;flex:none;margin-top:3px;stroke:var(--fix);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+  /* workspace */
+  #work{display:none;padding:8px 0 80px}
+  body.loaded #work{display:block}
+  body.loaded .intro{display:none}
+  .work-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;padding:12px 0 22px}
+  .file-name{font-size:28px;font-weight:700;letter-spacing:-.02em;word-break:break-all}
+  .tally{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:8px;font-size:15.5px;color:var(--muted)}
+  .tally b{color:var(--ink);font-weight:600}
+  .tally .t-fix b{color:var(--fix)}
+  .tally .t-mark b{background:var(--mark);padding:0 4px;border-radius:3px;color:var(--ink)}
+  .work-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+  .work-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;align-items:start}
+  .panel{background:var(--sheet);border:1px solid var(--grid);border-radius:6px}
+  .fixes{padding:6px 0;position:sticky;top:16px}
+  .fixes h2{font-size:15px;font-weight:600;padding:12px 18px 8px;color:var(--muted)}
+  .fix{display:grid;grid-template-columns:22px 1fr auto;gap:10px;padding:11px 18px;border-top:1px solid var(--grid-soft);cursor:pointer;align-items:start}
+  .fix:hover{background:#FAFBFB}
+  .fix input{width:18px;height:18px;margin-top:3px;accent-color:var(--fix);cursor:pointer}
+  .fix-name{display:block;font-weight:600;font-size:15px;line-height:1.35}
+  .fix-eg{display:block;font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:3px;word-break:break-word}
+  .fix-eg s{color:var(--strike)}
+  .fix-eg em{font-style:normal;color:var(--fix)}
+  .fix-n{font-family:var(--mono);font-size:13px;min-width:28px;text-align:center;padding:2px 7px;border-radius:999px;background:var(--fix-soft);color:var(--fix);margin-top:1px}
+  .fix.zero{cursor:default}
+  .fix.zero .fix-name{color:var(--muted);font-weight:500}
+  .fix.zero .fix-n{background:transparent;color:#A3AEA9}
+  .fix.off .fix-n{background:var(--grid-soft);color:var(--muted)}
+  .fixes .note{padding:14px 18px 10px;border-top:1px solid var(--grid-soft);font-size:13.5px;color:var(--muted)}
+  .fixes .note b{background:var(--mark);color:var(--ink);padding:0 3px;border-radius:2px;font-weight:500}
+
+  .table-panel{overflow:hidden}
+  .tabs{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--grid)}
+  .tab{font:500 14.5px var(--sans);background:none;border:0;padding:7px 12px;border-radius:7px;cursor:pointer;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--ink);color:#fff}
+  .tabs .spacer{flex:1}
+  .toggle{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--muted);cursor:pointer;padding-right:6px}
+  .toggle input{accent-color:var(--fix);width:16px;height:16px}
+  .scroller{overflow:auto;max-height:68vh}
+  .grid{border-collapse:separate;border-spacing:0;font-family:var(--mono);font-size:13.5px;min-width:100%}
+  .grid th,.grid td{border-right:1px solid var(--grid-soft);border-bottom:1px solid var(--grid-soft);padding:8px 12px;text-align:left;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+  .grid thead th{position:sticky;top:0;background:#FAFBFB;font-family:var(--sans);font-weight:600;font-size:13.5px;z-index:2}
+  .grid .rn{position:sticky;left:0;background:#FAFBFB;color:#93A09B;text-align:right;font-size:12px;z-index:1}
+  .grid thead .rn{z-index:3}
+  .grid th .ctype{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:1px}
+  .grid td.chg{background:var(--fix-soft)}
+  .grid td.chg .nv{color:var(--fix);font-weight:500}
+  .grid td.chg s{color:var(--strike);opacity:.75;margin-right:8px}
+  .grid td.blank{background:var(--mark-soft)}
+  .grid td.blank::after{content:"empty";font-family:var(--sans);font-size:12px;color:#8A7A1E}
+  .grid tr.removed td{background:var(--strike-soft);color:var(--strike);text-decoration:line-through}
+  .grid tr.removed td.rn{text-decoration:none}
+  .grid tr.removed .why{text-decoration:none;display:inline-block;font-family:var(--sans);font-size:12px;margin-left:6px;color:var(--strike)}
+  .grid .hchg s{color:var(--strike);font-weight:400;margin-right:6px}
+  .grid .hchg .nv{color:var(--fix)}
+  .more{padding:12px 16px;font-size:14px;color:var(--muted);border-top:1px solid var(--grid)}
+  .err{margin-top:18px;padding:12px 14px;border-radius:8px;background:var(--strike-soft);color:var(--strike);font-size:15px;display:none}
+  .err.show{display:block}
+
+  .tests{margin-bottom:80px}
+  .tests h2{font-size:22px;letter-spacing:-.01em}
+  .tests > p{color:var(--muted);margin-top:6px;max-width:60ch;font-size:16px}
+  .test-list{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+  .test{background:var(--sheet);border:1px solid var(--grid);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+  .test h3{font-size:16.5px;font-weight:600;font-family:var(--mono);font-weight:500;word-break:break-all}
+  .test p{font-size:15px;color:var(--muted);flex:1}
+  .test-actions{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:15px}
+  .test-actions a,.test-actions button{font:600 15px var(--sans);color:var(--fix);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+  .test-actions a:hover,.test-actions button:hover{color:#0F6B47}
+  @media(max-width:920px){.test-list{grid-template-columns:1fr}}
+  footer{border-top:1px solid var(--grid);padding:24px 0 36px;font-size:14px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--ink)}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  @media(max-width:920px){
+    .hero{grid-template-columns:1fr;gap:40px;padding-top:28px}
+    .demo{transform:none}
+    .work-grid{grid-template-columns:1fr}
+    .fixes{position:static}
+    .checks{grid-template-columns:1fr}
+  }
+  @media(max-width:640px){
+    .wrap{padding:0 18px}
+    .top nav a.hide-sm{display:none}
+    .how{grid-template-columns:1fr}
+    .how div{padding:18px 0 0}
+    .checks ul{grid-template-columns:1fr}
+    .demo .hide-sm{display:none}
+    .file-name{font-size:23px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .cv-old,.cv-new,.demo tr.gone td{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="drop-veil" aria-hidden="true">Drop your CSV to clean it</div>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./" aria-label="Scrubbed home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1C2321"/><path d="M8 17l5 5 11-12" stroke="#37C88A" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Scrubbed
+    </a>
+    <nav>
+      <a class="hide-sm" href="#how">How it works</a>
+      <a href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a>
+    </nav>
+  </header>
+
+  <div class="intro">
+    <section class="hero">
+      <div>
+        <h1>Fix a messy CSV in your browser.</h1>
+        <p class="lede">Drop in a spreadsheet export. Scrubbed finds duplicates, blank rows, mixed-up dates, stray spaces and inconsistent spellings, shows you every change, and hands back a clean file.</p>
+        <div class="actions">
+          <label class="btn" for="file">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+            Choose a CSV
+          </label>
+          <input class="sr" type="file" id="file" accept=".csv,.tsv,.txt,text/csv">
+          <button class="btn ghost" type="button" id="sample">Try a messy sample</button>
+        </div>
+        <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>Your file never leaves this tab. There's no upload and no server.</p>
+        <p class="err" id="err" role="alert"></p>
+      </div>
+
+      <figure class="demo" aria-label="Example of Scrubbed fixing a small table">
+        <div class="demo-bar"><b>orders_export.csv</b><span id="demoState">5 rows</span></div>
+        <table>
+          <thead><tr><th class="rn"></th><th>Customer</th><th>State</th><th>Order date</th><th class="hide-sm">Amount</th></tr></thead>
+          <tbody>
+            <tr><td class="rn">1</td><td><span class="cv-old">&nbsp;Maria Lopez&nbsp;&nbsp;</span><span class="cv-new">Maria Lopez</span></td><td>Texas</td><td><span class="cv-old">03/04/2025</span><span class="cv-new">2025-03-04</span></td><td class="hide-sm"><span class="cv-old">$1,240.00</span><span class="cv-new">1240.00</span></td></tr>
+            <tr><td class="rn">2</td><td>Dev Patel</td><td><span class="cv-old">texas</span><span class="cv-new">Texas</span></td><td><span class="cv-old">Mar 6, 2025</span><span class="cv-new">2025-03-06</span></td><td class="hide-sm">89.50</td></tr>
+            <tr class="gone"><td class="rn">3</td><td>Dev Patel</td><td>texas</td><td>Mar 6, 2025</td><td class="hide-sm">89.50</td></tr>
+            <tr><td class="rn">4</td><td>Sam Reed</td><td><span class="cv-old">OHIO</span><span class="cv-new">Ohio</span></td><td>2025-03-09</td><td class="hide-sm"><span class="cv-old">N/A</span><span class="cv-new"></span></td></tr>
+            <tr class="gone"><td class="rn">5</td><td></td><td></td><td></td><td class="hide-sm"></td></tr>
+          </tbody>
+        </table>
+        <figcaption class="demo-foot" id="demoFoot">Spotting problems…</figcaption>
+      </figure>
+    </section>
+
+    <section class="how" id="how" aria-label="How it works">
+      <div><h3><span>1</span>Load a file</h3><p>Pick a CSV or drag it anywhere onto the page. Comma, semicolon and tab-separated files all work.</p></div>
+      <div><h3><span>2</span>Review the changes</h3><p>Every edited cell shows the old value crossed out next to the new one. Turn off any fix you don't want.</p></div>
+      <div><h3><span>3</span>Download</h3><p>Get the cleaned CSV with one click. The original stays exactly as it was.</p></div>
+    </section>
+
+    <section class="checks" aria-labelledby="checksTitle">
+      <h2 id="checksTitle">What it checks for</h2>
+      <ul>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Extra spaces before, after and inside values</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Placeholders like N/A, null and "-" that should be empty</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Dates written five different ways, converted to YYYY-MM-DD</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Numbers stored as text, like $1,240.00 or (35)</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Spelling variants of the same category, like texas and TEXAS</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Email addresses in mixed case</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Completely empty rows</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Duplicate rows</li>
+      </ul>
+    </section>
+    <section class="tests" aria-labelledby="testsTitle">
+      <h2 id="testsTitle">Test it with a messy file</h2>
+      <p>Download one of these, then load it with "Choose a CSV" or drag it onto the page. Each one has different problems baked in.</p>
+      <div class="test-list">
+        <article class="test">
+          <h3>sales-orders-messy.csv</h3>
+          <p>35 rows of online orders. Dates in six formats, amounts like "$ 1,240.00", states spelled three ways, repeated orders and blank rows.</p>
+          <div class="test-actions"><a href="samples/sales-orders-messy.csv" download>Download</a><button type="button" data-load="samples/sales-orders-messy.csv">Open it here</button></div>
+        </article>
+        <article class="test">
+          <h3>employee-roster-messy.csv</h3>
+          <p>A semicolon-separated HR export with day-first dates (27/11/2023), salaries with dollar signs, and ZIP codes that need to keep their leading zeros.</p>
+          <div class="test-actions"><a href="samples/employee-roster-messy.csv" download>Download</a><button type="button" data-load="samples/employee-roster-messy.csv">Open it here</button></div>
+        </article>
+        <article class="test">
+          <h3>store-inventory-messy.csv</h3>
+          <p>Product stock with sloppy column names, costs stored as text, category spellings all over the place, and placeholders like "--" and "null".</p>
+          <div class="test-actions"><a href="samples/store-inventory-messy.csv" download>Download</a><button type="button" data-load="samples/store-inventory-messy.csv">Open it here</button></div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <main id="work" aria-live="polite">
+    <p class="err" id="err2" role="alert"></p>
+    <div class="work-head">
+      <div>
+        <div class="file-name" id="fileName">file.csv</div>
+        <div class="tally" id="tally"></div>
+      </div>
+      <div class="work-actions">
+        <button class="btn ghost" type="button" id="another">Clean another file</button>
+        <button class="btn go" type="button" id="download">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>
+          Download clean CSV
+        </button>
+      </div>
+    </div>
+
+    <div class="work-grid">
+      <aside class="panel fixes" aria-label="Fixes">
+        <h2>Fixes applied</h2>
+        <div id="fixList"></div>
+        <p class="note">Cells marked <b>empty</b> are still blank after cleaning. Scrubbed won't guess what belongs there.</p>
+      </aside>
+
+      <section class="panel table-panel" aria-label="Data preview">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" aria-selected="true" data-view="clean" type="button">Cleaned</button>
+          <button class="tab" role="tab" aria-selected="false" data-view="orig" type="button">Original</button>
+          <span class="spacer"></span>
+          <label class="toggle"><input type="checkbox" id="showRemoved" checked> Show removed rows</label>
+        </div>
+        <div class="scroller" id="scroller"></div>
+        <div class="more" id="more" hidden></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>Scrubbed runs entirely in your browser.</span>
+    <span>Built by <a href="https://ayank.org" target="_blank" rel="noopener">Ayan Khan</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- CSV parsing / writing ---------------- */
+function detectDelimiter(text){
+  var first=text.split(/\r?\n/).slice(0,5).join("\n");
+  var best=",",bestN=-1;
+  [",",";","\t","|"].forEach(function(d){
+    var n=0,q=false;
+    for(var i=0;i<first.length;i++){var c=first[i]; if(c==='"')q=!q; else if(!q&&c===d)n++;}
+    if(n>bestN){bestN=n;best=d;}
+  });
+  return best;
+}
+function parseCSV(text,delim){
+  if(text.charCodeAt(0)===0xFEFF) text=text.slice(1);
+  var rows=[],row=[],f="",q=false,i=0,c;
+  for(;i<text.length;i++){
+    c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; }
+      else f+=c;
+    }else{
+      if(c==='"'){q=true;}
+      else if(c===delim){row.push(f);f="";}
+      else if(c==="\n"||c==="\r"){ if(c==="\r"&&text[i+1]==="\n")i++; row.push(f);rows.push(row);row=[];f=""; }
+      else f+=c;
+    }
+  }
+  if(f!==""||row.length){row.push(f);rows.push(row);}
+  // drop a trailing newline's empty row
+  while(rows.length&&rows[rows.length-1].length===1&&rows[rows.length-1][0]==="") rows.pop();
+  return rows;
+}
+function toCSV(rows){
+  return rows.map(function(r){
+    return r.map(function(v){ v=v==null?"":String(v); return /[",\r\n]/.test(v)||/^\s|\s$/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(",");
+  }).join("\r\n")+"\r\n";
+}
+
+/* ---------------- value helpers ---------------- */
+var MISSING=/^(n\/?a|na|null|none|nil|nan|undefined|-+|—|\?|#n\/a|missing)$/i;
+var MONTHS={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+function pad(n){return (n<10?"0":"")+n;}
+function validYMD(y,m,d){ if(m<1||m>12||d<1||d>31||y<1900||y>2100) return false; var dt=new Date(y,m-1,d); return dt.getMonth()===m-1&&dt.getDate()===d; }
+function yr(s){var y=+s; if(s.length===2) y+= y<50?2000:1900; return y;}
+function parseDate(v){
+  var s=v.trim(),m,y,mo,d;
+  if((m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?$/))){y=+m[1];mo=+m[2];d=+m[3];}
+  else if((m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2}|\d{4})$/))){
+    var a=+m[1],b=+m[2]; y=yr(m[3]);
+    if(a>12&&b<=12){d=a;mo=b;} else {mo=a;d=b;}       // US month/day unless that's impossible
+  }
+  else if((m=s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/))){mo=MONTHS[m[1].slice(0,4).toLowerCase()]||MONTHS[m[1].slice(0,3).toLowerCase()];d=+m[2];y=+m[3];}
+  else if((m=s.match(/^(\d{1,2})(?:st|nd|rd|th)?[\s-]+([A-Za-z]{3,9})\.?,?[\s-]+(\d{2}|\d{4})$/))){d=+m[1];mo=MONTHS[m[2].slice(0,4).toLowerCase()]||MONTHS[m[2].slice(0,3).toLowerCase()];y=yr(m[3]);}
+  else return null;
+  if(!mo||!validYMD(y,mo,d)) return null;
+  return y+"-"+pad(mo)+"-"+pad(d);
+}
+var NUMRE=/^\(?\s*[-+]?\s*[$€£]?\s*[-+]?\d{1,3}(?:,\d{3})*(?:\.\d+)?\s*\)?$|^\(?\s*[-+]?\s*[$€£]?\s*[-+]?\d+(?:\.\d+)?\s*\)?$/;
+function parseNum(v){
+  var s=v.trim(); if(!NUMRE.test(s)) return null;
+  var neg=/^\(.*\)$/.test(s)||/-/.test(s);
+  var core=s.replace(/[()$€£,+\-\s]/g,"");
+  if(core===""||isNaN(+core)) return null;
+  return (neg?"-":"")+core;
+}
+function squish(v){return v.replace(/\s+/g," ").trim();}
+function catKey(v){return squish(v).toLowerCase().replace(/[.]$/,"");}
+function looksTitle(v){return /^[A-Z]/.test(v)&&v!==v.toUpperCase();}
+
+/* ---------------- cleaning pipeline ---------------- */
+var FIXES=[
+  {id:"headers",name:"Tidy column names"},
+  {id:"trim",name:"Remove extra spaces"},
+  {id:"missing",name:"Blank out N/A, null and \"-\""},
+  {id:"dates",name:"Make dates YYYY-MM-DD"},
+  {id:"numbers",name:"Turn $1,240.00 into 1240.00"},
+  {id:"casing",name:"Match category spellings"},
+  {id:"emails",name:"Lowercase email addresses"},
+  {id:"empty",name:"Remove empty rows"},
+  {id:"dupes",name:"Remove duplicate rows"}
+];
+var on={}; FIXES.forEach(function(f){on[f.id]=true;});
+
+function clean(raw){
+  var header=raw[0]||[], body=raw.slice(1);
+  var width=header.length; body.forEach(function(r){if(r.length>width)width=r.length;});
+  while(header.length<width) header.push("Column "+(header.length+1));
+  var counts={},eg={}; FIXES.forEach(function(f){counts[f.id]=0;});
+  function note(id,a,b){counts[id]++; if(!eg[id]) eg[id]=[a,b];}
+
+  // headers
+  var newHeader=header.map(function(h){
+    var n=on.headers?squish(h):h;
+    if(on.headers&&n===""){n="Column";}
+    if(n!==h) note("headers",h,n);
+    return n;
+  });
+
+  // cell-level text fixes; keep original for every cell
+  var cells=body.map(function(r){
+    var out=[]; for(var c=0;c<width;c++){var o=r[c]==null?"":r[c]; out.push({o:o,v:o});} return out;
+  });
+  cells.forEach(function(r){r.forEach(function(cell){
+    if(on.trim){var t=squish(cell.v); if(t!==cell.v){note("trim",cell.v,t); cell.v=t;}}
+    if(on.missing){var k=cell.v.trim(); if(k!==""&&MISSING.test(k)){note("missing",cell.v,""); cell.v="";}}
+  });});
+
+  // column profiling
+  var types=[];
+  for(var c=0;c<width;c++){
+    var vals=[]; cells.forEach(function(r){var v=r[c].v.trim(); if(v!==""&&!MISSING.test(v)) vals.push(v);});
+    var n=vals.length, t={kind:"text"};
+    if(n){
+      var dHits=0,isoHits=0,nHits=0,lead0=false,atHits=0;
+      vals.forEach(function(v){
+        var d=parseDate(v); if(d){dHits++; if(d===v) isoHits++;}
+        if(parseNum(v)!==null){nHits++; if(/^0\d/.test(v.replace(/^[$\s]+/,""))) lead0=true;}
+        if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) atHits++;
+      });
+      var plainInts=vals.every(function(v){return /^\d+$/.test(v);});
+      if(dHits/n>=.7&&!plainInts) t={kind:"date"};
+      else if(nHits/n>=.7&&!lead0) t={kind:"number"};
+      else if(atHits/n>=.7) t={kind:"email"};
+      else{
+        var keys={}; vals.forEach(function(v){var k=catKey(v); keys[k]=keys[k]||{}; keys[k][v]=(keys[k][v]||0)+1;});
+        var distinct=Object.keys(keys).length;
+        if(n>=4&&distinct<=30&&distinct<=n*.5){
+          var canon={};
+          Object.keys(keys).forEach(function(k){
+            // prefer a properly capitalized spelling (Sales over sales/SALES), then the most common one
+            var best=null,bc=-1,bt=false;
+            Object.keys(keys[k]).forEach(function(sp){var cnt=keys[k][sp],t=looksTitle(sp); if((t&&!bt)||(t===bt&&cnt>bc)){best=sp;bc=cnt;bt=t;}});
+            // if no spelling is clearly preferred and all are lower/upper, title-case it
+            if(!looksTitle(best)&&Object.keys(keys[k]).length>1&&!/\d/.test(best)) best=squish(best).toLowerCase().replace(/\b[a-z]/g,function(ch){return ch.toUpperCase();});
+            canon[k]=best;
+          });
+          // if most values in the column are Title Case, bring lone "sales" / "SALES" groups in line
+          var ks=Object.keys(canon), tc=ks.filter(function(k){return looksTitle(canon[k]);}).length;
+          if(tc>=ks.length/2) ks.forEach(function(k){ var b=canon[k]; if(!looksTitle(b)&&/^[A-Za-z][A-Za-z &'\/-]*$/.test(b)) canon[k]=squish(b).toLowerCase().replace(/\b[a-z]/g,function(ch){return ch.toUpperCase();}); });
+          t={kind:"category",canon:canon};
+        }
+      }
+    }
+    types.push(t);
+  }
+
+  // column-level fixes
+  cells.forEach(function(r){r.forEach(function(cell,c){
+    var t=types[c], v=cell.v; if(v.trim()==="") return;
+    if(t.kind==="date"&&on.dates){var d=parseDate(v); if(d&&d!==v){note("dates",v,d); cell.v=d;}}
+    else if(t.kind==="number"&&on.numbers){var nn=parseNum(v); if(nn!==null&&nn!==v.trim()){note("numbers",v,nn); cell.v=nn;}}
+    else if(t.kind==="email"&&on.emails){var lo=v.trim().toLowerCase(); if(lo!==v.trim()){note("emails",v,lo); cell.v=lo;}}
+    else if(t.kind==="category"&&on.casing){var cv=t.canon[catKey(v)]; if(cv&&cv!==v){note("casing",v,cv); cell.v=cv;}}
+  });});
+
+  // row-level: empty + duplicates
+  var seen={}, rows=[];
+  cells.forEach(function(r,i){
+    var removed=null;
+    var allBlank=r.every(function(cell){return cell.v.trim()==="";});
+    if(on.empty&&allBlank){removed="empty row"; counts.empty++;}
+    else if(on.dupes&&!allBlank){
+      var key=r.map(function(cell){return cell.v.trim().toLowerCase();}).join("\u0001");
+      if(seen[key]!==undefined){removed="duplicate of row "+(seen[key]+1); counts.dupes++;}
+      else seen[key]=i;
+    }
+    rows.push({cells:r,removed:removed,src:i});
+  });
+
+  var kept=rows.filter(function(r){return !r.removed;});
+  var changed=0,blanks=0;
+  kept.forEach(function(r){r.cells.forEach(function(cell){ if(cell.v!==cell.o) changed++; if(cell.v.trim()==="") blanks++; });});
+  return {header:header,newHeader:newHeader,types:types,rows:rows,kept:kept,counts:counts,eg:eg,changed:changed,blanks:blanks,width:width};
+}
+
+/* ---------------- UI ---------------- */
+var $=function(id){return document.getElementById(id);};
+var state={raw:null,name:"",res:null,view:"clean"};
+var LIMIT=300;
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function show(v){ return v===""?"":esc(v).replace(/^ +| +$| {2,}/g,function(m){return m.replace(/ /g,"&middot;");}); }
+function plural(n,a,b){return n+" "+(n===1?a:(b||a+"s"));}
+
+function load(text,name){
+  $("err").classList.remove("show"); $("err2").classList.remove("show");
+  var delim=detectDelimiter(text), raw=parseCSV(text,delim);
+  if(raw.length<2){ fail("That file doesn't have any data rows. Check that it's a CSV with a header row and at least one row below it."); return; }
+  state.raw=raw; state.name=name; state.view="clean";
+  document.body.classList.add("loaded");
+  render();
+  window.scrollTo({top:0});
+}
+function fail(msg){ ["err","err2"].forEach(function(id){var e=$(id); e.textContent=msg; e.classList.add("show");}); }
+
+function render(){
+  var res=state.res=clean(state.raw);
+  $("fileName").textContent=state.name;
+  var before=state.raw.length-1, after=res.kept.length;
+  $("tally").innerHTML=
+    '<span><b>'+before.toLocaleString()+'</b> rows in</span>'+
+    '<span><b>'+after.toLocaleString()+'</b> rows out</span>'+
+    '<span class="t-fix"><b>'+res.changed.toLocaleString()+'</b> '+(res.changed===1?'cell':'cells')+' fixed</span>'+
+    '<span class="t-mark"><b>'+res.blanks.toLocaleString()+'</b> still empty</span>';
+
+  // fix list
+  $("fixList").innerHTML=FIXES.map(function(f){
+    var n=res.counts[f.id], e=res.eg[f.id], egHtml="";
+    if(f.id==="empty") egHtml=n?"Rows with nothing in them":"";
+    else if(f.id==="dupes") egHtml=n?"Exact repeats after the fixes above":"";
+    else if(e) egHtml='<s>'+(show(e[0])||"&nbsp;")+'</s> &rarr; <em>'+(e[1]===""?"(empty)":show(e[1]))+'</em>';
+    var zero=!n&&on[f.id];
+    return '<label class="fix'+(zero?' zero':'')+(on[f.id]?'':' off')+'">'+
+      '<input type="checkbox" data-fix="'+f.id+'"'+(on[f.id]?' checked':'')+'>'+
+      '<span><span class="fix-name">'+esc(f.name)+'</span>'+(egHtml&&on[f.id]?'<span class="fix-eg">'+egHtml+'</span>':(zero?'<span class="fix-eg">Nothing to fix</span>':''))+'</span>'+
+      '<span class="fix-n">'+(on[f.id]?n:"off")+'</span></label>';
+  }).join("");
+
+  // table
+  var showRemoved=$("showRemoved").checked, orig=state.view==="orig";
+  var h='<table class="grid"><thead><tr><th class="rn">#</th>';
+  for(var c=0;c<res.width;c++){
+    var t=res.types[c].kind, label={date:"date",number:"number",email:"email",category:"category",text:"text"}[t];
+    var o=res.header[c], nh=res.newHeader[c];
+    var name=(!orig&&o!==nh)?'<span class="hchg"><s>'+show(o)+'</s><span class="nv">'+show(nh)+'</span></span>':show(orig?o:nh);
+    h+='<th>'+name+(orig?'':'<span class="ctype">'+label+'</span>')+'</th>';
+  }
+  h+='</tr></thead><tbody>';
+  var list=orig?res.rows:res.rows.filter(function(r){return showRemoved||!r.removed;});
+  list.slice(0,LIMIT).forEach(function(r){
+    var rm=!orig&&r.removed;
+    h+='<tr'+(rm?' class="removed"':'')+'><td class="rn">'+(r.src+1)+'</td>';
+    r.cells.forEach(function(cell,ci){
+      if(orig){ h+='<td title="'+esc(cell.o)+'">'+show(cell.o)+'</td>'; return; }
+      if(rm){ h+='<td>'+show(cell.o)+(ci===0?'<span class="why">'+esc(r.removed)+'</span>':'')+'</td>'; return; }
+      if(cell.v!==cell.o){
+        h+='<td class="chg" title="Was: '+esc(cell.o)+'"><s>'+(show(cell.o)||"&nbsp;")+'</s><span class="nv">'+show(cell.v)+'</span></td>';
+      } else if(cell.v.trim()===""){
+        h+='<td class="blank"></td>';
+      } else h+='<td title="'+esc(cell.v)+'">'+show(cell.v)+'</td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table>';
+  $("scroller").innerHTML=h;
+  var more=$("more");
+  if(list.length>LIMIT){ more.hidden=false; more.textContent="Showing the first "+LIMIT+" of "+list.length.toLocaleString()+" rows. The download includes every row."; }
+  else more.hidden=true;
+  $("showRemoved").disabled=orig;
+}
+
+/* events */
+$("file").addEventListener("change",function(e){ var f=e.target.files[0]; if(f) readFile(f); e.target.value=""; });
+function readFile(f){
+  if(f.size>50*1024*1024){ fail("That file is over 50 MB. Split it into smaller files and clean them one at a time."); return; }
+  var r=new FileReader();
+  r.onload=function(){ load(String(r.result),f.name); };
+  r.onerror=function(){ fail("Couldn't read that file. Try saving it again as a CSV."); };
+  r.readAsText(f);
+}
+var dragDepth=0;
+window.addEventListener("dragenter",function(e){ if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types,"Files")>-1){dragDepth++;document.body.classList.add("dragging");} });
+window.addEventListener("dragleave",function(){ dragDepth=Math.max(0,dragDepth-1); if(!dragDepth)document.body.classList.remove("dragging"); });
+window.addEventListener("dragover",function(e){e.preventDefault();});
+window.addEventListener("drop",function(e){ e.preventDefault(); dragDepth=0; document.body.classList.remove("dragging"); var f=e.dataTransfer.files[0]; if(f) readFile(f); });
+
+$("fixList").addEventListener("change",function(e){ var id=e.target.getAttribute("data-fix"); if(id){on[id]=e.target.checked; render();} });
+$("showRemoved").addEventListener("change",render);
+document.querySelector(".tabs").addEventListener("click",function(e){
+  var b=e.target.closest(".tab"); if(!b) return;
+  state.view=b.getAttribute("data-view");
+  document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",t===b?"true":"false");});
+  render();
+});
+$("another").addEventListener("click",function(){ document.body.classList.remove("loaded"); state.raw=null; window.scrollTo({top:0}); });
+/* saving: uses the host's download service when the page runs inside Claude, a normal browser download everywhere else */
+var dl=null;
+if(window.claude&&typeof window.claude.use==="function"){ window.claude.use("downloads").then(function(d){dl=d;}).catch(function(){}); }
+function saveFile(name,text){
+  if(dl){
+    dl.save({filename:name,data:text}).catch(function(e){
+      if(e&&e.code==="declined") return;
+      fail("Couldn't save the file here. Open Scrubbed in its own browser tab to download it.");
+    });
+    return;
+  }
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));
+  a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+$("download").addEventListener("click",function(){
+  var res=state.res; if(!res) return;
+  var out=[res.newHeader].concat(res.kept.map(function(r){return r.cells.map(function(c){return c.v;});}));
+  saveFile(state.name.replace(/\.(csv|tsv|txt)$/i,"")+"-clean.csv",toCSV(out));
+});
+document.querySelectorAll(".test-actions a[download]").forEach(function(a){
+  a.addEventListener("click",function(e){
+    if(!dl) return;               // plain link works on a normal website
+    e.preventDefault();
+    var url=a.getAttribute("href");
+    fetch(url).then(function(r){return r.text();}).then(function(t){ saveFile(url.split("/").pop(),t); });
+  });
+});
+
+/* sample */
+var SAMPLE=[
+"Order ID,Customer, Email ,State,Order Date,Amount,Status",
+"1001,  Maria Lopez ,maria.lopez@example.com,Texas,03/04/2025,\"$1,240.00\",Shipped",
+"1002,Dev Patel,DEV.PATEL@Example.com,texas,\"Mar 6, 2025\",89.50,shipped",
+"1003,Sam  Reed,sam.reed@example.com,OHIO,2025-03-09,N/A,Pending",
+"1002,Dev Patel,DEV.PATEL@Example.com,texas,\"Mar 6, 2025\",89.50,shipped",
+",,,,,,",
+"1004,Priya Nair,priya.nair@example.com,California,3/11/25,$ 312.40,Delivered",
+"1005,Jordan Kim,jordan.kim@example.com,ohio,12-Mar-2025,\"2,005\",SHIPPED",
+"1006,Alex Moreno ,alex.moreno@example.com,Texas ,2025/03/14,(35.00),Refunded",
+"1007,Chris Young,null,California,\"March 15, 2025\",76.25,delivered",
+"1008,Taylor Brooks,taylor.brooks@example.com,-,2025-03-17,410.00,Pending ",
+"1009,Morgan Lee,Morgan.Lee@Example.com,ohio,03/18/2025,$58.99,Shipped",
+"1010,Riley Chen,riley.chen@example.com,CALIFORNIA,3/19/2025,\"$1,099.00\",delivered",
+"1011,Jamie Ortiz,jamie.ortiz@example.com,Texas,2025-03-21,,Pending",
+",,,,,,",
+"1012,Casey Diaz,casey.diaz@example.com,texas,22/03/2025,145.10,Shipped",
+"1009,Morgan Lee,Morgan.Lee@Example.com,ohio,03/18/2025,$58.99,Shipped"
+].join("\n");
+$("sample").addEventListener("click",function(){ load(SAMPLE,"orders_export.csv"); });
+document.querySelectorAll("[data-load]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var url=b.getAttribute("data-load");
+    fetch(url).then(function(r){ if(!r.ok) throw 0; return r.text(); })
+      .then(function(t){ load(t,url.split("/").pop()); })
+      .catch(function(){ fail("Couldn't open that sample here. Use Download, then load the file with Choose a CSV."); window.scrollTo({top:0,behavior:"smooth"}); });
+  });
+});
+
+/* hero demo: one orchestrated moment */
+(function(){
+  var demo=document.querySelector(".demo"), foot=$("demoFoot"), st=$("demoState");
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var targets=[].slice.call(demo.querySelectorAll("td")).filter(function(td){return td.querySelector(".cv-old");});
+  var gone=[].slice.call(demo.querySelectorAll("tr.gone"));
+  function finish(){ foot.innerHTML="<b>7 cells fixed</b>, 1 duplicate and 1 empty row removed."; st.textContent="3 rows"; }
+  if(reduce){ targets.concat(gone).forEach(function(el){el.classList.add("done");}); finish(); return; }
+  var i=0;
+  setTimeout(function step(){
+    if(i<targets.length){ targets[i++].classList.add("done"); setTimeout(step,260); }
+    else { gone.forEach(function(r){r.classList.add("done");}); finish(); }
+  },900);
+})();
+})();
+</script>
+</body>
+</html>

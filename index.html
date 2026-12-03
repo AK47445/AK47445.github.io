@@ -856,6 +856,17 @@
   .sp-bars i:nth-child(10){background:#F2A65A}
   .proj-art-sp:hover .sp-bars i{height:calc(var(--h) + 8%)}
   .sp-mark{color:#fff}
+  .proj-art-sc{background:#F3F6F5;background-image:linear-gradient(#E1E8E5 1px,transparent 1px),linear-gradient(90deg,#E1E8E5 1px,transparent 1px);background-size:20px 20px}
+  html:not([data-theme="light"]) .proj-art-sc{background-color:#17201D;background-image:linear-gradient(#22302B 1px,transparent 1px),linear-gradient(90deg,#22302B 1px,transparent 1px)}
+  .sc-sheet{position:absolute;left:18px;right:18px;top:54px;background:#fff;border:1px solid #D6DFDB;border-radius:6px;font:500 12.5px/1 'JetBrains Mono',ui-monospace,monospace;box-shadow:0 14px 28px -16px rgba(28,35,33,.4);transform:rotate(1deg);transition:transform .35s ease}
+  .proj-art-sc:hover .sc-sheet{transform:rotate(-.5deg) translateY(-3px)}
+  .sc-sheet span{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid #E6ECE9;color:#1C2321;white-space:nowrap;overflow:hidden}
+  .sc-sheet span:last-child{border-bottom:0}
+  .sc-sheet s{color:#C23A2E}
+  .sc-sheet b{font-weight:500;color:#17855A}
+  .sc-sheet .sc-gone{background:#FBE9E6;color:#C23A2E;text-decoration:line-through}
+  .sc-mark{color:#1C2321}
+  html:not([data-theme="light"]) .sc-mark{color:#fff}
 </style>
 <script>
   (function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){}})();
@@ -878,6 +889,7 @@
             <li><a href="dayframe/"><i style="--c:#F2727F"></i><span><b>Dayframe</b><small>A photo a day with your people</small></span></a></li>
             <li><a href="learn-it/"><i style="--c:#4B8BBE"></i><span><b>Learn IT the Real Way</b><small>Free interactive coding lessons</small></span></a></li>
             <li><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener"><i style="--c:#3FB6A8"></i><span><b>Sales Performance</b><small>Interactive sales dashboard</small></span></a></li>
+            <li><a href="scrubbed/"><i style="--c:#17855A"></i><span><b>Scrubbed</b><small>Clean up a messy CSV in your browser</small></span></a></li>
             <li><a href="games/"><i style="--c:#B9A6FF"></i><span><b>Arcade</b><small>Browser games, including chess vs. AI</small></span></a></li>
             <li><a class="nav-dd-all" href="#projects">See all project details &darr;</a></li>
           </ul>
@@ -1074,6 +1086,24 @@
       </div>
     </article>
     <article class="proj">
+      <a class="proj-art proj-art-sc" href="scrubbed/" aria-label="Open Scrubbed">
+        <span class="sc-sheet" aria-hidden="true">
+          <span><s>texas</s><b>Texas</b></span>
+          <span><s>03/04/2025</s><b>2025-03-04</b></span>
+          <span><s>$1,240.00</s><b>1240.00</b></span>
+          <span class="sc-gone">duplicate row</span>
+        </span>
+        <span class="proj-mark sc-mark">Scrubbed</span>
+      </a>
+      <div class="proj-body">
+        <div class="job-top"><h3>Scrubbed <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
+        <div class="job-role">Fix a messy CSV in your browser</div>
+        <p>Most data work starts with a messy spreadsheet, so I built a tool that cleans one up for you. Drop in a CSV and it trims stray spaces, blanks out placeholders like N/A and null, converts dates written five different ways into YYYY-MM-DD, turns "$1,240.00" into a real number, makes "texas" and "TEXAS" match, and removes empty and duplicate rows. Every changed cell shows the old value crossed out next to the new one, each fix can be switched off, and nothing ever leaves your browser. It even keeps the leading zeros on ZIP codes. There are three messy test files on the page if you want to try it.</p>
+        <div class="proj-tags"><span>JavaScript</span><span>CSV parsing</span><span>Data cleaning</span><span>Data quality</span><span>GitHub Pages</span></div>
+        <div class="proj-links"><a href="scrubbed/">Clean a file&nbsp;↗</a><a href="scrubbed/#testsTitle">Grab a messy test file&nbsp;↗</a></div>
+      </div>
+    </article>
+    <article class="proj">
       <a class="proj-art proj-art-ga" href="games/" aria-label="Open the Arcade">
         <span class="ga-grid" aria-hidden="true">
           <span style="--c:#2EAD62"><svg viewBox="0 0 24 24"><path d="M4 18h6a3 3 0 000-6H8a3 3 0 010-6h10"/></svg></span>
@@ -1197,8 +1227,8 @@
         a: "I'm a Learning Assistant at Penn State for an intro programming course. I lead small-group sessions and office hours, help students debug their code, and grade assignments with detailed feedback." },
       { keys: ['consultant training','consulting program','training program','smeal'],
         a: "I'm in the Consultant Training Program at Penn State's Smeal College of Business, which builds consulting skills through workshops and case studies: problem-solving frameworks, teamwork, and client communication." },
-      { keys: ['project','sunup','side project','build','startup','dashboard','sales'],
-        a: "My main side project is Sunup, a service that preps job applications overnight: it finds roles that fit you, tailors your résumé and cover letter, and you approve each one in the morning. The waitlist is open at sunup-wheat.vercel.app. I also built Learn IT the Real Way (ayank.org/learn-it), 95 free interactive coding lessons in Python, JavaScript, Java, HTML/CSS and SQL, from beginner to expert. And Dayframe (ayank.org/dayframe) with Manvir Saini, a private photo-a-day app for small groups of up to 8, using Firebase sign-in and locked-down database rules. On the data side there's a Sales Performance dashboard (sales-performance-demo.vercel.app) where you can filter a year of sales by region, month and product, load your own CSV, and ask a built-in assistant about the numbers. For fun there's also an Arcade (ayank.org/games) with Snake, a maze chase called Glowbug, a basketball shootout and chess against an AI I wrote from scratch." },
+      { keys: ['project','sunup','side project','build','startup','dashboard','sales','csv','scrubbed','clean'],
+        a: "My main side project is Sunup, a service that preps job applications overnight: it finds roles that fit you, tailors your résumé and cover letter, and you approve each one in the morning. The waitlist is open at sunup-wheat.vercel.app. I also built Learn IT the Real Way (ayank.org/learn-it), 95 free interactive coding lessons in Python, JavaScript, Java, HTML/CSS and SQL, from beginner to expert. And Dayframe (ayank.org/dayframe) with Manvir Saini, a private photo-a-day app for small groups of up to 8, using Firebase sign-in and locked-down database rules. On the data side there's a Sales Performance dashboard (sales-performance-demo.vercel.app) where you can filter a year of sales by region, month and product, load your own CSV, and ask a built-in assistant about the numbers, and Scrubbed (ayank.org/scrubbed), a browser-based CSV cleaner that fixes dates, spacing, spellings and duplicates and shows every change it made. For fun there's also an Arcade (ayank.org/games) with Snake, a maze chase called Glowbug, a basketball shootout and chess against an AI I wrote from scratch." },
       { keys: ['game','arcade','chess','snake','basketball','mines','minesweeper','2048','brick'],
         a: "Check out my Arcade at ayank.org/games: Snake, Glowbug (a maze chase), Hoops (a 60-second basketball shootout), Chess vs AI with Easy, Medium and Hard levels, Brick Break, Mines, Four in a Row and Doubles. The chess engine is my own, written from scratch in JavaScript." },
       { keys: ['school','university','college','study','penn state','psu'],
