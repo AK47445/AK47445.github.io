@@ -330,8 +330,9 @@ function defaults(type,cols){
   const c0=cols[0]||"",num=cols.find(c=>/price|total|amount|qty|quantity|revenue|spend|cost|quota/i.test(c))||cols.find(c=>!/_id$|^id$/i.test(c))||c0;
   return {
     filter:{col:c0,op:"=",val:""},clean:{action:"trim",col:c0,val:""},
-    join:(()=>{for(const k of Object.keys(DS)){const shared=DS[k].cols.find(x=>/_id$/.test(x)&&cols.includes(x));if(shared&&!DS[k].cols.every(x=>cols.includes(x)))return {ds:k,left:shared,right:shared,kind:"inner"};}
-      const k=Object.keys(DS).find(k=>!DS[k].cols.every(x=>cols.includes(x)))||"customers";return {ds:k,left:c0,right:DS[k].cols[0],kind:"inner"};})(),
+    join:(()=>{const pool=onOwnData()?Object.keys(DS).filter(k=>!DS[k].builtin):Object.keys(DS);if(onOwnData()&&!pool.some(k=>!DS[k].cols.every(x=>cols.includes(x))))return {ds:"__none",left:c0,right:"",kind:"inner"};
+      for(const k of pool){const shared=DS[k].cols.find(x=>/_id$/.test(x)&&cols.includes(x));if(shared&&!DS[k].cols.every(x=>cols.includes(x)))return {ds:k,left:shared,right:shared,kind:"inner"};}
+      const k=pool.find(k=>!DS[k].cols.every(x=>cols.includes(x)))||pool[0]||"customers";return {ds:k,left:c0,right:DS[k].cols[0],kind:"inner"};})(),
     calc:{name:"new_column",a:num,op:"mul",b:"",bnum:"2"},
     group:{by:[cols.find(c=>/region|category|status|month/i.test(c))||c0],aggs:[{fn:"count",col:"",name:"rows"}]},
     sort:{col:c0,dir:"desc"},select:{cols:cols.slice()},limit:{n:10}
@@ -374,7 +375,7 @@ function runStep(step,input){
       else if(a==="dedupe"){const seen=new Set();out.rows=input.rows.filter(row=>{const k=input.cols.map(x=>String(row[x]==null?"":row[x]).trim().toLowerCase()).join("\u0001");if(seen.has(k))return false;seen.add(k);return true;});}
       break;}
     case "join":{
-      const d=DS[c.ds];if(!d)throw new Error("Pick a table to join.");
+      const d=DS[c.ds];if(!d)throw new Error(onOwnData()?"Pick the file to join with. Choose “Load another CSV…” in the table list to add a second file of your own.":"Pick a table to join.");
       need(c.left);if(!d.cols.includes(c.right))throw new Error("“"+c.right+"” isn't a column in "+c.ds+".");
       const idx=new Map();d.rows.forEach(r=>{const k=String(r[c.right]==null?"":r[c.right]).trim();if(k==="")return;if(!idx.has(k))idx.set(k,[]);idx.get(k).push(r);});
       const rename={};d.cols.forEach(col=>{if(col===c.right&&c.left===c.right){rename[col]=null;return;}rename[col]=input.cols.includes(col)?c.ds+"_"+col:col;});
@@ -511,13 +512,30 @@ if(!steps||!steps.length||steps[0].type!=="source"){steps=TEMPLATES[0].steps();}
 const sel=(key,val,opts,attrs)=>'<select data-k="'+key+'"'+(attrs||"")+">"+opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return '<option value="'+esc(v)+'"'+(String(v)===String(val)?" selected":"")+">"+esc(l)+"</option>";}).join("")+"</select>";
 const colOpts=(cols,val)=>{const list=cols.slice();if(val&&!list.includes(val))list.unshift(val);return list;};
 const inp=(key,val,cls,ph,type)=>'<input data-k="'+key+'" class="'+(cls||"")+'" type="'+(type||"text")+'" value="'+esc(val==null?"":val)+'"'+(ph?' placeholder="'+esc(ph)+'"':"")+' aria-label="'+esc(ph||key)+'">';
+const userTables=()=>Object.keys(DS).filter(k=>!DS[k].builtin),sampleTables=()=>Object.keys(DS).filter(k=>DS[k].builtin);
+const onOwnData=()=>steps[0]&&steps[0].type==="source"&&DS[steps[0].cfg.ds]&&!DS[steps[0].cfg.ds].builtin;
+function tableSel(val,mode){
+  const opt=(v,l)=>'<option value="'+esc(v)+'"'+(v===val?" selected":"")+">"+esc(l)+"</option>";
+  const mine=userTables(),samples=sampleTables();
+  let h='<select data-k="ds" aria-label="Table">';
+  if(mode==="join"&&onOwnData()){ // working on your own file: only your files are offered
+    if(!DS[val])h+=opt(val||"__none","Choose a file…");
+    else if(!mine.includes(val))h+=opt(val,val+" (sample)");
+    h+=mine.map(k=>opt(k,k)).join("")+opt("__upload","Load another CSV…");
+  }else{
+    if(mine.length)h+='<optgroup label="Your files">'+mine.map(k=>opt(k,k)).join("")+"</optgroup>";
+    h+='<optgroup label="Sample data">'+samples.map(k=>opt(k,k)).join("")+"</optgroup>";
+    h+=opt("__upload",mode==="join"?"Load another CSV…":(mine.length?"Load another CSV…":"Load your own CSV…"));
+  }
+  return h+"</select>";
+}
 function bodyHTML(s,cols){
   const c=s.cfg;
   switch(s.type){
-    case "source":return '<span class="w">Table</span>'+sel("ds",c.ds,Object.keys(DS).map(k=>[k,k+(DS[k].builtin?"":" (your file)")]).concat([["__upload","Load your own CSV…"]]));
+    case "source":return '<span class="w">Table</span>'+tableSel(c.ds,"source");
     case "filter":return '<span class="w">Keep rows where</span>'+sel("col",c.col,colOpts(cols,c.col))+sel("op",c.op,OPS)+(c.op==="empty"||c.op==="notempty"?"":inp("val",c.val,"","value"));
     case "clean":return sel("action",c.action,CLEANS)+(["title","lower","fill","dropEmpty"].includes(c.action)?sel("col",c.col,colOpts(cols,c.col)):"")+(c.action==="fill"?'<span class="w">with</span>'+inp("val",c.val,"","value"):"");
-    case "join":{const d=DS[c.ds];return '<div class="s-row">'+sel("kind",c.kind,[["inner","Match with"],["left","Add info from"]])+sel("ds",c.ds,Object.keys(DS))+'</div><div class="s-row"><span class="w">where</span>'+sel("left",c.left,colOpts(cols,c.left))+'<span class="w">=</span>'+sel("right",c.right,d?colOpts(d.cols,c.right):[c.right])+"</div>";}
+    case "join":{const d=DS[c.ds];return '<div class="s-row">'+sel("kind",c.kind,[["inner","Match with"],["left","Add info from"]])+tableSel(c.ds,"join")+'</div><div class="s-row"><span class="w">where</span>'+sel("left",c.left,colOpts(cols,c.left))+'<span class="w">=</span>'+sel("right",c.right,d?colOpts(d.cols,c.right):[c.right])+"</div>";}
     case "calc":{const arith=["mul","add","sub","div"].includes(c.op);return '<div class="s-row">'+inp("name",c.name,"name","column name")+'<span class="w">=</span></div><div class="s-row">'+(arith?sel("a",c.a,colOpts(cols,c.a))+sel("op",c.op,CALCS)+sel("b",c.b||"__num",[["__num","a number…"]].concat(cols))+(c.b&&c.b!=="__num"?"":inp("bnum",c.bnum,"","number","number")):sel("op",c.op,CALCS)+sel("a",c.a,colOpts(cols,c.a)))+"</div>";}
     case "group":{
       const by=(c.by||[]);
@@ -539,8 +557,9 @@ function render(animate){
     const count=r.error?'<span class="s-count">error</span>':r.skipped?'<span class="s-count">waiting</span>':'<span class="s-count"><b>'+n.toLocaleString()+"</b> rows"+(delta?'<span class="s-delta '+(delta>0?"up":"down")+'">'+(delta>0?"+":"−")+Math.abs(delta).toLocaleString()+"</span>":"")+"</span>";
     const tools=i===0?"":'<span class="s-tools"><button type="button" data-act="up" aria-label="Move up"'+(i<2?" disabled":"")+'><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" data-act="down" aria-label="Move down"'+(i===steps.length-1?" disabled":"")+'><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button type="button" data-act="del" aria-label="Delete step"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></span>';
     const notes=r.error?'<p class="s-note err">'+esc(r.error)+"</p>":r.skipped?'<p class="s-note info">Fix the step above to run this one.</p>':(r.notes||[]).map(([k,t])=>'<p class="s-note '+k+'">'+t+"</p>").join("");
+    const freshNote=(i===0&&fresh&&s.cfg.ds===fresh.name&&steps.length===1)?'<p class="s-note info">Started a fresh pipeline for <b>'+esc(fresh.name)+'</b>, since the old steps were built for different data. Add steps below. <button class="mini" type="button" data-act="undoFresh">Undo</button></p>':"";
     const link=i===0?"":'<div class="link" style="--i:'+i+'"><span class="pulse"></span><button class="ins" type="button" data-act="ins" data-i="'+i+'" aria-label="Insert a step here">+</button></div>';
-    return link+'<li class="step'+(i===selIdx?" sel":"")+(r.error?" err":"")+'" data-i="'+i+'" tabindex="0" aria-label="Step '+(i+1)+": "+esc(TYPES[s.type])+'"><div class="s-top"><span class="s-ico" aria-hidden="true"><svg viewBox="0 0 24 24">'+ICONS[s.type]+'</svg></span><span class="s-title">'+esc(TYPES[s.type])+"</span>"+count+tools+'</div><div class="s-body">'+bodyHTML(s,cols)+"</div>"+notes+"</li>";
+    return link+'<li class="step'+(i===selIdx?" sel":"")+(r.error?" err":"")+'" data-i="'+i+'" tabindex="0" aria-label="Step '+(i+1)+": "+esc(TYPES[s.type])+'"><div class="s-top"><span class="s-ico" aria-hidden="true"><svg viewBox="0 0 24 24">'+ICONS[s.type]+'</svg></span><span class="s-title">'+esc(TYPES[s.type])+"</span>"+count+tools+'</div><div class="s-body">'+bodyHTML(s,cols)+"</div>"+notes+freshNote+"</li>";
   }).join("");
   // add panel
   const add=$("add");
@@ -575,7 +594,8 @@ function renderInspector(){
 const flow=$("flow");
 function setCfg(i,key,val,el){
   const s=steps[i],c=s.cfg;
-  if(key==="ds"&&s.type==="source"&&val==="__upload"){pendingUpload=i;$("file").click();render(false);return;}
+  if(key==="ds"&&val==="__upload"){pendingUpload=i;$("file").click();render(false);return;}
+  if(key==="ds"&&s.type==="source"&&DS[val]&&!DS[val].builtin&&steps.length>1&&!steps.slice(1).every(x=>x.type!=="join"||(DS[x.cfg.ds]&&!DS[x.cfg.ds].builtin))){startFresh(val);return;}
   if(key==="keep"){c.cols=[...flow.querySelectorAll('li[data-i="'+i+'"] input[data-k="keep"]:checked')].map(x=>x.value);return;}
   if(key==="addby"){if(val){c.by=(c.by||[]).concat([val]);}return;}
   if(key.startsWith("agg.")){const [,ix,f]=key.split(".");c.aggs[+ix][f]=val;if(f==="fn"&&val!=="count"&&!c.aggs[+ix].col){c.aggs[+ix].col=(lastRes[i].inCols||[])[0]||"";}return;}
@@ -591,6 +611,7 @@ flow.addEventListener("click",e=>{
   if(b&&b.dataset.act){
     const act=b.dataset.act;
     if(act==="ins"){adding=+b.dataset.i;render(false);$("add").scrollIntoView({block:"nearest",behavior:"smooth"});return;}
+    if(act==="undoFresh"&&fresh){steps=JSON.parse(fresh.prev);fresh=null;selIdx=steps.length-1;render(true);return;}
     const i=+li.dataset.i,c=steps[i].cfg;
     if(act==="up"&&i>1){[steps[i-1],steps[i]]=[steps[i],steps[i-1]];selIdx=i-1;}
     else if(act==="down"&&i<steps.length-1){[steps[i+1],steps[i]]=[steps[i],steps[i+1]];selIdx=i+1;}
@@ -611,6 +632,7 @@ $("add").addEventListener("click",e=>{
   if(b.dataset.act==="cancel"){adding=null;render(false);return;}
   const t=b.dataset.add;if(!t)return;
   const at=adding!=null?adding:steps.length,cols=(at>0&&lastRes[at-1]&&lastRes[at-1].cols)||[];
+  fresh=null;
   steps.splice(at,0,{id:Math.random().toString(36).slice(2,9),type:t,cfg:defaults(t,cols)});
   selIdx=at;adding=null;tab="data";render(true);
   const li=flow.querySelector('li[data-i="'+at+'"]');if(li)li.scrollIntoView({block:"nearest",behavior:"smooth"});
@@ -618,15 +640,27 @@ $("add").addEventListener("click",e=>{
 document.querySelector(".tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(!t)return;tab=t.dataset.tab;renderInspector();});
 // templates
 $("tpls").innerHTML=TEMPLATES.map((t,i)=>'<button class="chip" type="button" aria-pressed="false" data-t="'+i+'">'+esc(t.name)+"</button>").join("");
-$("tpls").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;steps=TEMPLATES[+b.dataset.t].steps();selIdx=steps.length-1;tab="data";adding=null;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));render(true);});
-$("reset").addEventListener("click",()=>{steps=[S("source",{ds:"orders"})];selIdx=0;adding=null;tab="data";document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));render(true);});
+$("tpls").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;fresh=null;steps=TEMPLATES[+b.dataset.t].steps();selIdx=steps.length-1;tab="data";adding=null;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));render(true);});
+$("reset").addEventListener("click",()=>{fresh=null;steps=[S("source",{ds:"orders"})];selIdx=0;adding=null;tab="data";document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));render(true);});
 // upload
 let pendingUpload=null;
 $("file").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   const rd=new FileReader();rd.onload=()=>{const p=parseCSV(String(rd.result));if(!p){alertStep("That file doesn't have a header row and at least one data row.");return;}
     let k=f.name.replace(/\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")||"my_file";while(DS[k]&&DS[k].builtin)k+="_csv";
-    DS[k]={cols:p.cols,rows:p.rows};const i=pendingUpload!=null?pendingUpload:0;steps[i].cfg.ds=k;selIdx=i;tab="data";pendingUpload=null;render(true);};
+    DS[k]={cols:p.cols,rows:p.rows};const i=pendingUpload!=null?pendingUpload:0;pendingUpload=null;
+    if(steps[i].type==="source"){ if(steps.length>1){startFresh(k);return;} steps[i].cfg.ds=k; }
+    else if(steps[i].type==="join"){ const c=steps[i].cfg,ic=(lastRes[i]&&lastRes[i].inCols)||[];c.ds=k;
+      const shared=p.cols.find(x=>ic.includes(x)&&/id$/i.test(x))||p.cols.find(x=>ic.includes(x));
+      if(shared){c.left=shared;c.right=shared;}else{c.right=p.cols[0];} }
+    selIdx=i;tab="data";render(true);};
   rd.readAsText(f);});
+let fresh=null; // {name, prev} after a new file replaced a pipeline built for other data
+function startFresh(k){
+  fresh={name:k,prev:JSON.stringify(steps)};
+  steps=[S("source",{ds:k})];selIdx=0;tab="data";adding=null;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+  render(true);
+}
 function alertStep(msg){const li=flow.querySelector("li.step");if(li){const p=document.createElement("p");p.className="s-note err";p.textContent=msg;li.appendChild(p);}}
 // download
 let dl=null;if(window.claude&&typeof window.claude.use==="function")window.claude.use("downloads").then(d=>{dl=d;}).catch(()=>{});
