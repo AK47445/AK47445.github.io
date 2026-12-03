@@ -304,7 +304,8 @@ function cmp(a,b){const x=toNum(a),y=toNum(b);if(x!==null&&y!==null)return x-y;r
 
 function runStep(step,input){
   const c=step.cfg,out={cols:input.cols.slice(),rows:input.rows,rep:Object.assign({},input.rep),notes:[],newCols:[]};
-  const need=(...cols)=>{const miss=cols.filter(x=>x&&!input.cols.includes(x));if(miss.length)throw new Error("The column "+miss.map(m=>"“"+m+"”").join(", ")+" doesn't exist at this point. Pick another one, or move this step lower.");};
+  const need=(...cols)=>{const miss=cols.filter(x=>x&&!input.cols.includes(x));if(miss.length){const src=(steps[0]&&steps[0].cfg.ds)||"the source";
+    throw new Error("There's no "+miss.map(m=>"“"+m+"”").join(", ")+" column at this point"+(steps[0]&&steps[0].type==="source"?" (the source is "+src+")":"")+". Columns you can use here: "+input.cols.join(", ")+". Pick one of those, delete this step, or change the source back.");}};
   switch(step.type){
     case "source":{
       const d=DS[c.ds];if(!d)throw new Error("Pick a data source.");
