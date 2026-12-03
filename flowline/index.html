@@ -36,7 +36,8 @@
   .top nav a{color:var(--muted);text-decoration:none}
   .top nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
   .top nav #tourLink{color:var(--orange-ink);font-weight:600}
-  @media(max-width:560px){.top nav .hide-sm{display:none}.top nav{gap:16px}}
+  .top nav a{white-space:nowrap}
+  @media(max-width:560px){.top{flex-wrap:wrap;row-gap:8px}.top nav .hide-sm{display:none}.top nav{gap:18px;width:100%;font-size:15px}}
 
   .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:end;padding:22px 0 20px;border-bottom:1px solid var(--line)}
   h1{font-size:clamp(32px,4.3vw,50px);line-height:1.04;letter-spacing:-.03em;font-weight:700;text-wrap:balance;max-width:17ch}
@@ -62,7 +63,7 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#24272E"/><path d="M10 7v6a3 3 0 003 3h6a3 3 0 013 3v6" stroke="#F2610D" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="10" cy="7" r="2.4" fill="#fff"/><circle cx="22" cy="25" r="2.4" fill="#fff"/></svg>
       Flowline
     </a>
-    <nav><a href="how-to-use/">How to use</a><a href="#tour" id="tourLink">Take the tour</a><a class="hide-sm" href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a></nav>
+    <nav><a href="how-to-use/#purpose">Purpose</a><a href="how-to-use/">How to use</a><a href="#tour" id="tourLink">Take the tour</a><a class="hide-sm" href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a></nav>
   </header>
 
   <section class="head">

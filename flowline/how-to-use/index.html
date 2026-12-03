@@ -71,12 +71,105 @@
       </div>
     </div>
     <ol class="toc" aria-label="On this page">
-      <li><a href="#what"><span>1</span>What Flowline is for</a></li>
-      <li><a href="#screen"><span>2</span>The parts of the screen</a></li>
-      <li><a href="#steps"><span>3</span>Every step, explained</a></li>
-      <li><a href="#walkthrough"><span>4</span>Build your first pipeline</a></li>
-      <li><a href="#signals"><span>5</span>Reading the warnings</a></li>
-      <li><a href="#faq"><span>6</span>Questions</a></li>
+      <li><a href="#purpose"><span>1</span>Purpose, in plain English</a></li>
+      <li><a href="#what"><span>2</span>What Flowline is for</a></li>
+      <li><a href="#screen"><span>3</span>The parts of the screen</a></li>
+      <li><a href="#steps"><span>4</span>Every step, explained</a></li>
+      <li><a href="#walkthrough"><span>5</span>Build your first pipeline</a></li>
+      <li><a href="#signals"><span>6</span>Reading the warnings</a></li>
+      <li><a href="#faq"><span>7</span>Questions</a></li>
+    </ol>
+  </section>
+
+<style>
+  .p-one{margin-top:22px;font-size:clamp(22px,2.6vw,30px);line-height:1.3;letter-spacing:-.015em;font-weight:600;max-width:30ch}
+  .p-one mark{background:none;color:var(--orange-ink)}
+  .p-like{margin-top:30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+  .p-like div{padding:20px 22px;border-right:1.5px solid var(--line)}
+  .p-like div:last-child{border-right:0;background:var(--orange-soft)}
+  .p-like small{display:block;font:500 13px var(--mono);color:var(--orange-ink)}
+  .p-like b{display:block;font-size:19px;margin-top:4px}
+  .p-like p{color:#3A3F47;font-size:16px;margin-top:4px}
+  .p-when{margin-top:34px}
+  .p-when h3,.p-stories-h{font-size:22px;letter-spacing:-.01em}
+  .p-when ul{list-style:none;margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 36px}
+  .p-when li{display:flex;gap:10px;font-size:16.5px}
+  .p-when li svg{width:20px;height:20px;flex:none;margin-top:3px;stroke:var(--orange);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .p-stories-h{margin-top:44px}
+  .p-stories-h + p{color:var(--muted);margin-top:6px;max-width:62ch}
+  .stories{list-style:none;margin-top:22px;border-top:1.5px solid var(--pipe)}
+  .story{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:10px 32px;padding:24px 0;border-bottom:1px solid var(--line)}
+  .story .who b{display:block;font-size:18px;line-height:1.25}
+  .story .who span{display:block;color:var(--muted);font-size:15px;margin-top:2px}
+  .story h4{font-size:13.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  .story .problem p{font-size:16.5px}
+  .story .problem q{font-weight:600;quotes:"“" "”"}
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .chain span{font:600 13.5px var(--sans);background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:4px 9px}
+  .chain i{width:12px;height:3px;background:var(--pipe);border-radius:2px}
+  .story .got{margin-top:10px;font-size:15.5px;color:#3A3F47}
+  .story .got b{color:var(--ink)}
+  @media(max-width:900px){.story{grid-template-columns:1fr}.p-like{grid-template-columns:1fr}.p-like div{border-right:0;border-bottom:1.5px solid var(--line)}.p-like div:last-child{border-bottom:0}.p-when ul{grid-template-columns:1fr}}
+</style>
+  <section class="part" id="purpose">
+    <h2>Purpose, in plain English</h2>
+    <p class="p-one">Flowline helps you get <mark>a clear answer out of messy spreadsheets</mark>, without formulas and without writing code.</p>
+    <div class="p-like">
+      <div><small>You start with</small><b>Spreadsheets</b><p>Lists you exported or were sent: orders, sign-ups, grades, bank transactions.</p></div>
+      <div><small>You stack up</small><b>Simple steps</b><p>“Remove these”, “match these up”, “add these together”, “sort by this”. One click each.</p></div>
+      <div><small>You end up with</small><b>The answer</b><p>A small, clean table you can trust, download, and drop into a report or a chart.</p></div>
+    </div>
+    <div class="p-when">
+      <h3>You'll want it when…</h3>
+      <ul>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>You have a question, and the answer is buried in a spreadsheet</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>The information you need is split across two files</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>The data is messy: extra spaces, blanks, duplicates, odd capitals</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>You'd otherwise spend an hour on filters, VLOOKUPs and pivot tables</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>You'll need to do the same thing again next week or next month</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>You want to double-check a number before you send it to someone</li>
+      </ul>
+    </div>
+
+    <h3 class="p-stories-h">Real-life situations</h3>
+    <p>Six ordinary people with ordinary spreadsheet problems, and the Flowline steps that solve each one.</p>
+    <ol class="stories">
+      <li class="story">
+        <div class="who"><b>Maya runs a small online shop</b><span>Etsy or Shopify seller</span></div>
+        <div class="problem"><h4>The problem</h4><p>Her store lets her download every order, but not a simple answer to <q>Which of my products actually make me the most money?</q></p></div>
+        <div><h4>In Flowline</h4><div class="chain"><span>Source: orders file</span><i></i><span>Join: product list</span><i></i><span>Add a column: quantity × price</span><i></i><span>Group &amp; total: per product</span><i></i><span>Sort: highest first</span></div>
+          <p class="got">She gets <b>a ranked list of her best sellers</b>, so she knows what to restock and what to stop making.</p></div>
+      </li>
+      <li class="story">
+        <div class="who"><b>Jordan is a club treasurer</b><span>student org, rec league, church group</span></div>
+        <div class="problem"><h4>The problem</h4><p>He has one sheet of people who paid dues and another of who signed in at events. He needs to know <q>Who paid but hasn't come to anything?</q></p></div>
+        <div><h4>In Flowline</h4><div class="chain"><span>Source: dues list</span><i></i><span>Join (Add info from): sign-in sheet</span><i></i><span>Filter: event date is empty</span></div>
+          <p class="got">He gets <b>a short list of members to reach out to</b>, without checking names one by one.</p></div>
+      </li>
+      <li class="story">
+        <div class="who"><b>Priya manages a team's training</b><span>office manager or HR</span></div>
+        <div class="problem"><h4>The problem</h4><p>The training system exports who finished the safety course, and HR has the full staff list. Her boss asks <q>Who still hasn't done it?</q></p></div>
+        <div><h4>In Flowline</h4><div class="chain"><span>Source: staff list</span><i></i><span>Join (Add info from): completions</span><i></i><span>Filter: completed date is empty</span><i></i><span>Keep columns: name, email, team</span></div>
+          <p class="got">She gets <b>a clean reminder list</b> she can paste straight into an email.</p></div>
+      </li>
+      <li class="story">
+        <div class="who"><b>Sam wants to see where his money goes</b><span>personal budget</span></div>
+        <div class="problem"><h4>The problem</h4><p>His bank lets him download transactions, but not a simple view of <q>How much do I spend on food and rides each month?</q></p></div>
+        <div><h4>In Flowline</h4><div class="chain"><span>Source: bank CSV</span><i></i><span>Add a column: month of date</span><i></i><span>Group &amp; total: per month and category</span><i></i><span>Sort: by month</span></div>
+          <p class="got">He gets <b>a month-by-month spending table</b> he can chart in a spreadsheet.</p></div>
+      </li>
+      <li class="story">
+        <div class="who"><b>Ms. Torres teaches four classes</b><span>teacher or coach</span></div>
+        <div class="problem"><h4>The problem</h4><p>Her gradebook export has every student and score in one long list, with names typed inconsistently. She wants to know <q>What's the average score in each class?</q></p></div>
+        <div><h4>In Flowline</h4><div class="chain"><span>Source: gradebook</span><i></i><span>Clean: trim spaces</span><i></i><span>Clean: capitalize names</span><i></i><span>Group &amp; total: average per class</span></div>
+          <p class="got">She gets <b>one row per class with its average</b>, ready for her report to the department.</p></div>
+      </li>
+      <li class="story">
+        <div class="who"><b>Chris works in sales</b><span>sales rep or account manager</span></div>
+        <div class="problem"><h4>The problem</h4><p>His CRM export has duplicate customers, “texas” and “TEXAS”, and blank regions. His manager wants <q>How many customers do we have in each state?</q></p></div>
+        <div><h4>In Flowline</h4><div class="chain"><span>Source: CRM export</span><i></i><span>Clean: remove duplicates</span><i></i><span>Clean: capitalize state</span><i></i><span>Clean: fill blanks with Unknown</span><i></i><span>Group &amp; total: count per state</span></div>
+          <p class="got">He gets <b>an honest count</b> with no customer counted twice, and he can see how many are missing a state.</p></div>
+      </li>
     </ol>
   </section>
 
