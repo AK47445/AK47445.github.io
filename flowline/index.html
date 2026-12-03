@@ -35,6 +35,8 @@
   .top nav{display:flex;gap:22px;font-size:15px}
   .top nav a{color:var(--muted);text-decoration:none}
   .top nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+  .top nav #tourLink{color:var(--orange-ink);font-weight:600}
+  @media(max-width:560px){.top nav .hide-sm{display:none}.top nav{gap:16px}}
 
   .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:end;padding:22px 0 20px;border-bottom:1px solid var(--line)}
   h1{font-size:clamp(32px,4.3vw,50px);line-height:1.04;letter-spacing:-.03em;font-weight:700;text-wrap:balance;max-width:17ch}
@@ -60,7 +62,7 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#24272E"/><path d="M10 7v6a3 3 0 003 3h6a3 3 0 013 3v6" stroke="#F2610D" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="10" cy="7" r="2.4" fill="#fff"/><circle cx="22" cy="25" r="2.4" fill="#fff"/></svg>
       Flowline
     </a>
-    <nav><a href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a></nav>
+    <nav><a href="how-to-use/">How to use</a><a href="#tour" id="tourLink">Take the tour</a><a class="hide-sm" href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a></nav>
   </header>
 
   <section class="head">
@@ -198,6 +200,46 @@
   @media(max-width:760px){.about{grid-template-columns:1fr}}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
+<style>
+  /* guided tour */
+  .tour-veil{position:fixed;inset:0;z-index:60;pointer-events:auto;background:transparent}
+  .tour-hole{position:fixed;z-index:61;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,22,27,.62);pointer-events:none;transition:top .3s ease,left .3s ease,width .3s ease,height .3s ease}
+  .tour-hole::after{content:"";position:absolute;inset:-6px;border-radius:18px;border:3px solid var(--orange);animation:ring 1.6s ease-out infinite}
+  @keyframes ring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+  .tour-card{position:fixed;z-index:62;width:min(360px,calc(100vw - 24px));background:#fff;border-radius:14px;padding:18px 18px 14px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);transition:top .3s ease,left .3s ease}
+  .tour-card:focus{outline:none}
+  .tour-card .t-step{font:500 13px var(--mono);color:var(--orange-ink)}
+  .tour-card h3{font-size:19px;line-height:1.25;margin-top:4px;letter-spacing:-.01em}
+  .tour-card p{font-size:15.5px;color:#3A3F47;margin-top:6px}
+  .tour-card p b{color:var(--ink)}
+  .tour-card .t-try{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--orange-soft);color:var(--orange-ink);font-size:14.5px}
+  .tour-nav{display:flex;align-items:center;gap:8px;margin-top:14px}
+  .tour-nav .sp{flex:1}
+  .tour-nav button{min-height:40px;padding:8px 14px;border-radius:9px;font-weight:600;cursor:pointer;border:1.5px solid var(--pipe);background:#fff}
+  .tour-nav button.next{background:var(--pipe);color:#fff}
+  .tour-nav button{white-space:nowrap}
+  .tour-nav button.skip{border:0;background:none;color:var(--muted);padding:8px 4px;text-decoration:underline;text-underline-offset:3px}
+  .tour-dots{display:flex;gap:4px}
+  .tour-dots i{width:6px;height:6px;border-radius:50%;background:#D5D9DF}
+  .tour-dots i.on{background:var(--orange)}
+  .tour-arrow{position:fixed;z-index:62;width:0;height:0;pointer-events:none}
+  .tour-arrow svg{position:absolute;width:46px;height:46px;overflow:visible}
+  .tour-arrow path{stroke:var(--orange);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .tour-arrow.bob svg{animation:bob 1s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translate(0,0)}to{transform:translate(var(--bx),var(--by))}}
+</style>
+<div id="tour" hidden>
+  <div class="tour-veil"></div>
+  <div class="tour-hole" id="tHole"></div>
+  <div class="tour-arrow bob" id="tArrow"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M23 42V6M10 19L23 6l13 13"/></svg></div>
+  <div class="tour-card" id="tCard" role="dialog" aria-modal="true" aria-labelledby="tTitle" tabindex="-1">
+    <div class="t-step" id="tStep"></div>
+    <h3 id="tTitle"></h3>
+    <p id="tBody"></p>
+    <div class="t-try" id="tTry" hidden></div>
+    <div class="tour-nav"><div class="tour-dots" id="tDots"></div><span class="sp"></span><button type="button" class="skip" id="tSkip">End tour</button><button type="button" id="tBack">Back</button><button type="button" class="next" id="tNext">Next</button></div>
+  </div>
+</div>
   <section class="about">
     <div><h3>What's a data pipeline?</h3><p>It's the series of steps that takes raw data from where it lives, like orders, customers and product lists, and turns it into something useful, like a monthly revenue table. Teams run pipelines like this every night to feed their dashboards.</p></div>
     <div><h3>Why the row counts matter</h3><p>The quickest way to catch a broken pipeline is to watch the row count at each step. A filter that drops everything, or a join that suddenly doubles the rows, shows up right away, before a wrong number lands in a report.</p></div>
@@ -596,6 +638,92 @@ $("download").addEventListener("click",()=>{
 
 selIdx=steps.length-1;
 render(true);
+/* ======================= guided tour ======================= */
+(function(){
+  const T=$("tour"),hole=$("tHole"),card=$("tCard"),arrow=$("tArrow");
+  const q=sel=>document.querySelector(sel);
+  const STEPS=[
+    {title:"Welcome to Flowline",body:"This quick tour shows you how to build a data pipeline: what each part of the screen does and how to read it. It takes about a minute.<br><br>To have something to look at, the tour loads the <b>Monthly revenue by region</b> example.",target:null},
+    {title:"Examples live up here",body:"Each of these buttons loads a complete, ready-made pipeline. They're independent. Clicking one <b>replaces</b> what's on screen, so you can open them in any order.",target:()=>q(".templates")},
+    {title:"Every pipeline starts with a source",body:"The <b>Source</b> is where the data comes from. Here it's the <b>orders</b> table. You can switch to another sample table, or pick <b>Load your own CSV…</b> to use your own file.",target:()=>q('li[data-i="0"]')},
+    {title:"Watch the row count",body:"This number is how many rows come <b>out</b> of each step. It's the fastest way to spot a problem: a step that drops everything, or one that suddenly copies rows.",target:()=>q('li[data-i="0"] .s-count')},
+    {title:"Steps change the data, top to bottom",body:"Data flows down the pipe. This <b>Filter</b> keeps orders whose status is not “cancelled”, so the count drops from 150 to 131. The little <b>−19</b> tells you exactly how many were removed.",target:()=>q('li[data-i="1"]')},
+    {title:"Joins combine tables",body:"This <b>Join</b> attaches each order's item lines. One order can have several items, so rows go <b>up</b> (+189) and the step explains why. Flowline also remembers which columns got copied, so it can warn you if you total them later.",target:()=>q('li[data-i="2"]')},
+    {title:"Click a step to see its data",body:"Click any step and this panel shows the table <b>right after that step</b>. Columns the step added are highlighted in blue. Use it to check that each step did what you expected.",target:()=>q(".inspect"),before:()=>{selIdx=2;tab="data";render(false);}},
+    {title:"Get it as SQL",body:"The <b>SQL</b> tab writes your whole pipeline as a real query, one named block per step. You can copy it and run it in most databases.",target:()=>q(".inspect"),before:()=>{tab="sql";renderInspector();},after:()=>{tab="data";renderInspector();}},
+    {title:"Add, insert, move, delete",body:"Use these buttons to add a step at the end. Hover over the pipe between two steps to <b>insert</b> one there, and use the arrows and trash can on each step to <b>move</b> or <b>delete</b> it.",target:()=>$("add")},
+    {title:"Take the result with you",body:"<b>Download output</b> saves the final table as a CSV you can open in Excel, Numbers or Google Sheets.",target:()=>$("download")},
+    {title:"You're ready",body:"Try one on your own:",try:"Click <b>Start over</b>, keep <b>orders</b>, add <b>Group &amp; total</b> with one row per <b>status</b>, then add <b>Sort</b>. That's a three-step pipeline that counts orders by status.<br><br>Then open <b>The double-counting trap</b> to see Flowline catch a wrong total.",target:null,last:true}
+  ];
+  let i=0,prev=null,open=false;
+  function place(){
+    if(!open)return;const st=STEPS[i],el=st.target&&st.target();
+    const vw=window.innerWidth,vh=window.innerHeight,cw=card.offsetWidth,ch=card.offsetHeight,m=12;
+    if(!el){hole.style.cssText="top:"+vh/2+"px;left:"+vw/2+"px;width:0;height:0";arrow.style.display="none";card.style.left=Math.max(m,(vw-cw)/2)+"px";card.style.top=Math.max(m,(vh-ch)/2)+"px";return;}
+    const r=el.getBoundingClientRect(),pad=8;
+    hole.style.cssText="top:"+(r.top-pad)+"px;left:"+(r.left-pad)+"px;width:"+(r.width+pad*2)+"px;height:"+(r.height+pad*2)+"px";
+    // choose side for the card: below, above, right, left
+    const gap=58;let top,left,dir;
+    const spaceB=vh-r.bottom,spaceA=r.top,spaceR=vw-r.right,spaceL=r.left;
+    if(spaceR>=cw+gap+m&&r.height<vh*0.8&&vw>900){dir="left";left=r.right+gap;top=Math.min(Math.max(m,r.top+r.height/2-ch/2),vh-ch-m);}
+    else if(spaceL>=cw+gap+m&&vw>900){dir="right";left=r.left-gap-cw;top=Math.min(Math.max(m,r.top+r.height/2-ch/2),vh-ch-m);}
+    else if(spaceB>=ch+gap+m){dir="up";top=r.bottom+gap;left=Math.min(Math.max(m,r.left+r.width/2-cw/2),vw-cw-m);}
+    else if(spaceA>=ch+gap+m){dir="down";top=r.top-gap-ch;left=Math.min(Math.max(m,r.left+r.width/2-cw/2),vw-cw-m);}
+    else{dir="up";top=vh-ch-m;left=Math.max(m,(vw-cw)/2);}
+    if(vw<=900){ // phones and narrow windows: dock the card to whichever half the target isn't in
+      left=Math.max(m,(vw-cw)/2);
+      const mid=r.top+r.height/2;
+      if(mid<vh/2){dir="up";top=vh-ch-m;}else{dir="down";top=m;}
+    }
+    top=Math.min(Math.max(m,top),vh-ch-m);
+    card.style.top=top+"px";card.style.left=left+"px";
+    // arrow points from the card toward the target
+    arrow.style.display="block";const svg=arrow.querySelector("svg");
+    const rot={up:0,down:180,left:-90,right:90}[dir];
+    let ax,ay;
+    if(dir==="up"){ax=Math.min(Math.max(r.left+16,r.left+r.width/2),r.right-16);ay=r.bottom+pad+4;arrow.style.setProperty("--bx","0px");arrow.style.setProperty("--by","-6px");svg.style.left="-23px";svg.style.top="0px";}
+    else if(dir==="down"){ax=Math.min(Math.max(r.left+16,r.left+r.width/2),r.right-16);ay=r.top-pad-4;arrow.style.setProperty("--bx","0px");arrow.style.setProperty("--by","6px");svg.style.left="-23px";svg.style.top="-46px";}
+    else if(dir==="left"){ax=r.right+pad+4;ay=r.top+Math.min(r.height/2,140);arrow.style.setProperty("--bx","-6px");arrow.style.setProperty("--by","0px");svg.style.left="0px";svg.style.top="-23px";}
+    else{ax=r.left-pad-4;ay=r.top+Math.min(r.height/2,140);arrow.style.setProperty("--bx","6px");arrow.style.setProperty("--by","0px");svg.style.left="-46px";svg.style.top="-23px";}
+    if(vw<=900){ if(dir==="up"){ay=Math.min(ay,top-50);} else {ay=Math.max(ay,top+ch+50);} ay=Math.min(Math.max(ay,56),vh-56); }
+    arrow.style.left=ax+"px";arrow.style.top=ay+"px";svg.querySelector("path").setAttribute("transform","rotate("+rot+" 23 23)");
+  }
+  function show(n){
+    const old=STEPS[i];if(open&&old.after&&n!==i)old.after();
+    i=Math.max(0,Math.min(STEPS.length-1,n));const st=STEPS[i];
+    if(st.before)st.before();
+    $("tStep").textContent="Step "+(i+1)+" of "+STEPS.length;$("tTitle").textContent=st.title;$("tBody").innerHTML=st.body;
+    $("tTry").hidden=!st.try;if(st.try)$("tTry").innerHTML=st.try;
+    $("tBack").disabled=i===0;$("tBack").style.visibility=i===0?"hidden":"visible";
+    $("tNext").textContent=st.last?"Finish":"Next";
+    $("tDots").innerHTML=STEPS.map((_,k)=>'<i class="'+(k===i?"on":"")+'"></i>').join("");
+    const el=st.target&&st.target();
+    if(el){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>window.innerHeight-40){el.scrollIntoView({block:r.height>window.innerHeight*0.6?"start":"center",behavior:"smooth"});setTimeout(place,380);}}
+    place();setTimeout(place,60);card.focus();
+  }
+  function start(){
+    prev=JSON.stringify(steps);
+    steps=TEMPLATES[0].steps();selIdx=0;tab="data";adding=null;
+    document.querySelectorAll(".chip").forEach((c,k)=>c.setAttribute("aria-pressed",k===0?"true":"false"));
+    render(false);T.hidden=false;open=true;document.body.style.overflow="";i=0;show(0);
+  }
+  function end(){
+    const st=STEPS[i];if(st.after)st.after();
+    T.hidden=true;open=false;if(location.hash==="#tour")history.replaceState(null,"",location.pathname+location.search);
+    selIdx=steps.length-1;render(false);$("tourLink").focus();
+  }
+  $("tNext").onclick=()=>{if(STEPS[i].last)end();else show(i+1);};
+  $("tBack").onclick=()=>show(i-1);
+  $("tSkip").onclick=end;
+  T.querySelector(".tour-veil").onclick=()=>{};
+  document.addEventListener("keydown",e=>{if(!open)return;if(e.key==="Escape")end();else if(e.key==="ArrowRight"&&!STEPS[i].last)show(i+1);else if(e.key==="ArrowLeft")show(i-1);
+    else if(e.key==="Tab"){const f=[...card.querySelectorAll("button")].filter(b=>!b.disabled&&b.style.visibility!=="hidden");const k=f.indexOf(document.activeElement);if(e.shiftKey&&k<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&k===f.length-1){e.preventDefault();f[0].focus();}}});
+  window.addEventListener("resize",place);window.addEventListener("scroll",place,{passive:true});
+  $("tourLink").addEventListener("click",e=>{e.preventDefault();start();});
+  if(location.hash==="#tour")setTimeout(start,250);
+  window.addEventListener("hashchange",()=>{if(location.hash==="#tour"&&!open)start();});
+})();
+
 if(location.hash==="#selftest")window.__flowline={DS,TEMPLATES,res:()=>lastRes,steps:()=>steps,sql:()=>buildSQL(lastRes)};
 }
 </script>
