@@ -540,6 +540,22 @@
   .nav-resume{margin-left:10px;font-size:15px;color:var(--ink);text-decoration:none;padding:6px 4px}
   .nav-resume:hover{color:var(--red)}
 
+  /* ---------- Projects dropdown ---------- */
+  .nav-dd{position:relative;display:flex;align-items:center;gap:2px}
+  .nav-dd-btn{display:grid;place-items:center;width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:var(--steel);cursor:pointer;transition:color .15s,background .15s}
+  .nav-dd-btn:hover{color:var(--ink);background:var(--mono-bg)}
+  .nav-dd-btn svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+  .nav-dd-menu{position:absolute;top:100%;left:50%;width:300px;padding-top:14px;transform:translate(-50%,6px);opacity:0;visibility:hidden;transition:opacity .16s ease,transform .16s ease,visibility .16s}
+  .nav-dd-panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.22);list-style:none}
+  .nav-dd:hover .nav-dd-menu,.nav-dd:focus-within .nav-dd-menu,.nav-dd.open .nav-dd-menu{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  .nav-dd:hover .nav-dd-btn svg,.nav-dd.open .nav-dd-btn svg{transform:rotate(180deg)}
+  .nav-links .nav-dd-panel a{display:flex;gap:12px;align-items:flex-start;padding:9px 10px;border-radius:9px;color:var(--ink);font-size:15px;transition:background .12s}
+  .nav-links .nav-dd-panel a:hover,.nav-links .nav-dd-panel a:focus-visible{background:var(--mono-bg);color:var(--ink)}
+  .nav-dd-panel i{flex:none;width:10px;height:10px;margin-top:6px;border-radius:3px;background:var(--c)}
+  .nav-dd-panel b{display:block;font-weight:600}
+  .nav-dd-panel small{display:block;font-size:13px;color:var(--steel);line-height:1.35;margin-top:1px}
+  .nav-dd-panel .nav-dd-all{margin-top:4px;padding-top:10px;border-top:1px solid var(--line);border-radius:0 0 9px 9px;font-size:14px;color:var(--steel)}
+
   header{background:var(--paper);color:var(--ink);justify-content:stretch;min-height:100svh}
   .hero2{
     width:100%;max-width:var(--maxw);margin:0 auto;padding:130px 28px 90px;
@@ -853,7 +869,20 @@
     <ul class="nav-links">
       <li><a href="#about">About</a></li>
       <li><a href="#engagements">Experience</a></li>
-      <li><a href="#projects">Projects</a></li>
+      <li class="nav-dd" id="navProjects">
+        <a href="#projects">Projects</a>
+        <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="navProjectsMenu" aria-label="Show all projects"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+        <div class="nav-dd-menu" id="navProjectsMenu">
+          <ul class="nav-dd-panel">
+            <li><a href="https://sunup-wheat.vercel.app/" target="_blank" rel="noopener"><i style="--c:#FFB347"></i><span><b>Sunup</b><small>Job applications, prepped overnight</small></span></a></li>
+            <li><a href="dayframe/"><i style="--c:#F2727F"></i><span><b>Dayframe</b><small>A photo a day with your people</small></span></a></li>
+            <li><a href="learn-it/"><i style="--c:#4B8BBE"></i><span><b>Learn IT the Real Way</b><small>Free interactive coding lessons</small></span></a></li>
+            <li><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener"><i style="--c:#3FB6A8"></i><span><b>Sales Performance</b><small>Interactive sales dashboard</small></span></a></li>
+            <li><a href="games/"><i style="--c:#B9A6FF"></i><span><b>Arcade</b><small>Browser games, including chess vs. AI</small></span></a></li>
+            <li><a class="nav-dd-all" href="#projects">See all project details &darr;</a></li>
+          </ul>
+        </div>
+      </li>
       <li><a href="#capabilities">Skills</a></li>
             <li><a href="#education">Education</a></li>
       <li><a href="#ayangpt">Ask me</a></li>
@@ -1807,6 +1836,16 @@ var MiniGame={
 })();
 </script>
 <script>
+/* projects dropdown: click/tap + keyboard */
+(function(){
+  var dd=document.getElementById('navProjects'); if(!dd) return;
+  var btn=dd.querySelector('.nav-dd-btn');
+  function set(o){dd.classList.toggle('open',o);btn.setAttribute('aria-expanded',o?'true':'false');}
+  btn.addEventListener('click',function(e){e.stopPropagation();set(!dd.classList.contains('open'));});
+  document.addEventListener('click',function(e){if(!dd.contains(e.target))set(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&dd.classList.contains('open')){set(false);btn.focus();}});
+  dd.querySelectorAll('.nav-dd-panel a').forEach(function(a){a.addEventListener('click',function(){set(false);if(document.activeElement)document.activeElement.blur();});});
+})();
 /* small nav helper */
 (function(){
   var b=document.querySelector('.nav-brand'); if(!b) return;
