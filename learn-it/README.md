@@ -1,3 +1,20 @@
+# Learn IT the Real Way
+
+Free interactive coding lessons for IT students. Live at **[ayank.org/learn-it](https://ayank.org/learn-it/)**.
+
+95 bite-sized lessons in Python, JavaScript, Java, HTML/CSS and SQL, climbing from "hello world" to expert-level topics like decorators, async/await, generics, CTEs and interview algorithms. Each lesson checks your answer automatically, with XP and streaks to keep it fun.
+
+## How the code runs in the browser
+
+| Language | Runs on |
+|---|---|
+| Python | [Pyodide](https://pyodide.org/) in a Web Worker (`py-worker.js`) |
+| JavaScript | A sandboxed Web Worker (`js-worker.js`) |
+| SQL | A real SQLite database via [sql.js](https://sql.js.org/) |
+| HTML/CSS | A live preview frame |
+| Java | The actual Java compiler via [CheerpJ](https://cheerpj.com/) (`tools.jar`) |
+
+Lessons live in `lessons/` (one file per track) and extra practice problems in `practice/`.
 
 ## Sign in with Google (optional progress sync)
 
