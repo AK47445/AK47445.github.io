@@ -202,6 +202,76 @@
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 <style>
+  /* Ask Flowline: assistant panel */
+  .ask-btn{position:fixed;right:22px;bottom:22px;z-index:50;display:flex;align-items:center;gap:9px;min-height:52px;padding:0 20px 0 16px;border:0;border-radius:999px;background:var(--orange);color:#fff;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 14px 30px -10px rgba(242,97,13,.7)}
+  .ask-btn:hover{background:#D9530A}
+  .ask-btn[hidden]{display:none}
+  .ask-btn svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .ask{position:fixed;right:22px;bottom:22px;z-index:55;width:min(410px,calc(100vw - 24px));height:min(640px,calc(100vh - 44px));display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 30px 70px -20px rgba(20,22,27,.55),0 0 0 1px rgba(20,22,27,.06);overflow:hidden}
+  .ask[hidden]{display:none}
+  .ask-head{display:flex;align-items:center;gap:10px;padding:13px 12px 13px 16px;background:var(--pipe);color:#fff}
+  .ask-head .av{width:32px;height:32px;border-radius:9px;background:var(--orange);display:grid;place-items:center;flex:none}
+  .ask-head .av svg{width:19px;height:19px}
+  .ask-head b{display:block;font-size:16px}
+  .ask-head small{display:block;font-size:13px;color:#B9BEC7}
+  .ask-head .sp{flex:1}
+  .ask-head button{width:36px;height:36px;border:0;border-radius:9px;background:transparent;color:#fff;cursor:pointer;font-size:20px;line-height:1}
+  .ask-head button:hover{background:rgba(255,255,255,.12)}
+  .ask-log{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;background:#FAFAFB}
+  .msg{max-width:88%;font-size:15px;line-height:1.5;padding:10px 13px;border-radius:14px;overflow-wrap:anywhere}
+  .msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px}
+  .msg.me{align-self:flex-end;background:var(--pipe);color:#fff;border-bottom-right-radius:5px}
+  .msg p+p,.msg p+ol,.msg ol+p,.msg p+ul,.msg ul+p{margin-top:7px}
+  .msg ol,.msg ul{padding-left:20px}
+  .msg li{margin-top:3px}
+  .msg code{font:500 .88em var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+  .msg .plan{list-style:none;padding:0;margin-top:8px;border-left:4px solid var(--pipe);border-radius:2px}
+  .msg .plan li{padding:4px 0 4px 12px;position:relative}
+  .msg .plan li::before{content:"";position:absolute;left:-7px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px #fff}
+  .msg .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .msg .acts button{min-height:36px;padding:6px 12px;border-radius:9px;border:1.5px solid var(--pipe);background:#fff;font-weight:600;font-size:14px;cursor:pointer}
+  .msg .acts button.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+  .msg .acts button:disabled{opacity:.45;cursor:default}
+  .msg .mini-t{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:8px}
+  .msg .mini-t th,.msg .mini-t td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  .msg .mini-t th{font:600 12px var(--sans);color:var(--muted)}
+  .msg .mini-t td.n{text-align:right}
+  .msg .warn{color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:6px 9px;display:block}
+  .msg .err{color:var(--err);background:var(--err-soft);border-radius:8px;padding:6px 9px;display:block}
+  .typing{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:14px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#B9BEC7;animation:dots 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes dots{0%,80%,100%{opacity:.3}40%{opacity:1}}
+  .ask-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none;background:#fff;border-top:1px solid var(--line)}
+  .ask-chips::-webkit-scrollbar{display:none}
+  .ask-chips button{flex:none;min-height:34px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+  .ask-chips button:hover{border-color:var(--orange);color:var(--orange-ink)}
+  .ask-form{display:flex;gap:8px;padding:10px 12px 12px;background:#fff}
+  .ask-form input{flex:1;min-height:46px;border:1.5px solid #CDD2D9;border-radius:12px;padding:0 13px;font-size:16px}
+  .ask-form input:focus{outline:none;border-color:var(--pipe);box-shadow:0 0 0 3px rgba(242,97,13,.22)}
+  .ask-form button{width:46px;min-height:46px;border:0;border-radius:12px;background:var(--pipe);color:#fff;cursor:pointer;display:grid;place-items:center}
+  .ask-form button svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+  .ask-note{font-size:12px;color:var(--muted);text-align:center;padding:0 12px 10px;background:#fff}
+  @media(max-width:560px){.ask{right:0;bottom:0;width:100vw;height:88vh;border-radius:18px 18px 0 0}.ask-btn{right:14px;bottom:14px}}
+</style>
+<button class="ask-btn" type="button" id="askBtn" aria-haspopup="dialog" aria-controls="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>Ask Flowline</button>
+<section class="ask" id="ask" role="dialog" aria-label="Ask Flowline assistant" hidden>
+  <div class="ask-head">
+    <span class="av" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M10 7v6a3 3 0 003 3h6a3 3 0 013 3v6" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg></span>
+    <div><b>Ask Flowline</b><small>Builds, checks and explains pipelines</small></div>
+    <span class="sp"></span>
+    <button type="button" id="askClear" aria-label="Clear conversation" title="Clear conversation">↺</button>
+    <button type="button" id="askClose" aria-label="Close assistant">×</button>
+  </div>
+  <div class="ask-log" id="askLog" aria-live="polite"></div>
+  <div class="ask-chips" id="askChips"></div>
+  <form class="ask-form" id="askForm" autocomplete="off">
+    <input id="askIn" type="text" placeholder="Try “total sales by region”" aria-label="Message">
+    <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <p class="ask-note">Runs in your browser. Your data never leaves this tab.</p>
+</section>
+<style>
   /* guided tour */
   .tour-veil{position:fixed;inset:0;z-index:60;pointer-events:auto;background:transparent}
   .tour-hole{position:fixed;z-index:61;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,22,27,.62);pointer-events:none;transition:top .3s ease,left .3s ease,width .3s ease,height .3s ease}
@@ -673,6 +743,325 @@ $("download").addEventListener("click",()=>{
 
 selIdx=steps.length-1;
 render(true);
+/* ======================= Ask Flowline: assistant ======================= */
+(function(){
+  const log=$("askLog"),panel=$("ask"),btn=$("askBtn"),input=$("askIn");
+  const human=c=>String(c).replace(/_/g," ");
+  const C=x=>"<code>"+esc(x)+"</code>";
+  let undoStack=null,plans={},planN=0,opened=false;
+
+  /* ---------- describing steps in plain English ---------- */
+  const OPW={"=":"is","!=":"is not",">":"is more than",">=":"is at least","<":"is less than","<=":"is at most",contains:"contains",starts:"starts with",empty:"is empty",notempty:"is not empty"};
+  const AGW={sum:"total of",avg:"average of",count:"number of rows",countd:"number of different",min:"smallest",max:"largest"};
+  function describe(s){
+    const c=s.cfg;
+    switch(s.type){
+      case "source":return "Start with "+C(c.ds);
+      case "filter":return "Keep rows where "+C(c.col)+" "+OPW[c.op]+(c.op==="empty"||c.op==="notempty"?"":" "+C(c.val));
+      case "clean":return {trim:"Trim extra spaces in every text column",title:"Capitalize the words in "+C(c.col),lower:"Lowercase "+C(c.col),fill:"Fill blanks in "+C(c.col)+" with "+C(c.val),dropEmpty:"Drop rows where "+C(c.col)+" is blank",dedupe:"Remove duplicate rows"}[c.action];
+      case "join":return (c.kind==="left"?"Add info from ":"Match with ")+C(c.ds)+" where "+C(c.left)+" = "+C(c.right);
+      case "calc":{const ar={mul:"×",add:"+",sub:"−",div:"÷"}[c.op];return "Add a column "+C(c.name)+" = "+(ar?C(c.a)+" "+ar+" "+(c.b&&c.b!=="__num"?C(c.b):C(c.bnum)):({month:"month of ",year:"year of ",round:"rounded "}[c.op])+C(c.a));}
+      case "group":return "One row per "+((c.by||[]).length?(c.by||[]).map(C).join(" + "):"(everything)")+", with "+(c.aggs||[]).map(a=>(a.fn==="count"?"number of rows":AGW[a.fn]+" "+C(a.col))+" as "+C(a.name)).join(", ");
+      case "sort":return "Sort by "+C(c.col)+", "+(c.dir==="asc"?"lowest first":"highest first");
+      case "select":return "Keep only "+(c.cols||[]).map(C).join(", ");
+      case "limit":return "Keep the first "+esc(c.n)+" rows";
+    }
+  }
+
+  /* ---------- reading the data ---------- */
+  const tables=()=>Object.keys(DS);
+  const own=()=>tables().filter(k=>!DS[k].builtin);
+  const isNumCol=(t,col)=>DS[t].rows.slice(0,60).filter(r=>!blank(r[col])).every(r=>toNum(r[col])!==null)&&DS[t].rows.some(r=>!blank(r[col]));
+  const norm=s=>String(s).toLowerCase().replace(/[_\-]+/g," ").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+  const sing=w=>w.replace(/ies$/,"y").replace(/([^s])s$/,"$1");
+  const SYN={
+    revenue:["order_total","line_total","revenue","sales","amount","total","spend","price"],sales:["order_total","line_total","sales","revenue","amount","total","price"],money:["order_total","line_total","amount","total","price"],spend:["order_total","spend","line_total","amount","total"],spending:["amount","order_total","spend","total"],
+    price:["price","unit_price","cost"],cost:["cost","price","unit_price"],quantity:["quantity","qty","units"],units:["quantity","units","qty"],
+    state:["state","region"],region:["region","state"],area:["region","state"],product:["product_name","product","item"],item:["product_name","item","product"],
+    category:["category","type"],status:["status"],customer:["name","customer","customer_name"],name:["name"],date:["order_date","date"],email:["email"]
+  };
+  // find a column in a list from a phrase
+  function findCol(phrase,cols){
+    const p=" "+norm(phrase)+" ";if(!p.trim())return null;
+    let best=null,score=0;
+    for(const c of cols){const n=norm(c);let sc=0;
+      if(p.trim()===n)sc=100;else if(p.includes(" "+n+" "))sc=60+n.length;
+      else{const ws=n.split(" ");if(ws.every(w=>p.includes(" "+w+" ")||p.includes(" "+w+"s ")))sc=30+n.length;
+        else if(ws.length>1&&ws.some(w=>w.length>3&&!/^(id|name|date|total)$/.test(w)&&(p.includes(" "+w+" ")||p.includes(" "+w+"s "))))sc=12;}
+      if(sc>score){score=sc;best=c;}}
+    if(best)return best;
+    for(const w of p.trim().split(" ")){const syn=SYN[w]||SYN[sing(w)];if(!syn)continue;for(const s of syn){const hit=cols.find(c=>c===s)||cols.find(c=>norm(c).split(" ").includes(s));if(hit)return hit;}}
+    return null;
+  }
+  // where does a column live? prefer current tables, then others in the same "world" (sample vs own)
+  function tableOf(col,prefer){const pool=prefer.concat(tables().filter(t=>!prefer.includes(t)));return pool.find(t=>DS[t].cols.includes(col));}
+  // join path between tables through shared id-like columns (BFS)
+  function linkCols(a,b){const A=DS[a].cols,B=DS[b].cols;const shared=A.filter(x=>B.includes(x));return shared.filter(x=>/(^|_)id$/i.test(x)).concat(shared.filter(x=>!/(^|_)id$/i.test(x)));}
+  function path(from,to,world){
+    if(from.includes(to))return [];
+    const q=from.map(t=>[t,[]]),seen=new Set(from);
+    while(q.length){const [t,p]=q.shift();for(const n of world){if(seen.has(n))continue;const lk=linkCols(t,n);if(!lk.length)continue;const np=p.concat([{from:t,to:n,key:lk[0]}]);if(n===to)return np;seen.add(n);q.push([n,np]);}}
+    return null;
+  }
+  const uniqueIn=(t,col)=>{const s=new Set();for(const r of DS[t].rows){const v=String(r[col]);if(s.has(v))return false;s.add(v);}return true;};
+
+  /* ---------- understanding a request ---------- */
+  const ENTITY={order:"orders",orders:"orders",customer:"customers",customers:"customers",product:"products",products:"products",item:"order_items",items:"order_items"};
+  function parse(text){
+    const t=" "+text.toLowerCase().replace(/[“”"']/g,"").replace(/\s+/g," ").trim()+" ";
+    const r={raw:text,t,fn:null,measure:null,group:[],filters:[],top:null,dir:"desc",entity:null,table:null,month:false,year:false};
+    // table mentioned by name
+    for(const k of tables()){if(k==="customers_export")continue;const n=norm(k);if(t.includes(" "+n+" ")||t.includes(" "+n+"s ")||t.includes(" "+sing(n)+" "))r.table=r.table||k;}
+    // aggregate
+    if(/\b(how many|count|number of)\b/.test(t))r.fn="count";
+    if(/\b(average|avg|mean)\b/.test(t))r.fn="avg";
+    if(/\b(total|sum|revenue|sales|spend|spending|money|earned|made)\b/.test(t)&&r.fn!=="avg"&&!/\b(how many|number of|count)\b/.test(t))r.fn="sum";
+    if(/\b(unique|different|distinct)\b/.test(t)&&r.fn==="count")r.fn="countd";
+    // top / bottom
+    let m=t.match(/\b(top|best|biggest|largest|highest|most)\s+(\d+)\b/)||t.match(/\b(\d+)\s+(best|biggest|largest|highest|top)\b/);
+    if(m)r.top=+(m[2]&&/\d/.test(m[2])?m[2]:m[1]);
+    m=t.match(/\b(bottom|worst|lowest|smallest|least)\s+(\d+)\b/);if(m){r.top=+m[2];r.dir="asc";}
+    if(/\b(lowest|smallest|least|ascending|a to z|oldest)\b/.test(t))r.dir="asc";
+    if(/\btop\b/.test(t)&&!r.top)r.top=10;
+    // group by phrases
+    m=t.match(/\b(?:by|per|for each|for every|in each|grouped by|broken down by|split by)\s+(.+?)(?=\s+(?:where|with|that|which|only|excluding|except|without|not|over|above|under|below|sorted|ordered|top|in|from|for|during|between)\b|\s*$)/);
+    if(m&&!r.groupText){r.groupText=m[1].replace(/\b(the|each|every)\b/g," ").trim();}
+    // "which products sell the most" / "best-selling categories": units sold, ranked
+    if(/\b(sells?|sold|selling)\b.*\b(most|best)\b|\bbest[- ]?sell|\bmost popular\b|\bsell the most\b/.test(t)){
+      const noun=(t.match(/\b(products?|items?|categor(?:y|ies)|regions?|customers?)\b/)||[,"products"])[1];
+      r.fn="sum";r.measureText="quantity";r.groupText=/categor/.test(noun)?"category":/region/.test(noun)?"region":/customer/.test(noun)?"customers":"products";r.unitsName=true;if(!r.top)r.top=10;}
+    // "top 5 customers by spend" / "customers by revenue": rank things BY a measure, don't group by the measure
+    const MEAS=/^(revenue|sales|spend|spending|money|amount|total|totals|order total|order totals|price|quantity|units|orders)$/;
+    m=t.match(/\b(?:top|best|bottom|worst|biggest|largest)\s+(?:\d+\s+)?(\w+)\s+by\s+(.+?)(?=\s+(?:where|with|in|from|for|over|above|under|below|excluding|except|without|not)\b|\s*$)/);
+    if(!m&&r.groupText&&MEAS.test(r.groupText)){const m2=t.match(/\b(\w+)\s+by\s+/);if(m2&&!/^(total|sum|average|avg|sales|revenue|spend|count|many|orders?)$/.test(m2[1]))m=[null,m2[1],r.groupText];}
+    if(m&&MEAS.test(m[2].trim())){r.groupText=m[1];r.measureText=m[2].trim();
+      if(/^orders$/.test(r.measureText)){r.fn="countd";r.entity="orders";}else if(!r.fn||r.fn==="count")r.fn="sum";
+      if(!r.top&&/\b(top|best)\b/.test(t))r.top=10;}
+    if(/\b(monthly|each month|per month|by month|month by month|every month)\b/.test(t))r.month=true;
+    if(/\b(yearly|each year|per year|by year|annual)\b/.test(t))r.year=true;
+    // entity being counted ("how many customers", or just "shipped orders by region")
+    m=t.match(/\b(?:how many|count|number of|count of)\s+(?:different\s+|unique\s+)?(\w+)/);if(m)r.entity=m[1];
+    if(!r.entity){const w=t.split(" ").find(x=>ENTITY[x]);if(w)r.entity=w;}
+    // measure phrase ("total of X", "average X")
+    m=t.match(/\b(?:total|sum|average|avg|mean)\s+(?:of\s+|the\s+)?(.+?)(?=\s+(?:by|per|for|where|in|across|from|with|over|above|under|below)\b|\s*$)/);if(m)r.measureText=m[1];
+    else if(r.fn==="sum"){m=t.match(/\b(revenue|sales|spend|spending|money)\b/);if(m)r.measureText=m[1];}
+    // numeric thresholds
+    m=t.match(/\b(over|above|more than|greater than|at least|under|below|less than|at most)\s+\$?(\d+(?:\.\d+)?)/);
+    if(m)r.threshold={op:{over:">",above:">","more than":">","greater than":">","at least":">=",under:"<",below:"<","less than":"<","at most":"<="}[m[1]],val:m[2]};
+    return r;
+  }
+
+  /* ---------- turning a request into steps ---------- */
+  function plan(text){
+    const r=parse(text),notes=[];
+    const curSrc=steps[0]&&steps[0].type==="source"?steps[0].cfg.ds:"orders";
+    const world=DS[curSrc]&&!DS[curSrc].builtin?own():tables().filter(k=>DS[k].builtin&&k!=="customers_export");
+    const allCols=t=>DS[t].cols;
+    const worldCols=world.flatMap(t=>allCols(t).map(c=>({t,c})));
+    const colIn=(phrase)=>{const c=findCol(phrase,[...new Set(worldCols.map(x=>x.c))]);return c?{c,t:tableOf(c,[base||curSrc].concat(world))}:null;};
+    let base=null;
+    // what's being measured
+    let measure=null,lineTotal=false;
+    if(r.fn==="sum"||r.fn==="avg"){
+      const mt=r.measureText||"";const revenueish=/revenue|sales|money|spend|earn|made/.test(mt)||(!mt&&r.fn==="sum");
+      if(mt&&!revenueish)measure=colIn(mt);
+      if(!measure&&revenueish){
+        if(world.includes("orders")&&world.includes("order_items")){measure={c:"order_total",t:"orders"};}
+        else{const c=worldCols.find(x=>/total|amount|revenue|sales|price|cost/i.test(x.c)&&isNumCol(x.t,x.c));if(c)measure=c;}
+      }
+      if(!measure&&mt)measure=colIn(mt);
+      if(!measure){const nums=[...new Set(worldCols.filter(x=>isNumCol(x.t,x.c)&&!/(^|_)id$/i.test(x.c)).map(x=>x.c))];
+        return {fail:(r.measureText?"There's no "+C(r.measureText)+" in this data, so I can't "+(r.fn==="avg"?"average":"total")+" it. ":"I couldn't tell which number to "+(r.fn==="avg"?"average":"add up")+". ")+(nums.length?"Numbers I can work with here: "+nums.map(C).join(", ")+". For example, \u201c"+(r.fn==="avg"?"average ":"total ")+esc(human(nums.find(x=>!/year/i.test(x))||nums[0]))+" by \u2026\u201d.":"This data doesn't have any number columns to add up, but I can count rows. Try \u201chow many \u2026 by \u2026\u201d.")};}
+    }
+    // grouping columns
+    let groups=[];
+    if(r.groupText){
+      const parts=r.groupText.split(/\s*(?:,|\band\b|&)\s*/).filter(Boolean);
+      for(const p of parts){
+        if(/^(month|months|monthly)$/.test(p)){r.month=true;continue;}
+        if(/^(year|years|yearly)$/.test(p)){r.year=true;continue;}
+        if(/^(customer|customers)$/.test(p)&&world.includes("customers")){groups.push({c:"customer_id",t:"customers"},{c:"name",t:"customers"});continue;}
+        if(/^(order|orders)$/.test(p)&&world.includes("orders")){groups.push({c:"order_id",t:"orders"});continue;}
+        if(/^(product|products|item|items)$/.test(p)&&world.includes("products")){groups.push({c:"product_name",t:"products"});continue;}
+        const g=colIn(p);if(!g)return {fail:"I couldn't find a column matching “"+esc(p)+"”. Columns I can use: "+[...new Set(worldCols.map(x=>x.c))].map(C).join(", ")+"."};
+        if(!groups.some(x=>x.c===g.c))groups.push(g);
+      }
+    }
+    // date column for month/year
+    let dateCol=null;
+    if(r.month||r.year){const d=worldCols.find(x=>/date/i.test(x.c)&&(!measure||x.t===measure.t))||worldCols.find(x=>/date/i.test(x.c));if(!d)return {fail:"I couldn't find a date column to split by "+(r.month?"month":"year")+"."};dateCol=d;}
+    // filters: values that appear in the data ("shipped", "west", "not cancelled")
+    const filters=[];
+    const words=" "+norm(r.t)+" ";
+    for(const {t,c} of worldCols){
+      if(isNumCol(t,c)||/id$|email|name|date/i.test(c))continue;
+      const vals=[...new Set(DS[t].rows.map(x=>String(x[c]==null?"":x[c]).trim().toLowerCase()).filter(Boolean))];
+      if(vals.length>30)continue;
+      for(const v of vals){const nv=norm(v);if(!nv||nv.length<3)continue;
+        const idx=words.indexOf(" "+nv+" ");if(idx<0)continue;
+        if(groups.some(g=>g.c===c))continue;
+        const before=words.slice(Math.max(0,idx-26),idx);
+        const neg=/\b(not|excluding|exclude|except|without|non|no)\s*(\w+\s+)?$/.test(before)||/\bnot\s+$/.test(before);
+        if(!filters.some(f=>f.c===c&&f.val===v))filters.push({c,t,op:neg?"!=":"=",val:v});}
+    }
+    // base table: where the measure (or counted entity) lives
+    const ent=r.entity&&(ENTITY[r.entity]||ENTITY[sing(r.entity)]);
+    if(measure)base=measure.t;
+    else if(ent&&world.includes(ent))base=ent;
+    else if(r.table&&world.includes(r.table))base=r.table;
+    else base=world.includes(curSrc)?curSrc:world[0];
+    // revenue broken down by product-level columns: total the item lines instead of order totals
+    const needT=[...groups,...filters,dateCol].filter(Boolean).map(x=>x.t);
+    if(measure&&measure.c==="order_total"&&needT.some(t=>t==="products"||t==="order_items")){base="order_items";lineTotal=true;measure={c:"line_total",t:"order_items"};notes.push("Product-level questions need item lines, so I total "+C("quantity")+" × "+C("unit_price")+" instead of order totals. That way nothing gets counted twice.");}
+    if(base==="customers_export")base="customers";
+    // build steps
+    const out=[S("source",{ds:base})];const have=[base];let fanout=false;
+    const need=[...new Set(needT.concat(dateCol?[dateCol.t]:[]))].filter(t=>t&&!have.includes(t));
+    for(const t of need){
+      const p=path(have,t,world);if(p===null)return {fail:"I couldn't find a shared ID column that links "+C(base)+" to "+C(t)+", so I can't combine them."};
+      for(const hop of p){if(have.includes(hop.to))continue;
+        out.push(S("join",{ds:hop.to,left:hop.key,right:hop.key,kind:"inner"}));
+        if(!uniqueIn(hop.to,hop.key))fanout=true;have.push(hop.to);}
+    }
+    // tidy text columns we group by, if the data is messy
+    const textGroups=groups.filter(g=>!isNumCol(g.t,g.c));
+    const messy=textGroups.filter(g=>{const v=DS[g.t].rows.map(x=>x[g.c]);const raw=new Set(v.map(x=>String(x==null?"":x)));const clean=new Set(v.map(x=>String(x==null?"":x).trim().toLowerCase()));return raw.size>clean.size||v.some(blank);});
+    if(messy.length){out.push(S("clean",{action:"trim",col:"",val:""}));
+      messy.forEach(g=>{const v=DS[g.t].rows.map(x=>x[g.c]);const raw=new Set(v.map(x=>String(x==null?"":x).trim()));const clean=new Set(v.map(x=>String(x==null?"":x).trim().toLowerCase()));
+        if(raw.size>clean.size)out.push(S("clean",{action:"title",col:g.c,val:""}));
+        if(v.some(blank))out.push(S("clean",{action:"fill",col:g.c,val:"Unknown"}));});
+      notes.push(messy.map(g=>C(g.c)).join(", ")+" "+(messy.length>1?"have":"has")+" inconsistent spelling or blanks, so I tidy "+(messy.length>1?"them":"it")+" first. Otherwise “West” and “WEST ” would be counted as different groups.");}
+    filters.forEach(f=>out.push(S("filter",{col:f.c,op:f.op,val:f.val})));
+    if(r.threshold){const tc=measure&&!lineTotal?measure.c:(world.includes("orders")?"order_total":worldCols.find(x=>isNumCol(x.t,x.c)&&!/id$/i.test(x.c))?.c);if(tc)out.push(S("filter",{col:tc,op:r.threshold.op,val:r.threshold.val}));}
+    if(lineTotal)out.push(S("calc",{name:"line_total",a:"quantity",op:"mul",b:"unit_price",bnum:"1"}));
+    const gcols=groups.map(g=>g.c);
+    if(dateCol){const nm=r.month?"month":"year";out.push(S("calc",{name:nm,a:dateCol.c,op:r.month?"month":"year",b:"",bnum:""}));gcols.push(nm);}
+    // the aggregate
+    let aggName=null;
+    if(r.fn||gcols.length){
+      const aggs=[];
+      if(r.fn==="sum"||r.fn==="avg"){aggName=lineTotal||/total|revenue|sales|amount/i.test(measure.c)?(r.fn==="avg"?"avg_"+(lineTotal?"sale":measure.c):"revenue"):(r.fn==="avg"?"avg_":"total_")+measure.c;
+        if(/spend/.test(r.t))aggName=r.fn==="avg"?"avg_spend":"spend";if(r.unitsName)aggName="units_sold";aggs.push({fn:r.fn,col:measure.c,name:aggName});}
+      else if(r.fn==="count"||r.fn==="countd"||!r.fn){
+        const entT=ent&&world.includes(ent)?ent:base;const idc=DS[entT].cols.find(x=>/(^|_)id$/i.test(x));
+        const countName=r.entity&&(ent||(r.table&&norm(r.entity).startsWith(sing(norm(r.table)).slice(0,4))))?(/s$/.test(r.entity)?r.entity:r.entity+"s"):"rows";
+        if((fanout||r.fn==="countd"||entT!==base)&&idc){aggs.push({fn:"countd",col:idc,name:countName});if(fanout)notes.push("A join here repeats rows, so I count different "+C(idc)+" values instead of rows. Each one is counted once.");}
+        else aggs.push({fn:"count",col:"",name:countName});
+        aggName=countName;}
+      // when totaling money, it's handy to see how many orders were involved
+      if((r.fn==="sum")&&world.includes("orders")&&have.includes("orders")&&!gcols.includes("order_id"))aggs.push({fn:"countd",col:"order_id",name:"orders"});
+      out.push(S("group",{by:gcols,aggs}));
+    }
+    // sort + limit
+    if(aggName&&(gcols.length||r.top)){const timeGroup=dateCol&&!r.top;out.push(S("sort",{col:timeGroup?gcols[gcols.length-1]:aggName,dir:timeGroup?"asc":r.dir}));}
+    if(r.top)out.push(S("limit",{n:r.top}));
+    if(out.length===1&&!filters.length)return {fail:null};
+    return {steps:out,notes};
+  }
+
+  /* ---------- checking and explaining the current pipeline ---------- */
+  function diagnose(){
+    const res=lastRes,issues=[];
+    steps.forEach((s,i)=>{const r=res[i];if(!r)return;
+      if(r.error)issues.push('<span class="err"><b>Step '+(i+1)+" ("+esc(TYPES[s.type])+")</b> can't run. "+esc(r.error)+"</span>");
+      (r.notes||[]).filter(n=>n[0]==="warn").forEach(n=>issues.push('<span class="warn"><b>Step '+(i+1)+" ("+esc(TYPES[s.type])+"):</b> "+n[1].replace(/<\/?b>/g,"")+"</span>"));
+      if(r.rows&&r.rows.length===0&&!r.error&&!(r.notes||[]).some(n=>n[0]==="warn"))issues.push('<span class="warn"><b>Step '+(i+1)+" ("+esc(TYPES[s.type])+")</b> leaves 0 rows, so every step after it is empty.</span>");
+    });
+    const first=res[0]&&res[0].rows?res[0].rows.length:0,lastOk=[...res].reverse().find(r=>r.rows&&!r.error);
+    if(!issues.length)return "<p>Everything runs cleanly. ✅</p><p>Your pipeline takes "+C(steps[0].cfg.ds)+" from <b>"+first.toLocaleString()+"</b> rows to <b>"+(lastOk?lastOk.rows.length.toLocaleString():0)+"</b> rows in "+steps.length+" "+(steps.length===1?"step":"steps")+", with no errors or warnings.</p>"+preview(lastOk);
+    const red=issues.filter(x=>x.includes('class="err"')).length;
+    return "<p>I found "+issues.length+" thing"+(issues.length>1?"s":"")+" to look at"+(red?", starting with the red one. Fix that first, because the steps below it are waiting on it":"")+":</p><ul>"+issues.map(x=>"<li>"+x+"</li>").join("")+"</ul>";
+  }
+  function explain(){
+    const res=lastRes;
+    return "<p>Here's what your pipeline does, top to bottom:</p><ol>"+steps.map((s,i)=>{const r=res[i];const n=r&&r.rows?" → <b>"+r.rows.length.toLocaleString()+"</b> rows":r&&r.error?" → <b>error</b>":"";return "<li>"+describe(s)+n+"</li>";}).join("")+"</ol>"+(steps.length>1?"<p>Click any step to see its data, or ask me <i>what's wrong?</i> to check for problems.</p>":"<p>It's just a source so far. Tell me what you want to find out, like <i>count rows by "+esc(human(steps[0]&&DS[steps[0].cfg.ds]?DS[steps[0].cfg.ds].cols[1]||"":""))+"</i>.</p>");
+  }
+  function preview(r){
+    if(!r||!r.rows||!r.rows.length)return "";
+    const cols=r.cols.slice(0,4),rows=r.rows.slice(0,5);
+    return '<table class="mini-t"><tr>'+cols.map(c=>"<th>"+esc(c)+"</th>").join("")+"</tr>"+rows.map(x=>"<tr>"+cols.map(c=>{const v=x[c];return '<td class="'+(isNum(v)?"n":"")+'">'+(blank(v)?"—":esc(isNum(v)?v.toLocaleString(undefined,{maximumFractionDigits:2}):v))+"</td>";}).join("")+"</tr>").join("")+"</table>"+(r.rows.length>5?'<p style="margin-top:6px;color:var(--muted);font-size:13px">…and '+(r.rows.length-5)+" more rows in the panel.</p>":"");
+  }
+
+  /* ---------- how-to answers ---------- */
+  const KB=[
+    {k:/\b(what is|what's|whats) (a )?(data )?pipeline\b|\bwhat (does|is) (flowline|this)( do| for)?\b|\bpurpose\b|\bwhat can (i|you) do\b/,a:()=>"<p>A <b>pipeline</b> is a recipe for data: take a table, keep some rows, attach info from another table, add things up, sort. Flowline lets you build one by clicking. You see the row count and the data after every step, and you get it all as SQL.</p><p>You can also just tell me what you want to know, like <i>total sales by region</i>, and I'll build it for you.</p>",acts:[["tour","Take the 1-minute tour"]]},
+    {k:/\b(left join|inner join|add info from|match with)\b|\bjoin(s|ing)?\b/,a:()=>"<p>A <b>Join</b> attaches columns from another table where an ID matches, like each order getting its customer's region via "+C("customer_id")+".</p><ul><li><b>Match with</b> (inner join) keeps only rows that found a match.</li><li><b>Add info from</b> (left join) keeps every row, and the ones with no match get empty values. Combine it with a Filter “is empty” to find things that are <i>missing</i>, like customers who never ordered.</li></ul><p>Watch the row count: if it goes <b>up</b> after a join, rows were copied, and totals of the old columns will be too high.</p>"},
+    {k:/\b(double count|counted twice|too high|inflated|wrong total|numbers? (are|is|look) (off|wrong|high))\b/,a:()=>"<p>Totals come out too high when a join <b>copies rows</b>. If an order has 3 items and you join the items in, that order's "+C("order_total")+" appears 3 times, so adding it up counts it 3 times.</p><p>Fixes: total before you join, total the item lines (quantity × price) instead, or count <b>different</b> IDs. Flowline shows a yellow warning on the Group step when this happens.</p>",acts:[["tpl:4","Show me the trap"]]},
+    {k:/\b(group|aggregate|summar|pivot|total per|per group)/,a:()=>"<p><b>Group &amp; total</b> collapses rows into one per group. For example, one row per region, with totals like <i>total of order_total</i>, <i>average</i>, <i>number of rows</i>, or <i>number of different</i> customers.</p><p>Pick the columns under “One row per”, then add totals with <b>+ Add a total</b>. Or just ask me, like <i>average order total by status</i>.</p>"},
+    {k:/\b(filter|only keep|remove rows|exclude)\b/,a:()=>"<p><b>Filter rows</b> keeps the rows that match a rule, like "+C("status")+" <i>is not</i> "+C("cancelled")+", or "+C("order_total")+" <i>is more than</i> "+C("100")+". Text matches ignore upper and lower case. The badge on the step shows how many rows were removed.</p>"},
+    {k:/\b(clean|trim|spaces|capitali|duplicates?|blanks?|fill)\b/,a:()=>"<p><b>Clean</b> fixes messy values: trim extra spaces, capitalize words, lowercase, fill blanks with a value (like “Unknown”), drop rows missing a value, or remove duplicate rows. Clean before you group, or “West” and “WEST ” end up as separate groups.</p>"},
+    {k:/\b(add a column|calculat|formula|multiply|new column|month of|year of)\b/,a:()=>"<p><b>Add a column</b> creates a new column: multiply, add, subtract or divide two columns or a number (like "+C("quantity")+" × "+C("unit_price")+"), take the month or year of a date, or round to 2 decimals. New columns show up in blue in the data panel.</p>"},
+    {k:/\b(sort|order by|top \d*|limit|first \d+ rows)\b/,a:()=>"<p><b>Sort</b> orders rows by one column, highest or lowest first. Add <b>Keep first rows</b> after it to get a top 10. Or ask me: <i>top 5 customers by spend</i>.</p>"},
+    {k:/\b(sql|query|cte|copy)\b/,a:()=>"<p>Click the <b>SQL</b> tab on the right. Your whole pipeline is written as one query, with one named block (a CTE) per step. <b>Copy SQL</b> puts it on your clipboard, and it runs in most databases.</p>",acts:[["sql","Open the SQL tab"]]},
+    {k:/\b(download|export|save|output)\b/,a:()=>"<p><b>Download output</b> at the top right saves the final table as "+C("flowline-output.csv")+", ready for Excel, Numbers or Google Sheets. Your pipeline itself is saved in this browser automatically.</p>"},
+    {k:/\b(upload|my own|my file|my data|import|load (a |my )?csv|csv)\b/,a:()=>"<p>In the <b>Source</b> step, open the table list and pick <b>Load your own CSV…</b>. Flowline starts a fresh pipeline for your file. To combine two of your files, add a <b>Join</b> and pick <b>Load another CSV…</b>. They'll match on a column they share.</p><p>Your file never leaves this browser tab.</p>"},
+    {k:/\b(example|template|start from|load an example|buttons?)\b/,a:()=>"<p>The <b>Load an example</b> buttons are complete, ready-made pipelines. They don't build on each other. Each one replaces what's on screen, so open them in any order.</p>"},
+    {k:/\b(row count|badge|minus|plus|\+\d+|−\d+|-\d+|rows went)\b/,a:()=>"<p>The number on each step is how many rows come <b>out</b> of it. The small badge is the change from the step before: grey (−19) means rows were removed, which is normal for filters and grouping. Orange (+189) means rows were added, which only happens with joins, so it's worth a look.</p>"},
+    {k:/\b(undo|start over|delete|remove (a |the )?step|move|reorder|insert)\b/,a:()=>"<p>Each step has ↑ ↓ arrows to move it and a trash can to delete it. Hover over the pipe between two steps and click <b>+</b> to insert one there. <b>Start over</b> at the top clears everything back to a single source.</p>"},
+    {k:/\b(private|privacy|safe|secure|server|uploaded anywhere)\b/,a:()=>"<p>Everything runs in your browser, including me. Your files and questions never leave this tab.</p>"},
+    {k:/\b(tour|tutorial|how do i use|how to use|help|guide|walk me)\b/,a:()=>"<p>Two ways to learn it fast: the <b>guided tour</b> points at each part of the screen, or read the <b>How to use</b> page with a step-by-step walkthrough. Or just tell me what you want to find out, and I'll build it.</p>",acts:[["tour","Start the tour"],["howto","Open How to use"]]},
+    {k:/^\s*(hi|hey|hello|yo|sup|hiya)\b/,a:()=>"<p>Hey! Tell me what you want to find out and I'll build the pipeline. Or ask me to check or explain yours.</p>"},
+    {k:/\b(thanks|thank you|ty|appreciate)\b/,a:()=>"<p>Anytime. 🙌</p>"}
+  ];
+
+  /* ---------- conversation ---------- */
+  function add(html,who){const d=document.createElement("div");d.className="msg "+who;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+  function bot(html){const ty=document.createElement("div");ty.className="typing";ty.innerHTML="<i></i><i></i><i></i>";log.appendChild(ty);log.scrollTop=log.scrollHeight;
+    const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(()=>{ty.remove();add(html,"bot");},reduce?0:380);}
+  const actsHTML=acts=>acts&&acts.length?'<div class="acts">'+acts.map(([k,l],i)=>'<button type="button" data-ca="'+esc(k)+'"'+(i===0&&/^(build|tour|tpl)/.test(k)?' class="pri"':"")+">"+esc(l)+"</button>").join("")+"</div>":"";
+  function respond(text){
+    const t=text.toLowerCase().trim();
+    if(!t)return;
+    // check / explain the current pipeline
+    if(/\b(what'?s wrong|whats wrong|wrong with|why (is|are).*(red|error|0 rows|empty|broken|not working)|check (my|the) pipeline|is (it|this|my pipeline) (ok|okay|right|correct)|any (problems|issues|errors)|debug|broken|not working|fix (it|this|my))\b/.test(t)){bot(diagnose());return;}
+    if(/\b(explain|describe|walk me through|summari[sz]e) (my|this|the) (pipeline|steps|flow)|what does (my|this) pipeline do\b/.test(t)){bot(explain());return;}
+    // building
+    const looksLikeBuild=/\b(how many|count|number of|total|sum|average|avg|mean|revenue|sales|spend|top \d+|top|bottom \d+|by|per|for each|show( me)?|list|find|build|make|which)\b/.test(t)&&!/^(how do|how does|what is|what's a|what are|why do|can i|is there)\b/.test(t);
+    if(looksLikeBuild){
+      const p=plan(text);
+      if(p.steps){const id="p"+(++planN);plans[id]=p.steps;
+        bot("<p>Here's the pipeline I'd build:</p><ol class=\"plan\">"+p.steps.map(s=>"<li>"+describe(s)+"</li>").join("")+"</ol>"+(p.notes.length?"<p>"+p.notes.join(" ")+"</p>":"")+actsHTML([["build:"+id,"Build it"],["edit:"+id,"Add to my pipeline instead"]]));return;}
+      if(p.fail){bot("<p>"+p.fail+"</p>");return;}
+    }
+    const hit=KB.find(x=>x.k.test(t));
+    if(hit){bot(hit.a()+actsHTML(hit.acts));return;}
+    bot("<p>I'm not sure what you mean yet. I'm best at:</p><ul><li><b>Building:</b> <i>total sales by region</i>, <i>how many orders by status</i>, <i>top 5 customers by spend</i>, <i>average price by category</i>, <i>monthly revenue</i></li><li><b>Checking:</b> <i>what's wrong?</i> or <i>explain my pipeline</i></li><li><b>How-to:</b> <i>how do joins work?</i> or <i>how do I upload a CSV?</i></li></ul>");
+  }
+  function apply(newSteps,mode){
+    undoStack=JSON.stringify(steps);
+    if(mode==="append"){const extra=newSteps.slice(1);if(steps[0].cfg.ds!==newSteps[0].cfg.ds){steps=newSteps;}else steps=steps.concat(extra);}
+    else steps=newSteps;
+    fresh=null;selIdx=steps.length-1;tab="data";adding=null;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+    render(true);
+    const last=[...lastRes].reverse().find(r=>r.rows&&!r.error),err=lastRes.find(r=>r.error);
+    bot((err?'<p><span class="err">Built, but a step has a problem. Ask me <i>what\'s wrong?</i></span></p>':"<p>Done. Here's your result"+(last?" (<b>"+last.rows.length.toLocaleString()+"</b> rows)":"")+":</p>"+preview(last))+"<p>Click any step on the left to see the data along the way.</p>"+actsHTML([["undo","Undo"],["sql","See the SQL"]]));
+  }
+  log.addEventListener("click",e=>{
+    const b=e.target.closest("button[data-ca]");if(!b)return;const k=b.dataset.ca;
+    if(k.startsWith("build:")||k.startsWith("edit:")){const id=k.split(":")[1];if(!plans[id])return;b.parentElement.querySelectorAll("button").forEach(x=>x.disabled=true);add(k.startsWith("build:")?"Build it":"Add to my pipeline","me");apply(JSON.parse(JSON.stringify(plans[id])).map(s=>Object.assign(s,{id:Math.random().toString(36).slice(2,9)})),k.startsWith("edit:")?"append":"replace");return;}
+    if(k==="undo"){if(!undoStack)return;steps=JSON.parse(undoStack);undoStack=null;selIdx=steps.length-1;render(true);b.disabled=true;bot("<p>Undone. Your previous pipeline is back.</p>");return;}
+    if(k==="sql"){tab="sql";renderInspector();if(window.innerWidth<=900)document.querySelector(".inspect").scrollIntoView({behavior:"smooth"});return;}
+    if(k==="tour"){close();$("tourLink").click();return;}
+    if(k==="howto"){location.href="how-to-use/";return;}
+    if(k.startsWith("tpl:")){const i=+k.slice(4);document.querySelectorAll("#tpls .chip")[i].click();bot("<p>Loaded <b>"+esc(TEMPLATES[i].name)+"</b>. Look at the yellow warning on the Group step. That total counts orders more than once.</p>");return;}
+  });
+  const CHIPS=["Total sales by region","How many orders by status","Top 5 customers by spend","Monthly revenue","What's wrong?","Explain my pipeline","How do joins work?"];
+  function chips(){const own1=steps[0]&&DS[steps[0].cfg.ds]&&!DS[steps[0].cfg.ds].builtin;
+    let list=CHIPS;if(own1){let best=null,bn=1e9;for(const t of own())for(const c of DS[t].cols){if(isNumCol(t,c))continue;const n=new Set(DS[t].rows.map(r=>String(r[c]).trim().toLowerCase())).size;if(n>1&&n<bn&&n<DS[t].rows.length){bn=n;best={t,c};}}
+      const tc=best?best.c:DS[steps[0].cfg.ds].cols[0];list=["How many "+(best?best.t+"s":"rows")+" by "+human(tc).replace(/^(mov|dir|cust|prod) /,""),"Explain my pipeline","What's wrong?","How do I join another file?"];}
+    $("askChips").innerHTML=list.map(c=>'<button type="button">'+esc(c)+"</button>").join("");}
+  $("askChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;send(b.textContent);});
+  function send(text){text=String(text).trim();if(!text)return;add(esc(text),"me");input.value="";respond(text);}
+  $("askForm").addEventListener("submit",e=>{e.preventDefault();send(input.value);});
+  function greet(){log.innerHTML="";add("<p>Hi! I'm the Flowline assistant. 👋</p><p>Tell me what you want to find out, like <b>“total sales by region”</b>, and I'll build the pipeline. I can also check yours for problems or explain how anything works.</p>","bot");}
+  function open(){panel.hidden=false;btn.hidden=true;if(!opened){greet();opened=true;}chips();setTimeout(()=>input.focus(),30);}
+  function close(){panel.hidden=true;btn.hidden=false;btn.focus();}
+  btn.addEventListener("click",open);$("askClose").addEventListener("click",close);
+  $("askClear").addEventListener("click",()=>{greet();plans={};chips();input.focus();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden&&$("tour").hidden)close();});
+  if(location.hash==="#selftest")window.__ask={send,plan,parse,diagnose,explain};
+})();
 /* ======================= guided tour ======================= */
 (function(){
   const T=$("tour"),hole=$("tHole"),card=$("tCard"),arrow=$("tArrow");
@@ -688,6 +1077,7 @@ render(true);
     {title:"Get it as SQL",body:"The <b>SQL</b> tab writes your whole pipeline as a real query, one named block per step. You can copy it and run it in most databases.",target:()=>q(".inspect"),before:()=>{tab="sql";renderInspector();},after:()=>{tab="data";renderInspector();}},
     {title:"Add, insert, move, delete",body:"Use these buttons to add a step at the end. Hover over the pipe between two steps to <b>insert</b> one there, and use the arrows and trash can on each step to <b>move</b> or <b>delete</b> it.",target:()=>$("add")},
     {title:"Take the result with you",body:"<b>Download output</b> saves the final table as a CSV you can open in Excel, Numbers or Google Sheets.",target:()=>$("download")},
+    {title:"Or just ask",body:"Not sure which steps you need? Open <b>Ask Flowline</b> and type what you want to know, like <i>total sales by region</i> or <i>top 5 customers by spend</i>. It builds the pipeline for you. It can also check yours for problems and explain any step.",target:()=>$("askBtn")},
     {title:"You're ready",body:"Try one on your own:",try:"Click <b>Start over</b>, keep <b>orders</b>, add <b>Group &amp; total</b> with one row per <b>status</b>, then add <b>Sort</b>. That's a three-step pipeline that counts orders by status.<br><br>Then open <b>The double-counting trap</b> to see Flowline catch a wrong total.",target:null,last:true}
   ];
   let i=0,prev=null,open=false;
