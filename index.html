@@ -897,12 +897,12 @@
         <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="navProjectsMenu" aria-label="Show all projects"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
         <div class="nav-dd-menu" id="navProjectsMenu">
           <ul class="nav-dd-panel">
+            <li><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener"><i style="--c:#3FB6A8"></i><span><b>Sales Performance</b><small>Interactive sales dashboard</small></span></a></li>
+            <li><a href="plain-sql/"><i style="--c:#2747D8"></i><span><b>Plain SQL</b><small>SQL queries explained in plain English</small></span></a></li>
+            <li><a href="scrubbed/"><i style="--c:#17855A"></i><span><b>Scrubbed</b><small>Clean up a messy CSV in your browser</small></span></a></li>
+            <li><a href="learn-it/"><i style="--c:#4B8BBE"></i><span><b>Learn IT the Real Way</b><small>Free interactive coding lessons</small></span></a></li>
             <li><a href="https://sunup-wheat.vercel.app/" target="_blank" rel="noopener"><i style="--c:#FFB347"></i><span><b>Sunup</b><small>Job applications, prepped overnight</small></span></a></li>
             <li><a href="dayframe/"><i style="--c:#F2727F"></i><span><b>Dayframe</b><small>A photo a day with your people</small></span></a></li>
-            <li><a href="learn-it/"><i style="--c:#4B8BBE"></i><span><b>Learn IT the Real Way</b><small>Free interactive coding lessons</small></span></a></li>
-            <li><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener"><i style="--c:#3FB6A8"></i><span><b>Sales Performance</b><small>Interactive sales dashboard</small></span></a></li>
-            <li><a href="scrubbed/"><i style="--c:#17855A"></i><span><b>Scrubbed</b><small>Clean up a messy CSV in your browser</small></span></a></li>
-            <li><a href="plain-sql/"><i style="--c:#2747D8"></i><span><b>Plain SQL</b><small>SQL queries explained in plain English</small></span></a></li>
             <li><a href="games/"><i style="--c:#B9A6FF"></i><span><b>Arcade</b><small>Browser games, including chess vs. AI</small></span></a></li>
             <li><a class="nav-dd-all" href="#projects">See all project details &darr;</a></li>
           </ul>
@@ -1043,6 +1043,68 @@
   <div class="s2-label"><h2>Projects</h2></div>
   <div class="s2-body">
     <article class="proj">
+      <a class="proj-art proj-art-sp" href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener" aria-label="Open the Sales Performance dashboard">
+        <span class="sp-kpis" aria-hidden="true"><span><b>$</b>Revenue</span><span><b>#</b>Orders</span><span><b>%</b>Margin</span></span>
+        <span class="sp-bars" aria-hidden="true"><i style="--h:38%"></i><i style="--h:46%"></i><i style="--h:42%"></i><i style="--h:55%"></i><i style="--h:50%"></i><i style="--h:61%"></i><i style="--h:58%"></i><i style="--h:66%"></i><i style="--h:63%"></i><i style="--h:78%"></i><i style="--h:70%"></i><i style="--h:74%"></i></span>
+        <span class="proj-mark sp-mark">Sales Performance</span>
+      </a>
+      <div class="proj-body">
+        <div class="job-top"><h3>Sales Performance <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
+        <div class="job-role">An interactive sales dashboard with a built-in data assistant</div>
+        <p>A dashboard for digging into a year of sales across four regions. You can filter by region, month and product and watch revenue, orders and gross margin update, along with the monthly trend, region and product breakdowns, and the order-level detail underneath. It also points out what's worth a look, like a region whose sales went up while its margin dropped. You can drop in your own CSV with the same columns and the whole dashboard runs on it. The file never leaves your browser. There's also a chat assistant you can ask questions about whatever data is loaded. The demo uses made-up data.</p>
+        <div class="proj-tags"><span>JavaScript</span><span>Data visualization</span><span>CSV import</span><span>AI assistant</span><span>Vercel</span></div>
+        <div class="proj-links"><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener">Open the dashboard&nbsp;↗</a></div>
+      </div>
+    </article>
+    <article class="proj">
+      <a class="proj-art proj-art-ps" href="plain-sql/" aria-label="Open Plain SQL">
+        <span class="ps-code" aria-hidden="true"><i>SELECT</i> SUM(p.amount)
+<i>FROM</i> orders o
+<i>JOIN</i> payments p <i>ON</i> …</span>
+        <span class="ps-rows" aria-hidden="true"><span style="--w:30%">120</span><span style="--w:52%">280</span><span class="hot" style="--w:62%">333</span></span>
+        <span class="proj-mark ps-mark">Plain SQL</span>
+      </a>
+      <div class="proj-body">
+        <div class="job-top"><h3>Plain SQL <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
+        <div class="job-role">Any SQL query, explained in plain English</div>
+        <p>Paste a query and it walks you through what it does, step by step, in the order the database actually runs it, which isn't the order it's written in. It also reviews the query like a careful teammate would, flagging a DELETE with no WHERE, <code>= NULL</code> checks that never match, a LEFT JOIN that the WHERE clause quietly turns into an inner join, the NOT IN trap and about 25 other mistakes. A built-in sample store database (running in the browser with SQLite) shows how many rows survive each step, so you can actually watch a bad join multiply the rows and inflate a total.</p>
+        <div class="proj-tags"><span>JavaScript</span><span>SQL parsing</span><span>SQLite / WebAssembly</span><span>sql.js</span><span>GitHub Pages</span></div>
+        <div class="proj-links"><a href="plain-sql/">Explain a query&nbsp;↗</a></div>
+      </div>
+    </article>
+    <article class="proj">
+      <a class="proj-art proj-art-sc" href="scrubbed/" aria-label="Open Scrubbed">
+        <span class="sc-sheet" aria-hidden="true">
+          <span><s>texas</s><b>Texas</b></span>
+          <span><s>03/04/2025</s><b>2025-03-04</b></span>
+          <span><s>$1,240.00</s><b>1240.00</b></span>
+          <span class="sc-gone">duplicate row</span>
+        </span>
+        <span class="proj-mark sc-mark">Scrubbed</span>
+      </a>
+      <div class="proj-body">
+        <div class="job-top"><h3>Scrubbed <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
+        <div class="job-role">Fix a messy CSV in your browser</div>
+        <p>Most data work starts with a messy spreadsheet, so I built a tool that cleans one up for you. Drop in a CSV and it trims stray spaces, blanks out placeholders like N/A and null, converts dates written five different ways into YYYY-MM-DD, turns "$1,240.00" into a real number, makes "texas" and "TEXAS" match, and removes empty and duplicate rows. Every changed cell shows the old value crossed out next to the new one, each fix can be switched off, and nothing ever leaves your browser. It even keeps the leading zeros on ZIP codes. There are three messy test files on the page if you want to try it.</p>
+        <div class="proj-tags"><span>JavaScript</span><span>CSV parsing</span><span>Data cleaning</span><span>Data quality</span><span>GitHub Pages</span></div>
+        <div class="proj-links"><a href="scrubbed/">Clean a file&nbsp;↗</a><a href="scrubbed/#testsTitle">Grab a messy test file&nbsp;↗</a></div>
+      </div>
+    </article>
+    <article class="proj">
+      <a class="proj-art proj-art-li" href="learn-it/" aria-label="Open Learn IT the Real Way">
+        <span class="li-code" aria-hidden="true"><i>def</i> learn():<br>&nbsp;&nbsp;<i>return</i> <b>"by doing"</b></span>
+        <span class="li-tags" aria-hidden="true"><em style="--c:#4B8BBE">py</em><em style="--c:#E0A800">js</em><em style="--c:#E76F00">java</em><em style="--c:#E34F26">html</em><em style="--c:#2F80ED">sql</em></span>
+        <span class="proj-mark li-mark">Learn IT</span>
+      </a>
+      <div class="proj-body">
+        <div class="job-top"><h3>Learn IT the Real Way <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
+        <div class="job-role">Free interactive coding lessons for IT students</div>
+        <p>I built the practice site I wish I had in my first year. It has 95 bite-sized lessons in Python, JavaScript, Java, HTML/CSS and SQL that climb from "hello world" to expert-level work like decorators, async/await, generics, CTEs and interview algorithms. Your code actually runs in the browser: Python through WebAssembly, a real SQLite database for SQL, a live preview for HTML, and the actual Java compiler. Each lesson checks your answer automatically, with XP, streaks, Google sign-in to sync progress, and confetti to keep it fun.</p>
+        <div class="proj-tags"><span>JavaScript</span><span>WebAssembly</span><span>Pyodide</span><span>SQLite</span><span>Web Workers</span><span>Firebase</span></div>
+        <div class="proj-links"><a href="learn-it/">Start learning&nbsp;↗</a></div>
+      </div>
+    </article>
+    <article class="proj">
       <a class="proj-art" href="https://sunup-wheat.vercel.app/" target="_blank" rel="noopener" aria-label="Open Sunup">
         <span class="proj-stars" aria-hidden="true"></span>
         <span class="proj-sun" aria-hidden="true"></span>
@@ -1068,68 +1130,6 @@
         <p>It started as a private photo log I built for two people, and I turned it into an app anyone can use with <a href="https://www.linkedin.com/in/manvir-saini/" target="_blank" rel="noopener">Manvir Saini</a>. You start a circle of up to 8 people, send them an invite link, and everyone posts photos of their day to a feed only that circle can see. The database rules do the privacy work, so even a broken page couldn't show your photos to strangers. There's also a one-click "delete my account and photos" button.</p>
         <div class="proj-tags"><span>HTML / JS</span><span>Firebase Auth</span><span>Cloud Firestore</span><span>Security rules</span><span>GitHub Pages</span></div>
         <div class="proj-links"><a href="dayframe/">Try Dayframe&nbsp;↗</a><a href="dayframe/privacy.html">How privacy works&nbsp;↗</a></div>
-      </div>
-    </article>
-    <article class="proj">
-      <a class="proj-art proj-art-li" href="learn-it/" aria-label="Open Learn IT the Real Way">
-        <span class="li-code" aria-hidden="true"><i>def</i> learn():<br>&nbsp;&nbsp;<i>return</i> <b>"by doing"</b></span>
-        <span class="li-tags" aria-hidden="true"><em style="--c:#4B8BBE">py</em><em style="--c:#E0A800">js</em><em style="--c:#E76F00">java</em><em style="--c:#E34F26">html</em><em style="--c:#2F80ED">sql</em></span>
-        <span class="proj-mark li-mark">Learn IT</span>
-      </a>
-      <div class="proj-body">
-        <div class="job-top"><h3>Learn IT the Real Way <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
-        <div class="job-role">Free interactive coding lessons for IT students</div>
-        <p>I built the practice site I wish I had in my first year. It has 95 bite-sized lessons in Python, JavaScript, Java, HTML/CSS and SQL that climb from "hello world" to expert-level work like decorators, async/await, generics, CTEs and interview algorithms. Your code actually runs in the browser: Python through WebAssembly, a real SQLite database for SQL, a live preview for HTML, and the actual Java compiler. Each lesson checks your answer automatically, with XP, streaks, Google sign-in to sync progress, and confetti to keep it fun.</p>
-        <div class="proj-tags"><span>JavaScript</span><span>WebAssembly</span><span>Pyodide</span><span>SQLite</span><span>Web Workers</span><span>Firebase</span></div>
-        <div class="proj-links"><a href="learn-it/">Start learning&nbsp;↗</a></div>
-      </div>
-    </article>
-    <article class="proj">
-      <a class="proj-art proj-art-sp" href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener" aria-label="Open the Sales Performance dashboard">
-        <span class="sp-kpis" aria-hidden="true"><span><b>$</b>Revenue</span><span><b>#</b>Orders</span><span><b>%</b>Margin</span></span>
-        <span class="sp-bars" aria-hidden="true"><i style="--h:38%"></i><i style="--h:46%"></i><i style="--h:42%"></i><i style="--h:55%"></i><i style="--h:50%"></i><i style="--h:61%"></i><i style="--h:58%"></i><i style="--h:66%"></i><i style="--h:63%"></i><i style="--h:78%"></i><i style="--h:70%"></i><i style="--h:74%"></i></span>
-        <span class="proj-mark sp-mark">Sales Performance</span>
-      </a>
-      <div class="proj-body">
-        <div class="job-top"><h3>Sales Performance <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
-        <div class="job-role">An interactive sales dashboard with a built-in data assistant</div>
-        <p>A dashboard for digging into a year of sales across four regions. You can filter by region, month and product and watch revenue, orders and gross margin update, along with the monthly trend, region and product breakdowns, and the order-level detail underneath. It also points out what's worth a look, like a region whose sales went up while its margin dropped. You can drop in your own CSV with the same columns and the whole dashboard runs on it. The file never leaves your browser. There's also a chat assistant you can ask questions about whatever data is loaded. The demo uses made-up data.</p>
-        <div class="proj-tags"><span>JavaScript</span><span>Data visualization</span><span>CSV import</span><span>AI assistant</span><span>Vercel</span></div>
-        <div class="proj-links"><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener">Open the dashboard&nbsp;↗</a></div>
-      </div>
-    </article>
-    <article class="proj">
-      <a class="proj-art proj-art-sc" href="scrubbed/" aria-label="Open Scrubbed">
-        <span class="sc-sheet" aria-hidden="true">
-          <span><s>texas</s><b>Texas</b></span>
-          <span><s>03/04/2025</s><b>2025-03-04</b></span>
-          <span><s>$1,240.00</s><b>1240.00</b></span>
-          <span class="sc-gone">duplicate row</span>
-        </span>
-        <span class="proj-mark sc-mark">Scrubbed</span>
-      </a>
-      <div class="proj-body">
-        <div class="job-top"><h3>Scrubbed <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
-        <div class="job-role">Fix a messy CSV in your browser</div>
-        <p>Most data work starts with a messy spreadsheet, so I built a tool that cleans one up for you. Drop in a CSV and it trims stray spaces, blanks out placeholders like N/A and null, converts dates written five different ways into YYYY-MM-DD, turns "$1,240.00" into a real number, makes "texas" and "TEXAS" match, and removes empty and duplicate rows. Every changed cell shows the old value crossed out next to the new one, each fix can be switched off, and nothing ever leaves your browser. It even keeps the leading zeros on ZIP codes. There are three messy test files on the page if you want to try it.</p>
-        <div class="proj-tags"><span>JavaScript</span><span>CSV parsing</span><span>Data cleaning</span><span>Data quality</span><span>GitHub Pages</span></div>
-        <div class="proj-links"><a href="scrubbed/">Clean a file&nbsp;↗</a><a href="scrubbed/#testsTitle">Grab a messy test file&nbsp;↗</a></div>
-      </div>
-    </article>
-    <article class="proj">
-      <a class="proj-art proj-art-ps" href="plain-sql/" aria-label="Open Plain SQL">
-        <span class="ps-code" aria-hidden="true"><i>SELECT</i> SUM(p.amount)
-<i>FROM</i> orders o
-<i>JOIN</i> payments p <i>ON</i> …</span>
-        <span class="ps-rows" aria-hidden="true"><span style="--w:30%">120</span><span style="--w:52%">280</span><span class="hot" style="--w:62%">333</span></span>
-        <span class="proj-mark ps-mark">Plain SQL</span>
-      </a>
-      <div class="proj-body">
-        <div class="job-top"><h3>Plain SQL <span class="next-tag">Live</span></h3><span class="job-when">2026</span></div>
-        <div class="job-role">Any SQL query, explained in plain English</div>
-        <p>Paste a query and it walks you through what it does, step by step, in the order the database actually runs it, which isn't the order it's written in. It also reviews the query like a careful teammate would, flagging a DELETE with no WHERE, <code>= NULL</code> checks that never match, a LEFT JOIN that the WHERE clause quietly turns into an inner join, the NOT IN trap and about 25 other mistakes. A built-in sample store database (running in the browser with SQLite) shows how many rows survive each step, so you can actually watch a bad join multiply the rows and inflate a total.</p>
-        <div class="proj-tags"><span>JavaScript</span><span>SQL parsing</span><span>SQLite / WebAssembly</span><span>sql.js</span><span>GitHub Pages</span></div>
-        <div class="proj-links"><a href="plain-sql/">Explain a query&nbsp;↗</a></div>
       </div>
     </article>
     <article class="proj">
