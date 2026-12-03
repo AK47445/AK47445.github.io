@@ -385,6 +385,11 @@
 
   /* ---------- Ask me (Ask Ayan) ---------- */
   #ayangpt .s2-body,#ayangpt .s2-label{min-width:0}
+  .proj-links a.code-link{color:var(--steel)}
+  .proj-links a.code-link:hover{color:var(--red)}
+  .gh-note{margin-top:28px;font-size:15px;color:var(--steel)}
+  .gh-note a{color:var(--ink);text-underline-offset:4px}
+  .gh-note a:hover{color:var(--red)}
   .ak-card{border:1px solid var(--line);background:var(--card);border-radius:16px;overflow:hidden;min-width:0;max-width:100%}
   .ak-card *{min-width:0}
   .ak-bar{display:flex;align-items:center;gap:12px;padding:14px 16px 14px 18px;border-bottom:1px solid var(--line)}
@@ -777,7 +782,8 @@
   .proj-body p a:hover{color:var(--red);text-decoration-color:var(--red)}
   .proj-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
   .proj-tags span{font-size:13px;padding:5px 11px;border-radius:999px;background:var(--mono-bg);color:var(--ink)}
-  .proj-links{display:flex;gap:22px;margin-top:18px;font-size:15px}
+  .proj-links{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:18px;font-size:15px}
+  .proj-links a{white-space:nowrap}
   .proj-links a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px;text-decoration-thickness:1.5px;transition:color .15s,text-decoration-color .15s}
   .proj-links a:hover{color:var(--red);text-decoration-color:var(--red)}
   @media(max-width:820px){.proj{grid-template-columns:1fr}}
@@ -917,6 +923,7 @@
       </div>
       <div class="hero-links">
         <a href="https://www.linkedin.com/in/ayan-khan-58477b301/" target="_blank" rel="noopener">LinkedIn&nbsp;↗</a>
+        <a href="https://github.com/AK47445" target="_blank" rel="noopener">GitHub&nbsp;↗</a>
         <a href="https://www.instagram.com/ayankhan.085/" target="_blank" rel="noopener">Instagram&nbsp;↗</a>
         <a href="mailto:ayanthekhan123@gmail.com">Email</a>
       </div>
@@ -1037,7 +1044,7 @@
         <div class="job-role">Build a data pipeline, one step at a time</div>
         <p>A small ETL pipeline builder that runs in the browser. You stack steps (a source, then filter, clean, join, calculate, group and sort) and the data flows through live. Every step shows how many rows made it through, so a filter that drops everything or a join that quietly copies rows stands out right away, and Flowline warns you when a total is about to double count. Click any step to see the data at that point, or open the SQL tab to get the whole pipeline written out as SQL, one named step per block. It comes with sample store data and five templates, and you can load your own CSV. There's also a built-in assistant, Ask Flowline: type a question like “total sales by region” and it builds the pipeline for you, joining tables, tidying messy labels and avoiding double counts. It can also check your pipeline for problems or explain it step by step. I checked every template's output against its generated SQL running in a real database, and they match row for row.</p>
         <div class="proj-tags"><span>JavaScript</span><span>ETL</span><span>Data pipelines</span><span>SQL generation</span><span>Data quality</span></div>
-        <div class="proj-links"><a href="flowline/">Build a pipeline&nbsp;↗</a><a href="flowline/how-to-use/">How to use it&nbsp;↗</a><a href="flowline/#tour">Take the tour&nbsp;↗</a></div>
+        <div class="proj-links"><a href="flowline/">Build a pipeline&nbsp;↗</a><a href="flowline/how-to-use/">How to use it&nbsp;↗</a><a href="flowline/#tour">Take the tour&nbsp;↗</a><a class="code-link" href="https://github.com/AK47445/AK47445.github.io/tree/main/flowline" target="_blank" rel="noopener">Code&nbsp;↗</a></div>
       </div>
     </article>
     <article class="proj">
@@ -1051,7 +1058,7 @@
         <div class="job-role">An interactive sales dashboard with a built-in data assistant</div>
         <p>A dashboard for digging into a year of sales across four regions. You can filter by region, month and product and watch revenue, orders and gross margin update, along with the monthly trend, region and product breakdowns, and the order-level detail underneath. It also points out what's worth a look, like a region whose sales went up while its margin dropped. You can drop in your own CSV with the same columns and the whole dashboard runs on it. The file never leaves your browser. There's also a chat assistant you can ask questions about whatever data is loaded. The demo uses made-up data.</p>
         <div class="proj-tags"><span>JavaScript</span><span>Data visualization</span><span>CSV import</span><span>AI assistant</span><span>Vercel</span></div>
-        <div class="proj-links"><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener">Open the dashboard&nbsp;↗</a></div>
+        <div class="proj-links"><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener">Open the dashboard&nbsp;↗</a><a class="code-link" href="https://github.com/AK47445/sales-performance-demo" target="_blank" rel="noopener">Code&nbsp;↗</a></div>
       </div>
     </article>
     <article class="proj">
@@ -1067,7 +1074,7 @@
         <div class="job-role">Any SQL query, explained in plain English</div>
         <p>Paste a query and it walks you through what it does, step by step, in the order the database actually runs it, which isn't the order it's written in. It also reviews the query like a careful teammate would, flagging a DELETE with no WHERE, <code>= NULL</code> checks that never match, a LEFT JOIN that the WHERE clause quietly turns into an inner join, the NOT IN trap and about 25 other mistakes. A built-in sample store database (running in the browser with SQLite) shows how many rows survive each step, so you can actually watch a bad join multiply the rows and inflate a total.</p>
         <div class="proj-tags"><span>JavaScript</span><span>SQL parsing</span><span>SQLite / WebAssembly</span><span>sql.js</span><span>GitHub Pages</span></div>
-        <div class="proj-links"><a href="plain-sql/">Explain a query&nbsp;↗</a></div>
+        <div class="proj-links"><a href="plain-sql/">Explain a query&nbsp;↗</a><a class="code-link" href="https://github.com/AK47445/AK47445.github.io/tree/main/plain-sql" target="_blank" rel="noopener">Code&nbsp;↗</a></div>
       </div>
     </article>
     <article class="proj">
@@ -1085,7 +1092,7 @@
         <div class="job-role">Fix a messy CSV in your browser</div>
         <p>Most data work starts with a messy spreadsheet, so I built a tool that cleans one up for you. Drop in a CSV and it trims stray spaces, blanks out placeholders like N/A and null, converts dates written five different ways into YYYY-MM-DD, turns "$1,240.00" into a real number, makes "texas" and "TEXAS" match, and removes empty and duplicate rows. Every changed cell shows the old value crossed out next to the new one, each fix can be switched off, and nothing ever leaves your browser. It even keeps the leading zeros on ZIP codes. There are three messy test files on the page if you want to try it.</p>
         <div class="proj-tags"><span>JavaScript</span><span>CSV parsing</span><span>Data cleaning</span><span>Data quality</span><span>GitHub Pages</span></div>
-        <div class="proj-links"><a href="scrubbed/">Clean a file&nbsp;↗</a><a href="scrubbed/#testsTitle">Grab a messy test file&nbsp;↗</a></div>
+        <div class="proj-links"><a href="scrubbed/">Clean a file&nbsp;↗</a><a href="scrubbed/#testsTitle">Grab a messy test file&nbsp;↗</a><a class="code-link" href="https://github.com/AK47445/AK47445.github.io/tree/main/scrubbed" target="_blank" rel="noopener">Code&nbsp;↗</a></div>
       </div>
     </article>
     <article class="proj">
@@ -1099,7 +1106,7 @@
         <div class="job-role">Free interactive coding lessons for IT students</div>
         <p>I built the practice site I wish I had in my first year. It has 95 bite-sized lessons in Python, JavaScript, Java, HTML/CSS and SQL that climb from "hello world" to expert-level work like decorators, async/await, generics, CTEs and interview algorithms. Your code actually runs in the browser: Python through WebAssembly, a real SQLite database for SQL, a live preview for HTML, and the actual Java compiler. Each lesson checks your answer automatically, with XP, streaks, Google sign-in to sync progress, and confetti to keep it fun.</p>
         <div class="proj-tags"><span>JavaScript</span><span>WebAssembly</span><span>Pyodide</span><span>SQLite</span><span>Web Workers</span><span>Firebase</span></div>
-        <div class="proj-links"><a href="learn-it/">Start learning&nbsp;↗</a></div>
+        <div class="proj-links"><a href="learn-it/">Start learning&nbsp;↗</a><a class="code-link" href="https://github.com/AK47445/AK47445.github.io/tree/main/learn-it" target="_blank" rel="noopener">Code&nbsp;↗</a></div>
       </div>
     </article>
     <article class="proj">
@@ -1127,7 +1134,7 @@
         <div class="job-role">A photo a day with your people <span>· with Manvir Saini</span></div>
         <p>It started as a private photo log I built for two people, and I turned it into an app anyone can use with <a href="https://www.linkedin.com/in/manvir-saini/" target="_blank" rel="noopener">Manvir Saini</a>. You start a circle of up to 8 people, send them an invite link, and everyone posts photos of their day to a feed only that circle can see. The database rules do the privacy work, so even a broken page couldn't show your photos to strangers. There's also a one-click "delete my account and photos" button.</p>
         <div class="proj-tags"><span>HTML / JS</span><span>Firebase Auth</span><span>Cloud Firestore</span><span>Security rules</span><span>GitHub Pages</span></div>
-        <div class="proj-links"><a href="dayframe/">Try Dayframe&nbsp;↗</a><a href="dayframe/privacy.html">How privacy works&nbsp;↗</a></div>
+        <div class="proj-links"><a href="dayframe/">Try Dayframe&nbsp;↗</a><a href="dayframe/privacy.html">How privacy works&nbsp;↗</a><a class="code-link" href="https://github.com/AK47445/AK47445.github.io/tree/main/dayframe" target="_blank" rel="noopener">Code&nbsp;↗</a></div>
       </div>
     </article>
     <article class="proj">
@@ -1145,9 +1152,10 @@
         <div class="job-role">Four browser games, one page</div>
         <p>A little arcade you can switch between with one tap: Snake, Glowbug (my own maze chase where a firefly dodges shades), Hoops (a 60-second basketball shootout with real ball physics), Chess against an AI with three difficulty levels, plus Brick Break, Mines, Four in a Row against the computer, and Doubles, a 2048-style tile game. I wrote the chess engine from scratch, including castling, en passant, promotion and draw rules, and checked its move generation against standard test positions. Everything works with a keyboard or a phone.</p>
         <div class="proj-tags"><span>JavaScript</span><span>Canvas</span><span>Game physics</span><span>Minimax / alpha-beta</span><span>GitHub Pages</span></div>
-        <div class="proj-links"><a href="games/">Play now&nbsp;↗</a><a href="games/#chess">Challenge the chess AI&nbsp;↗</a></div>
+        <div class="proj-links"><a href="games/">Play now&nbsp;↗</a><a href="games/#chess">Challenge the chess AI&nbsp;↗</a><a class="code-link" href="https://github.com/AK47445/AK47445.github.io/tree/main/games" target="_blank" rel="noopener">Code&nbsp;↗</a></div>
       </div>
     </article>
+    <p class="gh-note">All the code for these is on <a href="https://github.com/AK47445" target="_blank" rel="noopener">GitHub&nbsp;↗</a>. Each card's <b>Code</b> link goes straight to that project.</p>
   </div>
 </section>
 
@@ -1218,6 +1226,7 @@
   <div class="contact-row">
     <a class="contact-mail" href="mailto:ayanthekhan123@gmail.com">ayanthekhan123@gmail.com</a>
     <a href="https://www.linkedin.com/in/ayan-khan-58477b301/" target="_blank" rel="noopener">LinkedIn&nbsp;↗</a>
+    <a href="https://github.com/AK47445" target="_blank" rel="noopener">GitHub&nbsp;↗</a>
     <a href="resume.pdf" target="_blank" rel="noopener">Résumé&nbsp;↗</a>
   </div>
 </section>
@@ -1332,15 +1341,18 @@
       {id:'hobbies',keys:['hobbies','hobby','free time','for fun','outside of work','basketball','climbing','climb','golf','sports','pickup'],a:"<p>Basketball (pickup, most weeks), climbing, and golf when it's warm, rarely as well as I'd like. You can also take a shot in the basketball game at the top of the page.</p>",next:["Are you a Knicks fan?","Tell me about the Arcade"]},
       {id:'fun',keys:['fun fact','fun facts','something interesting','interesting fact','random fact','surprise me','something about you','personal'],a:"<p>A few things:</p><ul><li>I speak <b>five languages</b>: English, Spanish, Hindi, Urdu and Arabic.</li><li>I play pickup basketball most weeks, climb, and golf when it's warm.</li><li>I wrote a <b>chess engine from scratch</b> for my Arcade.</li><li>Knicks fan, through everything.</li></ul>",next:["Tell me about the Arcade","What are your hobbies?"],links:[L('Play the Arcade','games/',true)]},
       {id:'knicks',keys:['knicks','nba','new york','favorite team','team'],a:"<p>Knicks fan, through everything. 🏀🟠🔵</p>",next:["What are your hobbies?"],links:[{label:'Go Knicks',knicks:true}]},
-      {id:'contact',keys:['contact','email','e-mail','reach','reach out','get in touch','linkedin','connect','message you','hire you','talk'],
-        a:"<p>Email is best: <a href=\"mailto:"+EMAIL+"\">"+EMAIL+"</a>. I'm on LinkedIn too. Always happy to talk about security, data or basketball.</p>",
-        next:["Where are you based?","Can I see your résumé?"],links:[L('Email me','mailto:'+EMAIL),L('LinkedIn','https://www.linkedin.com/in/ayan-khan-58477b301/',true)]},
+      {id:'contact',keys:['contact','email','e-mail','reach','reach out','get in touch','linkedin','connect','message you','hire you','talk','socials'],
+        a:"<p>Email is best: <a href=\"mailto:"+EMAIL+"\">"+EMAIL+"</a>. I'm on LinkedIn too, and all my code is on GitHub. Always happy to talk about security, data or basketball.</p>",
+        next:["Where are you based?","Can I see your résumé?"],links:[L('Email me','mailto:'+EMAIL),L('LinkedIn','https://www.linkedin.com/in/ayan-khan-58477b301/',true),L('GitHub','https://github.com/AK47445',true)]},
       {id:'resume',keys:['resume','résumé','cv','pdf'],a:"<p>Here's my résumé as a PDF. The Experience and Skills sections on this page have the same info in more detail.</p>",next:["Walk me through your experience","How can I reach you?"],links:[L('Open my résumé','resume.pdf'),J('Jump to Experience','experience')]},
       {id:'hiring',keys:['hiring','looking for','open to','opportunities','available','availability','recruit','recruiter','other roles','freelance','contract'],
         a:"<p>I'm starting at IBM in Dallas as a Data Platforms Consultant in February 2027, so I'm not job hunting right now. I'm still happy to connect and talk shop, though.</p>",
         next:["How can I reach you?","What's next after graduation?"]},
+      {id:'github',keys:['github','git hub','git','source code','your code','see the code','repo','repos','repository','open source'],
+        a:"<p>All my code is on <b>GitHub</b> at <a href=\"https://github.com/AK47445\" target=\"_blank\" rel=\"noopener\">github.com/AK47445</a>. Everything on this site (Flowline, Plain SQL, Scrubbed, Learn IT, Dayframe and the Arcade) is in one repo, with a README for each project. Sales Performance has its own repo.</p>",
+        next:["Which project should I look at first?","How did you build this site?"],links:[L('Open my GitHub','https://github.com/AK47445'),L('This site\'s code','https://github.com/AK47445/AK47445.github.io',true)]},
       {id:'site',keys:['this site','this website','your website','how did you build','how was this built','built this','github pages','source code'],
-        a:"<p>I built this site myself and update it through GitHub. It's hosted on GitHub Pages at ayank.org. The projects linked here run right in your browser, and so does this chat.</p>",next:["How does this chat work?","Which project should I look at first?"]},
+        a:"<p>I built this site myself and update it through GitHub. It's hosted on GitHub Pages at ayank.org, with no build step: plain HTML, CSS and JavaScript. The projects linked here run right in your browser, and so does this chat.</p>",next:["How does this chat work?","Which project should I look at first?"],links:[L('See the code','https://github.com/AK47445/AK47445.github.io')]},
       {id:'bot',keys:['how does this chat work','are you ai','are you a bot','chatgpt','gpt','are you real','how do you work','this bot','this chat'],
         a:"<p>This is a small bot I built that answers as me. It runs right in your browser and matches your question to what's written on this page, so it won't make things up. If something isn't covered here, it points you to my email.</p>",next:["Who are you?","What's next after graduation?"]},
       {id:'hi',keys:['hi','hello','hey','yo','sup','hiya','good morning','good afternoon','good evening','whats up'],a:"<p>Hey! 👋 What would you like to know: my experience, projects, skills, or what's next?</p>",next:["Who are you?","What are you working on now?","How can I reach you?"]},
