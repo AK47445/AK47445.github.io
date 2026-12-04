@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My projects, explained · Ayan Khan</title>
+<meta name="description" content="Every project on ayank.org in plain English: what it is, why I built it, and when you'd actually use it.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+<style>
+  :root{--ink:#EDECE8;--paper:#121211;--card:#1B1B19;--steel:#A3A19B;--line:#2C2B28;--red:#FF6B5E;--soft:#242320;
+    --f-head:'Bricolage Grotesque',system-ui,sans-serif;color-scheme:dark}
+  html[data-theme="light"]{--ink:#161615;--paper:#F3F2EE;--card:#FFFFFF;--steel:#6B6A65;--line:#E2E0DA;--red:#D9452F;--soft:#ECEAE4;color-scheme:light}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{font-family:'Instrument Sans',system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:18px;line-height:1.65;transition:background-color .3s,color .3s}
+  a{color:inherit}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:3px}
+  ::selection{background:var(--red);color:#fff}
+
+  nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1120px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:20px}
+  .brand{font-family:var(--f-head);font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+  .back{margin-left:auto;font-size:15px;color:var(--steel);text-decoration:none}
+  .back:hover{color:var(--ink)}
+  .theme{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+  .theme:hover{background:var(--soft)}
+  .theme svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  html[data-theme="light"] .theme .sun,html:not([data-theme="light"]) .theme .moon{display:none}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+  .intro{padding:84px 0 56px;border-bottom:1px solid var(--line)}
+  .intro h1{font-family:var(--f-head);font-weight:800;font-size:clamp(44px,7vw,84px);line-height:.98;letter-spacing:-.04em;max-width:12ch}
+  .intro p{margin-top:24px;max-width:38em;font-size:clamp(19px,2vw,22px);line-height:1.55;color:var(--steel)}
+  .intro p b{color:var(--ink);font-weight:600}
+
+  .layout{display:grid;grid-template-columns:220px 1fr;gap:64px;padding:56px 0 96px}
+  .toc{position:sticky;top:92px;align-self:start;list-style:none}
+  .toc li a{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15px;color:var(--steel);text-decoration:none;transition:color .15s}
+  .toc li a:hover,.toc li a.on{color:var(--ink)}
+  .toc li a.on{font-weight:600}
+  .toc i,.proj h2 i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+
+  .proj{padding:0 0 64px;margin-bottom:64px;border-bottom:1px solid var(--line);scroll-margin-top:96px}
+  .proj:last-child{border-bottom:0;margin-bottom:0}
+  .proj h2{display:flex;align-items:center;gap:14px;font-family:var(--f-head);font-weight:800;font-size:clamp(30px,3.6vw,42px);line-height:1.05;letter-spacing:-.03em}
+  .proj h2 i{width:14px;height:14px}
+  .area{margin-top:8px;font-size:15px;color:var(--steel)}
+  .one{margin-top:22px;max-width:30em;font-size:clamp(21px,2.3vw,26px);line-height:1.4;letter-spacing:-.01em}
+  .proj dl{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:32px}
+  .proj dl div{border-top:3px solid var(--c);padding-top:14px}
+  .proj dt{font-weight:600;font-size:15px;margin-bottom:8px}
+  .proj dd{font-size:16.5px;line-height:1.65;color:var(--steel)}
+  .links{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:28px;font-size:16px}
+  .links a{font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1.5px;text-underline-offset:5px}
+  .links a:hover{color:var(--red);text-decoration-color:var(--red)}
+
+  footer{border-top:1px solid var(--line)}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:28px;font-size:15px;color:var(--steel)}
+  footer a{color:var(--ink)}
+
+  @media(max-width:960px){.proj dl{grid-template-columns:1fr;gap:22px}}
+  @media(max-width:820px){
+    .layout{grid-template-columns:1fr;gap:0;padding-top:28px}
+    .toc{position:static;display:flex;gap:8px;overflow-x:auto;padding-bottom:28px;margin:0 -28px 36px;padding-left:28px;padding-right:28px;scrollbar-width:none}
+    .toc::-webkit-scrollbar{display:none}
+    .toc li a{white-space:nowrap;padding:7px 13px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+    .intro{padding:56px 0 40px}
+    .nav-in,.wrap{padding-left:20px;padding-right:20px}
+    .toc{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="/">Ayan Khan</a>
+    <a class="back" href="/#projects">Back to projects</a>
+    <button class="theme" id="themeBtn" type="button" aria-label="Switch theme" title="Switch theme">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main>
+  <section class="intro wrap">
+    <h1>My projects, explained.</h1>
+    <p>No jargon. For each one: <b>what it is</b>, <b>why I built it</b>, and <b>when you&rsquo;d actually use it</b>. Every project is free to try, and most run right in your browser.</p>
+  </section>
+
+  <div class="wrap layout">
+    <ol class="toc" aria-label="Projects on this page"><li><a href="#breachmeter"><i style="--c:#D4472B" aria-hidden="true"></i>Breachmeter</a></li><li><a href="#upstream"><i style="--c:#53B1FD" aria-hidden="true"></i>Upstream</a></li><li><a href="#flowline"><i style="--c:#F2610D" aria-hidden="true"></i>Flowline</a></li><li><a href="#sales-performance"><i style="--c:#3FB6A8" aria-hidden="true"></i>Sales Performance</a></li><li><a href="#plain-sql"><i style="--c:#2747D8" aria-hidden="true"></i>Plain SQL</a></li><li><a href="#scrubbed"><i style="--c:#17855A" aria-hidden="true"></i>Scrubbed</a></li><li><a href="#learn-it"><i style="--c:#4B8BBE" aria-hidden="true"></i>Learn IT the Real Way</a></li><li><a href="#sunup"><i style="--c:#FFB347" aria-hidden="true"></i>Sunup</a></li><li><a href="#dayframe"><i style="--c:#F2727F" aria-hidden="true"></i>Dayframe</a></li><li><a href="#arcade"><i style="--c:#B9A6FF" aria-hidden="true"></i>Arcade</a></li></ol>
+    <div>
+    <article class="proj" id="breachmeter" style="--c:#D4472B">
+      <header>
+        <h2><i aria-hidden="true"></i>Breachmeter</h2>
+        <p class="area">Cybersecurity risk management · Built with Manvir Saini</p>
+      </header>
+      <p class="one">Tells a business how exposed it is to hackers, and what that could cost in real dollars.</p>
+      <dl>
+        <div><dt>What it is</dt><dd>You answer 19 yes-or-no questions about how a company protects itself: things like “do admins need a second login step?” or “are backups ever tested?”. It gives back a score out of 100, a dollar figure for how much attacks could cost per year, and a short list of what to fix first.</dd></div>
+        <div><dt>Why I built it</dt><dd>Security people talk in jargon, and the people paying for security think in money. Most small companies know they have gaps but can’t tell which ones actually matter. We wanted something that turns “you’re missing MFA” into “this gap could cost you about $357K a year, and fixing it costs about $3K.”</dd></div>
+        <div><dt>When you’d use it</dt><dd>The owner of a dental office answers the questions in ten minutes, sees that untested backups are their biggest risk, and prints a one-page report to show their business partner before spending anything.</dd></div>
+      </dl>
+      <p class="links"><a href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener">Try the demo<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/duo" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+    </article>
+    <article class="proj" id="upstream" style="--c:#53B1FD">
+      <header>
+        <h2><i aria-hidden="true"></i>Upstream</h2>
+        <p class="area">Data governance</p>
+      </header>
+      <p class="one">Draws a map of where every piece of a company’s data came from.</p>
+      <dl>
+        <div><dt>What it is</dt><dd>Companies build their reports out of layers of SQL code: raw tables feed cleaned tables, which feed the final reports. You paste that code in and Upstream draws the whole chain, column by column. It also marks personal info like emails and Social Security numbers, so you can see every place it ends up.</dd></div>
+        <div><dt>Why I built it</dt><dd>On a big data team, nobody can quickly answer “where does this number come from?” or “who can see customer emails?”. The answer is buried across hundreds of files. I wanted to see it in one picture instead of digging.</dd></div>
+        <div><dt>When you’d use it</dt><dd>Before you delete a column, you click it and Upstream shows the 12 reports that would break. Or a privacy review asks where customer emails go, and you have the answer in a minute instead of a week.</dd></div>
+      </dl>
+      <p class="links"><a href="/upstream/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/upstream" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+    </article>
+    <article class="proj" id="flowline" style="--c:#F2610D">
+      <header>
+        <h2><i aria-hidden="true"></i>Flowline</h2>
+        <p class="area">Data engineering</p>
+      </header>
+      <p class="one">Build a data pipeline like stacking Lego, and watch what each step does.</p>
+      <dl>
+        <div><dt>What it is</dt><dd>You drop in a spreadsheet, then add steps one at a time: keep only these rows, join this other file, add up by month. After every step you see how many rows are left and what they look like. When you’re done, it writes the SQL for you.</dd></div>
+        <div><dt>Why I built it</dt><dd>When I was learning data engineering, the hard part was that you can’t see what a step does to your data until something comes out wrong at the end. Flowline makes every step visible, so mistakes show up where they happen.</dd></div>
+        <div><dt>When you’d use it</dt><dd>You have a year of coffee shop sales and want the best-selling drink each month. Five steps later you have the answer, and you can paste the SQL it wrote into a real database.</dd></div>
+      </dl>
+      <p class="links"><a href="/flowline/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/flowline" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+    </article>
+    <article class="proj" id="sales-performance" style="--c:#3FB6A8">
+      <header>
+        <h2><i aria-hidden="true"></i>Sales Performance</h2>
+        <p class="area">Data analytics</p>
+      </header>
+      <p class="one">A sales dashboard you can click around, with a chat box that answers questions about the numbers.</p>
+      <dl>
+        <div><dt>What it is</dt><dd>It shows a year of sales by region, month and product. Pick a filter and every chart updates. Type a question like “how much did the West sell in October?” and it answers from the data on screen. You can also load your own sales file.</dd></div>
+        <div><dt>Why I built it</dt><dd>I built it for my IBM interview to show how I’d hand data to a sales team. The goal was answers in a couple of clicks instead of a spreadsheet with 40 tabs.</dd></div>
+        <div><dt>When you’d use it</dt><dd>A sales manager opens it Monday morning, sees the West region’s profit dropped in October, and clicks in to find which product caused it, without emailing the data team.</dd></div>
+      </dl>
+      <p class="links"><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/sales-performance-demo" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+    </article>
+    <article class="proj" id="plain-sql" style="--c:#2747D8">
+      <header>
+        <h2><i aria-hidden="true"></i>Plain SQL</h2>
+        <p class="area">Databases and SQL</p>
+      </header>
+      <p class="one">Paste a SQL query and it explains it in plain English, then points out mistakes.</p>
+      <dl>
+        <div><dt>What it is</dt><dd>It walks through the query step by step in the order the database actually runs it, which isn’t the order it’s written in. Then it checks for mistakes that don’t cause an error but quietly give you wrong numbers, like a join that counts the same sale twice.</dd></div>
+        <div><dt>Why I built it</dt><dd>SQL is read top to bottom but run in a different order, and that trips everyone up. The worst mistakes are the silent ones: the query runs fine, the total is just wrong, and nobody notices until it’s in a meeting.</dd></div>
+        <div><dt>When you’d use it</dt><dd>You take over a coworker’s report and need to know what their query does before you trust it. Or you check your own query before sending totals to your boss.</dd></div>
+      </dl>
+      <p class="links"><a href="/plain-sql/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/plain-sql" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+    </article>
+    <article class="proj" id="scrubbed" style="--c:#17855A">
+      <header>
+        <h2><i aria-hidden="true"></i>Scrubbed</h2>
+        <p class="area">Data quality</p>
+      </header>
+      <p class="one">Drop in a messy spreadsheet and it cleans it up, showing every change.</p>
+      <dl>
+        <div><dt>What it is</dt><dd>It fixes dates written five different ways, money stored as text, extra spaces, the same state spelled three ways, empty rows and duplicates. Every change is highlighted, so you can see exactly what it did before you download the clean file.</dd></div>
+        <div><dt>Why I built it</dt><dd>Most of data work is cleaning, and doing it by hand in Excel is slow and easy to mess up. I also didn’t want people uploading private files to some random website, so everything happens in your own browser. The file never leaves your computer.</dd></div>
+        <div><dt>When you’d use it</dt><dd>You export a customer list where the states say “tx”, “Texas” and “TEXAS” and the dates are all over the place. Ten seconds later it’s clean and ready to import into your CRM.</dd></div>
+      </dl>
+      <p class="links"><a href="/scrubbed/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/scrubbed" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+    </article>
+    <article class="proj" id="learn-it" style="--c:#4B8BBE">
+      <header>
+        <h2><i aria-hidden="true"></i>Learn IT the Real Way</h2>
+        <p class="area">Programming and education</p>
+      </header>
+      <p class="one">95 short coding lessons you do right in the browser, nothing to install.</p>
+      <dl>
+        <div><dt>What it is</dt><dd>Lessons in Python, JavaScript, Java, HTML/CSS and SQL. Each one explains a single idea, then has you write the code and run it on the same page.</dd></div>
+        <div><dt>Why I built it</dt><dd>It’s the site I wish I had my first year. Most tutorials have you watch someone else code. You only really learn by typing it yourself, and setting up software is where a lot of beginners give up.</dd></div>
+        <div><dt>When you’d use it</dt><dd>A first-year student practices for 15 minutes between classes on a school laptop that won’t let them install anything.</dd></div>
+      </dl>
+      <p class="links"><a href="/learn-it/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/learn-it" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+    </article>
+    <article class="proj" id="sunup" style="--c:#FFB347">
+      <header>
+        <h2><i aria-hidden="true"></i>Sunup</h2>
+        <p class="area">Automation</p>
+      </header>
+      <p class="one">Finds jobs for you overnight and gets the applications ready.</p>
+      <dl>
+        <div><dt>What it is</dt><dd>While you sleep, it looks for openings that fit you and prepares an application for each one, with your resume tailored to that job. In the morning you look them over. Nothing gets sent until you say OK.</dd></div>
+        <div><dt>Why I built it</dt><dd>Job hunting is a second full-time job, and rewriting the same resume 50 times is the worst part. I wanted the busywork done before you wake up, with you still in charge of what goes out.</dd></div>
+        <div><dt>When you’d use it</dt><dd>You wake up to five jobs that fit, each with a tailored resume and cover letter. You approve three, skip two, and you’re done before breakfast. It’s on a waitlist right now.</dd></div>
+      </dl>
+      <p class="links"><a href="https://sunup-wheat.vercel.app/" target="_blank" rel="noopener">Join the waitlist<span aria-hidden="true">&nbsp;↗</span></a></p>
+    </article>
+    <article class="proj" id="dayframe" style="--c:#F2727F">
+      <header>
+        <h2><i aria-hidden="true"></i>Dayframe</h2>
+        <p class="area">Cloud and app security · Built with Manvir Saini</p>
+      </header>
+      <p class="one">A private photo-a-day feed for up to 8 people.</p>
+      <dl>
+        <div><dt>What it is</dt><dd>Everyone in your group posts one photo a day, and you all see each other’s days in one feed. Only people in the group can see anything, and the database itself enforces that.</dd></div>
+        <div><dt>Why I built it</dt><dd>Group chats bury photos, and social media is for everyone. We wanted something small and private, and we wanted to prove the privacy with real security rules on the database instead of just promising it.</dd></div>
+        <div><dt>When you’d use it</dt><dd>A family spread across three states each posts one photo a day, and grandma sees everyone’s day in one place without joining Instagram.</dd></div>
+      </dl>
+      <p class="links"><a href="/dayframe/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="/dayframe/privacy.html">How privacy works<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/dayframe" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+    </article>
+    <article class="proj" id="arcade" style="--c:#B9A6FF">
+      <header>
+        <h2><i aria-hidden="true"></i>Arcade</h2>
+        <p class="area">Game development</p>
+      </header>
+      <p class="one">A handful of browser games, including chess against a computer I programmed.</p>
+      <dl>
+        <div><dt>What it is</dt><dd>A one-page arcade of quick games that work with a keyboard or on a phone. The chess opponent is my own code: it thinks a few moves ahead and picks the move that leaves you worst off.</dd></div>
+        <div><dt>Why I built it</dt><dd>Mostly for fun. It was also a good way to practice game logic and learn how chess bots decide what to play.</dd></div>
+        <div><dt>When you’d use it</dt><dd>You have five minutes to kill. Try to beat the chess bot. It’s harder than it looks.</dd></div>
+      </dl>
+      <p class="links"><a href="/games/">Play<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/games" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+    </article>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Ayan Khan</span><span>Questions about any of these? <a href="mailto:ayanthekhan123@gmail.com">Email me</a></span></div></footer>
+
+<script>
+  // Theme switch: same saved choice as the rest of ayank.org
+  (function(){var b=document.getElementById('themeBtn'),r=document.documentElement;
+    function lbl(){b.setAttribute('aria-label',r.getAttribute('data-theme')==='dark'?'Switch to light theme':'Switch to dark theme');}
+    lbl();b.addEventListener('click',function(){var n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n);}catch(e){}lbl();});})();
+  // Highlight the project you're reading in the side list
+  (function(){var links=[].slice.call(document.querySelectorAll('.toc a'));
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id);});}});},{rootMargin:'-35% 0px -60% 0px'});
+    document.querySelectorAll('.proj').forEach(function(p){io.observe(p);});})();
+</script>
+</body>
+</html>

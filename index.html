@@ -927,6 +927,14 @@
   .small-note{font-size:16.5px!important;max-width:70ch}
   #ayangpt .ak-card,#ayangpt .s2-body > div{max-width:860px}
   @media(max-width:820px){section.s2{gap:22px}}
+  /* ---------- In plain English ---------- */
+  .ex-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:8px 0 34px}
+  .ex-cols div{border-top:3px solid var(--red);padding-top:14px}
+  .ex-cols b{display:block;font-size:16px;font-weight:600;color:var(--ink);margin-bottom:6px}
+  .ex-cols span{font-size:16px;line-height:1.6;color:var(--steel)}
+  .ex-go{display:inline-flex;align-items:center;padding:13px 22px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:600;font-size:16px;text-decoration:none;transition:transform .15s,background .15s}
+  .ex-go:hover{background:var(--red);color:#fff;transform:translateY(-2px)}
+  @media(max-width:700px){.ex-cols{grid-template-columns:1fr;gap:18px}}
 </style>
 <script>
   (function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){}})();
@@ -946,6 +954,7 @@
         <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="navProjectsMenu" aria-label="Show all projects"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
         <div class="nav-dd-menu" id="navProjectsMenu">
           <ul class="nav-dd-panel">
+            <li><a href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener"><i style="--c:#D4472B"></i><span><b>Breachmeter</b><small>Cyber risk, priced in dollars</small></span></a></li>
             <li><a href="upstream/"><i style="--c:#53B1FD"></i><span><b>Upstream</b><small>Column-level lineage and PII tracing</small></span></a></li>
             <li><a href="flowline/"><i style="--c:#F2610D"></i><span><b>Flowline</b><small>Build a data pipeline step by step</small></span></a></li>
             <li><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener"><i style="--c:#3FB6A8"></i><span><b>Sales Performance</b><small>Interactive sales dashboard</small></span></a></li>
@@ -955,7 +964,7 @@
             <li><a href="https://sunup-wheat.vercel.app/" target="_blank" rel="noopener"><i style="--c:#FFB347"></i><span><b>Sunup</b><small>Job applications, prepped overnight</small></span></a></li>
             <li><a href="dayframe/"><i style="--c:#F2727F"></i><span><b>Dayframe</b><small>A photo a day with your people</small></span></a></li>
             <li><a href="games/"><i style="--c:#B9A6FF"></i><span><b>Arcade</b><small>Browser games, including chess vs. AI</small></span></a></li>
-            <li><a class="nav-dd-all" href="#projects">See all project details &darr;</a></li>
+            <li><a class="nav-dd-all" href="projects/">Every project in plain English &rarr;</a></li>
           </ul>
         </div>
       </li>
@@ -1226,6 +1235,19 @@
     </article>
     </div>
     <p class="gh-note">All the code for these is on <a href="https://github.com/AK47445" target="_blank" rel="noopener">GitHub&nbsp;↗</a>. Each project's <b>Source</b> link goes straight to its code.</p>
+  </div>
+</section>
+
+<section id="explained" class="s2 reveal">
+  <div class="s2-label"><h2>In plain English</h2></div>
+  <div class="s2-body">
+    <p class="lede">Not sure what a lineage map or a data pipeline is? Fair. I wrote up every project the way I&rsquo;d explain it to a friend.</p>
+    <div class="ex-cols">
+      <div><b>What it is</b><span>The project in a sentence or two, no jargon.</span></div>
+      <div><b>Why I built it</b><span>The problem that bugged me enough to make it.</span></div>
+      <div><b>When you&rsquo;d use it</b><span>A real situation where it saves someone time.</span></div>
+    </div>
+    <a class="ex-go" href="projects/">Read about all 10 projects<span aria-hidden="true">&nbsp;&rarr;</span></a>
   </div>
 </section>
 
