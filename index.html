@@ -844,6 +844,19 @@
   .proj-art-ga:hover .ga-grid span:nth-child(odd){transform:translateY(-5px) rotate(-4deg)}
   .proj-art-ga:hover .ga-grid span:nth-child(even){transform:translateY(4px) rotate(4deg)}
   .ga-mark{color:#fff}
+  .proj-art-bm{background:#161615;background-image:radial-gradient(circle at 85% 15%,rgba(212,71,43,.22),transparent 55%)}
+  .bm-score{position:absolute;left:18px;bottom:18px;color:#f3f2ee;font:800 64px/0.9 var(--f-head);letter-spacing:-.04em}
+  .bm-score small{display:block;margin-top:8px;font-family:inherit;font-size:12px;font-weight:500;letter-spacing:0;color:#a3a19a}
+  .bm-score em{font-style:normal;font-size:22px;color:#85837c;margin-left:2px}
+  .bm-loss{position:absolute;left:18px;top:52px;padding:6px 10px;border-radius:8px;background:rgba(212,71,43,.16);color:#ec6a4c;font:700 15px var(--f-head)}
+  .bm-heat{position:absolute;right:18px;bottom:18px;display:grid;grid-template-columns:repeat(5,22px);gap:5px}
+  .bm-heat i{width:22px;height:22px;border-radius:5px;background:#2b2b28;transition:transform .35s cubic-bezier(.2,.8,.2,1.4)}
+  .bm-heat i.m{background:#6b5233}.bm-heat i.h{background:#a6533e}.bm-heat i.c{background:#d4472b}
+  .proj-art-bm:hover .bm-heat i.c{transform:scale(1.18)}
+  .proj-art-bm:hover .bm-heat i.h{transform:scale(1.08)}
+  .bm-mark{color:#f3f2ee}
+  html:not([data-theme="light"]) .proj-art-bm{box-shadow:inset 0 0 0 1px #34332f}
+  @media(max-width:600px){.bm-heat{grid-template-columns:repeat(5,15px);gap:4px}.bm-heat i{width:15px;height:15px;border-radius:4px}.bm-score{font-size:52px}}
   .proj-art-sp{background:linear-gradient(150deg,#0E2233 0%,#13324A 55%,#1B4B5E 100%)}
   .sp-kpis{position:absolute;left:18px;right:18px;top:52px;display:flex;gap:8px}
   .sp-kpis span{flex:1;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.08);font:600 10px 'JetBrains Mono',ui-monospace,monospace;color:#9FC3D6;line-height:1.3}
@@ -1082,6 +1095,17 @@
   <div class="s2-label"><h2>Projects</h2></div>
   <div class="s2-body">
     <div class="proj-grid">
+    <article class="pcard">
+      <a class="proj-art proj-art-bm" href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener" aria-label="Open Breachmeter">
+        <span class="bm-loss" aria-hidden="true">$1.1M / yr at risk</span>
+        <span class="bm-score" aria-hidden="true">47<em>/100</em><small>Security score</small></span>
+        <span class="bm-heat" aria-hidden="true"><i class="m"></i><i class="h"></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i class="m"></i><i class="h"></i><i class="c"></i><i class="c"></i><i></i><i class="m"></i><i class="m"></i><i class="h"></i><i class="c"></i><i></i><i></i><i class="m"></i><i class="m"></i><i class="h"></i><i></i><i></i><i></i><i></i><i class="m"></i></span>
+        <span class="proj-mark bm-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 12 15.5v14.2C12 42.4 20.6 52.9 32 56c11.4-3.1 20-13.6 20-26.3V15.5Z" fill="none" stroke="#f3f2ee" stroke-width="5" stroke-linejoin="round"/><path d="M32 8v48c11.4-3.1 20-13.6 20-26.3V15.5Z" fill="#d4472b"/></svg>Breachmeter</span>
+      </a>
+      <h3 class="pcard-title"><a href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener">Breachmeter</a></h3>
+      <p class="pcard-desc">A cyber risk app built with Manvir Saini: answer 19 questions about a company&rsquo;s security and it scores the gaps, prices each threat in dollars a year, and ranks the fixes worth paying for.</p>
+      <div class="pcard-meta"><span class="pcard-cat">Cybersecurity Risk Management · 2026</span><span class="pcard-links"><a href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener">Try the demo<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/duo" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div>
+    </article>
     <article class="pcard">
       <a class="proj-art proj-art-up" href="upstream/" aria-label="Open Upstream">
         <svg class="up-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
