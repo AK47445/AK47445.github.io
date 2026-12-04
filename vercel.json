@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    { "source": "/dayframe", "destination": "/dayframe/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/dayframe/", "destination": "https://ak47445.github.io/dayframe/" },
+    { "source": "/dayframe/:path*", "destination": "https://ak47445.github.io/dayframe/:path*" }
+  ]
+}
