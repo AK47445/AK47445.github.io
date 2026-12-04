@@ -38,7 +38,7 @@ I'm Ayan Khan, finishing a B.S. in Cyber Security and Analytics at Penn State (D
 ├── plain-sql/          # SQL explainer and reviewer
 ├── scrubbed/           # CSV cleaner (+ samples/ messy test files)
 ├── learn-it/           # coding lessons, Python/JS workers, Java tools, Firebase sync
-├── dayframe/           # photo-a-day app, Firebase rules
+│                     # Dayframe now lives in its own repo: github.com/AK47445/dayframe
 └── games/              # Arcade: one file per game + shared core and chess engine
 ```
 
