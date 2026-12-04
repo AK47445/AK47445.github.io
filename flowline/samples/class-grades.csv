@@ -1,0 +1,181 @@
+student,class,assignment,score,max_score
+Lucas Brown,Algebra I,Quiz 1,17,20
+Lucas Brown,Algebra I,Quiz 2,15,20
+Lucas Brown,Algebra I,Midterm,74,100
+Lucas Brown,Algebra I,Project,73,100
+Lucas Brown,Algebra I,Final,79,100
+Aria Davis,Algebra I,Quiz 1,,20
+Aria Davis,Algebra I,Quiz 2,15,20
+Aria Davis,Algebra I,Midterm,84,100
+Aria Davis,Algebra I,Project,94,100
+Aria Davis,Algebra I,Final,79,100
+Noah Kim,Algebra I,Quiz 1,14,20
+Noah Kim,Algebra I,Quiz 2,16,20
+Noah Kim,Algebra I,Midterm,77,100
+Noah Kim,Algebra I,Project,90,100
+Noah Kim,Algebra I,Final,75,100
+Mason Lee,Algebra I,Quiz 1,18,20
+Mason Lee,Algebra I,Quiz 2,15,20
+Mason Lee,Algebra I,Midterm,80,100
+Mason Lee,Algebra I,Project,86,100
+Mason Lee,Algebra I,Final,70,100
+Leo Walker,Algebra I,Quiz 1,15,20
+Leo Walker,Algebra I,Quiz 2,17,20
+Leo Walker,Algebra I,Midterm,78,100
+Leo Walker,Algebra I,Project,,100
+Leo Walker,Algebra I,Final,79,100
+Ethan Lopez,Algebra I,Quiz 1,15,20
+Ethan Lopez,Algebra I,Quiz 2,17,20
+Ethan Lopez,Algebra I,Midterm,72,100
+Ethan Lopez,Algebra I,Project,82,100
+Ethan Lopez,Algebra I,Final,85,100
+Liam Nguyen,Algebra I,Quiz 1,14,20
+Liam Nguyen,Algebra I,Quiz 2,11,20
+Liam Nguyen,Algebra I,Midterm,54,100
+Liam Nguyen,Algebra I,Project,51,100
+Liam Nguyen,Algebra I,Final,70,100
+Mia Garcia,Algebra I,Quiz 1,13,20
+Mia Garcia,Algebra I,Quiz 2,16,20
+Mia Garcia,Algebra I,Midterm,72,100
+Mia Garcia,Algebra I,Project,77,100
+Mia Garcia,Algebra I,Final,59,100
+Chloe Clark,Algebra I,Quiz 1,15,20
+Chloe Clark,Algebra I,Quiz 2,11,20
+Chloe Clark,Algebra I,Midterm,73,100
+Chloe Clark,Algebra I,Project,56,100
+Chloe Clark,Algebra I,Final,76,100
+Liam Nguyen,Biology,Quiz 1,13,20
+Liam Nguyen,Biology,Quiz 2,15,20
+Liam Nguyen,Biology,Midterm,72,100
+Liam Nguyen,Biology,Project,85,100
+Liam Nguyen,Biology,Final,82,100
+Ava Patel,Biology,Quiz 1,19,20
+Ava Patel,Biology,Quiz 2,18,20
+Ava Patel,Biology,Midterm,80,100
+Ava Patel,Biology,Project,82,100
+Ava Patel,Biology,Final,98,100
+Ethan Lopez,Biology,Quiz 1,14,20
+Ethan Lopez,Biology,Quiz 2,17,20
+Ethan Lopez,Biology,Midterm,72,100
+Ethan Lopez,Biology,Project,65,100
+Ethan Lopez,Biology,Final,75,100
+Noah Kim,Biology,Quiz 1,19,20
+Noah Kim,Biology,Quiz 2,16,20
+Noah Kim,Biology,Midterm,89,100
+Noah Kim,Biology,Project,81,100
+Noah Kim,Biology,Final,74,100
+Mason Lee,Biology,Quiz 1,17,20
+Mason Lee,Biology,Quiz 2,18,20
+Mason Lee,Biology,Midterm,84,100
+Mason Lee,Biology,Project,84,100
+Mason Lee,Biology,Final,87,100
+Lucas Brown,Biology,Quiz 1,14,20
+Lucas Brown,Biology,Quiz 2,15,20
+Lucas Brown,Biology,Midterm,73,100
+Lucas Brown,Biology,Project,83,100
+Lucas Brown,Biology,Final,81,100
+Chloe Clark,Biology,Quiz 1,14,20
+Chloe Clark,Biology,Quiz 2,,20
+Chloe Clark,Biology,Midterm,62,100
+Chloe Clark,Biology,Project,69,100
+Chloe Clark,Biology,Final,64,100
+Aria Davis,Biology,Quiz 1,14,20
+Aria Davis,Biology,Quiz 2,16,20
+Aria Davis,Biology,Midterm,78,100
+Aria Davis,Biology,Project,84,100
+Aria Davis,Biology,Final,67,100
+Zoe Smith,Biology,Quiz 1,18,20
+Zoe Smith,Biology,Quiz 2,20,20
+Zoe Smith,Biology,Midterm,100,100
+Zoe Smith,Biology,Project,80,100
+Zoe Smith,Biology,Final,90,100
+Lucas Brown,English 9,Quiz 1,17,20
+Lucas Brown,English 9,Quiz 2,,20
+Lucas Brown,English 9,Midterm,67,100
+Lucas Brown,English 9,Project,68,100
+Lucas Brown,English 9,Final,79,100
+Noah Kim,English 9,Quiz 1,16,20
+Noah Kim,English 9,Quiz 2,16,20
+Noah Kim,English 9,Midterm,70,100
+Noah Kim,English 9,Project,69,100
+Noah Kim,English 9,Final,69,100
+Aria Davis,English 9,Quiz 1,13,20
+Aria Davis,English 9,Quiz 2,13,20
+Aria Davis,English 9,Midterm,57,100
+Aria Davis,English 9,Project,76,100
+Aria Davis,English 9,Final,78,100
+Ethan Lopez,English 9,Quiz 1,16,20
+Ethan Lopez,English 9,Quiz 2,18,20
+Ethan Lopez,English 9,Midterm,82,100
+Ethan Lopez,English 9,Project,93,100
+Ethan Lopez,English 9,Final,95,100
+Ava Patel,English 9,Quiz 1,15,20
+Ava Patel,English 9,Quiz 2,15,20
+Ava Patel,English 9,Midterm,63,100
+Ava Patel,English 9,Project,77,100
+Ava Patel,English 9,Final,85,100
+Mia Garcia,English 9,Quiz 1,,20
+Mia Garcia,English 9,Quiz 2,17,20
+Mia Garcia,English 9,Midterm,80,100
+Mia Garcia,English 9,Project,72,100
+Mia Garcia,English 9,Final,84,100
+Leo Walker,English 9,Quiz 1,14,20
+Leo Walker,English 9,Quiz 2,15,20
+Leo Walker,English 9,Midterm,74,100
+Leo Walker,English 9,Project,69,100
+Leo Walker,English 9,Final,87,100
+Sofia Chen,English 9,Quiz 1,17,20
+Sofia Chen,English 9,Quiz 2,16,20
+Sofia Chen,English 9,Midterm,83,100
+Sofia Chen,English 9,Project,90,100
+Sofia Chen,English 9,Final,82,100
+Zoe Smith,English 9,Quiz 1,11,20
+Zoe Smith,English 9,Quiz 2,13,20
+Zoe Smith,English 9,Midterm,62,100
+Zoe Smith,English 9,Project,66,100
+Zoe Smith,English 9,Final,68,100
+Chloe Clark,World History,Quiz 1,15,20
+Chloe Clark,World History,Quiz 2,13,20
+Chloe Clark,World History,Midterm,73,100
+Chloe Clark,World History,Project,75,100
+Chloe Clark,World History,Final,69,100
+Leo Walker,World History,Quiz 1,16,20
+Leo Walker,World History,Quiz 2,16,20
+Leo Walker,World History,Midterm,79,100
+Leo Walker,World History,Project,84,100
+Leo Walker,World History,Final,82,100
+Mia Garcia,World History,Quiz 1,20,20
+Mia Garcia,World History,Quiz 2,20,20
+Mia Garcia,World History,Midterm,98,100
+Mia Garcia,World History,Project,84,100
+Mia Garcia,World History,Final,99,100
+Zoe Smith,World History,Quiz 1,15,20
+Zoe Smith,World History,Quiz 2,13,20
+Zoe Smith,World History,Midterm,69,100
+Zoe Smith,World History,Project,75,100
+Zoe Smith,World History,Final,56,100
+Ethan Lopez,World History,Quiz 1,20,20
+Ethan Lopez,World History,Quiz 2,17,20
+Ethan Lopez,World History,Midterm,86,100
+Ethan Lopez,World History,Project,82,100
+Ethan Lopez,World History,Final,99,100
+Aria Davis,World History,Quiz 1,10,20
+Aria Davis,World History,Quiz 2,10,20
+Aria Davis,World History,Midterm,57,100
+Aria Davis,World History,Project,54,100
+Aria Davis,World History,Final,64,100
+Lucas Brown,World History,Quiz 1,12,20
+Lucas Brown,World History,Quiz 2,15,20
+Lucas Brown,World History,Midterm,58,100
+Lucas Brown,World History,Project,63,100
+Lucas Brown,World History,Final,76,100
+Ava Patel,World History,Quiz 1,10,20
+Ava Patel,World History,Quiz 2,13,20
+Ava Patel,World History,Midterm,59,100
+Ava Patel,World History,Project,49,100
+Ava Patel,World History,Final,59,100
+Liam Nguyen,World History,Quiz 1,13,20
+Liam Nguyen,World History,Quiz 2,11,20
+Liam Nguyen,World History,Midterm,,100
+Liam Nguyen,World History,Project,61,100
+Liam Nguyen,World History,Final,60,100

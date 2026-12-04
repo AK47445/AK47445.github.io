@@ -76,6 +76,13 @@
   html[data-theme="dark"] .step.sel{box-shadow:0 0 0 3px rgba(213,217,223,.12)}
   html[data-theme="dark"]{--dk1:#353B46;--dk2:#353C46;--dk3:#343D47;--dk4:#1B1F26;--dk5:#C4C8CF;--dk6:#23282E;}
   html[data-theme="dark"] .btn,html[data-theme="dark"] .chip[aria-pressed="true"],html[data-theme="dark"] .tab[aria-selected="true"],html[data-theme="dark"] .ask-head,html[data-theme="dark"] .msg.me,html[data-theme="dark"] .ask-form button,html[data-theme="dark"] .tour-nav button.next{color:#111317}
+  .samples{border-top:2px solid var(--pipe);padding:26px 0 10px;margin-top:30px}
+  .samples-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 30px;flex-wrap:wrap;margin-bottom:16px}
+  .samples-head h2{font-size:22px;letter-spacing:-.01em}
+  .samples-head p{color:var(--muted);max-width:60ch;font-size:15.5px}
+  #sampleTray{--sf-accent:var(--orange-ink);--sf-card:var(--card,#fff);--sf-line:var(--line)}
+  #sampleTray .sf-ico{background:var(--orange)}
+  .files-link{font-size:14.5px;color:var(--orange-ink);font-weight:600;white-space:nowrap;margin-left:4px}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -99,7 +106,7 @@
       <button class="btn" type="button" id="download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Download output</button>
     </div>
   </section>
-  <div class="templates" role="group" aria-label="Example pipelines"><span>Load an example:</span><span id="tpls" style="display:contents"></span></div>
+  <div class="templates" role="group" aria-label="Example pipelines"><span>Load an example:</span><span id="tpls" style="display:contents"></span><a class="files-link" href="#samples">or try an example file ↓</a></div>
 
 <style>
   .work{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:32px;padding:18px 0 60px;align-items:start}
@@ -334,6 +341,10 @@
     <div class="tour-nav"><div class="tour-dots" id="tDots"></div><span class="sp"></span><button type="button" class="skip" id="tSkip">End tour</button><button type="button" id="tBack">Back</button><button type="button" class="next" id="tNext">Next</button></div>
   </div>
 </div>
+  <section class="samples" id="samples">
+    <div class="samples-head"><h2>Example files to try</h2><p>Drag one onto the page, or click <b>Open it here</b>. Each one starts a fresh pipeline with that file as the source. You can drop your own CSV anywhere on the page too.</p></div>
+    <div id="sampleTray"></div>
+  </section>
   <section class="about">
     <div><h3>What's a data pipeline?</h3><p>It's the series of steps that takes raw data from where it lives, like orders, customers and product lists, and turns it into something useful, like a monthly revenue table. Teams run pipelines like this every night to feed their dashboards.</p></div>
     <div><h3>Why the row counts matter</h3><p>The quickest way to catch a broken pipeline is to watch the row count at each step. A filter that drops everything, or a join that suddenly doubles the rows, shows up right away, before a wrong number lands in a report.</p></div>
@@ -343,6 +354,7 @@
 </div>
 <input class="sr" type="file" id="file" accept=".csv,text/csv">
 
+<script src="/assets/sample-files.js"></script>
 <script>
 {
 "use strict";
@@ -738,15 +750,30 @@ $("reset").addEventListener("click",()=>{fresh=null;steps=[S("source",{ds:"order
 // upload
 let pendingUpload=null;
 $("file").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  const rd=new FileReader();rd.onload=()=>{const p=parseCSV(String(rd.result));if(!p){alertStep("That file doesn't have a header row and at least one data row.");return;}
-    let k=f.name.replace(/\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")||"my_file";while(DS[k]&&DS[k].builtin)k+="_csv";
-    DS[k]={cols:p.cols,rows:p.rows};const i=pendingUpload!=null?pendingUpload:0;pendingUpload=null;
+  const rd=new FileReader();rd.onload=()=>loadCSVText(String(rd.result),f.name);rd.readAsText(f);});
+function loadCSVText(text,fname,asNewPipeline){
+    const p=parseCSV(text);if(!p){alertStep("That file doesn't have a header row and at least one data row.");return;}
+    let k=fname.replace(/\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")||"my_file";while(DS[k]&&DS[k].builtin)k+="_csv";
+    DS[k]={cols:p.cols,rows:p.rows};
+    if(asNewPipeline){pendingUpload=null;startFresh(k);window.scrollTo({top:0,behavior:"smooth"});return;}
+    const i=pendingUpload!=null?pendingUpload:0;pendingUpload=null;
     if(steps[i].type==="source"){ if(steps.length>1){startFresh(k);return;} steps[i].cfg.ds=k; }
     else if(steps[i].type==="join"){ const c=steps[i].cfg,ic=(lastRes[i]&&lastRes[i].inCols)||[];c.ds=k;
       const shared=p.cols.find(x=>ic.includes(x)&&/id$/i.test(x))||p.cols.find(x=>ic.includes(x));
       if(shared){c.left=shared;c.right=shared;}else{c.right=p.cols[0];} }
-    selIdx=i;tab="data";render(true);};
-  rd.readAsText(f);});
+    selIdx=i;tab="data";render(true);
+}
+SampleFiles.mount($("sampleTray"),{
+  accept:/\.(csv|txt)$/i,dropLabel:"Drop the CSV to start a pipeline with it",
+  onReject:n=>alertStep(n+" isn't a CSV file. Flowline reads .csv files."),
+  onLoad:(text,name)=>loadCSVText(text,name,true),
+  files:[
+    {name:"coffee-shop-sales.csv",url:"samples/coffee-shop-sales.csv",title:"Coffee shop sales",tag:"180 rows",blurb:"Every sale at three cafés in September. Try: <b>Group & total</b> by store, total of quantity × unit price."},
+    {name:"gym-members.csv",url:"samples/gym-members.csv",title:"Gym members",tag:"40 rows",blurb:"Members, plans and fees. Load <b>gym-checkins.csv</b> too, then <b>Join</b> on member_id to see who actually shows up."},
+    {name:"gym-checkins.csv",url:"samples/gym-checkins.csv",title:"Gym check-ins",tag:"238 rows",blurb:"One row per visit in October. Pairs with gym-members.csv: count check-ins per member."},
+    {name:"support-tickets.csv",url:"samples/support-tickets.csv",title:"Support tickets",tag:"120 rows",blurb:"Some tickets were never closed, so <b>closed</b> and <b>satisfaction</b> have blanks. Filter them, then average satisfaction by team."},
+    {name:"class-grades.csv",url:"samples/class-grades.csv",title:"Class grades",tag:"180 rows",blurb:"Four classes, five assignments each, with a few missing scores. Try: average score per class."}
+  ]});
 let fresh=null; // {name, prev} after a new file replaced a pipeline built for other data
 function startFresh(k){
   fresh={name:k,prev:JSON.stringify(steps)};

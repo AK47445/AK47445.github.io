@@ -1,0 +1,121 @@
+ticket_id,opened,closed,priority,team,customer,satisfaction
+T-2090,2025-10-01 12:00,2025-10-02 05:08,normal,Technical,Fabrikam,5
+T-2113,2025-10-01 14:00,2025-10-01 23:03,high,Shipping,Wide World,5
+T-2020,2025-10-01 19:00,2025-10-05 18:45,low,Account,Litware,2
+T-2115,2025-10-02 06:00,2025-10-02 12:43,high,Technical,Litware,3
+T-2096,2025-10-02 10:00,2025-10-05 13:18,low,Technical,Proseware,4
+T-2110,2025-10-02 17:00,2025-10-05 04:36,normal,Billing,Wide World,2
+T-2046,2025-10-02 20:00,2025-10-04 02:00,low,Shipping,Fabrikam,2
+T-2062,2025-10-02 21:00,,low,Technical,Wide World,
+T-2112,2025-10-03 15:00,2025-10-04 04:10,normal,Technical,Adatum,5
+T-2043,2025-10-03 17:00,2025-10-04 15:13,low,Technical,Wide World,5
+T-2039,2025-10-04 01:00,2025-10-04 21:11,high,Shipping,Adatum,2
+T-2114,2025-10-04 05:00,2025-10-06 06:35,normal,Technical,Wide World,2
+T-2080,2025-10-04 22:00,2025-10-05 16:48,normal,Technical,Litware,2
+T-2119,2025-10-05 06:00,2025-10-09 16:38,low,Technical,Tailspin,2
+T-2108,2025-10-05 14:00,2025-10-08 16:33,low,Account,Northwind,2
+T-2011,2025-10-05 15:00,2025-10-06 01:14,high,Shipping,Litware,5
+T-2008,2025-10-05 23:00,2025-10-11 00:06,low,Billing,Proseware,3
+T-2117,2025-10-06 14:00,2025-10-08 06:42,normal,Account,Adatum,2
+T-2017,2025-10-06 20:00,2025-10-08 13:31,normal,Technical,Northwind,3
+T-2049,2025-10-07 10:00,2025-10-08 06:31,normal,Shipping,Wide World,5
+T-2050,2025-10-07 16:00,2025-10-08 11:12,normal,Technical,Adatum,5
+T-2025,2025-10-07 18:00,2025-10-09 03:56,normal,Technical,Proseware,2
+T-2086,2025-10-08 02:00,2025-10-09 07:35,normal,Technical,Wide World,4
+T-2120,2025-10-08 03:00,2025-10-09 11:40,normal,Billing,Litware,3
+T-2051,2025-10-08 11:00,2025-10-09 22:26,normal,Billing,Northwind,1
+T-2066,2025-10-08 11:00,,low,Technical,Contoso,
+T-2101,2025-10-08 14:00,2025-10-09 04:51,normal,Technical,Litware,3
+T-2038,2025-10-09 01:00,2025-10-09 13:40,normal,Billing,Wide World,5
+T-2056,2025-10-09 06:00,2025-10-10 14:52,normal,Billing,Fabrikam,1
+T-2053,2025-10-09 22:00,2025-10-10 00:46,urgent,Technical,Proseware,3
+T-2070,2025-10-11 00:00,2025-10-15 06:13,low,Technical,Proseware,4
+T-2118,2025-10-11 10:00,2025-10-11 22:09,normal,Technical,Fabrikam,3
+T-2078,2025-10-12 00:00,,low,Billing,Contoso,
+T-2054,2025-10-13 16:00,2025-10-15 23:44,normal,Billing,Northwind,1
+T-2024,2025-10-13 19:00,2025-10-15 16:57,normal,Shipping,Northwind,3
+T-2012,2025-10-14 05:00,2025-10-15 04:48,low,Billing,Northwind,4
+T-2079,2025-10-14 08:00,2025-10-14 22:03,normal,Billing,Litware,5
+T-2105,2025-10-14 10:00,2025-10-15 06:06,high,Technical,Northwind,2
+T-2030,2025-10-14 12:00,2025-10-15 23:55,normal,Shipping,Northwind,2
+T-2095,2025-10-15 03:00,2025-10-15 05:39,urgent,Technical,Northwind,5
+T-2006,2025-10-15 10:00,2025-10-16 21:22,low,Shipping,Northwind,1
+T-2005,2025-10-15 13:00,2025-10-17 03:08,normal,Technical,Contoso,3
+T-2072,2025-10-15 18:00,2025-10-17 19:26,normal,Shipping,Adatum,3
+T-2004,2025-10-15 22:00,2025-10-18 05:26,normal,Technical,Proseware,4
+T-2029,2025-10-16 03:00,2025-10-17 15:58,normal,Technical,Tailspin,4
+T-2042,2025-10-16 08:00,2025-10-17 08:36,low,Technical,Wide World,3
+T-2104,2025-10-16 09:00,2025-10-18 10:50,normal,Shipping,Northwind,1
+T-2087,2025-10-16 10:00,2025-10-16 17:39,high,Billing,Fabrikam,5
+T-2033,2025-10-16 19:00,2025-10-18 23:54,normal,Technical,Wide World,1
+T-2018,2025-10-16 22:00,2025-10-17 16:59,high,Shipping,Wide World,2
+T-2041,2025-10-17 03:00,,urgent,Account,Litware,
+T-2034,2025-10-17 07:00,,high,Technical,Adatum,
+T-2031,2025-10-17 18:00,2025-10-20 00:21,normal,Billing,Litware,1
+T-2116,2025-10-18 05:00,2025-10-19 20:37,normal,Billing,Contoso,2
+T-2007,2025-10-18 08:00,,high,Account,Litware,
+T-2073,2025-10-18 10:00,2025-10-18 22:54,high,Billing,Tailspin,5
+T-2100,2025-10-18 11:00,2025-10-21 03:35,normal,Shipping,Contoso,3
+T-2081,2025-10-18 16:00,2025-10-20 18:32,normal,Technical,Wide World,2
+T-2061,2025-10-18 19:00,2025-10-19 14:17,high,Technical,Adatum,3
+T-2088,2025-10-19 02:00,2025-10-21 01:16,normal,Technical,Contoso,4
+T-2091,2025-10-19 03:00,,high,Technical,Wide World,
+T-2027,2025-10-19 08:00,2025-10-23 16:02,low,Account,Fabrikam,2
+T-2074,2025-10-19 08:00,2025-10-20 00:41,normal,Billing,Tailspin,3
+T-2016,2025-10-19 13:00,2025-10-20 23:44,low,Shipping,Contoso,1
+T-2045,2025-10-20 03:00,,normal,Billing,Tailspin,
+T-2055,2025-10-20 04:00,,high,Technical,Litware,
+T-2014,2025-10-20 09:00,2025-10-23 22:44,low,Shipping,Fabrikam,3
+T-2047,2025-10-20 09:00,,urgent,Account,Contoso,
+T-2048,2025-10-20 15:00,,urgent,Technical,Adatum,
+T-2098,2025-10-20 15:00,,urgent,Shipping,Adatum,
+T-2019,2025-10-20 23:00,,normal,Account,Northwind,
+T-2015,2025-10-21 14:00,2025-10-21 19:05,high,Technical,Northwind,5
+T-2089,2025-10-21 14:00,2025-10-23 10:56,normal,Shipping,Contoso,2
+T-2002,2025-10-22 00:00,2025-10-22 07:26,high,Billing,Contoso,2
+T-2085,2025-10-22 07:00,,normal,Account,Northwind,
+T-2069,2025-10-22 09:00,2025-10-23 01:44,normal,Shipping,Tailspin,5
+T-2013,2025-10-22 13:00,2025-10-23 06:13,normal,Billing,Proseware,4
+T-2099,2025-10-22 16:00,2025-10-24 09:47,normal,Technical,Wide World,5
+T-2075,2025-10-22 20:00,2025-10-24 05:31,normal,Billing,Wide World,5
+T-2103,2025-10-23 03:00,,low,Account,Contoso,
+T-2063,2025-10-23 08:00,2025-10-25 08:01,low,Technical,Proseware,4
+T-2097,2025-10-23 09:00,2025-10-23 20:20,high,Shipping,Adatum,1
+T-2060,2025-10-23 10:00,2025-10-24 04:45,high,Technical,Northwind,4
+T-2032,2025-10-23 14:00,2025-10-24 11:42,normal,Technical,Litware,2
+T-2057,2025-10-23 14:00,,high,Shipping,Contoso,
+T-2065,2025-10-23 23:00,,high,Billing,Fabrikam,
+T-2094,2025-10-24 05:00,2025-10-25 22:52,normal,Billing,Adatum,1
+T-2040,2025-10-25 10:00,2025-10-27 22:31,normal,Billing,Fabrikam,1
+T-2036,2025-10-25 11:00,2025-10-26 11:55,normal,Technical,Wide World,4
+T-2028,2025-10-25 17:00,2025-10-30 04:42,low,Account,Wide World,4
+T-2022,2025-10-25 20:00,2025-10-26 02:35,high,Technical,Fabrikam,2
+T-2107,2025-10-25 20:00,2025-10-27 09:17,low,Technical,Northwind,3
+T-2064,2025-10-25 22:00,2025-10-26 17:18,high,Billing,Northwind,4
+T-2059,2025-10-26 04:00,2025-10-28 04:10,normal,Billing,Northwind,4
+T-2084,2025-10-26 07:00,2025-10-27 02:33,normal,Account,Adatum,3
+T-2037,2025-10-26 15:00,,high,Account,Tailspin,
+T-2035,2025-10-26 19:00,,low,Technical,Tailspin,
+T-2021,2025-10-26 22:00,,low,Account,Adatum,
+T-2026,2025-10-27 00:00,2025-10-27 11:43,high,Technical,Litware,3
+T-2058,2025-10-27 07:00,2025-10-27 13:45,high,Shipping,Tailspin,5
+T-2082,2025-10-27 08:00,2025-10-27 18:33,high,Billing,Litware,4
+T-2083,2025-10-27 11:00,2025-10-27 23:28,normal,Shipping,Proseware,3
+T-2009,2025-10-27 15:00,2025-10-31 15:01,low,Shipping,Northwind,1
+T-2111,2025-10-27 22:00,2025-10-30 08:53,normal,Billing,Wide World,5
+T-2023,2025-10-28 04:00,2025-10-28 21:36,high,Technical,Adatum,3
+T-2052,2025-10-28 06:00,2025-10-28 13:24,high,Shipping,Litware,3
+T-2076,2025-10-28 08:00,,low,Account,Litware,
+T-2093,2025-10-28 23:00,2025-10-31 07:40,normal,Shipping,Fabrikam,2
+T-2109,2025-10-29 01:00,2025-10-31 09:27,low,Shipping,Fabrikam,2
+T-2044,2025-10-29 04:00,2025-10-31 05:21,low,Technical,Fabrikam,2
+T-2003,2025-10-29 10:00,2025-10-31 01:10,normal,Technical,Proseware,1
+T-2010,2025-10-29 19:00,2025-10-30 15:11,normal,Shipping,Proseware,5
+T-2106,2025-10-29 20:00,2025-11-03 04:38,low,Billing,Fabrikam,4
+T-2077,2025-10-30 06:00,,normal,Shipping,Contoso,
+T-2001,2025-10-30 10:00,,high,Account,Wide World,
+T-2102,2025-10-30 18:00,2025-11-01 08:16,normal,Account,Litware,3
+T-2092,2025-10-30 21:00,2025-10-31 23:37,normal,Shipping,Proseware,4
+T-2071,2025-10-30 22:00,2025-11-01 13:10,normal,Shipping,Adatum,5
+T-2067,2025-10-31 03:00,2025-10-31 21:40,high,Technical,Tailspin,4
+T-2068,2025-10-31 07:00,2025-10-31 22:52,normal,Technical,Wide World,3

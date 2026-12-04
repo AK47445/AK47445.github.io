@@ -59,6 +59,10 @@
   }
   html[data-theme="dark"]{--dk1:#B4B9C6;--dk2:#CBCED5;--dk3:#4C312E;}
   html[data-theme="dark"] .chip[aria-pressed="true"],html[data-theme="dark"] .step .num{color:#101114}
+  .examples{margin:44px 0 8px}
+  .examples h2{margin:0 0 6px}
+  .examples > p{color:var(--muted);margin:0 0 16px;max-width:68ch}
+  .exlink{font-size:14.5px;color:var(--blue);align-self:center;margin-left:4px}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -115,7 +119,7 @@
   @media(max-width:600px){.ed-bar .hint{display:none}.code{grid-template-columns:34px minmax(0,1fr)}.gutter{padding-right:6px}}
 </style>
   <section aria-label="Query editor">
-    <div class="samples" role="group" aria-label="Example queries"><span>Try one:</span><div id="chips" style="display:contents"></div></div>
+    <div class="samples" role="group" aria-label="Example queries"><span>Try one:</span><div id="chips" style="display:contents"></div><a class="exlink" href="#examples">or drag in an example file</a></div>
     <div class="editor">
       <div class="ed-bar">
         <span class="hint">Paste or type a query, then press <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
@@ -214,6 +218,12 @@
 </style>
   <section class="result" id="result" hidden></section>
 
+  <section class="examples" id="examples" aria-labelledby="exTitle">
+    <h2 id="exTitle">Example files</h2>
+    <p>Drag a file onto the page to explain it, or click <b>Open it here</b>. Your own <code>.sql</code> files work the same way: drop one anywhere on the page.</p>
+    <div id="sampleTray" style="--sf-accent:var(--blue)"></div>
+  </section>
+
   <section class="checks" id="checks" aria-labelledby="checksTitle">
     <div><h2 id="checksTitle">What it checks for</h2><p>Plain SQL reads your query the way a careful reviewer would. Nothing is sent anywhere.</p></div>
     <ul>
@@ -236,6 +246,7 @@
   </footer>
 </div>
 
+<script src="/assets/sample-files.js"></script>
 <script>
 {
 "use strict";
@@ -841,6 +852,18 @@ async function run(){
 
 // open mid-use with the first example
 ta.value=SAMPLES[0].sql;sync();document.querySelector(".chip").setAttribute("aria-pressed","true");
+if(window.SampleFiles)SampleFiles.mount($("sampleTray"),{
+  accept:/\.(sql|txt)$/i,dropLabel:"Drop it to explain it",
+  onReject:n=>alert(n+" isn't a .sql file"),
+  onLoad:(text)=>{ta.value=text;sync();document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));run();ta.scrollIntoView({behavior:"smooth",block:"center"});},
+  files:[
+    {name:"monthly-sales.sql",url:"samples/monthly-sales.sql",title:"Monthly sales",tag:"clean",blurb:"A CTE and a running total done right. See what a query with no problems looks like."},
+    {name:"customer-lifetime-value.sql",url:"samples/customer-lifetime-value.sql",title:"Customer lifetime value",tag:"1 big bug",blurb:"Two one-to-many joins on the same order. Run it and compare the totals."},
+    {name:"customers-and-orders.sql",url:"samples/customers-and-orders.sql",title:"Customers and their orders",tag:"2 bugs",blurb:"A LEFT JOIN that quietly stops being one, plus AND and OR without brackets."},
+    {name:"fix-missing-regions.sql",url:"samples/fix-missing-regions.sql",title:"Fix missing regions",tag:"1 bug",blurb:"An UPDATE that never changes a row, and the one-word fix."},
+    {name:"quick-product-lookup.sql",url:"samples/quick-product-lookup.sql",title:"Quick product lookup",tag:"4 issues",blurb:"SELECT *, LIMIT with no ORDER BY, and searches that can&rsquo;t use an index."}
+  ]
+});
 $("out").innerHTML='<p class="empty">Explaining…</p>';
 run();
 }

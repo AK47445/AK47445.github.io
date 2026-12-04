@@ -1,0 +1,189 @@
+{
+  "metadata": {
+    "project_name": "funnel_analytics",
+    "dbt_version": "1.8.0"
+  },
+  "nodes": {
+    "model.funnel_analytics.stg_ad_clicks": {
+      "resource_type": "model",
+      "name": "stg_ad_clicks",
+      "compiled_code": "select click_id, campaign, channel, cost_usd, clicked_at from \"analytics\".\"raw_marketing\".\"ad_clicks\"",
+      "depends_on": {
+        "nodes": []
+      }
+    },
+    "model.funnel_analytics.stg_sessions": {
+      "resource_type": "model",
+      "name": "stg_sessions",
+      "compiled_code": "select session_id, click_id, landing_page, started_at from \"analytics\".\"raw_marketing\".\"web_sessions\"",
+      "depends_on": {
+        "nodes": []
+      }
+    },
+    "model.funnel_analytics.stg_leads": {
+      "resource_type": "model",
+      "name": "stg_leads",
+      "compiled_code": "select lead_id, session_id, lower(email) as email, phone, company, job_title, created_at from \"analytics\".\"raw_marketing\".\"form_leads\"",
+      "depends_on": {
+        "nodes": []
+      }
+    },
+    "model.funnel_analytics.stg_deals": {
+      "resource_type": "model",
+      "name": "stg_deals",
+      "compiled_code": "select deal_id, lead_id, stage, amount_usd, closed_at from \"analytics\".\"raw_marketing\".\"crm_deals\" where stage <> 'test'",
+      "depends_on": {
+        "nodes": []
+      }
+    },
+    "model.funnel_analytics.int_lead_attribution": {
+      "resource_type": "model",
+      "name": "int_lead_attribution",
+      "compiled_code": "select\n    l.lead_id,\n    l.email,\n    l.company,\n    c.campaign,\n    c.channel,\n    c.cost_usd,\n    l.created_at\nfrom \"analytics\".\"dbt_ak\".\"stg_leads\" l\nleft join \"analytics\".\"dbt_ak\".\"stg_sessions\" s on s.session_id = l.session_id\nleft join \"analytics\".\"dbt_ak\".\"stg_ad_clicks\" c on c.click_id = s.click_id",
+      "depends_on": {
+        "nodes": []
+      }
+    },
+    "model.funnel_analytics.fct_pipeline": {
+      "resource_type": "model",
+      "name": "fct_pipeline",
+      "compiled_code": "select\n    a.lead_id,\n    a.campaign,\n    a.channel,\n    d.stage,\n    coalesce(d.amount_usd, 0) as deal_amount,\n    case when d.stage = 'won' then 1 else 0 end as is_won\nfrom \"analytics\".\"dbt_ak\".\"int_lead_attribution\" a\nleft join \"analytics\".\"dbt_ak\".\"stg_deals\" d on d.lead_id = a.lead_id",
+      "depends_on": {
+        "nodes": []
+      }
+    },
+    "model.funnel_analytics.mart_campaign_roi": {
+      "resource_type": "model",
+      "name": "mart_campaign_roi",
+      "compiled_code": "select\n    campaign,\n    channel,\n    count(distinct lead_id) as leads,\n    sum(is_won) as deals_won,\n    sum(case when is_won = 1 then deal_amount else 0 end) as revenue\nfrom \"analytics\".\"dbt_ak\".\"fct_pipeline\"\ngroup by 1, 2",
+      "depends_on": {
+        "nodes": []
+      }
+    },
+    "model.funnel_analytics.mart_sales_followups": {
+      "resource_type": "model",
+      "name": "mart_sales_followups",
+      "compiled_code": "-- exported to the sales team's CRM\nselect a.email, a.company, p.stage, p.deal_amount\nfrom \"analytics\".\"dbt_ak\".\"int_lead_attribution\" a\njoin \"analytics\".\"dbt_ak\".\"fct_pipeline\" p on p.lead_id = a.lead_id\nwhere p.stage in ('open', 'demo')",
+      "depends_on": {
+        "nodes": []
+      }
+    }
+  },
+  "sources": {
+    "source.funnel_analytics.marketing.ad_clicks": {
+      "source_name": "marketing",
+      "name": "ad_clicks",
+      "identifier": "ad_clicks",
+      "schema": "raw_marketing",
+      "database": "analytics",
+      "resource_type": "source",
+      "columns": {
+        "click_id": {
+          "name": "click_id"
+        },
+        "campaign": {
+          "name": "campaign"
+        },
+        "channel": {
+          "name": "channel"
+        },
+        "cost_usd": {
+          "name": "cost_usd"
+        },
+        "clicked_at": {
+          "name": "clicked_at"
+        },
+        "gclid": {
+          "name": "gclid"
+        },
+        "ip_address": {
+          "name": "ip_address"
+        }
+      }
+    },
+    "source.funnel_analytics.marketing.sessions": {
+      "source_name": "marketing",
+      "name": "sessions",
+      "identifier": "web_sessions",
+      "schema": "raw_marketing",
+      "database": "analytics",
+      "resource_type": "source",
+      "columns": {
+        "session_id": {
+          "name": "session_id"
+        },
+        "click_id": {
+          "name": "click_id"
+        },
+        "anonymous_id": {
+          "name": "anonymous_id"
+        },
+        "landing_page": {
+          "name": "landing_page"
+        },
+        "started_at": {
+          "name": "started_at"
+        },
+        "user_agent": {
+          "name": "user_agent"
+        }
+      }
+    },
+    "source.funnel_analytics.marketing.leads": {
+      "source_name": "marketing",
+      "name": "leads",
+      "identifier": "form_leads",
+      "schema": "raw_marketing",
+      "database": "analytics",
+      "resource_type": "source",
+      "columns": {
+        "lead_id": {
+          "name": "lead_id"
+        },
+        "session_id": {
+          "name": "session_id"
+        },
+        "email": {
+          "name": "email"
+        },
+        "phone": {
+          "name": "phone"
+        },
+        "company": {
+          "name": "company"
+        },
+        "job_title": {
+          "name": "job_title"
+        },
+        "created_at": {
+          "name": "created_at"
+        }
+      }
+    },
+    "source.funnel_analytics.marketing.deals": {
+      "source_name": "marketing",
+      "name": "deals",
+      "identifier": "crm_deals",
+      "schema": "raw_marketing",
+      "database": "analytics",
+      "resource_type": "source",
+      "columns": {
+        "deal_id": {
+          "name": "deal_id"
+        },
+        "lead_id": {
+          "name": "lead_id"
+        },
+        "stage": {
+          "name": "stage"
+        },
+        "amount_usd": {
+          "name": "amount_usd"
+        },
+        "closed_at": {
+          "name": "closed_at"
+        }
+      }
+    }
+  }
+}

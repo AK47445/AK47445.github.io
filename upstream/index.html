@@ -347,6 +347,7 @@
     <button class="btn" id="bUpload" type="button" title="SQL files, a dbt sources.yml, or a dbt target/manifest.json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Upload files</button>
     <input id="file" type="file" multiple accept=".sql,.yml,.yaml,.txt,.json" hidden>
     <button class="btn" id="bSample" type="button">Load the sample</button>
+    <a class="btn" href="#examples" style="text-decoration:none">Example files</a>
     <span class="sep hide-sm"></span>
     <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Find a column, e.g. email" aria-label="Find a column"></label>
     <label class="toggle"><input type="checkbox" id="focusOn" checked>Focus on selection</label>
@@ -364,6 +365,12 @@
     </div>
     <aside class="pane insp" id="insp" aria-live="polite"></aside>
   </div>
+
+  <section class="block" id="examples">
+    <h2>Example projects to try</h2>
+    <p>Drag one onto the page, or click <b>Open it here</b>. Each one replaces what&rsquo;s loaded now, and you can always get the store sample back with <b>Load the sample</b>. Download them to see the file format.</p>
+    <div id="sampleTray" style="--sf-accent:var(--up)"></div>
+  </section>
 
   <section class="block" id="checks">
     <div class="checkhead">
@@ -430,6 +437,7 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="/assets/sample-files.js"></script>
 <script src="engine.js"></script>
 <script src="sample.js"></script>
 <script>
@@ -1023,6 +1031,7 @@
         if (explicit) { cur = { name: hm[1].replace(/\.sql$/i, ''), sql: '' }; models.push(cur); mode = 'model'; return; }
       }
       if (mode === 'sources') { if (line.trim()) sources.push(line.trim()); return; }
+      if (!cur && (!line.trim() || /^\s*--/.test(line))) return; // notes at the top of a file aren't a model
       if (!cur) { cur = { name: 'model_' + (models.length + 1), sql: '' }; models.push(cur); mode = 'model'; }
       cur.sql += (cur.sql ? '\n' : '') + line;
     });
@@ -1182,8 +1191,9 @@
     toast(parsed.models.length + ' model' + (parsed.models.length === 1 ? '' : 's') + ' read');
   });
 
-  $('file').addEventListener('change', function () {
-    var files = Array.prototype.slice.call(this.files), models = [], srcLines = [], left = files.length, manifestLoaded = null;
+  $('file').addEventListener('change', function () { handleFiles(Array.prototype.slice.call(this.files)); this.value = ''; });
+  function handleFiles(files) {
+    var models = [], srcLines = [], left = files.length, manifestLoaded = null;
     if (!left) return;
     files.forEach(function (f) {
       var rd = new FileReader();
@@ -1209,7 +1219,40 @@
       };
       rd.readAsText(f);
     });
-    this.value = '';
+  }
+
+  /* ------------ example projects: drag, open or download ------------ */
+  function loadExample(text, name) {
+    var p;
+    if (/\.json$/i.test(name)) {
+      try { var man = U.fromManifest(text); p = { name: man.project || name, models: man.models, sources: man.sources, tags: {} }; }
+      catch (err) { toast(err.message || 'Couldn’t read that JSON file'); return; }
+    } else {
+      var parsed = parsePasted(text);
+      if (!parsed.models.length) { toast('No models found in ' + name); return; }
+      p = { name: name.replace(/\.(sql|txt)$/i, ''), models: parsed.models, sources: parsed.sources, tags: {} };
+    }
+    state.project = p; state.sel = null; state.drop = null; state.editing = null; state.review = null; state.pos = {};
+    render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast('Loaded ' + name + ': ' + p.models.length + ' models');
+  }
+  var pendingDrop = [], dropTimer = null;
+  if (window.SampleFiles) SampleFiles.mount($('sampleTray'), {
+    accept: /\.(sql|ya?ml|txt|json)$/i,
+    dropLabel: 'Drop it to load it into Upstream',
+    onReject: function (n) { toast(n + ' isn’t a .sql, .yml or .json file'); },
+    onLoad: function (text, name, file) {
+      if (!file) return loadExample(text, name);
+      // a real file from the desktop: same rules as the Upload button
+      pendingDrop.push(file); clearTimeout(dropTimer);
+      dropTimer = setTimeout(function () { var f = pendingDrop; pendingDrop = []; handleFiles(f); }, 30);
+    },
+    files: [
+      { name: 'subscription-app.sql', url: 'samples/subscription-app.sql', title: 'Streaming app', tag: '10 models', blurb: 'Users, plans, card payments and watch history. Follow an email from sign-up to the churn list sent to the marketing tool.' },
+      { name: 'hr-analytics.sql', url: 'samples/hr-analytics.sql', title: 'Hospital HR reports', tag: '6 models', blurb: 'Social Security numbers and pay reach a managers&rsquo; dashboard. Run the health checks and watch the score drop.' },
+      { name: 'marketing-funnel-manifest.json', url: 'samples/marketing-funnel-manifest.json', title: 'A dbt project', tag: '8 models', blurb: 'What <code>dbt compile</code> gives you: ad clicks to leads to closed deals, with lead emails exported to a CRM.' },
+      { name: 'needs-fixing.sql', url: 'samples/needs-fixing.sql', title: 'A project with mistakes', tag: '6 models', blurb: 'An ambiguous column, a typo&rsquo;d column name and two models that read each other. See how each one is flagged.' }
+    ]
   });
 
 

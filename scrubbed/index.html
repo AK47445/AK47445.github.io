@@ -276,24 +276,8 @@
     </section>
     <section class="tests" aria-labelledby="testsTitle">
       <h2 id="testsTitle">Test it with a messy file</h2>
-      <p>Download one of these, then load it with "Choose a CSV" or drag it onto the page. Each one has different problems baked in.</p>
-      <div class="test-list">
-        <article class="test">
-          <h3>sales-orders-messy.csv</h3>
-          <p>35 rows of online orders. Dates in six formats, amounts like "$ 1,240.00", states spelled three ways, repeated orders and blank rows.</p>
-          <div class="test-actions"><a href="samples/sales-orders-messy.csv" download>Download</a><button type="button" data-load="samples/sales-orders-messy.csv">Open it here</button></div>
-        </article>
-        <article class="test">
-          <h3>employee-roster-messy.csv</h3>
-          <p>A semicolon-separated HR export with day-first dates (27/11/2023), salaries with dollar signs, and ZIP codes that need to keep their leading zeros.</p>
-          <div class="test-actions"><a href="samples/employee-roster-messy.csv" download>Download</a><button type="button" data-load="samples/employee-roster-messy.csv">Open it here</button></div>
-        </article>
-        <article class="test">
-          <h3>store-inventory-messy.csv</h3>
-          <p>Product stock with sloppy column names, costs stored as text, category spellings all over the place, and placeholders like "--" and "null".</p>
-          <div class="test-actions"><a href="samples/store-inventory-messy.csv" download>Download</a><button type="button" data-load="samples/store-inventory-messy.csv">Open it here</button></div>
-        </article>
-      </div>
+      <p>Drag one onto the page to clean it, or click "Open it here". Download them to try with "Choose a CSV". Each one has different problems baked in.</p>
+      <div id="sampleTray" style="--sf-accent:var(--fix)"></div>
     </section>
   </div>
 
@@ -339,6 +323,7 @@
   </footer>
 </div>
 
+<script src="/assets/sample-files.js"></script>
 <script>
 (function(){
 "use strict";
@@ -667,6 +652,15 @@ var SAMPLE=[
 "1009,Morgan Lee,Morgan.Lee@Example.com,ohio,03/18/2025,$58.99,Shipped"
 ].join("\n");
 $("sample").addEventListener("click",function(){ load(SAMPLE,"orders_export.csv"); });
+if(window.SampleFiles) SampleFiles.mount($("sampleTray"),{
+  handleDroppedFiles:false, // the page already takes real files dropped anywhere
+  onLoad:function(t,name){ load(t,name); window.scrollTo({top:0,behavior:"smooth"}); },
+  files:[
+    {name:"sales-orders-messy.csv",url:"samples/sales-orders-messy.csv",title:"Online orders",tag:"35 rows",blurb:"Dates in six formats, amounts like &ldquo;$ 1,240.00&rdquo;, states spelled three ways, repeated orders and blank rows."},
+    {name:"employee-roster-messy.csv",url:"samples/employee-roster-messy.csv",title:"HR roster",tag:"25 rows",blurb:"Semicolon-separated, with day-first dates (27/11/2023), salaries with dollar signs and ZIP codes that must keep their leading zeros."},
+    {name:"store-inventory-messy.csv",url:"samples/store-inventory-messy.csv",title:"Store inventory",tag:"22 rows",blurb:"Sloppy column names, costs stored as text, category spellings all over the place, and placeholders like &ldquo;--&rdquo; and &ldquo;null&rdquo;."}
+  ]
+});
 document.querySelectorAll("[data-load]").forEach(function(b){
   b.addEventListener("click",function(){
     var url=b.getAttribute("data-load");
