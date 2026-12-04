@@ -385,6 +385,9 @@
   #ayangpt .s2-body,#ayangpt .s2-label{min-width:0}
   .proj-links a.code-link{color:var(--steel)}
   .proj-links a.code-link:hover{color:var(--red)}
+  .team-badge{position:absolute;right:14px;top:14px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#161615;font:600 13px 'Instrument Sans',system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .team-badge svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .team-by{font-weight:600;color:var(--ink)}
   .gh-note{margin-top:28px;font-size:15px;color:var(--steel)}
   .gh-note a{color:var(--ink);text-underline-offset:4px}
   .gh-note a:hover{color:var(--red)}
@@ -956,7 +959,7 @@
         <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="navProjectsMenu" aria-label="Show all projects"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
         <div class="nav-dd-menu" id="navProjectsMenu">
           <ul class="nav-dd-panel">
-            <li><a href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener"><i style="--c:#D4472B"></i><span><b>Breachmeter</b><small>Cyber risk, priced in dollars</small></span></a></li>
+            <li><a href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener"><i style="--c:#D4472B"></i><span><b>Breachmeter</b><small>Team project · cyber risk, priced in dollars</small></span></a></li>
             <li><a href="upstream/"><i style="--c:#53B1FD"></i><span><b>Upstream</b><small>Column-level lineage and PII tracing</small></span></a></li>
             <li><a href="flowline/"><i style="--c:#F2610D"></i><span><b>Flowline</b><small>Build a data pipeline step by step</small></span></a></li>
             <li><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener"><i style="--c:#3FB6A8"></i><span><b>Sales Performance</b><small>Interactive sales dashboard</small></span></a></li>
@@ -964,7 +967,7 @@
             <li><a href="scrubbed/"><i style="--c:#17855A"></i><span><b>Scrubbed</b><small>Clean up a messy CSV in your browser</small></span></a></li>
             <li><a href="learn-it/"><i style="--c:#4B8BBE"></i><span><b>Learn IT the Real Way</b><small>Free interactive coding lessons</small></span></a></li>
             <li><a href="https://sunup-wheat.vercel.app/" target="_blank" rel="noopener"><i style="--c:#FFB347"></i><span><b>Sunup</b><small>Job applications, prepped overnight</small></span></a></li>
-            <li><a href="dayframe/"><i style="--c:#F2727F"></i><span><b>Dayframe</b><small>A photo a day with your people</small></span></a></li>
+            <li><a href="dayframe/"><i style="--c:#F2727F"></i><span><b>Dayframe</b><small>Team project · a photo a day with your people</small></span></a></li>
             <li><a href="games/"><i style="--c:#B9A6FF"></i><span><b>Arcade</b><small>Browser games, including chess vs. AI</small></span></a></li>
             <li><a class="nav-dd-all" href="projects/">Every project in plain English &rarr;</a></li>
           </ul>
@@ -1109,14 +1112,15 @@
     <div class="proj-grid">
     <article class="pcard">
       <a class="proj-art proj-art-bm" href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener" aria-label="Open Breachmeter">
+        <span class="team-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project</span>
         <span class="bm-loss" aria-hidden="true">$1.1M / yr at risk</span>
         <span class="bm-score" aria-hidden="true">47<em>/100</em><small>Security score</small></span>
         <span class="bm-heat" aria-hidden="true"><i class="m"></i><i class="h"></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i class="m"></i><i class="h"></i><i class="c"></i><i class="c"></i><i></i><i class="m"></i><i class="m"></i><i class="h"></i><i class="c"></i><i></i><i></i><i class="m"></i><i class="m"></i><i class="h"></i><i></i><i></i><i></i><i></i><i class="m"></i></span>
         <span class="proj-mark bm-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 12 15.5v14.2C12 42.4 20.6 52.9 32 56c11.4-3.1 20-13.6 20-26.3V15.5Z" fill="none" stroke="#f3f2ee" stroke-width="5" stroke-linejoin="round"/><path d="M32 8v48c11.4-3.1 20-13.6 20-26.3V15.5Z" fill="#d4472b"/></svg>Breachmeter</span>
       </a>
       <h3 class="pcard-title"><a href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener">Breachmeter</a></h3>
-      <p class="pcard-desc">A cyber risk app built with Manvir Saini: answer 19 questions about a company&rsquo;s security and it scores the gaps, prices each threat in dollars a year, and ranks the fixes worth paying for.</p>
-      <div class="pcard-meta"><span class="pcard-cat">Cybersecurity Risk Management · 2026</span><span class="pcard-links"><a href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener">Try the demo<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/duo" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div>
+      <p class="pcard-desc">A cyber risk app: answer 19 questions about a company&rsquo;s security and it scores the gaps, prices each threat in dollars a year, and ranks the fixes worth paying for.</p>
+      <div class="pcard-meta"><span class="pcard-cat">Cybersecurity Risk Management · 2026 · <b class="team-by">With Manvir Saini</b></span><span class="pcard-links"><a href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener">Try the demo<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/duo" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div>
     </article>
     <article class="pcard">
       <a class="proj-art proj-art-up" href="upstream/" aria-label="Open Upstream">
@@ -1214,13 +1218,14 @@
     </article>
     <article class="pcard">
       <a class="proj-art proj-art-ou" href="dayframe/" aria-label="Open Dayframe">
+        <span class="team-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project</span>
         <span class="ou-frame ou-a"><span></span></span>
         <span class="ou-frame ou-b"><span></span></span>
         <span class="proj-mark ou-mark">Dayframe</span>
       </a>
       <h3 class="pcard-title"><a href="dayframe/">Dayframe</a></h3>
-      <p class="pcard-desc">A photo-a-day feed for a private circle of up to 8 people, built with Manvir Saini, where the database rules keep photos private.</p>
-      <div class="pcard-meta"><span class="pcard-cat">Cloud &amp; App Security · 2026</span><span class="pcard-links"><a href="dayframe/">Try Dayframe<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/dayframe" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div>
+      <p class="pcard-desc">A photo-a-day feed for a private circle of up to 8 people, where the database rules keep photos private.</p>
+      <div class="pcard-meta"><span class="pcard-cat">Cloud &amp; App Security · 2026 · <b class="team-by">With Manvir Saini</b></span><span class="pcard-links"><a href="dayframe/">Try Dayframe<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/dayframe" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div>
     </article>
     <article class="pcard">
       <a class="proj-art proj-art-ga" href="games/" aria-label="Open the Arcade">
@@ -1248,7 +1253,7 @@
     <p class="lede">Not sure what a lineage map or a data pipeline is? Fair. I wrote up every project the way I&rsquo;d explain it to a friend.</p>
     <div class="ex-cols">
       <div><b>What it is</b><span>The project in a sentence or two, no jargon.</span></div>
-      <div><b>Why I built it</b><span>The problem that bugged me enough to make it.</span></div>
+      <div><b>Why it was built</b><span>The problem that bugged me (or us) enough to make it.</span></div>
       <div><b>When you&rsquo;d use it</b><span>A real situation where it saves someone time.</span></div>
     </div>
     <a class="ex-go" href="projects/">Read about all 10 projects<span aria-hidden="true">&nbsp;&rarr;</span></a>

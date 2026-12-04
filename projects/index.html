@@ -49,7 +49,10 @@
   .proj:last-child{border-bottom:0;margin-bottom:0}
   .proj h2{display:flex;align-items:center;gap:14px;font-family:var(--f-head);font-weight:800;font-size:clamp(30px,3.6vw,42px);line-height:1.05;letter-spacing:-.03em}
   .proj h2 i{width:14px;height:14px}
-  .area{margin-top:8px;font-size:15px;color:var(--steel)}
+  .area{margin-top:10px;font-size:15px;color:var(--steel);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .team{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 9px;border-radius:999px;background:var(--soft);color:var(--ink);font-weight:600;font-size:14px}
+  .team svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .toc em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--steel);border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:2px}
   .one{margin-top:22px;max-width:30em;font-size:clamp(21px,2.3vw,26px);line-height:1.4;letter-spacing:-.01em}
   .proj dl{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:32px}
   .proj dl div{border-top:3px solid var(--c);padding-top:14px}
@@ -90,21 +93,21 @@
 <main>
   <section class="intro wrap">
     <h1>My projects, explained.</h1>
-    <p>No jargon. For each one: <b>what it is</b>, <b>why I built it</b>, and <b>when you&rsquo;d actually use it</b>. Every project is free to try, and most run right in your browser.</p>
+    <p>No jargon. For each one: <b>what it is</b>, <b>why it was built</b>, and <b>when you&rsquo;d actually use it</b>. Most are mine; the ones marked <b>Team project</b> I built with Manvir Saini. Every project is free to try, and most run right in your browser.</p>
   </section>
 
   <div class="wrap layout">
-    <ol class="toc" aria-label="Projects on this page"><li><a href="#breachmeter"><i style="--c:#D4472B" aria-hidden="true"></i>Breachmeter</a></li><li><a href="#upstream"><i style="--c:#53B1FD" aria-hidden="true"></i>Upstream</a></li><li><a href="#flowline"><i style="--c:#F2610D" aria-hidden="true"></i>Flowline</a></li><li><a href="#sales-performance"><i style="--c:#3FB6A8" aria-hidden="true"></i>Sales Performance</a></li><li><a href="#plain-sql"><i style="--c:#2747D8" aria-hidden="true"></i>Plain SQL</a></li><li><a href="#scrubbed"><i style="--c:#17855A" aria-hidden="true"></i>Scrubbed</a></li><li><a href="#learn-it"><i style="--c:#4B8BBE" aria-hidden="true"></i>Learn IT the Real Way</a></li><li><a href="#sunup"><i style="--c:#FFB347" aria-hidden="true"></i>Sunup</a></li><li><a href="#dayframe"><i style="--c:#F2727F" aria-hidden="true"></i>Dayframe</a></li><li><a href="#arcade"><i style="--c:#B9A6FF" aria-hidden="true"></i>Arcade</a></li></ol>
+    <ol class="toc" aria-label="Projects on this page"><li><a href="#breachmeter"><i style="--c:#D4472B" aria-hidden="true"></i>Breachmeter<em>Team</em></a></li><li><a href="#upstream"><i style="--c:#53B1FD" aria-hidden="true"></i>Upstream</a></li><li><a href="#flowline"><i style="--c:#F2610D" aria-hidden="true"></i>Flowline</a></li><li><a href="#sales-performance"><i style="--c:#3FB6A8" aria-hidden="true"></i>Sales Performance</a></li><li><a href="#plain-sql"><i style="--c:#2747D8" aria-hidden="true"></i>Plain SQL</a></li><li><a href="#scrubbed"><i style="--c:#17855A" aria-hidden="true"></i>Scrubbed</a></li><li><a href="#learn-it"><i style="--c:#4B8BBE" aria-hidden="true"></i>Learn IT the Real Way</a></li><li><a href="#sunup"><i style="--c:#FFB347" aria-hidden="true"></i>Sunup</a></li><li><a href="#dayframe"><i style="--c:#F2727F" aria-hidden="true"></i>Dayframe<em>Team</em></a></li><li><a href="#arcade"><i style="--c:#B9A6FF" aria-hidden="true"></i>Arcade</a></li></ol>
     <div>
     <article class="proj" id="breachmeter" style="--c:#D4472B">
       <header>
         <h2><i aria-hidden="true"></i>Breachmeter</h2>
-        <p class="area">Cybersecurity risk management · Built with Manvir Saini</p>
+        <p class="area"><span class="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project with Manvir Saini</span>Cybersecurity risk management</p>
       </header>
       <p class="one">Tells a business how exposed it is to hackers, and what that could cost in real dollars.</p>
       <dl>
         <div><dt>What it is</dt><dd>You answer 19 yes-or-no questions about how a company protects itself: things like “do admins need a second login step?” or “are backups ever tested?”. It gives back a score out of 100, a dollar figure for how much attacks could cost per year, and a short list of what to fix first.</dd></div>
-        <div><dt>Why I built it</dt><dd>Security people talk in jargon, and the people paying for security think in money. Most small companies know they have gaps but can’t tell which ones actually matter. We wanted something that turns “you’re missing MFA” into “this gap could cost you about $357K a year, and fixing it costs about $3K.”</dd></div>
+        <div><dt>Why we built it</dt><dd>Security people talk in jargon, and the people paying for security think in money. Most small companies know they have gaps but can’t tell which ones actually matter. We wanted something that turns “you’re missing MFA” into “this gap could cost you about $357K a year, and fixing it costs about $3K.”</dd></div>
         <div><dt>When you’d use it</dt><dd>The owner of a dental office answers the questions in ten minutes, sees that untested backups are their biggest risk, and prints a one-page report to show their business partner before spending anything.</dd></div>
       </dl>
       <p class="links"><a href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener">Try the demo<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/duo" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
@@ -203,12 +206,12 @@
     <article class="proj" id="dayframe" style="--c:#F2727F">
       <header>
         <h2><i aria-hidden="true"></i>Dayframe</h2>
-        <p class="area">Cloud and app security · Built with Manvir Saini</p>
+        <p class="area"><span class="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project with Manvir Saini</span>Cloud and app security</p>
       </header>
       <p class="one">A private photo-a-day feed for up to 8 people.</p>
       <dl>
         <div><dt>What it is</dt><dd>Everyone in your group posts one photo a day, and you all see each other’s days in one feed. Only people in the group can see anything, and the database itself enforces that.</dd></div>
-        <div><dt>Why I built it</dt><dd>Group chats bury photos, and social media is for everyone. We wanted something small and private, and we wanted to prove the privacy with real security rules on the database instead of just promising it.</dd></div>
+        <div><dt>Why we built it</dt><dd>Group chats bury photos, and social media is for everyone. We wanted something small and private, and we wanted to prove the privacy with real security rules on the database instead of just promising it.</dd></div>
         <div><dt>When you’d use it</dt><dd>A family spread across three states each posts one photo a day, and grandma sees everyone’s day in one place without joining Instagram.</dd></div>
       </dl>
       <p class="links"><a href="/dayframe/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="/dayframe/privacy.html">How privacy works<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/dayframe" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
