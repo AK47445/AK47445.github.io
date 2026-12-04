@@ -873,6 +873,13 @@
   .ps-rows span.hot::after{background:#E9A23B}
   .proj-art-ps:hover .ps-rows span.hot::after{width:calc(var(--w) + 14%)}
   .ps-mark{color:#fff}
+  .proj-art-up{background:radial-gradient(120% 90% at 85% 10%,#1B3357 0%,#0D1726 60%)}
+  .up-art{position:absolute;inset:0;width:100%;height:100%}
+  .up-lines path{stroke-dasharray:140;stroke-dashoffset:0;transition:stroke-dashoffset .6s ease}
+  .proj-art-up:hover .up-lines path{animation:upflow 1.1s ease}
+  @keyframes upflow{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
+  @media (prefers-reduced-motion:reduce){.proj-art-up:hover .up-lines path{animation:none}}
+  .up-mark{color:#fff}
   .proj-art-fl{background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E6EA}
   html:not([data-theme="light"]) .proj-art-fl{background:#1E2127;box-shadow:inset 0 0 0 1px #30343C}
   .fl-pipe{position:absolute;left:28px;top:56px;bottom:18px;width:5px;border-radius:2px;background:#24272E}
@@ -926,6 +933,7 @@
         <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="navProjectsMenu" aria-label="Show all projects"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
         <div class="nav-dd-menu" id="navProjectsMenu">
           <ul class="nav-dd-panel">
+            <li><a href="upstream/"><i style="--c:#53B1FD"></i><span><b>Upstream</b><small>Column-level lineage and PII tracing</small></span></a></li>
             <li><a href="flowline/"><i style="--c:#F2610D"></i><span><b>Flowline</b><small>Build a data pipeline step by step</small></span></a></li>
             <li><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener"><i style="--c:#3FB6A8"></i><span><b>Sales Performance</b><small>Interactive sales dashboard</small></span></a></li>
             <li><a href="plain-sql/"><i style="--c:#2747D8"></i><span><b>Plain SQL</b><small>SQL queries explained in plain English</small></span></a></li>
@@ -1074,6 +1082,34 @@
   <div class="s2-label"><h2>Projects</h2></div>
   <div class="s2-body">
     <div class="proj-grid">
+    <article class="pcard">
+      <a class="proj-art proj-art-up" href="upstream/" aria-label="Open Upstream">
+        <svg class="up-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g class="up-lines" fill="none" stroke-width="2.2" stroke-linecap="round">
+            <path d="M150 106 C 200 106, 200 92, 250 92" stroke="#53B1FD"/>
+            <path d="M150 132 C 200 132, 200 118, 250 118" stroke="#53B1FD"/>
+            <path d="M150 158 C 200 158, 200 196, 250 196" stroke="#F178B6"/>
+            <path d="M150 184 C 200 184, 200 144, 250 144" stroke="#3B4A63"/>
+          </g>
+          <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11">
+            <rect x="34" y="68" width="116" height="134" rx="8" fill="#16243A" stroke="#2B3C57"/>
+            <text x="46" y="86" fill="#8DA2C0" font-size="9.5">raw.customers</text>
+            <text x="46" y="110" fill="#E6EDF7">id</text><text x="46" y="136" fill="#E6EDF7">name</text>
+            <text x="46" y="162" fill="#E6EDF7">email</text><circle cx="138" cy="158" r="3.5" fill="#F178B6"/>
+            <text x="46" y="188" fill="#E6EDF7">signup</text>
+            <rect x="250" y="54" width="122" height="160" rx="8" fill="#16243A" stroke="#2B3C57"/>
+            <text x="262" y="72" fill="#8DA2C0" font-size="9.5">mart_audience</text>
+            <text x="262" y="96" fill="#E6EDF7">customer_id</text><text x="262" y="122" fill="#E6EDF7">full_name</text>
+            <text x="262" y="148" fill="#E6EDF7">signed_up</text>
+            <text x="262" y="200" fill="#E6EDF7">email</text><circle cx="360" cy="196" r="3.5" fill="#F178B6"/>
+          </g>
+        </svg>
+        <span class="proj-mark up-mark">Upstream</span>
+      </a>
+      <h3 class="pcard-title"><a href="upstream/">Upstream</a></h3>
+      <p class="pcard-desc">Paste SQL or dbt models and it traces every column back to its raw source, follows personal data to the tables people actually read, and shows what breaks before you drop anything.</p>
+      <div class="pcard-meta"><span class="pcard-cat">Data Governance &amp; Lineage · 2026</span><span class="pcard-links"><a href="upstream/">Trace a column<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/upstream" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div>
+    </article>
     <article class="pcard">
       <a class="proj-art proj-art-fl" href="flowline/" aria-label="Open Flowline">
         <span class="fl-pipe" aria-hidden="true"></span>
@@ -1315,11 +1351,15 @@
         next:["What's next after graduation?","Which project should I look at first?"]},
       // projects
       {id:'projects',keys:['projects','project','portfolio','what have you built','built','side projects','apps','working on','currently building'],
-        a:"<p>Here's what I've built, data work first:</p><ul><li><b>Flowline</b>: build a data pipeline step by step</li><li><b>Sales Performance</b>: interactive sales dashboard</li><li><b>Plain SQL</b>: any SQL query, explained in plain English</li><li><b>Scrubbed</b>: clean up a messy CSV in your browser</li><li><b>Learn IT the Real Way</b>: 95 free interactive coding lessons</li><li><b>Sunup</b>: job applications, prepped overnight</li><li><b>Dayframe</b>: a photo a day with your people</li><li><b>Arcade</b>: browser games, including chess vs. AI</li></ul>",
+        a:"<p>Here's what I've built, data work first:</p><ul><li><b>Upstream</b>: column-level lineage and personal-data tracing for SQL and dbt</li><li><b>Flowline</b>: build a data pipeline step by step</li><li><b>Sales Performance</b>: interactive sales dashboard</li><li><b>Plain SQL</b>: any SQL query, explained in plain English</li><li><b>Scrubbed</b>: clean up a messy CSV in your browser</li><li><b>Learn IT the Real Way</b>: 95 free interactive coding lessons</li><li><b>Sunup</b>: job applications, prepped overnight</li><li><b>Dayframe</b>: a photo a day with your people</li><li><b>Arcade</b>: browser games, including chess vs. AI</li></ul>",
         next:["Which project should I look at first?","Tell me about Flowline","Tell me about Sunup"],links:[J('See all projects','projects')]},
       {id:'best',keys:['best project','favorite project','favourite','proudest','look at first','start with','where should i start','most impressive','which project','show your data skills','recommend'],
         a:"<p>Start with <b>Flowline</b>. It's the closest to what I'll be doing at IBM: you build a data pipeline step by step, watch the row counts at every step, and get the whole thing as SQL. It even catches a join that quietly double counts a total.</p><p class=\"dim\">If you only have a minute, open the “double-counting trap” example and look at the yellow warning.</p>",
         next:["Tell me about Plain SQL","Tell me about Scrubbed"],links:[L('Open Flowline','flowline/'),L('Take the tour','flowline/#tour',true)]},
+      {id:'upstream',keys:['upstream','lineage','column lineage','data lineage','governance','data governance','pii','personal data','dbt','impact analysis','where does this column come from'],
+        a:"<p><b>Upstream</b> traces column-level lineage for SQL and dbt models. Paste your models and it follows every column back through CTEs, joins and unions to the raw table it came from, tracks personal data like emails and phone numbers to the tables people actually read, and shows what would break if you dropped or renamed a column.</p>",
+        more:"<p>Under the hood it's a small SQL parser I wrote for the page. It handles <code>ref()</code> and <code>source()</code>, <code>SELECT *</code> with EXCLUDE, USING joins, window functions and nested CTEs. It also knows that hashing masks personal data, that COUNT and SUM hide it, but that MIN, MAX and ANY_VALUE still return real values. Everything runs in your browser.</p>",
+        next:["Tell me more","Tell me about Flowline"],links:[L('Open Upstream','upstream/')]},
       {id:'flowline',keys:['flowline','pipeline builder','pipeline','flow line','ask flowline'],
         a:"<p><b>Flowline</b> is a small data pipeline builder that runs in the browser. You stack steps (filter, clean, join, calculate, group, sort) and the data flows through live. Every step shows how many rows made it through, and it warns you when a total is about to double count.</p>",
         more:"<p>Click any step to see the data at that point, or open the SQL tab to get the whole pipeline as SQL, one named block per step. There are five templates and you can load your own CSV. Its built-in assistant builds a pipeline from a plain question like “total sales by region”. I checked every template's output against its generated SQL in a real database, and they match row for row.</p>",
@@ -1403,7 +1443,7 @@
       const second=pick.find(x=>x!==top&&x.s>=3&&x.s>=top.s*0.75&&!sameFamily(x.t.id,top.t.id));
       return {t:top.t,second:second&&second.t};
     }
-    const FAM=[['projects','best','flowline','sales','plainsql','scrubbed','learnit','sunup','dayframe','arcade','datatools'],['school','gpa','grad'],['next','ibm','hiring'],['skills','sectools','datatools','certs'],['exp','ibm','adp','auntim','la','ctp']];
+    const FAM=[['projects','best','upstream','flowline','sales','plainsql','scrubbed','learnit','sunup','dayframe','arcade','datatools'],['school','gpa','grad'],['next','ibm','hiring'],['skills','sectools','datatools','certs'],['exp','ibm','adp','auntim','la','ctp']];
     const sameFamily=(a,b)=>FAM.some(f=>f.includes(a)&&f.includes(b));
 
     /* ----- rendering ----- */
