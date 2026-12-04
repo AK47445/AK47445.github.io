@@ -652,18 +652,13 @@
 
   .job{display:grid;grid-template-columns:48px 1fr;gap:20px;padding:26px 0;border-top:1px solid var(--line)}
   .job:first-child{border-top:none;padding-top:0}
-  /* experience tiles: one style for every organisation, brand colour + monogram */
-  .eng-logo.job-logo{width:52px;height:52px;border-radius:14px;border:0;padding:0;position:relative;overflow:hidden;
-    background:var(--tile);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.18),0 6px 16px -8px var(--tile)}
-  .eng-logo.job-logo::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,0) 55%);pointer-events:none}
-  .eng-logo.job-logo span{position:relative;font-family:'Archivo',sans-serif;font-weight:900;font-stretch:112%;font-size:15px;letter-spacing:.01em;line-height:1}
-  .eng-logo.job-logo.ibm{--tile:#0F62FE}
-  .eng-logo.job-logo.psu{--tile:#1E407C}
-  .eng-logo.job-logo.adp{--tile:#D0271D}
-  .eng-logo.job-logo.auntim{--tile:#2B303A}
-  .eng-logo.job-logo.auntim span{color:#E8EAEE}
+  /* experience tiles: white card, real logo centred */
+  .eng-logo.job-logo{width:52px;height:52px;border-radius:14px;padding:7px;background:#fff;border:1px solid rgba(0,0,0,.08);
+    box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 16px -10px rgba(0,0,0,.35)}
+  .eng-logo.job-logo img{width:100%;height:100%;object-fit:contain;display:block}
+  .eng-logo.job-logo.ibm,.eng-logo.job-logo.adp{padding:5px}
+  .eng-logo.job-logo span{font-family:'Archivo',sans-serif;font-weight:900;font-size:16px;letter-spacing:.01em;color:#2B303A}
   .job{grid-template-columns:52px 1fr}
-  html[data-theme="light"] .eng-logo.job-logo{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.18),0 6px 14px -8px var(--tile)}
   .job-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .job-top h3{font-family:'Instrument Sans',system-ui,sans-serif;font-size:19px;font-weight:600;letter-spacing:-.01em}
   .job-when{font-size:14px;color:var(--steel);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -992,7 +987,7 @@
   <div class="s2-label"><h2>Experience</h2></div>
   <div class="s2-body">
       <article class="job job-next">
-        <div class="eng-logo ibm job-logo" aria-hidden="true"><span>IBM</span></div>
+        <div class="eng-logo ibm job-logo"><img src="assets/logos/ibm.png" alt="IBM logo" loading="lazy"></div>
         <div class="job-main">
           <div class="job-top"><h3>IBM <span class="next-tag">Up next</span></h3><span class="job-when">Starts Feb 2027</span></div>
           <div class="job-role">Data Platforms Consultant <span>· Dallas, TX</span></div>
@@ -1000,7 +995,7 @@
         </div>
       </article>
       <article class="job">
-        <div class="eng-logo ibm job-logo" aria-hidden="true"><span>IBM</span></div>
+        <div class="eng-logo ibm job-logo"><img src="assets/logos/ibm.png" alt="IBM logo" loading="lazy"></div>
         <div class="job-main">
           <div class="job-top"><h3>IBM</h3><span class="job-when">May – Aug 2026</span></div>
           <div class="job-role">Business Transformation Consultant Intern, Data Platforms <span>· Dallas, TX</span></div>
@@ -1008,7 +1003,7 @@
         </div>
       </article>
       <article class="job">
-        <div class="eng-logo psu job-logo" aria-hidden="true"><span>PSU</span></div>
+        <div class="eng-logo psu job-logo"><img src="assets/logos/psu.png" alt="Penn State logo" loading="lazy"></div>
         <div class="job-main">
           <div class="job-top"><h3>Penn State University</h3><span class="job-when">Jan 2026 – now</span></div>
           <div class="job-role">Learning Assistant, Intro to Programming <span>· State College, PA</span></div>
@@ -1016,7 +1011,7 @@
         </div>
       </article>
       <article class="job">
-        <div class="eng-logo psu job-logo" aria-hidden="true"><span>PSU</span></div>
+        <div class="eng-logo psu job-logo"><img src="assets/logos/psu.png" alt="Penn State logo" loading="lazy"></div>
         <div class="job-main">
           <div class="job-top"><h3>Smeal College of Business</h3><span class="job-when">Jan 2026 – now</span></div>
           <div class="job-role">Consultant Training Program <span>· State College, PA</span></div>
@@ -1024,7 +1019,7 @@
         </div>
       </article>
       <article class="job">
-        <div class="eng-logo adp job-logo" aria-hidden="true"><span>ADP</span></div>
+        <div class="eng-logo adp job-logo"><img src="assets/logos/adp.png" alt="ADP logo" loading="lazy"></div>
         <div class="job-main">
           <div class="job-top"><h3>ADP</h3><span class="job-when">Jun – Aug 2025</span></div>
           <div class="job-role">Client Outbound Intern <span>· Allentown, PA</span></div>
@@ -1203,7 +1198,7 @@
   <div class="s2-label"><h2>Education</h2></div>
   <div class="s2-body">
     <div class="edu2">
-      <div class="eng-logo psu job-logo" aria-hidden="true"><span>PSU</span></div>
+      <div class="eng-logo psu job-logo"><img src="assets/logos/psu.png" alt="Penn State logo" loading="lazy"></div>
       <div>
         <div class="job-top"><h3>Penn State University</h3><span class="job-when">Dec 2026</span></div>
         <div class="job-role">B.S. Cyber Security and Analytics <span>· GPA 3.6</span></div>
