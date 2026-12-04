@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plain SQL: any query, explained in plain English</title>
 <meta name="description" content="Paste a SQL query and read it back in plain English, step by step in the order the database runs it. Flags missing WHERE clauses, SELECT *, joins that multiply rows, NULL traps and more. Runs in your browser.">
@@ -35,13 +36,29 @@
   .top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.02em;text-decoration:none}
   .brand svg{width:30px;height:30px}
-  .top nav{display:flex;gap:22px;font-size:15px}
+  .top nav{display:flex;align-items:center;gap:22px;font-size:15px}
   .top nav a{color:var(--muted);text-decoration:none}
   .top nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 
   .intro{padding:26px 0 22px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
   h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.03em;font-weight:800;max-width:16ch;text-wrap:balance}
   .intro p{color:var(--muted);max-width:44ch;font-size:17.5px}
+
+  /* light / dark switch */
+  .theme-btn{display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;padding:0}
+  .theme-btn:hover{background:rgba(127,127,127,.12)}
+  .theme-btn svg{width:18px;height:18px}
+  .theme-btn .sun{display:none}
+  html[data-theme="dark"] .theme-btn .sun{display:block}
+  html[data-theme="dark"] .theme-btn .moon{display:none}
+  html[data-theme="dark"]{color-scheme:dark}
+  html[data-theme="dark"]{
+    --bg:#101114;--card:#17191E;--ink:#E7E8EC;--muted:#9A9FAB;--line:#2A2D35;--soft:#1A1C22;
+    --blue:#7D93FF;--blue-soft:#1A2147;--crit:#FF7A6E;--crit-soft:#3E1A16;--warn:#F2C062;--warn-soft:#33270F;--ok:#4FC28A;--ok-soft:#12301F;
+    --ed:#0B0C0F;--ed-line:#2A2D35;
+  }
+  html[data-theme="dark"]{--dk1:#B4B9C6;--dk2:#CBCED5;--dk3:#4C312E;}
+  html[data-theme="dark"] .chip[aria-pressed="true"],html[data-theme="dark"] .step .num{color:#101114}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -52,7 +69,7 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2747D8"/><path d="M9 11h14M9 16h10M9 21h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
       Plain SQL
     </a>
-    <nav><a class="hide-sm" href="#checks">What it checks</a><a href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a></nav>
+    <nav><a class="hide-sm" href="#checks">What it checks</a><a href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a><button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to dark theme" title="Switch theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></svg></button></nav>
   </header>
 
   <section class="intro">
@@ -63,7 +80,7 @@
 <style>
   .samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
   .samples span{font-size:14.5px;color:var(--muted);margin-right:4px}
-  .chip{font:500 14.5px var(--sans);padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink);min-height:36px}
+  .chip{font:500 14.5px var(--sans);padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card,#fff);cursor:pointer;color:var(--ink);min-height:36px}
   .chip:hover{border-color:var(--blue);color:var(--blue)}
   .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 
@@ -78,7 +95,7 @@
   .btn.quiet{background:transparent;color:var(--ed-ink);border-color:var(--ed-line)}
   .btn.quiet:hover{border-color:var(--ed-dim)}
   .code{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);font:14.5px/1.7 var(--mono)}
-  .gutter{padding:14px 10px 14px 0;text-align:right;color:#4C5263;user-select:none;white-space:pre;border-right:1px solid var(--ed-line)}
+  .gutter{padding:14px 10px 14px 0;text-align:right;color:var(--dk1,#4C5263);user-select:none;white-space:pre;border-right:1px solid var(--ed-line)}
   .field{position:relative;min-height:260px}
   .field pre,.field textarea{margin:0;padding:14px 16px;font:inherit;white-space:pre-wrap;word-break:break-word;tab-size:2}
   .field pre{position:absolute;inset:0;color:var(--ed-ink);pointer-events:none;overflow:hidden}
@@ -153,7 +170,7 @@
   @media(max-width:600px){.step{grid-template-columns:28px minmax(0,1fr)}.rows{grid-column:2;text-align:left}.rows b{display:inline;margin-right:6px}.bar{max-width:220px}}
 
   .issues{list-style:none;margin-top:16px;display:grid;gap:12px}
-  .issue{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+  .issue{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card,#fff)}
   .issue .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .sev{font:700 12px var(--sans);padding:3px 9px;border-radius:999px}
   .sev.crit{background:var(--crit-soft);color:var(--crit)}
@@ -161,9 +178,9 @@
   .sev.tip{background:var(--blue-soft);color:var(--blue)}
   .issue h3{font-size:16.5px;line-height:1.3;margin-top:8px}
   .issue .line{font:500 12.5px var(--mono);color:var(--muted);margin-left:auto}
-  .issue p{margin-top:6px;font-size:15.5px;color:#30333B}
+  .issue p{margin-top:6px;font-size:15.5px;color:var(--dk2,#30333B)}
   .issue .fix{margin-top:8px;font-size:15px;color:var(--muted)}
-  .issue.crit{border-color:#F2C4BE}
+  .issue.crit{border-color:var(--dk3,#F2C4BE)}
   .none{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:15.5px;margin-top:16px}
   .empty{grid-column:1/-1;padding:40px 0;color:var(--muted);text-align:center}
   .err{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--crit-soft);color:var(--crit);font-size:15.5px}
@@ -828,5 +845,6 @@ $("out").innerHTML='<p class="empty">Explaining…</p>';
 run();
 }
 </script>
+<script>(function(){var b=document.getElementById('themeBtn');if(!b)return;var r=document.documentElement;function sync(){var d=r.getAttribute('data-theme')==='dark';b.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');}sync();b.addEventListener('click',function(){var n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n);}catch(e){}sync();window.dispatchEvent(new Event('themechange'));});})();</script>
 </body>
 </html>

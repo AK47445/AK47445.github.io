@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scrubbed: fix a messy CSV in your browser</title>
 <meta name="description" content="Drop in a messy CSV. Scrubbed finds duplicates, blank rows, mixed date formats, stray spaces and inconsistent spellings, shows every change, and gives you a clean file back. Nothing is uploaded.">
@@ -40,7 +41,7 @@
   .top{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
   .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em;text-decoration:none}
   .brand svg{width:28px;height:28px}
-  .top nav{display:flex;gap:22px;font-size:15px}
+  .top nav{display:flex;align-items:center;gap:22px;font-size:15px}
   .top nav a{color:var(--muted);text-decoration:none}
   .top nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 
@@ -68,7 +69,7 @@
   .demo-bar b{color:var(--ink);font-weight:600}
   .demo table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13.5px}
   .demo th,.demo td{border-right:1px solid var(--grid-soft);border-bottom:1px solid var(--grid-soft);padding:9px 12px;text-align:left;white-space:nowrap}
-  .demo th{font-family:var(--sans);font-weight:600;font-size:13px;color:var(--muted);background:#FAFBFB}
+  .demo th{font-family:var(--sans);font-weight:600;font-size:13px;color:var(--muted);background:var(--dk1,#FAFBFB)}
   .demo td{position:relative;height:42px}
   .demo .rn{color:#9AA7A2;width:34px;text-align:right;font-size:12px}
   .cv-old,.cv-new{transition:opacity .35s ease,transform .35s ease}
@@ -110,7 +111,7 @@
   .fixes{padding:6px 0;position:sticky;top:16px}
   .fixes h2{font-size:15px;font-weight:600;padding:12px 18px 8px;color:var(--muted)}
   .fix{display:grid;grid-template-columns:22px 1fr auto;gap:10px;padding:11px 18px;border-top:1px solid var(--grid-soft);cursor:pointer;align-items:start}
-  .fix:hover{background:#FAFBFB}
+  .fix:hover{background:var(--dk1,#FAFBFB)}
   .fix input{width:18px;height:18px;margin-top:3px;accent-color:var(--fix);cursor:pointer}
   .fix-name{display:block;font-weight:600;font-size:15px;line-height:1.35}
   .fix-eg{display:block;font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:3px;word-break:break-word}
@@ -134,8 +135,8 @@
   .scroller{overflow:auto;max-height:68vh}
   .grid{border-collapse:separate;border-spacing:0;font-family:var(--mono);font-size:13.5px;min-width:100%}
   .grid th,.grid td{border-right:1px solid var(--grid-soft);border-bottom:1px solid var(--grid-soft);padding:8px 12px;text-align:left;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
-  .grid thead th{position:sticky;top:0;background:#FAFBFB;font-family:var(--sans);font-weight:600;font-size:13.5px;z-index:2}
-  .grid .rn{position:sticky;left:0;background:#FAFBFB;color:#93A09B;text-align:right;font-size:12px;z-index:1}
+  .grid thead th{position:sticky;top:0;background:var(--dk1,#FAFBFB);font-family:var(--sans);font-weight:600;font-size:13.5px;z-index:2}
+  .grid .rn{position:sticky;left:0;background:var(--dk1,#FAFBFB);color:#93A09B;text-align:right;font-size:12px;z-index:1}
   .grid thead .rn{z-index:3}
   .grid th .ctype{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:1px}
   .grid td.chg{background:var(--fix-soft)}
@@ -161,7 +162,7 @@
   .test p{font-size:15px;color:var(--muted);flex:1}
   .test-actions{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:15px}
   .test-actions a,.test-actions button{font:600 15px var(--sans);color:var(--fix);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
-  .test-actions a:hover,.test-actions button:hover{color:#0F6B47}
+  .test-actions a:hover,.test-actions button:hover{color:var(--dk2,#0F6B47)}
   @media(max-width:920px){.test-list{grid-template-columns:1fr}}
   footer{border-top:1px solid var(--grid);padding:24px 0 36px;font-size:14px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   footer a{color:var(--ink)}
@@ -187,6 +188,22 @@
   @media (prefers-reduced-motion: reduce){
     .cv-old,.cv-new,.demo tr.gone td{transition:none}
   }
+
+  /* light / dark switch */
+  .theme-btn{display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;padding:0}
+  .theme-btn:hover{background:rgba(127,127,127,.12)}
+  .theme-btn svg{width:18px;height:18px}
+  .theme-btn .sun{display:none}
+  html[data-theme="dark"] .theme-btn .sun{display:block}
+  html[data-theme="dark"] .theme-btn .moon{display:none}
+  html[data-theme="dark"]{color-scheme:dark}
+  html[data-theme="dark"]{
+    --ledger:#101413;--sheet:#171C1B;--card:#171C1B;--ink:#E4EAE7;--muted:#97A39E;--grid:#2A3330;--grid-soft:#1A211F;
+    --fix:#4FC28A;--fix-soft:#12301F;--strike:#FF7A6E;--strike-soft:#3E1A16;--mark-soft:#3A3410;
+  }
+  html[data-theme="dark"]{--dk1:#171C1B;--dk2:#BADED0;}
+  html[data-theme="dark"] .btn,html[data-theme="dark"] .tab[aria-selected="true"]{color:#101413}
+  html[data-theme="dark"] .btn.ghost{color:var(--ink)}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -202,7 +219,7 @@
     <nav>
       <a class="hide-sm" href="#how">How it works</a>
       <a href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a>
-    </nav>
+<button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to dark theme" title="Switch theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></svg></button>    </nav>
   </header>
 
   <div class="intro">
@@ -675,5 +692,6 @@ document.querySelectorAll("[data-load]").forEach(function(b){
 })();
 })();
 </script>
+<script>(function(){var b=document.getElementById('themeBtn');if(!b)return;var r=document.documentElement;function sync(){var d=r.getAttribute('data-theme')==='dark';b.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');}sync();b.addEventListener('click',function(){var n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n);}catch(e){}sync();window.dispatchEvent(new Event('themechange'));});})();</script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to use Upstream</title>
 <meta name="description" content="What Upstream is for, what each part of the screen does, and step-by-step walkthroughs for tracing columns, finding personal data and reviewing changes.">
@@ -37,7 +38,7 @@
   h1{font-size:clamp(38px,5.4vw,64px);line-height:1;letter-spacing:-.035em;font-weight:600}
   .lede{margin-top:20px;color:var(--muted);font-size:18.5px;max-width:34em}
   .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
-  .btn{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:10px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid var(--ink);color:var(--ink);background:#fff}
+  .btn{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:10px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid var(--ink);color:var(--ink);background:var(--card,#fff)}
   .btn.primary{background:var(--up);border-color:var(--up);color:#fff}
   .btn.primary:hover{background:#1849AE}
   .btn:hover{background:var(--soft)}
@@ -54,7 +55,7 @@
   .big{font-size:clamp(24px,2.8vw,34px);line-height:1.25;letter-spacing:-.02em;font-weight:600;margin-top:24px;max-width:24em}
   .big em{font-style:normal;color:var(--up)}
 
-  .flow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .flow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card,#fff)}
   .flow3 > div{padding:22px 24px;border-right:1px solid var(--line)}
   .flow3 > div:last-child{border-right:0;background:var(--up-soft)}
   .flow3 small{display:block;font:500 13px var(--mono);color:var(--up);margin-bottom:6px}
@@ -65,31 +66,31 @@
   .checks li::before{content:"";flex:none;width:16px;height:9px;border-left:2.5px solid var(--up);border-bottom:2.5px solid var(--up);transform:rotate(-45deg);margin-top:8px}
 
   .cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
-  .case{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  .case{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
   .case .who{font:500 13px var(--mono);color:var(--muted)}
   .case h3{margin-top:4px}
-  .case p{margin-top:8px;color:#333C4B;font-size:16px}
+  .case p{margin-top:8px;color:var(--dk1,#333C4B);font-size:16px}
   .case .how{margin-top:12px;font-size:14.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
   .case .how b{color:var(--ink)}
 
   .parts{list-style:none;margin-top:26px;display:grid;gap:10px;counter-reset:p}
-  .parts li{counter-increment:p;display:grid;grid-template-columns:42px minmax(0,1fr);gap:4px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .parts li{counter-increment:p;display:grid;grid-template-columns:42px minmax(0,1fr);gap:4px 14px;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
   .parts li::before{content:counter(p);grid-row:1/3;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 14px var(--mono)}
   .parts p{color:var(--muted);font-size:15.5px}
 
   .legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
-  .legend > div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .legend > div{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
   .legend h3{font-size:17px;margin-bottom:10px}
   .legend dl{display:grid;grid-template-columns:auto 1fr;gap:9px 12px;font-size:15px;color:var(--muted)}
   .legend dt{align-self:start;margin-top:2px}
   .tf{font:500 11px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--ink);display:inline-block;min-width:30px;text-align:center}
   .pi{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pii);margin:0 10px}
-  .pi.masked{background:#fff;border:2px solid var(--pii)} .pi.aggregated{background:#F3B4D6}
+  .pi.masked{background:var(--card,#fff);border:2px solid var(--pii)} .pi.aggregated{background:#F3B4D6}
   .ln{display:inline-block;width:30px;height:3px;border-radius:2px;vertical-align:middle;margin-top:-2px}
   .layer{font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;color:#fff;display:inline-block}
 
   .walk{margin-top:30px;display:grid;gap:22px}
-  .task{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+  .task{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:24px 26px}
   .task header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .task header span{font:500 13px var(--mono);color:var(--muted)}
   .task > p{color:var(--muted);margin-top:4px;font-size:16px}
@@ -97,20 +98,20 @@
   .steps li{counter-increment:s;position:relative;padding-left:44px;font-size:16px}
   .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;border:2px solid var(--up);color:var(--up);display:grid;place-items:center;font:600 13px var(--mono)}
   .steps li small{display:block;color:var(--muted);font-size:14.5px;margin-top:2px}
-  .try{margin-top:16px;background:var(--up-soft);color:#173B8F;border-radius:10px;padding:12px 14px;font-size:15px}
+  .try{margin-top:16px;background:var(--up-soft);color:var(--dk2,#173B8F);border-radius:10px;padding:12px 14px;font-size:15px}
   .try a{font-weight:600}
   pre{font:13px/1.6 var(--mono);background:#101828;color:#DCE3EE;border-radius:10px;padding:14px 16px;overflow:auto;margin-top:12px}
 
-  .rules{width:100%;border-collapse:collapse;margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+  .rules{width:100%;border-collapse:collapse;margin-top:24px;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
   .rules th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:12px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
   .rules td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
   .rules tr:last-child td{border-bottom:0}
   .sev{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
-  .sev.high{background:var(--bad-soft);color:var(--bad)} .sev.medium{background:#FFF1DE;color:#B54708} .sev.low{background:var(--soft);color:var(--muted)}
+  .sev.high{background:var(--bad-soft);color:var(--bad)} .sev.medium{background:var(--dk3,#FFF1DE);color:var(--dk4,#B54708)} .sev.low{background:var(--soft);color:var(--muted)}
   .tablewrap{overflow-x:auto}
 
   .faq{margin-top:22px;display:grid;gap:10px}
-  .faq details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+  .faq details{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
   .faq summary{cursor:pointer;font-weight:600;font-size:17px}
   .faq details p{color:var(--muted);margin-top:10px;font-size:16px}
   .faq details ul{color:var(--muted);margin:8px 0 0 20px;font-size:16px}
@@ -118,7 +119,7 @@
   .end{margin:70px 0 0;padding:40px;border-radius:18px;background:#101828;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
   .end h2{color:#fff;font-size:clamp(24px,3vw,32px)}
   .end p{color:#AEB9CB;margin-top:6px}
-  .end .btn{border-color:#fff}
+  .end .btn{border-color:var(--dk5,#fff)}
   footer{padding:30px 0 50px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   footer a{color:inherit}
 
@@ -129,6 +130,54 @@
     .hide-sm{display:none}
     .end{padding:28px}
   }
+
+  /* light / dark switch */
+  .theme-btn{display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;padding:0}
+  .theme-btn:hover{background:rgba(127,127,127,.12)}
+  .theme-btn svg{width:18px;height:18px}
+  .theme-btn .sun{display:none}
+  html[data-theme="dark"] .theme-btn .sun{display:block}
+  html[data-theme="dark"] .theme-btn .moon{display:none}
+  html[data-theme="dark"]{color-scheme:dark}
+  html[data-theme="dark"]{
+    --bg:#0D1117;--panel:#141A23;--card:#161D27;--ink:#E6EBF2;--muted:#9AA6B6;--faint:#6E7A8C;--line:#273142;--soft:#1C2431;
+    --pii:#F178B6;--pii-soft:#3B1830;--up:#6EA8FE;--up-soft:#15274A;--down:#F2A541;--down-soft:#3A2810;--bad:#FF7A6E;--bad-soft:#3E1A16;--ok:#4FC28A;
+  }
+  html[data-theme="dark"] .btn.primary,html[data-theme="dark"] .tour-nav button.next{background:#E6EBF2;border-color:#E6EBF2;color:#0D1117}
+  html[data-theme="dark"] .btn.primary:hover{background:#C9D2DE}
+  html[data-theme="dark"] .btn.tourbtn{background:#2F6FE0;border-color:#2F6FE0;color:#fff}
+  html[data-theme="dark"] .canvas{background:radial-gradient(circle at 1px 1px,#2A3445 1px,transparent 1.2px) 0 0/18px 18px,#10161F}
+  html[data-theme="dark"] .legend{background:rgba(16,22,31,.92)}
+  html[data-theme="dark"] .focusbar{border-bottom-color:#25407A}
+  html[data-theme="dark"] .col.sel{background:#2F6FE0}
+  html[data-theme="dark"] .pi.masked{background:transparent}
+  html[data-theme="dark"] .pi.aggregated{background:#7A3A5E}
+  html[data-theme="dark"] .chip.ok{background:#12301F}
+  html[data-theme="dark"] .warnlist li{background:#33270F;color:#F5C76B}
+  html[data-theme="dark"] .edit textarea{background:#10161F}
+  html[data-theme="dark"] .sev.medium{background:#3A2810;color:#F2A541}
+  html[data-theme="dark"] .tour-dots i{background:#3A4556}
+  html[data-theme="dark"] .tour-card p{color:#B8C2D0}
+  html[data-theme="dark"] .tour-card .t-try{color:#BFD5FF}
+  html[data-theme="dark"] .toast{background:#E6EBF2;color:#0D1117}
+  html[data-theme="dark"] .expr,html[data-theme="dark"] .sqlbox{background:#0A0E14;border:1px solid var(--line)}
+  html[data-theme="dark"] .card{box-shadow:none}
+  html[data-theme="dark"] .edge{stroke:#3B475A}
+  html[data-theme="dark"] dialog{background:var(--card);color:var(--ink)}
+  html[data-theme="dark"] .dlg textarea{background:#10161F}
+  html[data-theme="dark"] .rep th{background:var(--soft)}
+  html[data-theme="dark"] .brand svg rect{fill:#1C2431}
+  html[data-theme="dark"] .btn{border-color:var(--ink);color:var(--ink)}
+  html[data-theme="dark"] .btn.primary{background:#2F6FE0;border-color:#2F6FE0;color:#fff}
+  html[data-theme="dark"] .top nav a.open{border-color:var(--ink);color:var(--ink)}
+  html[data-theme="dark"] .parts li::before{background:var(--ink);color:#0D1117}
+  html[data-theme="dark"] .case p{color:#C3CCD8}
+  html[data-theme="dark"] .try{color:#BFD5FF}
+  html[data-theme="dark"] .end{background:#161D27;border:1px solid var(--line)}
+  html[data-theme="dark"] pre{background:#0A0E14;border:1px solid var(--line)}
+  html[data-theme="dark"] .rules th{background:var(--soft)}
+  html[data-theme="dark"]{--dk1:#C1C8D4;--dk2:#A9B7D6;--dk3:#3B2C16;--dk4:#D2B3A1;--dk5:#3D3D3D;}
+  html[data-theme="dark"] .parts li::before{color:#0D1117}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -136,7 +185,7 @@
 <div class="wrap">
   <header class="top">
     <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#101828"/><path d="M7 9c6 0 8 7 14 7M7 23c6 0 8-7 14-7M21 16h5" stroke="#53B1FD" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Upstream</a>
-    <nav><a class="hide-sm" href="../#tour">Take the tour</a><a class="open" href="../">Open Upstream</a></nav>
+    <nav><a class="hide-sm" href="../#tour">Take the tour</a><a class="open" href="../">Open Upstream</a><button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to dark theme" title="Switch theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></svg></button></nav>
   </header>
 
   <div class="hero">
@@ -334,5 +383,6 @@ group by customer_id</pre>
 
   <footer><span>Upstream runs entirely in your browser.</span><span>Built by <a href="https://ayank.org">Ayan Khan</a></span></footer>
 </div>
+<script>(function(){var b=document.getElementById('themeBtn');if(!b)return;var r=document.documentElement;function sync(){var d=r.getAttribute('data-theme')==='dark';b.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');}sync();b.addEventListener('click',function(){var n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n);}catch(e){}sync();window.dispatchEvent(new Event('themechange'));});})();</script>
 </body>
 </html>
