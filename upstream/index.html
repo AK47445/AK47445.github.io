@@ -42,6 +42,7 @@
   .intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 48px;align-items:end;padding:18px 0 22px}
   h1{font-size:clamp(30px,3.6vw,46px);line-height:1.05;letter-spacing:-.025em;font-weight:600;max-width:17ch}
   .intro p{color:var(--muted);font-size:16.5px;max-width:52ch}
+  .intro{align-items:end}
   @media(max-width:860px){.intro{grid-template-columns:1fr}}
 
   /* toolbar */
@@ -163,6 +164,7 @@
   .canvas.panning{cursor:grabbing;user-select:none}
   .canvas .card{cursor:auto}
   .focusbar{display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:12.5px;color:var(--up);background:var(--up-soft);border-bottom:1px solid #C9D8FA}
+  .focusbar[hidden]{display:none}
   .focusbar button{border:0;background:none;color:var(--up);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:0}
   .journey{list-style:none;position:relative;margin-top:4px}
   .journey > li{position:relative;padding:0 0 14px 22px}
@@ -204,6 +206,40 @@
   .findings .go{grid-row:1/3;grid-column:3;align-self:center}
   .stats a{color:inherit;text-decoration:none}
   .stats a:hover b{text-decoration:underline}
+
+
+  /* guided tour */
+  .tour-veil{position:fixed;inset:0;z-index:60;background:transparent}
+  .tour-hole{position:fixed;z-index:61;border-radius:12px;box-shadow:0 0 0 9999px rgba(16,24,40,.62);pointer-events:none;transition:top .3s ease,left .3s ease,width .3s ease,height .3s ease}
+  .tour-hole::after{content:"";position:absolute;inset:-6px;border-radius:16px;border:3px solid #53B1FD;animation:ring 1.6s ease-out infinite}
+  @keyframes ring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.05)}}
+  .tour-card{position:fixed;z-index:62;width:min(370px,calc(100vw - 24px));background:#fff;border-radius:14px;padding:18px 18px 14px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);transition:top .3s ease,left .3s ease}
+  .tour-card:focus{outline:none}
+  .tour-card .t-step{font:500 12.5px var(--mono);color:var(--up)}
+  .tour-card h3{font-size:19px;line-height:1.25;margin-top:4px;letter-spacing:-.01em}
+  .tour-card p{font-size:15px;color:#3A4352;margin-top:6px}
+  .tour-card p b{color:var(--ink)}
+  .tour-card code{font-size:13px;background:var(--soft);padding:0 4px;border-radius:4px}
+  .tour-card .t-try{margin-top:10px;padding:9px 11px;border-radius:8px;background:var(--up-soft);color:#173B8F;font-size:14px}
+  .tour-nav{display:flex;align-items:center;gap:8px;margin-top:14px}
+  .tour-nav .sp{flex:1}
+  .tour-nav button{min-height:38px;padding:7px 14px;border-radius:9px;font-weight:600;border:1px solid var(--line);background:#fff;white-space:nowrap}
+  .tour-nav button.next{background:var(--ink);border-color:var(--ink);color:#fff}
+  .tour-nav button.skip{border:0;background:none;color:var(--muted);padding:7px 2px;text-decoration:underline;text-underline-offset:3px}
+  .tour-dots{display:flex;gap:4px;flex-wrap:wrap;max-width:90px}
+  .tour-dots i{width:6px;height:6px;border-radius:50%;background:#D5DBE4}
+  .tour-dots i.on{background:var(--up)}
+  .tour-arrow{position:fixed;z-index:62;width:0;height:0;pointer-events:none}
+  .tour-arrow svg{position:absolute;width:44px;height:44px;overflow:visible}
+  .tour-arrow path{stroke:#53B1FD;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .tour-arrow.bob svg{animation:bob 1s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translate(0,0)}to{transform:translate(var(--bx),var(--by))}}
+  @media (prefers-reduced-motion:reduce){.tour-hole::after,.tour-arrow.bob svg{animation:none}}
+  .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btn.tourbtn{background:#1D5BD8;border-color:#1D5BD8;color:#fff;height:40px;padding:0 16px;font-size:15px}
+  .btn.tourbtn:hover{background:#1849AE}
+  .ctas .btn{height:40px;padding:0 16px;font-size:15px}
+  .top nav a.tourlink{color:var(--up);font-weight:600}
 
   /* report + explainer */
   section.block{margin:40px 0}
@@ -257,12 +293,13 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#101828"/><path d="M7 9c6 0 8 7 14 7M7 23c6 0 8-7 14-7M21 16h5" stroke="#53B1FD" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
       Upstream
     </a>
-    <nav><a class="hide-sm" href="#checks">Health checks</a><a class="hide-sm" href="#pii">Personal data report</a><a class="hide-sm" href="#how">How it works</a><a href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a></nav>
+    <nav><a href="how-to-use/">How to use</a><a href="#tour" class="tourlink" id="tourLink">Take the tour</a><a class="hide-sm" href="#checks">Health checks</a><a class="hide-sm" href="#pii">Personal data</a><a href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a></nav>
   </header>
 
   <section class="intro">
     <h1>See where every column in your warehouse comes from.</h1>
-    <p>Paste your SQL or dbt models. Upstream reads them, traces each column back to the raw tables it was built from, follows personal data from source to dashboard, and shows what breaks before you drop or rename anything. Nothing leaves your browser.</p>
+    <div><p>Paste your SQL or dbt models. Upstream reads them, traces each column back to the raw tables it was built from, follows personal data from source to dashboard, and shows what breaks before you drop or rename anything. Nothing leaves your browser.</p>
+      <div class="ctas"><a class="btn tourbtn" href="#tour" id="tourBtn">Take the guided tour</a><a class="btn" href="how-to-use/">How to use it</a></div></div>
   </section>
 
   <div class="bar" role="toolbar" aria-label="Project">
@@ -339,6 +376,18 @@
     <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel">Cancel</button><button class="btn" value="add" id="pAdd">Add to this project</button><button class="btn primary" value="replace" id="pReplace">Replace the project</button></div>
   </form>
 </dialog>
+<div id="tour" hidden>
+  <div class="tour-veil"></div>
+  <div class="tour-hole" id="tHole"></div>
+  <div class="tour-arrow bob" id="tArrow"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 40V6M10 18L22 6l12 12"/></svg></div>
+  <div class="tour-card" id="tCard" role="dialog" aria-modal="true" aria-labelledby="tTitle" tabindex="-1">
+    <div class="t-step" id="tStep"></div>
+    <h3 id="tTitle"></h3>
+    <p id="tBody"></p>
+    <div class="t-try" id="tTry" hidden></div>
+    <div class="tour-nav"><div class="tour-dots" id="tDots"></div><span class="sp"></span><button type="button" class="skip" id="tSkip">End tour</button><button type="button" id="tBack">Back</button><button type="button" class="next" id="tNext">Next</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="engine.js"></script>
@@ -356,7 +405,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('on'); }, 2600); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state.project)); } catch (e) { /* private mode */ } }
+  function save() { if (state.touring) return; try { localStorage.setItem(KEY, JSON.stringify(state.project)); } catch (e) { /* private mode */ } }
   function load() {
     try { var p = JSON.parse(localStorage.getItem(KEY) || 'null'); if (p && p.models) return p; } catch (e) { /* ignore */ }
     return sampleProject();
@@ -864,6 +913,7 @@
 
   /* ------------ links ------------ */
   function syncHash() {
+    if (state.touring) return;
     var h = state.sel ? '#' + (state.sel.type === 'col' ? 'col=' : 'model=') + encodeURIComponent(state.sel.id) : '';
     if (h !== location.hash && (h || /^#(col|model)=/.test(location.hash))) {
       try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) { /* ignore */ }
@@ -1121,6 +1171,128 @@
     });
     this.value = '';
   });
+
+
+  /* ------------ guided tour ------------ */
+  (function () {
+    var T = $('tour'), hole = $('tHole'), card = $('tCard'), arrow = $('tArrow');
+    var q = function (sel) { return document.querySelector(sel); };
+    var i = 0, open = false, saved = null;
+    function selectCol(id) { state.editing = null; state.review = null; state.drop = null; state.manualZoom = false; state.sel = { type: 'col', id: id }; render(); $('canvas').scrollTo(0, 0); }
+    function hashedDraft() {
+      state.editing = null; state.review = null; state.drop = null;
+      state.sel = { type: 'model', id: 'stg_customers' }; render();
+      var idx = state.project.models.findIndex(function (m) { return m.name === 'stg_customers'; });
+      startEdit(idx);
+      var ed = state.editing; ed.sql = ed.sql.replace('lower(trim(email)) as email,', 'md5(lower(trim(email))) as email_hash,');
+      $('edSql').value = ed.sql; reviewDraft();
+    }
+    function clearAll() { state.editing = null; state.review = null; state.drop = null; state.sel = null; render(); }
+    var STEPS = [
+      { title: 'Welcome to Upstream', body: 'Upstream reads SQL and shows where every column comes from, where personal data ends up, and what breaks if something changes. This tour takes about two minutes.<br><br>It loads the <b>Ridgeline Supply</b> sample, a made-up store with 12 models. Your own project comes back when the tour ends.', target: null, before: clearAll },
+      { title: 'Bring your models in', body: '<b>Paste your models</b> takes SQL straight from your editor. <b>Upload files</b> takes <code>.sql</code> files, a dbt <code>sources.yml</code>, or a whole dbt project as <code>target/manifest.json</code>.', target: function () { return q('.bar'); } },
+      { title: 'Every table, by layer', body: 'Raw <b>sources</b> on top, then <b>staging</b> (cleaned up), <b>intermediate</b> (combined) and <b>marts</b> (what people actually read). A magenta dot means that table has personal data in it. A yellow or red dot means a warning or an error.', target: function () { return $('list'); } },
+      { title: 'The lineage map', body: 'Each card is a table and each row is a column. Data flows <b>left to right</b>, from raw tables to final ones, and the lines show which columns feed which.<br><br>The small tag on each column says how it was made: <code>=</code> passed through, <code>as</code> renamed, <code>fx</code> calculated, <code>#</code> masked, <code>&Sigma;</code> aggregated.', target: function () { return q('.canvaswrap'); }, before: clearAll },
+      { title: 'Click a column to trace it', body: 'The tour just clicked <b>raw.customers.email</b>. Everything that isn’t on its path is hidden, and the <b>amber</b> line follows the email through staging, the customer table, and into the marketing audience that’s sent to a vendor.', target: function () { return q('.canvaswrap'); }, before: function () { selectCol('raw.customers.email'); } },
+      { title: 'See what would break', body: 'The side panel counts everything downstream that depends on this column. <b>Preview dropping it</b> strikes those columns out in red, without changing anything. Do this before you rename or remove a column.', target: function () { return q('#insp .impact'); }, before: function () { selectCol('raw.customers.email'); } },
+      { title: 'How a column got here', body: 'Now the tour has clicked <b>stg_customers.email</b>. The side panel walks every step from the raw table, with the exact expression used at each one: here it’s <code>lower(trim(email))</code>.', target: function () { return q('#insp .journey'); }, before: function () { selectCol('stg_customers.email'); } },
+      { title: 'Right there in the SQL', body: 'Below that, the model’s SQL is shown with the line that makes this column highlighted, so you never have to hunt for it.', target: function () { return $('sqlbox'); }, before: function () { if (!$('sqlbox')) selectCol('stg_customers.email'); } },
+      { title: 'Review a change before you make it', body: 'Click any model’s name, then <b>Edit and review</b>. The tour has drafted a change that hashes the email in <b>stg_customers</b>. Before anything is saved, Upstream shows what changes: <b>email</b> disappears, so two columns downstream would break.<br><br>You choose <b>Apply change</b> or <b>Discard</b>.', target: function () { return q('#insp .diff') || $('insp'); }, before: hashedDraft, after: clearAll },
+      { title: 'Health checks', body: 'A score out of 100 and a list of governance problems Upstream can see from the SQL: personal data readable in final tables, personal data loaded but never used, <code>SELECT *</code> in marts, broken references. <b>Show me</b> jumps straight to each one.', target: function () { return $('checks'); } },
+      { title: 'Where personal data ends up', body: 'Every column in a final table that still carries personal data, what kind it is, whether it’s readable, hashed or only in totals, and which raw columns it came from. Download it as a CSV for a privacy review.', target: function () { return $('pii'); } },
+      { title: 'Search and filters', body: 'Type a column name to find it anywhere. <b>Personal data only</b> hides every column that isn’t personal, and <b>Focus on selection</b> turns the hide-everything-else view on and off.', target: function () { return q('.search'); } },
+      { title: 'You’re ready', body: 'Try one on your own:', try: 'Click <b>raw.payments.card_number</b> and follow it. The card number is cut to its last four digits in <b>stg_payments</b>, so Upstream marks it as masked, not readable.<br><br>Then click <b>Paste your models</b> and try a few of your own queries.', target: null, last: true }
+    ];
+    function place() {
+      if (!open) return;
+      var st = STEPS[i], el = st.target && st.target();
+      var vw = window.innerWidth, vh = window.innerHeight, cw = card.offsetWidth, ch = card.offsetHeight, m = 12;
+      if (!el) { hole.style.cssText = 'top:' + vh / 2 + 'px;left:' + vw / 2 + 'px;width:0;height:0'; arrow.style.display = 'none'; card.style.left = Math.max(m, (vw - cw) / 2) + 'px'; card.style.top = Math.max(m, (vh - ch) / 2) + 'px'; return; }
+      var r = el.getBoundingClientRect(), pad = 8;
+      var top = Math.max(r.top, 0), bottom = Math.min(r.bottom, vh), rr = { top: top, bottom: bottom, left: r.left, right: r.right, width: r.width, height: bottom - top };
+      hole.style.cssText = 'top:' + (rr.top - pad) + 'px;left:' + (rr.left - pad) + 'px;width:' + (rr.width + pad * 2) + 'px;height:' + (rr.height + pad * 2) + 'px';
+      var gap = 56, t, l, dir;
+      var spaceB = vh - rr.bottom, spaceA = rr.top, spaceR = vw - rr.right, spaceL = rr.left;
+      if (vw > 900 && spaceR >= cw + gap + m) { dir = 'left'; l = rr.right + gap; t = rr.top + rr.height / 2 - ch / 2; }
+      else if (vw > 900 && spaceL >= cw + gap + m) { dir = 'right'; l = rr.left - gap - cw; t = rr.top + rr.height / 2 - ch / 2; }
+      else if (spaceB >= ch + gap + m) { dir = 'up'; t = rr.bottom + gap; l = rr.left + rr.width / 2 - cw / 2; }
+      else if (spaceA >= ch + gap + m) { dir = 'down'; t = rr.top - gap - ch; l = rr.left + rr.width / 2 - cw / 2; }
+      else { dir = 'none'; t = vh - ch - m; l = vw - cw - m; }
+      if (vw <= 900) { l = (vw - cw) / 2; var mid = rr.top + rr.height / 2; if (mid < vh / 2) { dir = 'up'; t = vh - ch - m; } else { dir = 'down'; t = m; } }
+      t = Math.min(Math.max(m, t), vh - ch - m); l = Math.min(Math.max(m, l), vw - cw - m);
+      card.style.top = t + 'px'; card.style.left = l + 'px';
+      if (dir === 'none') { arrow.style.display = 'none'; return; }
+      arrow.style.display = 'block';
+      var svg = arrow.querySelector('svg'), rot = { up: 0, down: 180, left: -90, right: 90 }[dir], ax, ay;
+      if (dir === 'up') { ax = Math.min(Math.max(rr.left + 16, rr.left + rr.width / 2), rr.right - 16); ay = rr.bottom + pad + 4; arrow.style.setProperty('--bx', '0px'); arrow.style.setProperty('--by', '-6px'); svg.style.left = '-22px'; svg.style.top = '0px'; }
+      else if (dir === 'down') { ax = Math.min(Math.max(rr.left + 16, rr.left + rr.width / 2), rr.right - 16); ay = rr.top - pad - 4; arrow.style.setProperty('--bx', '0px'); arrow.style.setProperty('--by', '6px'); svg.style.left = '-22px'; svg.style.top = '-44px'; }
+      else if (dir === 'left') { ax = rr.right + pad + 4; ay = rr.top + Math.min(rr.height / 2, 140); arrow.style.setProperty('--bx', '-6px'); arrow.style.setProperty('--by', '0px'); svg.style.left = '0px'; svg.style.top = '-22px'; }
+      else { ax = rr.left - pad - 4; ay = rr.top + Math.min(rr.height / 2, 140); arrow.style.setProperty('--bx', '6px'); arrow.style.setProperty('--by', '0px'); svg.style.left = '-44px'; svg.style.top = '-22px'; }
+      if (vw <= 900) { if (dir === 'up') ay = Math.min(ay, t - 50); else ay = Math.max(ay, t + ch + 50); ay = Math.min(Math.max(ay, 56), vh - 56); }
+      arrow.style.left = ax + 'px'; arrow.style.top = ay + 'px';
+      svg.querySelector('path').setAttribute('transform', 'rotate(' + rot + ' 22 22)');
+    }
+    function show(n) {
+      var old = STEPS[i];
+      if (open && old.after && n !== i) old.after();
+      i = Math.max(0, Math.min(STEPS.length - 1, n));
+      var st = STEPS[i];
+      if (st.before) st.before();
+      $('tStep').textContent = 'Step ' + (i + 1) + ' of ' + STEPS.length;
+      $('tTitle').textContent = st.title; $('tBody').innerHTML = st.body;
+      $('tTry').hidden = !st.try; if (st.try) $('tTry').innerHTML = st.try;
+      $('tBack').style.visibility = i === 0 ? 'hidden' : 'visible';
+      $('tNext').textContent = st.last ? 'Finish' : 'Next';
+      $('tDots').innerHTML = STEPS.map(function (_, k) { return '<i class="' + (k === i ? 'on' : '') + '"></i>'; }).join('');
+      var el = st.target && st.target();
+      if (el) {
+        var r = el.getBoundingClientRect(), vh = window.innerHeight;
+        if (r.top < 70 || r.bottom > vh - 40) {
+          var y = window.scrollY + r.top - (r.height > vh * 0.7 ? 70 : (vh - r.height) / 2);
+          if (window.innerWidth <= 900) y = window.scrollY + r.top - 80;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          setTimeout(place, 420);
+        }
+      }
+      place(); setTimeout(place, 80); setTimeout(place, 750); card.focus({ preventScroll: true });
+    }
+    function start() {
+      if (open) return;
+      saved = { project: state.project, sel: state.sel, focus: state.focus, piiOnly: state.piiOnly };
+      state.project = sampleProject(); state.focus = true; state.piiOnly = false; $('focusOn').checked = true; $('piiOnly').checked = false;
+      state.sel = null; state.drop = null; state.editing = null; state.review = null;
+      state.touring = true; render();
+      T.hidden = false; open = true; i = 0; show(0);
+    }
+    function end() {
+      var st = STEPS[i]; if (st.after) st.after();
+      T.hidden = true; open = false; state.touring = false;
+      if (saved) { state.project = saved.project; state.sel = saved.sel; state.focus = saved.focus; state.piiOnly = saved.piiOnly; $('focusOn').checked = saved.focus; $('piiOnly').checked = saved.piiOnly; }
+      state.editing = null; state.review = null; state.drop = null; render();
+      if (location.hash === '#tour') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+      $('tourLink').focus();
+    }
+    $('tNext').onclick = function () { if (STEPS[i].last) end(); else show(i + 1); };
+    $('tBack').onclick = function () { show(i - 1); };
+    $('tSkip').onclick = end;
+    document.addEventListener('keydown', function (e) {
+      if (!open) return;
+      if (e.key === 'Escape') end();
+      else if (e.key === 'ArrowRight' && !STEPS[i].last) show(i + 1);
+      else if (e.key === 'ArrowLeft') show(i - 1);
+      else if (e.key === 'Tab') {
+        var f = Array.prototype.filter.call(card.querySelectorAll('button'), function (b) { return b.style.visibility !== 'hidden'; });
+        var k = f.indexOf(document.activeElement);
+        if (e.shiftKey && k <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && k === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    window.addEventListener('resize', place); window.addEventListener('scroll', place, { passive: true });
+    [$('tourLink'), $('tourBtn')].forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); start(); }); });
+    window.__upstreamTour = { start: start, end: end, show: show, steps: STEPS.length };
+    if (location.hash === '#tour') setTimeout(start, 300);
+    window.addEventListener('hashchange', function () { if (location.hash === '#tour' && !open) start(); });
+  })();
 
   // test hook: #selftest prints a summary for automated checks
   window.__upstream = { state: state, render: render, parsePasted: parsePasted, parseDbtYaml: parseDbtYaml, startEdit: startEdit };

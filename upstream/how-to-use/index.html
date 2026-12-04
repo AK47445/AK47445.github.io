@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use Upstream</title>
+<meta name="description" content="What Upstream is for, what each part of the screen does, and step-by-step walkthroughs for tracing columns, finding personal data and reviewing changes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101828'/%3E%3Cpath d='M7 9c6 0 8 7 14 7M7 23c6 0 8-7 14-7M21 16h5' stroke='%2353B1FD' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#F3F5F8;--panel:#FFFFFF;--ink:#101828;--muted:#556173;--faint:#8A94A6;--line:#DCE1E8;--soft:#EEF1F5;
+    --src:#5B6B82;--stg:#0B8A7D;--int:#6941C6;--mart:#B54708;
+    --pii:#C11574;--pii-soft:#FDEAF4;--up:#1D5BD8;--up-soft:#E7EEFD;--down:#C76A00;--bad:#D92D20;--bad-soft:#FEE9E7;--ok:#067647;
+    --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{font:17px/1.65 var(--sans);color:var(--ink);background:var(--bg)}
+  a{color:var(--up)}
+  code{font-family:var(--mono);font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:4px}
+  :focus-visible{outline:2px solid var(--up);outline-offset:2px;border-radius:4px}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  .top{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
+  .brand svg{width:30px;height:30px}
+  .top nav{display:flex;align-items:center;gap:18px;font-size:15px}
+  .top nav a{color:var(--muted);text-decoration:none}
+  .top nav a:hover{color:var(--ink)}
+  .top nav a.open{color:var(--ink);border:1px solid var(--ink);border-radius:9px;padding:7px 14px;font-weight:600}
+
+  .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;padding:48px 0 44px;border-bottom:1px solid var(--line)}
+  h1{font-size:clamp(38px,5.4vw,64px);line-height:1;letter-spacing:-.035em;font-weight:600}
+  .lede{margin-top:20px;color:var(--muted);font-size:18.5px;max-width:34em}
+  .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+  .btn{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:10px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid var(--ink);color:var(--ink);background:#fff}
+  .btn.primary{background:var(--up);border-color:var(--up);color:#fff}
+  .btn.primary:hover{background:#1849AE}
+  .btn:hover{background:var(--soft)}
+  .toc{list-style:none;border-left:3px solid var(--ink);padding-left:22px;align-self:start;counter-reset:t}
+  .toc li{counter-increment:t;display:flex;gap:18px;padding:7px 0}
+  .toc li::before{content:counter(t);font:500 14px var(--mono);color:var(--up);width:14px;padding-top:3px}
+  .toc a{color:var(--ink);text-decoration:none;font-weight:600}
+  .toc a:hover{text-decoration:underline;text-underline-offset:4px}
+
+  section{padding:64px 0 8px;scroll-margin-top:12px}
+  h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.025em;line-height:1.1;font-weight:600}
+  h3{font-size:20px;letter-spacing:-.01em;font-weight:600}
+  .sub{color:var(--muted);margin-top:10px;max-width:44em}
+  .big{font-size:clamp(24px,2.8vw,34px);line-height:1.25;letter-spacing:-.02em;font-weight:600;margin-top:24px;max-width:24em}
+  .big em{font-style:normal;color:var(--up)}
+
+  .flow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .flow3 > div{padding:22px 24px;border-right:1px solid var(--line)}
+  .flow3 > div:last-child{border-right:0;background:var(--up-soft)}
+  .flow3 small{display:block;font:500 13px var(--mono);color:var(--up);margin-bottom:6px}
+  .flow3 p{color:var(--muted);font-size:15.5px;margin-top:6px}
+
+  .checks{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 36px;margin-top:20px}
+  .checks li{display:flex;gap:12px;align-items:flex-start}
+  .checks li::before{content:"";flex:none;width:16px;height:9px;border-left:2.5px solid var(--up);border-bottom:2.5px solid var(--up);transform:rotate(-45deg);margin-top:8px}
+
+  .cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+  .case{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  .case .who{font:500 13px var(--mono);color:var(--muted)}
+  .case h3{margin-top:4px}
+  .case p{margin-top:8px;color:#333C4B;font-size:16px}
+  .case .how{margin-top:12px;font-size:14.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+  .case .how b{color:var(--ink)}
+
+  .parts{list-style:none;margin-top:26px;display:grid;gap:10px;counter-reset:p}
+  .parts li{counter-increment:p;display:grid;grid-template-columns:42px minmax(0,1fr);gap:4px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .parts li::before{content:counter(p);grid-row:1/3;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 14px var(--mono)}
+  .parts p{color:var(--muted);font-size:15.5px}
+
+  .legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+  .legend > div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .legend h3{font-size:17px;margin-bottom:10px}
+  .legend dl{display:grid;grid-template-columns:auto 1fr;gap:9px 12px;font-size:15px;color:var(--muted)}
+  .legend dt{align-self:start;margin-top:2px}
+  .tf{font:500 11px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--ink);display:inline-block;min-width:30px;text-align:center}
+  .pi{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pii);margin:0 10px}
+  .pi.masked{background:#fff;border:2px solid var(--pii)} .pi.aggregated{background:#F3B4D6}
+  .ln{display:inline-block;width:30px;height:3px;border-radius:2px;vertical-align:middle;margin-top:-2px}
+  .layer{font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;color:#fff;display:inline-block}
+
+  .walk{margin-top:30px;display:grid;gap:22px}
+  .task{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+  .task header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .task header span{font:500 13px var(--mono);color:var(--muted)}
+  .task > p{color:var(--muted);margin-top:4px;font-size:16px}
+  .steps{list-style:none;counter-reset:s;margin-top:16px;display:grid;gap:12px}
+  .steps li{counter-increment:s;position:relative;padding-left:44px;font-size:16px}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;border:2px solid var(--up);color:var(--up);display:grid;place-items:center;font:600 13px var(--mono)}
+  .steps li small{display:block;color:var(--muted);font-size:14.5px;margin-top:2px}
+  .try{margin-top:16px;background:var(--up-soft);color:#173B8F;border-radius:10px;padding:12px 14px;font-size:15px}
+  .try a{font-weight:600}
+  pre{font:13px/1.6 var(--mono);background:#101828;color:#DCE3EE;border-radius:10px;padding:14px 16px;overflow:auto;margin-top:12px}
+
+  .rules{width:100%;border-collapse:collapse;margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+  .rules th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:12px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
+  .rules td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  .rules tr:last-child td{border-bottom:0}
+  .sev{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+  .sev.high{background:var(--bad-soft);color:var(--bad)} .sev.medium{background:#FFF1DE;color:#B54708} .sev.low{background:var(--soft);color:var(--muted)}
+  .tablewrap{overflow-x:auto}
+
+  .faq{margin-top:22px;display:grid;gap:10px}
+  .faq details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+  .faq summary{cursor:pointer;font-weight:600;font-size:17px}
+  .faq details p{color:var(--muted);margin-top:10px;font-size:16px}
+  .faq details ul{color:var(--muted);margin:8px 0 0 20px;font-size:16px}
+
+  .end{margin:70px 0 0;padding:40px;border-radius:18px;background:#101828;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .end h2{color:#fff;font-size:clamp(24px,3vw,32px)}
+  .end p{color:#AEB9CB;margin-top:6px}
+  .end .btn{border-color:#fff}
+  footer{padding:30px 0 50px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:inherit}
+
+  @media(max-width:860px){
+    .hero,.cases,.legend,.checks{grid-template-columns:1fr}
+    .flow3{grid-template-columns:1fr}
+    .flow3 > div{border-right:0;border-bottom:1px solid var(--line)}
+    .hide-sm{display:none}
+    .end{padding:28px}
+  }
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#101828"/><path d="M7 9c6 0 8 7 14 7M7 23c6 0 8-7 14-7M21 16h5" stroke="#53B1FD" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Upstream</a>
+    <nav><a class="hide-sm" href="../#tour">Take the tour</a><a class="open" href="../">Open Upstream</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>How to use Upstream</h1>
+      <p class="lede">Upstream reads the SQL behind your data and draws a map of where every column comes from and where it goes. This page explains what that's good for, what each part of the screen does, and then walks through the four things people use it for most.</p>
+      <div class="ctas"><a class="btn primary" href="../#tour">Take the guided tour</a><a class="btn" href="#walkthrough">Jump to the walkthroughs</a></div>
+    </div>
+    <ol class="toc" aria-label="On this page">
+      <li><a href="#purpose">Purpose, in plain English</a></li>
+      <li><a href="#for">What Upstream is for</a></li>
+      <li><a href="#screen">The parts of the screen</a></li>
+      <li><a href="#map">Reading the map</a></li>
+      <li><a href="#walkthrough">Walkthroughs</a></li>
+      <li><a href="#checks">The health checks, explained</a></li>
+      <li><a href="#faq">Questions</a></li>
+    </ol>
+  </div>
+
+  <section id="purpose">
+    <h2>Purpose, in plain English</h2>
+    <p class="big">Upstream answers two questions about any number or field in your data: <em>where did this come from</em>, and <em>what else depends on it</em>?</p>
+    <div class="flow3">
+      <div><small>You bring</small><h3>Your SQL</h3><p>The queries that build your tables. Plain SQL works, and so does a dbt project, the most common way teams organize this kind of SQL.</p></div>
+      <div><small>Upstream reads</small><h3>Every column, every step</h3><p>It follows each column through renames, calculations, joins and totals, all the way back to the raw table it started in.</p></div>
+      <div><small>You get</small><h3>A map and a warning</h3><p>A picture of how your data flows, a list of where personal data ends up, and a heads-up before a change breaks something.</p></div>
+    </div>
+    <h3 style="margin-top:40px">You'll want it when…</h3>
+    <ul class="checks">
+      <li>Someone asks "where does this number come from?" and the honest answer is "I'd have to dig"</li>
+      <li>You want to rename or delete a column, but you don't know what uses it</li>
+      <li>Legal, security or a customer asks which tables hold email addresses or phone numbers</li>
+      <li>You've just joined a project with dozens of models and need to understand it fast</li>
+      <li>A teammate changed a query and you want to know what it affects before it goes live</li>
+      <li>Personal data showed up somewhere it shouldn't, and you need to find where it leaked in</li>
+    </ul>
+  </section>
+
+  <section id="for">
+    <h2>What Upstream is for</h2>
+    <p class="sub">The idea behind it is called <b>data lineage</b>: knowing the family tree of every piece of data. Big companies pay for tools that do this. Here's what it looks like in real situations.</p>
+    <div class="cases">
+      <div class="case"><div class="who">An analyst</div><h3>"Why doesn't revenue match?"</h3><p>Finance says the dashboard's revenue is lower than their spreadsheet. You click <code>revenue</code> in the daily revenue table and see it's built from line totals that already have discounts taken off. Mystery solved in a minute.</p><div class="how"><b>Use:</b> click the column, read "How it got here".</div></div>
+      <div class="case"><div class="who">A privacy or security team</div><h3>"Where do customer emails go?"</h3><p>An audit asks every place an email address is stored or shared. The personal data report lists every final table still showing it, plus which raw column it came from, ready to download.</p><div class="how"><b>Use:</b> the "Where personal data ends up" report.</div></div>
+      <div class="case"><div class="who">A data engineer</div><h3>"Can I delete this column?"</h3><p>A raw table has a column nobody seems to use. Before removing it, you preview dropping it. If nothing turns red, it's safe. If three dashboards light up, you know who to warn.</p><div class="how"><b>Use:</b> click the column, then <b>Preview dropping it</b>.</div></div>
+      <div class="case"><div class="who">A consultant on a new client</div><h3>"What am I walking into?"</h3><p>First week on a client's data warehouse. You upload their dbt project and read the health checks: personal data in the wrong places, models nobody uses, risky <code>SELECT *</code>. That's your first-week findings deck.</p><div class="how"><b>Use:</b> upload <code>manifest.json</code>, read Health checks.</div></div>
+      <div class="case"><div class="who">A reviewer</div><h3>"Is this change safe?"</h3><p>A teammate wants to hash emails in a staging model. You paste their version in and review it: it would break two columns downstream, so they need to update those too before it ships.</p><div class="how"><b>Use:</b> <b>Edit and review</b> on the model.</div></div>
+      <div class="case"><div class="who">Anyone learning SQL</div><h3>"What is this query actually doing?"</h3><p>Paste a long query full of CTEs and joins. The map shows which columns feed which, and the side panel highlights the exact line in the SQL that makes each one.</p><div class="how"><b>Use:</b> paste it, click any column.</div></div>
+    </div>
+  </section>
+
+  <section id="screen">
+    <h2>The parts of the screen</h2>
+    <p class="sub">The <a href="../#tour">guided tour</a> points at each of these on the real page. Here they are in order, top to bottom.</p>
+    <ol class="parts">
+      <li><h3>Toolbar</h3><p><b>Paste your models</b>, <b>Upload files</b> (SQL files, a dbt <code>sources.yml</code> or <code>manifest.json</code>) and <b>Load the sample</b>. Next to them: search, <b>Focus on selection</b> and <b>Personal data only</b>, plus quick counts and the health score.</p></li>
+      <li><h3>Model list</h3><p>Every table, grouped into layers: <span class="layer" style="background:var(--src)">source</span> raw tables, <span class="layer" style="background:var(--stg)">staging</span> cleaned up, <span class="layer" style="background:var(--int)">intermediate</span> combined, and <span class="layer" style="background:var(--mart)">mart</span> what people actually read. A magenta dot means personal data, yellow means a warning, and red means an error.</p></li>
+      <li><h3>The map</h3><p>One card per table and one row per column. Data flows left to right. Click a column to trace it, or click a card's name to see the whole table. Drag the background to move around, and use + / − / Fit to zoom.</p></li>
+      <li><h3>Side panel</h3><p>Everything about what you clicked: what kind of data it is, how it was made, every step from the raw table, the highlighted line in the SQL, and what depends on it. It's also where you edit a model and review the change.</p></li>
+      <li><h3>Health checks</h3><p>A score out of 100 and a list of problems found in the SQL. <b>Show me</b> jumps to each one.</p></li>
+      <li><h3>Personal data report</h3><p>Every column in a final table that still carries personal data, with where it came from. Download it as a CSV, or download the whole lineage as JSON.</p></li>
+    </ol>
+  </section>
+
+  <section id="map">
+    <h2>Reading the map</h2>
+    <p class="sub">Three small sets of symbols carry most of the information.</p>
+    <div class="legend">
+      <div><h3>How a column was made</h3><dl>
+        <dt><span class="tf">=</span></dt><dd>Passed through unchanged</dd>
+        <dt><span class="tf">as</span></dt><dd>Same value, new name</dd>
+        <dt><span class="tf">fx</span></dt><dd>Calculated from other columns</dd>
+        <dt><span class="tf">#</span></dt><dd>Hashed or masked, like <code>md5(email)</code> or the last four digits of a card</dd>
+        <dt><span class="tf">&Sigma;</span></dt><dd>Aggregated: SUM, COUNT, MAX…</dd>
+        <dt><span class="tf">win</span></dt><dd>Window function, like a running total or rank</dd>
+        <dt><span class="tf">k</span></dt><dd>A fixed value</dd>
+      </dl></div>
+      <div><h3>Personal data</h3><dl>
+        <dt><span class="pi"></span></dt><dd><b>Readable.</b> The real value is there to see.</dd>
+        <dt><span class="pi masked"></span></dt><dd><b>Hashed or masked.</b> Not readable, but a hash of an email can still be matched to the same email elsewhere.</dd>
+        <dt><span class="pi aggregated"></span></dt><dd><b>Only in totals.</b> Counted or summed, so no single person's value shows.</dd>
+      </dl>
+      <p style="font-size:14.5px;color:var(--muted);margin-top:12px">MIN, MAX and ANY_VALUE return a real value from the group, so personal data stays readable through them.</p></div>
+      <div><h3>Lines</h3><dl>
+        <dt><span class="ln" style="background:var(--up)"></span></dt><dd>Comes from: everything the selected column was built from</dd>
+        <dt><span class="ln" style="background:var(--down)"></span></dt><dd>Feeds into: everything built on top of it</dd>
+        <dt><span class="ln" style="background:repeating-linear-gradient(90deg,var(--bad) 0 6px,transparent 6px 10px)"></span></dt><dd>Would break if you went ahead with a drop or a change</dd>
+      </dl>
+      <p style="font-size:14.5px;color:var(--muted);margin-top:12px">With <b>Focus on selection</b> on, everything not on the path is hidden. <b>Show everything</b> brings it back.</p></div>
+    </div>
+  </section>
+
+  <section id="walkthrough">
+    <h2>Walkthroughs</h2>
+    <p class="sub">These use the sample store that loads the first time you open Upstream. If you've loaded something else, click <b>Load the sample</b> first.</p>
+    <div class="walk">
+      <div class="task" id="trace">
+        <header><h3>1. Find where a number comes from</h3><span>about 1 minute</span></header>
+        <p>Trace the revenue on the daily revenue table back to the raw data.</p>
+        <ol class="steps">
+          <li>In the model list, click <b>mart_daily_revenue</b> under Marts.<small>Its card is outlined on the map and the side panel shows the table.</small></li>
+          <li>On the map, click the <b>revenue</b> column.<small>Everything else is hidden. Blue lines run back through the tables it was built from.</small></li>
+          <li>In the side panel, read <b>How it got here</b>.<small>Revenue is a SUM of <code>line_total</code>, and <code>line_total</code> is quantity × unit price minus discount. So revenue is already net of discounts.</small></li>
+          <li>Scroll to <b>In the SQL</b> to see the exact line, highlighted.</li>
+        </ol>
+        <div class="try">Try it: <a href="../#col=mart_daily_revenue.revenue">open mart_daily_revenue.revenue</a></div>
+      </div>
+
+      <div class="task" id="personal">
+        <header><h3>2. Follow personal data</h3><span>about 2 minutes</span></header>
+        <p>Find every place a customer's email address ends up.</p>
+        <ol class="steps">
+          <li>Click <b>raw.customers</b> in the model list, then click <b>email</b> on its card.<small>The magenta dot means it's personal data. Upstream guessed that from the name. You can change it in the side panel.</small></li>
+          <li>Follow the amber line to the right.<small>It passes through <b>stg_customers</b> and <b>dim_customers</b> and ends in <b>mart_marketing_audience</b>, which a comment in its SQL says is sent to an email vendor every night.</small></li>
+          <li>Scroll down to <b>Where personal data ends up</b>.<small>The email shows as <b>Readable</b> in that final table, along with the name and zip code.</small></li>
+          <li>Click <b>Download this report (CSV)</b> if you need to hand it to someone.</li>
+        </ol>
+        <div class="try">Compare: click <b>raw.web_events.ip_address</b>. It's hashed in staging, so it reaches the final table as <b>Hashed</b>, not readable.</div>
+      </div>
+
+      <div class="task" id="review">
+        <header><h3>3. Check a change before you make it</h3><span>about 2 minutes</span></header>
+        <p>Hash the email in staging and see what that would break.</p>
+        <ol class="steps">
+          <li>Click <b>stg_customers</b> in the model list, then <b>Edit and review</b> next to its SQL.</li>
+          <li>Change the line <code>lower(trim(email)) as email,</code> to <code>md5(lower(trim(email))) as email_hash,</code></li>
+          <li>Read the review under the editor.<small>It says <b>email</b> was removed and <b>email_hash</b> added, and that <b>dim_customers.email</b> and <b>mart_marketing_audience.email</b> would break. Those turn red on the map.</small></li>
+          <li>Click <b>Discard</b> to throw it away, or <b>Apply change</b> to keep it.<small>Nothing is saved until you apply.</small></li>
+        </ol>
+        <div class="try">Then try a safe change: rename the alias back to <code>email</code> but keep the <code>md5(...)</code>. Nothing breaks, and the review shows the email is now better protected downstream.</div>
+      </div>
+
+      <div class="task" id="own">
+        <header><h3>4. Load your own project</h3><span>2 to 5 minutes</span></header>
+        <p>Three ways in, from quickest to most complete.</p>
+        <ol class="steps">
+          <li><b>Paste.</b> Click <b>Paste your models</b> and put <code>-- model: name</code> above each query. Optionally list raw tables under <code>-- sources</code>.</li>
+          <li><b>Upload SQL files.</b> Each <code>.sql</code> file becomes a model named after the file. Add your dbt <code>sources.yml</code> in the same upload to bring in source columns.</li>
+          <li><b>Upload a dbt manifest.</b> Run <code>dbt compile</code>, then upload <code>target/manifest.json</code>. Upstream reads the compiled SQL for every model, so macros are already expanded.</li>
+        </ol>
+<pre>-- sources
+raw.orders: id, customer_id, total, created_at
+
+-- model: stg_orders
+select id as order_id, customer_id, total
+from raw.orders
+
+-- model: customer_totals
+select customer_id, sum(total) as lifetime_total
+from stg_orders
+group by customer_id</pre>
+        <div class="try">Tables you don't list under sources still work. Upstream learns their columns from how the queries use them, and the health checks remind you to declare them.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="checks">
+    <h2>The health checks, explained</h2>
+    <p class="sub">Each check looks for a real problem that data and governance teams run into. The score starts at 100 and drops 12 for each high, 5 for each medium and 1 for each low finding (up to 10 for lows).</p>
+    <div class="tablewrap"><table class="rules">
+      <thead><tr><th>Check</th><th>Level</th><th>Why it matters</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>Personal data readable in a final model</td><td><span class="sev high">high</span></td><td>Final tables feed dashboards, exports and vendors, so anyone who can read them can read the data.</td><td>Confirm every reader should see it, or mask it upstream.</td></tr>
+        <tr><td>Government ID or financial data readable</td><td><span class="sev high">high</span></td><td>SSNs, passports and full card numbers carry the biggest risk if they leak.</td><td>Truncate, hash or drop it as early as possible.</td></tr>
+        <tr><td>Missing column</td><td><span class="sev high">high</span></td><td>A query uses a column the table doesn't have, so it will fail when it runs.</td><td>Fix the name, or add the column upstream.</td></tr>
+        <tr><td>Model can't be read</td><td><span class="sev high">high</span></td><td>A syntax error or a circular dependency.</td><td>Open the model and read the error.</td></tr>
+        <tr><td>Personal data loaded but never used</td><td><span class="sev medium">medium</span></td><td>Data you hold but don't need is still risk. Collecting less is the simplest privacy control.</td><td>Stop loading it.</td></tr>
+        <tr><td>SELECT * in a final model</td><td><span class="sev medium">medium</span></td><td>A new column upstream, personal data included, flows straight through without anyone deciding it should.</td><td>List the columns explicitly.</td></tr>
+        <tr><td>Unresolved references</td><td><span class="sev medium">medium</span></td><td>An ambiguous or unknown column, so the lineage for it may be incomplete.</td><td>Qualify it with a table alias.</td></tr>
+        <tr><td>Hashed identifiers in a final model</td><td><span class="sev low">low</span></td><td>A hashed email can still be matched to the same email hashed elsewhere.</td><td>Treat it as pseudonymous, not anonymous.</td></tr>
+        <tr><td>Mart reads raw tables directly</td><td><span class="sev low">low</span></td><td>It skips staging, so cleaning rules aren't applied the same way everywhere.</td><td>Read from the staging model instead.</td></tr>
+        <tr><td>Model nobody uses</td><td><span class="sev low">low</span></td><td>A staging or intermediate model with no readers is usually leftover.</td><td>Delete it, or connect it.</td></tr>
+        <tr><td>Unused columns / undeclared sources</td><td><span class="sev low">low</span></td><td>Housekeeping that keeps the map accurate.</td><td>Trim or declare them.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="faq">
+    <h2>Questions</h2>
+    <div class="faq">
+      <details><summary>Does Upstream run my queries or see my data?</summary><p>No. It only reads the text of the SQL. It never connects to a database and never sees a single row. Your project is saved in this browser's storage and nothing is uploaded anywhere.</p></details>
+      <details><summary>Which SQL does it understand?</summary><p>Standard SELECT queries with CTEs, subqueries, joins (including USING), UNION, window functions, CASE, casts and common functions. It also handles Snowflake <code>SELECT * EXCLUDE</code>, BigQuery <code>SELECT * EXCEPT</code>, referring to an earlier alias in the same SELECT, and dbt <code>ref()</code> and <code>source()</code>.</p></details>
+      <details><summary>What can't it see?</summary><ul><li>Dynamic SQL and stored procedures</li><li>Jinja macros, unless you upload a compiled <code>manifest.json</code></li><li>What happens inside custom functions (UDFs). It sees what goes in and out, not how.</li><li>Columns from <code>SELECT *</code> on a table whose columns it doesn't know. List those under sources.</li></ul><p>When it isn't sure, it says so in the warnings instead of guessing.</p></details>
+      <details><summary>How does it decide what's personal data?</summary><p>By column name: email, phone, first and last name, address, zip code, birth date, SSN, passport, card number, IP address and so on. Names can be misleading, so click any raw column and set its tag yourself. Every column downstream updates.</p></details>
+      <details><summary>Why is MAX(email) still personal, but COUNT(email) isn't?</summary><p>MAX, MIN and ANY_VALUE return one real value from the group, so an actual email address comes out. COUNT and SUM return a number about the group, so no single person's value shows.</p></details>
+      <details><summary>What does "Rows also depend on" mean?</summary><p>Columns in WHERE, JOIN, GROUP BY, HAVING and QUALIFY don't appear in the result, but they decide which rows are in it. If someone changes how <code>status</code> is spelled, a filter on it can quietly drop rows. Upstream lists those columns separately for each model.</p></details>
+      <details><summary>Is this a replacement for dbt docs or a data catalog?</summary><p>No. Those tools connect to your warehouse and cover much more. Upstream is for quick, private answers from the SQL alone: no setup, no accounts, and nothing to install.</p></details>
+    </div>
+  </section>
+
+  <div class="end">
+    <div><h2>Ready to trace something?</h2><p>Open Upstream with the sample loaded, or take the tour first.</p></div>
+    <div class="ctas" style="margin-top:0"><a class="btn primary" href="../">Open Upstream</a><a class="btn" href="../#tour">Take the guided tour</a></div>
+  </div>
+
+  <footer><span>Upstream runs entirely in your browser.</span><span>Built by <a href="https://ayank.org">Ayan Khan</a></span></footer>
+</div>
+</body>
+</html>

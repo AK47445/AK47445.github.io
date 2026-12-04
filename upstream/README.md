@@ -2,7 +2,7 @@
 
 Column-level lineage for SQL and dbt models, right in your browser.
 
-**Live:** [ayank.org/upstream](https://ayank.org/upstream/)
+**Live:** [ayank.org/upstream](https://ayank.org/upstream/) · [How to use it](https://ayank.org/upstream/how-to-use/) · [Guided tour](https://ayank.org/upstream/#tour)
 
 Paste your models (or upload `.sql` files and a dbt `sources.yml`), and Upstream will:
 
@@ -33,7 +33,8 @@ Ambiguous or missing columns show up as warnings instead of being guessed silent
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The page: graph, inspector, editor, personal data report |
+| `index.html` | The page: graph, inspector, change review, health checks, personal data report, guided tour |
+| `how-to-use/index.html` | Plain-English guide: what it's for, the parts of the screen, walkthroughs, the checks explained, FAQ |
 | `engine.js` | The parser and lineage engine (works in the browser and in Node) |
 | `sample.js` | The Ridgeline Supply sample project |
 
