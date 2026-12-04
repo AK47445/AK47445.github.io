@@ -30,7 +30,7 @@
 
   function tokenize(sql) {
     var s = preprocess(sql), toks = [], i = 0, n = s.length;
-    function push(t, v, raw) { toks.push({ t: t, v: v, raw: raw === undefined ? v : raw }); }
+    function push(t, v, raw) { raw = raw === undefined ? v : raw; toks.push({ t: t, v: v, raw: raw, s: i, e: i + raw.length }); }
     while (i < n) {
       var c = s[i];
       if (/\s/.test(c)) { i++; continue; }
@@ -85,7 +85,9 @@
   var WINDOW_ONLY = set('row_number rank dense_rank ntile lag lead first_value last_value nth_value percent_rank cume_dist ratio_to_report');
   var PRESERVE = set('min max any_value listagg string_agg array_agg group_concat mode max_by min_by arbitrary first_value last_value nth_value lag lead object_agg array_unique_agg');
   var HASH = set('md5 md5_hex md5_binary sha1 sha1_hex sha2 sha2_hex sha256 sha512 hash hash_md5 farm_fingerprint ' +
-    'fingerprint crc32 to_hex encrypt aes_encrypt mask anonymize redact');
+    'fingerprint crc32 to_hex encrypt aes_encrypt mask anonymize redact ' +
+    // truncation also masks: right(card_number, 4), left(zip_code, 3), substr(email, 1, 1)
+    'right left substr substring');
   var DATEPART_FN = set('dateadd datediff date_part datepart timestampadd timestampdiff date_trunc time_slice last_day datetrunc');
 
   var RANK = { constant: 0, direct: 1, renamed: 2, derived: 3, masked: 4, window: 5, aggregated: 6 };
@@ -339,7 +341,7 @@
         rest.slice(1).forEach(function (t) { if (t.t === 'id') exclude.push(t.v); });
         rest = [];
       }
-      if (!rest.length) return { star: true, qualifier: starIdx === 2 ? toks[0].v : null, exclude: exclude, text: tokText(toks) };
+      if (!rest.length) return { star: true, qualifier: starIdx === 2 ? toks[0].v : null, exclude: exclude, text: tokText(toks), span: [toks[0].s, toks[toks.length - 1].e] };
     }
     var alias = null, expr = toks;
     var L = toks.length;
@@ -354,7 +356,7 @@
         alias = toks[L - 1].v; expr = toks.slice(0, L - 1);
       }
     }
-    return { star: false, alias: alias, expr: expr, text: tokText(expr) };
+    return { star: false, alias: alias, expr: expr, text: tokText(expr), span: [toks[0].s, toks[toks.length - 1].e] };
   }
 
   function tokText(toks) {
@@ -467,14 +469,14 @@
   Resolver.prototype = {
     // relation: {name, cols: [{name, deps:{nodeId:1}, transform, via:[]}], external:bool, lookup}
     baseRelation: function (name) {
-      var cat = this.catalog, parts = name.split('.'), last = parts[parts.length - 1];
-      var key = cat.models[name] ? name : (cat.models[last] ? last : null);
+      var cat = this.catalog, hit = cat.resolve(name);
+      var key = hit.model && cat.models[hit.model] ? hit.model : null;
       if (key) {
         var m = cat.models[key];
         return { name: key, external: true, known: !!m.columns, model: key,
           cols: (m.columns || []).map(function (c) { var d = {}; d[key + '.' + c.name] = 1; return { name: c.name, deps: d, transform: 'direct', via: [] }; }) };
       }
-      var src = cat.findSource(name);
+      var src = hit.source ? cat.sources[hit.source] : null;
       if (!src) src = cat.addInferredSource(name);
       var rel = { name: src.name, external: true, known: src.declared, source: src.name,
         cols: src.columns.map(function (c) { var d = {}; d[src.name + '.' + c] = 1; return { name: c, deps: d, transform: 'direct', via: [] }; }) };
@@ -545,7 +547,7 @@
       q.ctes.forEach(function (c) {
         var rel = self.evalBody(c.query.ctes.length ? { ctes: c.query.ctes, body: c.query.body } : c.query, local, parentScope, true);
         rel = { name: c.name, cte: true, known: true, cols: rel.cols.map(function (col, i) {
-          return { name: c.cols && c.cols[i] ? c.cols[i] : col.name, deps: col.deps, transform: col.transform, reduced: col.reduced, via: col.via.concat([c.name]), expr: col.expr };
+          return { name: c.cols && c.cols[i] ? c.cols[i] : col.name, deps: col.deps, transform: col.transform, reduced: col.reduced, via: col.via.concat([c.name]), expr: col.expr, spans: col.spans || [], def: col.def, defSpan: col.defSpan };
         }) };
         local[c.name] = rel;
       });
@@ -562,8 +564,9 @@
         var first = rels[0];
         return { cols: first.cols.map(function (c, i) {
           var d = {}, t = c.transform, via = c.via.slice(), red = true;
-          rels.forEach(function (r) { var rc = r.cols[i]; if (!rc) return; Object.keys(rc.deps).forEach(function (k) { d[k] = 1; }); t = maxT(t, rc.transform); if (!rc.reduced) red = false; });
-          return { name: c.name, deps: d, transform: t, reduced: red, via: via, expr: c.expr, union: rels.length };
+          var sp = [];
+          rels.forEach(function (r) { var rc = r.cols[i]; if (!rc) return; Object.keys(rc.deps).forEach(function (k) { d[k] = 1; }); t = maxT(t, rc.transform); if (!rc.reduced) red = false; sp = sp.concat(rc.spans || []); });
+          return { name: c.name, deps: d, transform: t, reduced: red, via: via, expr: c.expr, union: rels.length, spans: sp, def: c.def, defSpan: c.defSpan };
         }) };
       }
       return this.evalSelect(b, ctes, parentScope);
@@ -601,13 +604,13 @@
             f.rel.cols.forEach(function (c) {
               if (it.exclude.indexOf(c.name) >= 0) return;
               if (!it.qualifier && scope.using.indexOf(c.name) >= 0 && out.some(function (o) { return o.name === c.name; })) return;
-              out.push({ name: c.name, deps: c.deps, transform: c.transform, reduced: c.reduced, via: c.via, expr: (f.alias || f.tail) + '.' + c.name, viaStar: true });
+              out.push({ name: c.name, deps: c.deps, transform: c.transform, reduced: c.reduced, via: c.via, expr: (f.alias || f.tail) + '.' + c.name, viaStar: true, spans: [it.span].concat(c.spans || []), def: c.def, defSpan: c.defSpan || it.span });
             });
           });
           return;
         }
         var a = analyzeExpr(it.expr);
-        var deps = {}, inner = 'constant', any = false, allReduced = true;
+        var deps = {}, inner = 'constant', any = false, allReduced = true, spans = [it.span];
         a.refs.forEach(function (r) {
           var c = self.resolveRef(scope, r, out);
           if (!c) return;
@@ -615,6 +618,7 @@
           Object.keys(c.deps).forEach(function (k) { deps[k] = 1; });
           inner = maxT(inner, c.transform);
           if (!c.reduced) allReduced = false;
+          (c.spans || []).forEach(function (sp) { if (spans.indexOf(sp) < 0) spans.push(sp); });
         });
         var name = it.alias || defaultName(it.expr, out.length);
         var t;
@@ -630,8 +634,9 @@
           else if (RANK[inner] > RANK.renamed) t = maxT(t, inner);
         }
         var via = [];
-        if (a.onlyRef && any) { var only = self.resolveRef(scope, a.refs[0], out); if (only && only.via) via = only.via.slice(); }
-        out.push({ name: name, deps: deps, transform: t, reduced: a.reducing || (any && allReduced), via: via, expr: it.text, funcs: a.funcs });
+        var def = it.text, defSpan = it.span;
+        if (a.onlyRef && any) { var only = self.resolveRef(scope, a.refs[0], out); if (only && only.via) via = only.via.slice(); if (only && only.def) { def = only.def; defSpan = only.defSpan; } }
+        out.push({ name: name, deps: deps, transform: t, reduced: a.reducing || (any && allReduced), via: via, expr: it.text, funcs: a.funcs, spans: spans, def: def, defSpan: defSpan });
       });
       // row-shaping dependencies: WHERE, JOIN ON, GROUP BY, HAVING, QUALIFY
       (sel.filters || []).forEach(function (f) {
@@ -693,6 +698,8 @@
     var models = (project.models || []).map(function (m) { return { name: String(m.name).toLowerCase().replace(/\.sql$/, ''), sql: m.sql }; });
     var declared = parseSources(project.sources);
     var tags = project.tags || {}; // nodeId -> category | 'none'
+    var modelNames = Object.create(null);
+    models.forEach(function (m) { modelNames[m.name] = 1; });
     var catalog = {
       models: Object.create(null),
       sources: Object.create(null),
@@ -702,7 +709,22 @@
         Object.keys(this.sources).forEach(function (k) { if (k.split('.').pop() === last && !hit) hit = self.sources[k]; });
         return hit;
       },
-      addInferredSource: function (name) { return (this.sources[name] = { name: name, columns: [], declared: false }); }
+      addInferredSource: function (name) { return (this.sources[name] = { name: name, columns: [], declared: false }); },
+      // Which model or raw table does a name in FROM / JOIN point at?
+      // exact model > exact source > source matching schema.table > model matching the table name > source matching the table name
+      resolve: function (name) {
+        var parts = name.split('.'), last = parts[parts.length - 1], two = parts.slice(-2).join('.'), self = this, hit = null;
+        if (modelNames[name]) return { model: name };
+        if (this.sources[name]) return { source: name };
+        if (parts.length >= 2) {
+          Object.keys(this.sources).forEach(function (k) { if (!hit && (k === two || ('.' + name).slice(-(k.length + 1)) === '.' + k || k.split('.').slice(-2).join('.') === two)) hit = k; });
+          if (hit) return { source: hit };
+        }
+        if (modelNames[last]) return { model: last };
+        Object.keys(this.sources).forEach(function (k) { if (!hit && k.split('.').pop() === last) hit = k; });
+        if (hit) return { source: hit };
+        return {};
+      }
     };
     Object.keys(declared).forEach(function (k) { catalog.sources[k] = { name: k, columns: declared[k].slice(), declared: true }; });
 
@@ -713,6 +735,7 @@
       var r = { name: m.name, sql: m.sql, warnings: [], error: null, upstream: [], columns: null };
       result.models[m.name] = r;
       try {
+        r.compiled = preprocess(m.sql);
         r.ast = new Parser(tokenize(m.sql)).parseStatement();
         var seen = {};
         r.tableRefs = tableRefsOf(r.ast).filter(function (t) { if (seen[t]) return false; seen[t] = 1; return true; });
@@ -722,7 +745,7 @@
       }
     });
     var names = models.map(function (m) { return m.name; });
-    function modelFor(t) { if (result.models[t]) return t; var last = t.split('.').pop(); return result.models[last] ? last : null; }
+    function modelFor(t) { return catalog.resolve(t).model || null; }
 
     // topo order
     var state = {}, order = [];
@@ -753,13 +776,13 @@
           var nm = c.name, k = 2;
           while (seenNames[nm]) nm = c.name + '_' + (k++);
           seenNames[nm] = 1;
-          return { name: nm, deps: Object.keys(c.deps).filter(function (d) { return d !== n + '.' + nm; }), transform: c.transform, reduced: !!c.reduced, expr: c.expr, via: c.via || [] };
+          return { name: nm, deps: Object.keys(c.deps).filter(function (d) { return d !== n + '.' + nm; }), transform: c.transform, reduced: !!c.reduced, expr: c.expr, via: c.via || [], spans: c.spans || [], viaStar: !!c.viaStar, funcs: c.funcs || [], def: c.def || c.expr, defSpan: c.defSpan || null };
         });
         r.rowFilters = res.filters;
       } catch (e) {
         r.error = e.message || String(e); r.columns = [];
       }
-      r.upstream = r.tableRefs.map(function (t) { return modelFor(t) || (catalog.findSource(t) || {}).name || t; })
+      r.upstream = r.tableRefs.map(function (t) { var h = catalog.resolve(t); return h.model || h.source || t; })
         .filter(function (v, i, a) { return v && v !== n && a.indexOf(v) === i; });
     });
 
@@ -775,7 +798,7 @@
       var r = result.models[n];
       (r.columns || []).forEach(function (c) {
         var id = n + '.' + c.name;
-        var node = { id: id, owner: n, kind: 'model', name: c.name, deps: c.deps, transform: c.transform, reduced: c.reduced, expr: c.expr, via: c.via, pii: null, down: [] };
+        var node = { id: id, owner: n, kind: 'model', name: c.name, deps: c.deps, transform: c.transform, reduced: c.reduced, expr: c.expr, via: c.via, spans: c.spans, viaStar: c.viaStar, funcs: c.funcs, def: c.def, defSpan: c.defSpan, pii: null, down: [] };
         // PII propagation
         var level = 0, cats = {};
         c.deps.forEach(function (d) {
@@ -834,8 +857,128 @@
     return out;
   }
 
-  var api = { analyzeProject: analyzeProject, tokenize: tokenize, parseSources: parseSources, detectPII: detectPII,
-    upstreamOf: upstreamOf, downstreamOf: downstreamOf, analyzeExpr: analyzeExpr, Parser: Parser, RANK: RANK };
+
+  /* ---------------- governance checks ---------------- */
+
+  function isLeafModel(result, n) { return !result.order.some(function (o) { return result.models[o].upstream.indexOf(n) >= 0; }); }
+  function layerName(n) {
+    var x = n.split('.').pop();
+    if (/^(stg|staging|base)_/.test(x)) return 'staging';
+    if (/^(int|intermediate|tmp)_/.test(x)) return 'intermediate';
+    if (/^(fct|fact|dim|mart|rpt|report|agg|obt)_/.test(x)) return 'mart';
+    return 'model';
+  }
+
+  function runChecks(result) {
+    var f = [], R = result;
+    function add(sev, rule, title, detail, target) { f.push({ sev: sev, rule: rule, title: title, detail: detail, target: target }); }
+    var used = {};
+    Object.keys(R.nodes).forEach(function (id) { R.nodes[id].deps.forEach(function (d) { used[d] = 1; }); });
+    R.order.forEach(function (n) { (R.models[n].filterDeps || []).forEach(function (x) { used[x.id] = 1; }); });
+
+    R.order.forEach(function (n) {
+      var m = R.models[n], leaf = isLeafModel(R, n), layer = layerName(n);
+      if (m.error) add('high', 'error', n + ' can’t be read', m.error, { type: 'model', id: n });
+      if (m.warnings.length) add('medium', 'warnings', n + ' has ' + m.warnings.length + ' unresolved reference' + (m.warnings.length === 1 ? '' : 's'), m.warnings[0] + (m.warnings.length > 1 ? ' (and ' + (m.warnings.length - 1) + ' more)' : ''), { type: 'model', id: n });
+      var readable = [], hashed = [], sensitive = [];
+      m.columns.forEach(function (c) {
+        var nd = R.nodes[n + '.' + c.name];
+        if (!nd || !nd.pii) return;
+        if (nd.pii.level === 'exposed') {
+          readable.push(c.name);
+          if (nd.pii.cats.some(function (k) { return k === 'Government ID' || k === 'Financial'; })) sensitive.push(c.name);
+        } else if (nd.pii.level === 'masked') hashed.push(c.name);
+      });
+      sensitive.forEach(function (c) {
+        add('high', 'sensitive', 'Government ID or financial data readable in ' + n, n + '.' + c + ' carries ' + R.nodes[n + '.' + c].pii.cats.join(', ').toLowerCase() + ' data in full. Mask it, truncate it, or drop it as early as possible.', { type: 'col', id: n + '.' + c });
+      });
+      if (leaf && readable.length) add('high', 'pii_final', 'Personal data readable in final model ' + n, readable.join(', ') + (readable.length === 1 ? ' reaches' : ' reach') + ' a table people and tools read directly. Confirm every reader is allowed to see it, or mask it upstream.', { type: 'model', id: n });
+      if (leaf && hashed.length) add('low', 'hashed_final', 'Hashed identifiers in final model ' + n, hashed.join(', ') + ': hashes can still be matched against other data that uses the same hash, so treat them as pseudonymous.', { type: 'model', id: n });
+      if ((leaf || layer === 'mart') && m.columns.some(function (c) { return c.viaStar; })) add('medium', 'star', 'SELECT * in ' + n, 'Any column added upstream, personal data included, will flow straight into this ' + (leaf ? 'final ' : '') + 'model. List the columns explicitly.', { type: 'model', id: n });
+      if (layer === 'mart') {
+        var raw = m.upstream.filter(function (u) { return R.sources[u] && !R.models[u]; });
+        if (raw.length) add('low', 'mart_raw', n + ' reads raw tables directly', 'It skips the staging layer for ' + raw.join(', ') + ', so cleaning and renaming rules aren’t applied consistently.', { type: 'model', id: n });
+      }
+      if (leaf && (layer === 'staging' || layer === 'intermediate')) add('low', 'unused_model', n + ' isn’t used by anything', 'It’s a ' + layer + ' model, but no other model reads it. It may be leftover.', { type: 'model', id: n });
+    });
+
+    Object.keys(R.nodes).forEach(function (id) {
+      var nd = R.nodes[id];
+      if (nd.kind === 'missing') add('high', 'missing', 'Missing column ' + id, 'Referenced by ' + nd.down.join(', ') + ', but ' + nd.owner + ' doesn’t have it. That query would fail.', { type: 'col', id: nd.down[0] || id });
+    });
+
+    Object.keys(R.sources).forEach(function (s) {
+      var src = R.sources[s];
+      if (!src.declared) { add('low', 'undeclared', s + ' isn’t in the sources list', 'Its columns were worked out from use. Declare it so unused or new columns are tracked.', { type: 'model', id: s }); return; }
+      var unusedPii = [], unused = [];
+      src.columns.forEach(function (c) {
+        var id = s + '.' + c; if (used[id]) return;
+        (R.nodes[id] && R.nodes[id].pii ? unusedPii : unused).push(c);
+      });
+      if (unusedPii.length) add('medium', 'unused_pii', 'Personal data loaded but never used: ' + s, unusedPii.join(', ') + '. If nothing needs it, stop loading it. Collecting less is the simplest privacy control.', { type: 'col', id: s + '.' + unusedPii[0] });
+      if (unused.length) add('low', 'unused_cols', unused.length + ' unused column' + (unused.length === 1 ? '' : 's') + ' in ' + s, unused.join(', '), { type: 'model', id: s });
+    });
+
+    var order = { high: 0, medium: 1, low: 2 };
+    f.sort(function (a, b) { return order[a.sev] - order[b.sev]; });
+    var count = { high: 0, medium: 0, low: 0 };
+    f.forEach(function (x) { count[x.sev]++; });
+    var score = Math.max(0, 100 - 12 * count.high - 5 * count.medium - Math.min(10, count.low));
+    return { findings: f, count: count, score: score, label: score >= 90 ? 'Healthy' : score >= 70 ? 'Needs attention' : 'At risk' };
+  }
+
+  /* ---------------- dbt manifest ---------------- */
+
+  function fromManifest(json) {
+    var man = typeof json === 'string' ? JSON.parse(json) : json, models = [], sources = [];
+    if (!man || (!man.nodes && !man.sources)) throw new Error('This doesn’t look like a dbt manifest.json (no nodes or sources).');
+    Object.keys(man.nodes || {}).forEach(function (k) {
+      var nd = man.nodes[k];
+      if (!nd || nd.resource_type !== 'model') return;
+      var sql = nd.compiled_code || nd.compiled_sql || nd.raw_code || nd.raw_sql || '';
+      if (sql.trim()) models.push({ name: nd.name, sql: sql });
+    });
+    Object.keys(man.sources || {}).forEach(function (k) {
+      var s = man.sources[k];
+      var cols = Object.keys(s.columns || {}).map(function (c) { return (s.columns[c].name || c).toLowerCase(); });
+      // compiled SQL refers to database.schema.identifier, so name the source schema.identifier
+      sources.push((s.schema || s.source_name) + '.' + (s.identifier || s.name) + ': ' + cols.join(', '));
+    });
+    return { models: models, sources: sources.join('\n'), project: (man.metadata && man.metadata.project_name) || null };
+  }
+
+  /* ---------------- diff two analyses ---------------- */
+
+  function diff(before, after, model) {
+    var out = { removed: [], added: [], changed: [], broken: [], newErrors: [], piiUp: [], piiDown: [] };
+    var b = before.models[model], a = after.models[model];
+    var bCols = b ? b.columns.map(function (c) { return c.name; }) : [], aCols = a ? a.columns.map(function (c) { return c.name; }) : [];
+    bCols.forEach(function (c) { if (aCols.indexOf(c) < 0) out.removed.push(c); });
+    aCols.forEach(function (c) { if (bCols.indexOf(c) < 0) out.added.push(c); });
+    Object.keys(after.nodes).forEach(function (id) {
+      var na = after.nodes[id], nb = before.nodes[id];
+      if (na.kind === 'missing' && (!nb || nb.kind !== 'missing')) na.down.forEach(function (d) { if (out.broken.indexOf(d) < 0) out.broken.push(d); });
+      if (!nb || na.kind !== 'model' || nb.kind !== 'model') return;
+      var depsChanged = na.deps.slice().sort().join() !== nb.deps.slice().sort().join() || na.transform !== nb.transform;
+      if (depsChanged && na.owner === model) out.changed.push({ col: na.name, before: nb, after: na });
+      var lv = { exposed: 3, masked: 2, aggregated: 1 }, pb = nb.pii ? lv[nb.pii.level] : 0, pa = na.pii ? lv[na.pii.level] : 0;
+      if (pa > pb) out.piiUp.push({ id: id, from: nb.pii ? nb.pii.level : null, to: na.pii.level });
+      if (pa < pb) out.piiDown.push({ id: id, from: nb.pii.level, to: na.pii ? na.pii.level : null });
+    });
+    // columns whose source column disappeared are broken too
+    out.removed.forEach(function (c) {
+      var old = before.nodes[model + '.' + c];
+      if (old) old.down.forEach(function (d) { if (out.broken.indexOf(d) < 0) out.broken.push(d); });
+    });
+    // anything built on a broken column breaks too
+    out.broken.slice().forEach(function (x) { downstreamOf(before, x).forEach(function (y) { if (out.broken.indexOf(y) < 0) out.broken.push(y); }); });
+    out.piiDown = out.piiDown.filter(function (p) { return out.broken.indexOf(p.id) < 0; });
+    Object.keys(after.models).forEach(function (n) { if (after.models[n].error && !(before.models[n] && before.models[n].error)) out.newErrors.push(n); });
+    return out;
+  }
+
+  var api = { analyzeProject: analyzeProject, tokenize: tokenize, preprocess: preprocess, parseSources: parseSources, detectPII: detectPII,
+    upstreamOf: upstreamOf, downstreamOf: downstreamOf, runChecks: runChecks, fromManifest: fromManifest, diff: diff, analyzeExpr: analyzeExpr, Parser: Parser, RANK: RANK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Upstream = api;
 })(this);

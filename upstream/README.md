@@ -10,6 +10,11 @@ Paste your models (or upload `.sql` files and a dbt `sources.yml`), and Upstream
 - **Follow personal data downstream.** Columns that look personal (emails, phone numbers, names, birth dates, addresses, IP addresses, card numbers) are tagged, and the tag follows the data to every table that uses it. The "Where personal data ends up" report lists every final table that still exposes it.
 - **Show what breaks before you change anything.** Click a column or a model to see everything downstream that depends on it, then preview dropping it.
 - **List what decides which rows show up.** `WHERE`, `JOIN`, `GROUP BY`, `HAVING` and `QUALIFY` columns are tracked separately for each model, since they change the data without appearing in it.
+- **Focus on one column.** Selecting a column hides everything that isn't on its path, and the side panel walks through each step from the raw table, with the exact expression highlighted inside the model's SQL.
+- **Review a change before applying it.** Edit a model and Upstream compares the draft to what's there now: columns removed, added or built differently, everything downstream that would break, and personal data that would become more (or less) exposed.
+- **Run health checks.** A score plus findings for personal data readable in final tables, government ID or card data in full, personal data loaded but never used, `SELECT *` in marts, broken references, marts reading raw tables directly, and leftover models.
+- **Import a real dbt project.** Upload `target/manifest.json` after `dbt compile`. Upstream reads the compiled SQL of every model (macros already expanded) and any documented source columns.
+- **Share a link.** Every column and model has its own URL.
 
 It ships with a made-up store, Ridgeline Supply, with 12 models across staging, intermediate and mart layers. In that project, a customer's email travels from `raw.customers` all the way to a table that's shared with a marketing vendor.
 

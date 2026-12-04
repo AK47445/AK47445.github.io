@@ -117,7 +117,8 @@
   .zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;z-index:3}
   .zoom button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:17px;line-height:1}
   .zoom button:hover{background:var(--soft)}
-  .legend{position:sticky;left:0;top:0;z-index:3;display:flex;gap:12px;flex-wrap:wrap;padding:8px 12px;font-size:12px;color:var(--muted);background:rgba(248,249,251,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(4px)}
+  .canvhead{position:sticky;left:0;top:0;z-index:3}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;padding:8px 12px;font-size:12px;color:var(--muted);background:rgba(248,249,251,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(4px)}
   .legend span{display:inline-flex;align-items:center;gap:6px}
   .legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
 
@@ -158,6 +159,52 @@
   .empty ol{margin:10px 0 0 18px}
   .empty li{margin:6px 0}
 
+  .canvas{cursor:grab}
+  .canvas.panning{cursor:grabbing;user-select:none}
+  .canvas .card{cursor:auto}
+  .focusbar{display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:12.5px;color:var(--up);background:var(--up-soft);border-bottom:1px solid #C9D8FA}
+  .focusbar button{border:0;background:none;color:var(--up);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:0}
+  .journey{list-style:none;position:relative;margin-top:4px}
+  .journey > li{position:relative;padding:0 0 14px 22px}
+  .journey > li::before{content:"";position:absolute;left:5px;top:16px;bottom:-2px;width:2px;background:var(--line)}
+  .journey > li:last-child::before{display:none}
+  .journey > li::after{content:"";position:absolute;left:0;top:5px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--up)}
+  .journey > li.here::after{background:var(--up)}
+  .journey .own{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .journey .own .layer{font-size:9.5px;padding:1px 5px}
+  .jcol{border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin-top:4px;background:#fff}
+  .jcol .top{display:flex;align-items:center;gap:6px;font:12.5px var(--mono)}
+  .jcol .top .link{padding:0}
+  .jcol code{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;white-space:pre-wrap;word-break:break-word}
+  details.more-box{margin-top:10px}
+  details.more-box summary{cursor:pointer;font-size:13px;color:var(--muted)}
+  .sqlbox{font:12px/1.6 var(--mono);background:#101828;color:#AEB9CB;border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto;margin-top:8px;position:relative}
+  .sqlbox mark{background:#24375C;color:#DCE6F7;border-radius:3px;padding:0 1px}
+  .sqlbox mark.def{background:#2B5CC8;color:#fff;box-shadow:0 0 0 1px #53B1FD}
+  .diff{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+  .diff h5{font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+  .diff h5:first-child{margin-top:0}
+  .diff ul{list-style:none;font:12.5px/1.6 var(--mono)}
+  .diff .plus{color:var(--ok)} .diff .minus{color:var(--bad)}
+  .diff .verdict{font-size:15px;font-weight:600;margin-bottom:6px}
+  .diff .verdict.bad{color:var(--bad)} .diff .verdict.good{color:var(--ok)}
+  .checkhead{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;flex-wrap:wrap}
+  .checkhead > div:first-child{max-width:70ch}
+  .checkhead p{color:var(--muted)}
+  .score{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+  .score .num{font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1}
+  .score .lbl{font-size:13px;color:var(--muted)}
+  .score .lbl b{display:block;font-size:15px;color:var(--ink)}
+  .findings{list-style:none;margin-top:16px;display:grid;gap:8px}
+  .findings li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .findings .sev{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;margin-top:2px}
+  .sev.high{background:var(--bad-soft);color:var(--bad)} .sev.medium{background:#FFF1DE;color:#B54708} .sev.low{background:var(--soft);color:var(--muted)}
+  .findings b{font-weight:600;font-size:14.5px}
+  .findings p{grid-column:2;color:var(--muted);font-size:14px;margin:0}
+  .findings .go{grid-row:1/3;grid-column:3;align-self:center}
+  .stats a{color:inherit;text-decoration:none}
+  .stats a:hover b{text-decoration:underline}
+
   /* report + explainer */
   section.block{margin:40px 0}
   section.block h2{font-size:clamp(22px,2.2vw,28px);font-weight:600;letter-spacing:-.015em;margin-bottom:6px}
@@ -171,6 +218,7 @@
   .lvl.exposed{background:var(--pii);color:#fff} .lvl.masked{background:var(--pii-soft);color:var(--pii)} .lvl.aggregated{background:var(--soft);color:var(--muted)}
   .tablewrap{overflow-x:auto}
   .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+  .grid3 + .grid3{margin-top:18px}
   .grid3 div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
   .grid3 h3{font-size:16px;font-weight:600;margin-bottom:6px}
   .grid3 p{color:var(--muted);font-size:14.5px}
@@ -194,6 +242,8 @@
     .canvaswrap{height:62vh}
     .insp{border-left:0;border-top:1px solid var(--line)}
     .grid3{grid-template-columns:1fr}
+    .findings li{grid-template-columns:auto minmax(0,1fr)}
+    .findings .go{grid-row:auto;grid-column:2;justify-self:start}
     .stats{margin-left:0;width:100%}
     .hide-sm{display:none}
   }
@@ -207,7 +257,7 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#101828"/><path d="M7 9c6 0 8 7 14 7M7 23c6 0 8-7 14-7M21 16h5" stroke="#53B1FD" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
       Upstream
     </a>
-    <nav><a class="hide-sm" href="#how">How it works</a><a class="hide-sm" href="#pii">Personal data report</a><a href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a></nav>
+    <nav><a class="hide-sm" href="#checks">Health checks</a><a class="hide-sm" href="#pii">Personal data report</a><a class="hide-sm" href="#how">How it works</a><a href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a></nav>
   </header>
 
   <section class="intro">
@@ -217,24 +267,34 @@
 
   <div class="bar" role="toolbar" aria-label="Project">
     <button class="btn primary" id="bPaste" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Paste your models</button>
-    <button class="btn" id="bUpload" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Upload .sql / .yml</button>
-    <input id="file" type="file" multiple accept=".sql,.yml,.yaml,.txt" hidden>
+    <button class="btn" id="bUpload" type="button" title="SQL files, a dbt sources.yml, or a dbt target/manifest.json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Upload files</button>
+    <input id="file" type="file" multiple accept=".sql,.yml,.yaml,.txt,.json" hidden>
     <button class="btn" id="bSample" type="button">Load the sample</button>
     <span class="sep hide-sm"></span>
     <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Find a column, e.g. email" aria-label="Find a column"></label>
+    <label class="toggle"><input type="checkbox" id="focusOn" checked>Focus on selection</label>
     <label class="toggle"><input type="checkbox" id="piiOnly">Personal data only</label>
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
   <div class="work">
     <nav class="pane list" id="list" aria-label="Models"></nav>
     <div class="canvaswrap"><div class="pane canvas" id="canvas" aria-label="Lineage graph">
-      <div class="legend"><span><i style="background:var(--up)"></i>Comes from</span><span><i style="background:var(--down)"></i>Feeds into</span><span><i style="background:var(--bad)"></i>Would break</span><span><b class="pi" style="display:inline-block"></b>Personal data</span><span><b class="pi masked" style="display:inline-block"></b>Hashed</span><span><b class="pi aggregated" style="display:inline-block"></b>Only in totals</span></div>
+      <div class="canvhead"><div class="legend"><span><i style="background:var(--up)"></i>Comes from</span><span><i style="background:var(--down)"></i>Feeds into</span><span><i style="background:var(--bad)"></i>Would break</span><span><b class="pi" style="display:inline-block"></b>Personal data</span><span><b class="pi masked" style="display:inline-block"></b>Hashed</span><span><b class="pi aggregated" style="display:inline-block"></b>Only in totals</span></div>
+      <div class="focusbar" id="focusbar" hidden></div></div>
       <div class="stage" id="stage"><svg id="edges"></svg></div>
     </div>
       <div class="zoom"><button type="button" id="zOut" aria-label="Zoom out">&minus;</button><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zFit" aria-label="Fit to view" style="font-size:12px;width:auto;padding:0 10px">Fit</button></div>
     </div>
     <aside class="pane insp" id="insp" aria-live="polite"></aside>
   </div>
+
+  <section class="block" id="checks">
+    <div class="checkhead">
+      <div><h2>Health checks</h2><p>Governance problems Upstream can see from the SQL alone: personal data in the wrong place, data loaded but never used, fragile <code>SELECT *</code>, broken references and leftover models. Click any finding to jump to it.</p></div>
+      <div class="score" id="score"></div>
+    </div>
+    <ul class="findings" id="findings"></ul>
+  </section>
 
   <section class="block" id="pii">
     <h2>Where personal data ends up</h2>
@@ -260,6 +320,11 @@
       <dt>win</dt><dd>Window function (ROW_NUMBER, LAG, running totals).</dd>
       <dt>k</dt><dd>A constant that doesn't depend on any column.</dd>
     </dl>
+    <div class="grid3">
+      <div><h3>Review a change first</h3><p>Edit a model and Upstream compares your draft to what’s there now before anything is saved: columns removed or added, what breaks downstream, and any personal data that becomes readable. Apply it or throw it away.</p></div>
+      <div><h3>Bring a real dbt project</h3><p>Run <code>dbt compile</code> and upload <code>target/manifest.json</code>. Upstream reads the compiled SQL of every model, so macros are already expanded, plus any columns documented on your sources.</p></div>
+      <div><h3>Share what you found</h3><p>Every column and model has its own link. Copy it from the side panel to point a teammate straight at it. Your project stays in your browser, so the link opens the same view on any device that has the same project, like the sample.</p></div>
+    </div>
     <p class="note" style="max-width:none">Which rows end up in a model also depends on its <code>WHERE</code>, <code>JOIN</code> and <code>GROUP BY</code> columns. Upstream lists those separately on each model, because they change the data without appearing in it.</p>
   </section>
 
@@ -286,7 +351,7 @@
   var CARD_W = 236, GAP_X = 96, HEAD = 37, ROW = 26, PAD = 8, GAP_Y = 22, MARGIN = 24;
   var TF = { direct: '=', renamed: 'as', derived: 'fx', masked: '#', aggregated: '\u03A3', window: 'win', constant: 'k', source: '', missing: '?' };
 
-  var state = { project: null, result: null, sel: null, drop: null, piiOnly: false, q: '', zoom: 1, editing: null, hover: null, pos: {} };
+  var state = { project: null, result: null, sel: null, drop: null, piiOnly: false, focus: true, q: '', zoom: 1, editing: null, hover: null, pos: {}, review: null, checks: null };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -320,7 +385,7 @@
   }
   function exists(sel) { var r = state.result; return sel.type === 'col' ? !!r.nodes[sel.id] : !!(r.models[sel.id] || r.sources[sel.id]); }
 
-  function render() { analyze(); renderStats(); renderList(); renderGraph(); renderInspector(); renderReport(); save(); }
+  function render() { analyze(); state.checks = U.runChecks(state.result); renderStats(); renderList(); renderGraph(); renderInspector(); renderReport(); renderChecks(); save(); syncHash(); }
 
   function renderStats() {
     var r = state.result, nm = r.order.length, cols = 0, piiLeaf = 0, leafModels = {}, errs = 0;
@@ -331,7 +396,8 @@
     });
     $('stats').innerHTML = '<span><b>' + nm + '</b> models</span><span><b>' + cols + '</b> columns</span>' +
       '<span class="p"><b>' + piiLeaf + '</b> personal-data columns reach ' + Object.keys(leafModels).length + ' final model' + (Object.keys(leafModels).length === 1 ? '' : 's') + '</span>' +
-      (errs ? '<span style="color:var(--bad)"><b style="color:var(--bad)">' + errs + '</b> with errors</span>' : '');
+      (errs ? '<span style="color:var(--bad)"><b style="color:var(--bad)">' + errs + '</b> with errors</span>' : '') +
+      '<a href="#checks"><span>Health <b>' + state.checks.score + '</b></span></a>';
   }
 
   function renderList() {
@@ -383,7 +449,8 @@
       });
     }
     if (state.drop) U.downstreamOf(r, state.drop).forEach(function (x) { bad[x] = 1; });
-    return { up: up, down: down, sel: selCols, bad: bad, active: !!state.sel };
+    if (state.review) state.review.broken.forEach(function (x) { bad[x] = 1; });
+    return { up: up, down: down, sel: selCols, bad: bad, active: !!state.sel, anyBad: Object.keys(bad).length > 0 };
   }
 
   function renderGraph() {
@@ -398,6 +465,17 @@
       } else shown[o] = { cols: cols, hidden: 0 };
     });
     if (state.piiOnly) owners = owners.filter(function (o) { return shown[o].cols.length; });
+    var focusing = state.focus && (hl.active || hl.anyBad || !!state.review);
+    if (focusing) {
+      owners.forEach(function (o) {
+        var all = colsOf(o), cardOn = state.sel && state.sel.type === 'model' && state.sel.id === o;
+        var keep = cardOn ? shown[o].cols : shown[o].cols.filter(function (c) { var id = o + '.' + c; return hl.sel[id] || hl.up[id] || hl.down[id] || hl.bad[id] || (state.review && state.review.focus[id]); });
+        shown[o] = { cols: keep, hidden: all.length - keep.length };
+      });
+      owners = owners.filter(function (o) { return shown[o].cols.length; });
+    }
+    state.focusing = focusing;
+    var gapX = focusing ? 52 : GAP_X;
 
     // layout: columns by depth, order inside a depth by the average position of upstream rows
     var depthOf = r.layers, byDepth = {};
@@ -409,10 +487,10 @@
       var list = byDepth[d];
       if (di === 0) list.sort(function (a, b) { return (firstUse[a] === undefined ? 1e9 : firstUse[a]) - (firstUse[b] === undefined ? 1e9 : firstUse[b]); });
       else list.sort(function (a, b) { return bary(a) - bary(b); });
-      var y = MARGIN + 34;
+      var y = MARGIN + 44;
       list.forEach(function (o) {
         var h = HEAD + shown[o].cols.length * ROW + PAD + (shown[o].hidden ? 18 : 0);
-        pos[o] = { x: MARGIN + di * (CARD_W + GAP_X), y: y, h: h };
+        pos[o] = { x: MARGIN + di * (CARD_W + gapX), y: y, h: h };
         shown[o].cols.forEach(function (c, i) { rowY[o + '.' + c] = y + HEAD + 3 + i * ROW + ROW / 2; });
         y += h + GAP_Y;
       });
@@ -424,7 +502,7 @@
       return k ? s / k : 1e6;
     }
     state.pos = pos;
-    var W = MARGIN * 2 + depths.length * (CARD_W + GAP_X) - GAP_X, H = maxH + MARGIN;
+    var W = MARGIN * 2 + depths.length * (CARD_W + gapX) - gapX, H = maxH + MARGIN;
 
     // cards
     var html = '';
@@ -442,7 +520,7 @@
         var cls = hl.sel[id] ? ' sel' : hl.bad[id] ? ' bad' : hl.up[id] ? ' up' : hl.down[id] ? ' down' : (hl.active ? ' dim' : '');
         if (q && c.indexOf(q) >= 0) cls += ' hit';
         var tf = TF[nd.transform] || '';
-        html += '<button type="button" class="col' + cls + '" data-col="' + esc(id) + '" title="' + esc(id) + (nd.expr && nd.expr !== c ? ' = ' + esc(nd.expr) : '') + '">' +
+        html += '<button type="button" class="col' + cls + '" data-col="' + esc(id) + '" title="' + esc(id) + ((nd.def || nd.expr) && (nd.def || nd.expr) !== c ? ' = ' + esc(nd.def || nd.expr) : '') + '">' +
           '<span class="cn">' + esc(c) + '</span>' + (nd.pii ? '<i class="pi ' + nd.pii.level + '" title="' + esc(nd.pii.cats.join(', ')) + ' (' + nd.pii.level + ')"></i>' : '') +
           (tf ? '<span class="tf">' + tf + '</span>' : '') + '</button>';
       });
@@ -467,9 +545,8 @@
           if (hl.bad[id] && (d === state.drop || hl.bad[d])) cls += ' bad';
           else if ((hl.up[d] || hl.sel[d]) && (hl.sel[id] || hl.up[id]) && !hl.down[id]) cls += ' up';
           else if ((hl.sel[d] || hl.down[d]) && hl.down[id]) cls += ' down';
-          else if (state.hover && (state.hover === id || state.hover === d)) cls += ' hover';
-          else if (hl.active || state.drop) cls += ' dim';
-          var p = '<path class="' + cls + '" d="M' + x1 + ' ' + y1 + ' C' + (x1 + dx) + ' ' + y1 + ' ' + (x2 - dx) + ' ' + y2 + ' ' + x2 + ' ' + y2 + '"/>';
+          else if (hl.active || hl.anyBad) cls += ' dim';
+          var p = '<path class="' + cls + '" data-f="' + esc(d) + '" data-t="' + esc(id) + '" d="M' + x1 + ' ' + y1 + ' C' + (x1 + dx) + ' ' + y1 + ' ' + (x2 - dx) + ' ' + y2 + ' ' + x2 + ' ' + y2 + '"/>';
           (cls === 'edge' || cls.indexOf('dim') >= 0 ? paths : top).push(p);
         });
       });
@@ -477,11 +554,20 @@
 
     var stage = $('stage');
     stage.style.width = W + 'px'; stage.style.height = H + 'px';
-    stage.style.transform = 'scale(' + state.zoom + ')';
+    var z = state.zoom;
+    if (focusing && !state.manualZoom) { var cw = $('canvas').clientWidth; if (cw) z = Math.max(0.74, Math.min(1, (cw - 24) / W)); }
+    state.effZoom = z;
+    stage.style.transform = 'scale(' + z + ')';
+    var fb = $('focusbar');
+    if (focusing) {
+      var hiddenCards = ownersInOrder().length - owners.length;
+      fb.hidden = false;
+      fb.innerHTML = '<span>Showing only the ' + (state.review ? 'columns this change touches' : 'path of the selected ' + (state.sel.type === 'col' ? 'column' : 'model')) + (hiddenCards ? ' (' + hiddenCards + ' other tables hidden)' : '') + '.</span><button type="button" id="bShowAll">Show everything</button>';
+    } else fb.hidden = true;
     stage.innerHTML = '<svg id="edges" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + paths.join('') + top.join('') + '</svg>' + html;
     // keep scroll area sized to the zoomed stage
-    stage.style.marginBottom = (H * state.zoom - H) + 'px';
-    stage.style.marginRight = (W * state.zoom - W) + 'px';
+    stage.style.marginBottom = (H * z - H) + 'px';
+    stage.style.marginRight = (W * z - W) + 'px';
   }
 
   function scrollToCol(id) {
@@ -565,7 +651,8 @@
     if (nd.transform !== 'source') html += '<span class="chip">' + esc(({ direct: 'passed through', renamed: 'renamed', derived: 'calculated', masked: 'masked', aggregated: 'aggregated', window: 'window function', constant: 'constant', missing: 'missing column' })[nd.transform] || nd.transform) + '</span>';
     if (nd.via && nd.via.length) html += '<span class="chip">via CTE ' + esc(nd.via.join(' \u2192 ')) + '</span>';
     html += '</div><p>' + explain(nd) + '</p>';
-    if (nd.expr && nd.kind === 'model' && nd.expr !== nd.name) html += '<div class="expr">' + esc(nd.expr) + '</div>';
+    var shownExpr = exprShown(nd);
+    if (shownExpr) html += '<div class="expr">' + esc(shownExpr) + '</div>';
 
     if (nd.kind === 'source') {
       var tag = (state.project.tags || {})[id];
@@ -575,7 +662,11 @@
         '<p class="muted" style="font-size:13px">Change this if the name guess is wrong. Every column downstream updates.</p>';
     }
 
-    if (nd.deps.length) html += '<h4>Comes from</h4><ul class="tree">' + upTree(id, 0, {}).slice(4, -5) + '</ul>';
+    if (nd.deps.length) {
+      html += '<h4>How it got here</h4>' + journeyHtml(id);
+      html += '<details class="more-box"><summary>Show as a tree</summary><ul class="tree" style="margin-top:8px">' + upTree(id, 0, {}).slice(4, -5) + '</ul></details>';
+    }
+    if (nd.kind === 'model' && nd.spans && nd.spans.length && m && m.compiled) html += '<h4>In the SQL</h4><div class="sqlbox" id="sqlbox">' + markSql(m.compiled, nd.spans, nd.defSpan) + '</div>';
     if (m && m.filterDeps && m.filterDeps.length) {
       html += '<h4>Rows also depend on</h4><p class="muted" style="font-size:13px;margin-top:0">These decide which rows reach <code>' + esc(nd.owner) + '</code>, so a change to them changes this column too.</p><ul class="tree">';
       m.filterDeps.forEach(function (f) { html += '<li>' + nodeLink(f.id) + '<span class="t">' + esc(f.where.join(', ')) + '</span></li>'; });
@@ -583,9 +674,11 @@
     }
     html += '<h4>If this column changes or is dropped</h4>' + impactHtml([id], '<code>' + esc(id) + '</code>');
     var dropping = state.drop === id;
-    html += '<div class="row"><button type="button" class="btn ' + (dropping ? '' : 'danger') + '" id="bDrop">' + (dropping ? 'Stop the drop preview' : 'Preview dropping it') + '</button><button type="button" class="btn" id="bClear">Clear selection</button></div>';
+    html += '<div class="row"><button type="button" class="btn ' + (dropping ? '' : 'danger') + '" id="bDrop">' + (dropping ? 'Stop the drop preview' : 'Preview dropping it') + '</button><button type="button" class="btn" id="bLink">Copy link</button><button type="button" class="btn" id="bClear">Clear</button></div>';
     if (dropping) html += '<p class="note">Struck-through red columns are what would break. Nothing has been changed.</p>';
     el.innerHTML = html;
+    var box = $('sqlbox'), mk = box && (box.querySelector('mark.def') || box.querySelector('mark'));
+    if (mk) box.scrollTop = Math.max(0, mk.offsetTop - 50);
     var ts = $('tagSel');
     if (ts) ts.onchange = function () {
       state.project.tags = state.project.tags || {};
@@ -619,9 +712,55 @@
       html += '</ul>';
     }
     html += '<h4>If this model is dropped</h4>' + impactHtml(m.columns.map(function (c) { return n + '.' + c.name; }), 'this model');
-    html += '<h4>SQL <button type="button" class="btn" id="bEdit" style="height:28px;font-size:12.5px">Edit</button></h4><div class="expr" style="max-height:320px;overflow:auto">' + esc(m.sql) + '</div>';
-    html += '<div class="row"><button type="button" class="btn" id="bClear">Clear selection</button></div>';
+    html += '<h4>SQL <button type="button" class="btn" id="bEdit" style="height:28px;font-size:12.5px">Edit and review</button></h4><div class="expr" style="max-height:320px;overflow:auto">' + esc(m.sql) + '</div>';
+    html += '<div class="row"><button type="button" class="btn" id="bLink">Copy link</button><button type="button" class="btn" id="bClear">Clear</button></div>';
     el.innerHTML = html;
+  }
+
+  function startEdit(index) {
+    var mm = state.project.models[index];
+    state.editing = { kind: 'model', index: index, name: mm.name, sql: mm.sql, original: mm.name };
+    state.review = null; renderInspector(); renderGraph();
+  }
+  function draftProject() {
+    var ed = state.editing, p = clone(state.project);
+    p.models[ed.index] = { name: ed.name, sql: ed.sql };
+    return p;
+  }
+  function reviewDraft() {
+    var ed = state.editing;
+    var after = U.analyzeProject(draftProject());
+    var d = U.diff(state.result, after, ed.original.toLowerCase() === ed.name.toLowerCase() ? ed.name.toLowerCase() : ed.original.toLowerCase());
+    var renamed = ed.original.toLowerCase() !== ed.name.toLowerCase();
+    var unchanged = !renamed && ed.sql === state.project.models[ed.index].sql;
+    var focus = {};
+    d.broken.forEach(function (x) { focus[x] = 1; });
+    d.changed.forEach(function (c) { focus[ed.original.toLowerCase() + '.' + c.col] = 1; });
+    d.removed.forEach(function (c) { focus[ed.original.toLowerCase() + '.' + c] = 1; });
+    d.piiUp.forEach(function (p) { if (state.result.nodes[p.id]) focus[p.id] = 1; });
+    state.review = unchanged ? null : { diff: d, after: after, broken: d.broken.concat(d.removed.map(function (c) { return ed.original.toLowerCase() + '.' + c; })), focus: focus, renamed: renamed };
+    var res = after.models[ed.name.toLowerCase()];
+    var html = editMsg(res);
+    if (unchanged) html += '<p class="note">No changes yet. Edit the SQL and Upstream will show what the change does before you apply it.</p>';
+    else html += diffHtml(d, renamed, ed);
+    $('edMsg').innerHTML = html;
+    $('edApply').disabled = unchanged;
+    renderGraph();
+  }
+  function diffHtml(d, renamed, ed) {
+    var bad = d.broken.length || d.newErrors.length || d.piiUp.some(function (p) { return p.to === 'exposed'; });
+    var verdict = bad ? 'This change would break or expose something' : (d.removed.length || d.added.length || d.changed.length || renamed ? 'Safe to apply: nothing downstream breaks' : 'No change to the lineage');
+    var h = '<div class="diff"><div class="verdict ' + (bad ? 'bad' : 'good') + '">' + verdict + '</div>';
+    if (renamed) h += '<h5>Renamed</h5><ul><li>' + esc(ed.original) + ' → ' + esc(ed.name) + '</li></ul>';
+    if (d.removed.length) h += '<h5>Columns removed</h5><ul>' + d.removed.map(function (c) { return '<li class="minus">− ' + esc(c) + '</li>'; }).join('') + '</ul>';
+    if (d.added.length) h += '<h5>Columns added</h5><ul>' + d.added.map(function (c) { return '<li class="plus">+ ' + esc(c) + '</li>'; }).join('') + '</ul>';
+    if (d.changed.length) h += '<h5>Columns now built differently</h5><ul>' + d.changed.map(function (c) {
+      return '<li>' + esc(c.col) + ' <span class="muted">' + esc(c.before.transform) + ' → ' + esc(c.after.transform) + '</span></li>'; }).join('') + '</ul>';
+    if (d.broken.length) h += '<h5>Would break downstream (' + d.broken.length + ')</h5><ul>' + d.broken.map(function (x) { return '<li class="minus">' + esc(x) + '</li>'; }).join('') + '</ul>';
+    if (d.newErrors.length) h += '<h5>Models that would stop working</h5><ul>' + d.newErrors.map(function (x) { return '<li class="minus">' + esc(x) + '</li>'; }).join('') + '</ul>';
+    if (d.piiUp.length) h += '<h5>Personal data more exposed</h5><ul>' + d.piiUp.map(function (p) { return '<li class="minus">' + esc(p.id) + ' <span class="muted">' + (p.from || 'not personal') + ' → ' + p.to + '</span></li>'; }).join('') + '</ul>';
+    if (d.piiDown.length) h += '<h5>Personal data better protected</h5><ul>' + d.piiDown.map(function (p) { return '<li class="plus">' + esc(p.id) + ' <span class="muted">' + p.from + ' → ' + (p.to || 'not personal') + '</span></li>'; }).join('') + '</ul>';
+    return h + '</div>';
   }
 
   function renderEditor() {
@@ -632,30 +771,32 @@
         '<textarea id="edSql" spellcheck="false" aria-label="Sources">' + esc(state.project.sources || '') + '</textarea>' +
         '<div class="row"><button type="button" class="btn primary" id="edDone">Done</button></div></div>';
       el.innerHTML = html;
+      $('edSql').oninput = debounce(function () { state.project.sources = $('edSql').value; liveUpdate(); }, 300);
+      $('edDone').onclick = function () { state.editing = null; render(); };
     } else {
-      var mm = state.project.models[ed.index];
-      var res = state.result.models[mm.name.toLowerCase()];
-      html = '<div class="edit"><div class="kicker">Edit model</div><label for="edName">Name</label><input type="text" id="edName" value="' + esc(mm.name) + '" spellcheck="false">' +
-        '<label for="edSql">SQL</label><textarea id="edSql" spellcheck="false">' + esc(mm.sql) + '</textarea>' +
-        '<div id="edMsg">' + editMsg(res) + '</div>' +
-        '<div class="row"><button type="button" class="btn primary" id="edDone">Done</button><button type="button" class="btn danger" id="edDel">Delete model</button></div></div>';
+      html = '<div class="edit"><div class="kicker">Review a change</div><label for="edName">Model name</label><input type="text" id="edName" value="' + esc(ed.name) + '" spellcheck="false">' +
+        '<label for="edSql">SQL</label><textarea id="edSql" spellcheck="false">' + esc(ed.sql) + '</textarea>' +
+        '<div id="edMsg"></div>' +
+        '<div class="row"><button type="button" class="btn primary" id="edApply">Apply change</button><button type="button" class="btn" id="edCancel">Discard</button><button type="button" class="btn danger" id="edDel">Delete model</button></div></div>';
       el.innerHTML = html;
       $('edName').oninput = debounce(function () {
         var v = $('edName').value.trim().toLowerCase().replace(/[^a-z0-9_.$]/g, '_');
-        if (!v) return;
-        mm.name = v; state.sel = { type: 'model', id: v }; liveUpdate();
-      }, 350);
-      $('edDel').onclick = function () {
-        if (!confirm('Delete the model ' + mm.name + '?')) return;
-        state.project.models.splice(ed.index, 1); state.editing = null; state.sel = null; render(); toast('Model deleted');
+        if (v) { ed.name = v; reviewDraft(); }
+      }, 300);
+      $('edSql').oninput = debounce(function () { ed.sql = $('edSql').value; reviewDraft(); }, 300);
+      $('edApply').onclick = function () {
+        var removed = state.review ? state.review.diff.broken.length : 0;
+        state.project.models[ed.index] = { name: ed.name, sql: ed.sql };
+        state.sel = { type: 'model', id: ed.name }; state.editing = null; state.review = null; render();
+        toast(removed ? 'Applied. ' + removed + ' downstream column' + (removed === 1 ? ' is' : 's are') + ' now broken.' : 'Change applied');
       };
+      $('edCancel').onclick = function () { state.editing = null; state.review = null; render(); };
+      $('edDel').onclick = function () {
+        if (!confirm('Delete the model ' + ed.original + '?')) return;
+        state.project.models.splice(ed.index, 1); state.editing = null; state.review = null; state.sel = null; render(); toast('Model deleted');
+      };
+      reviewDraft();
     }
-    $('edSql').oninput = debounce(function () {
-      if (ed.kind === 'sources') state.project.sources = $('edSql').value;
-      else state.project.models[ed.index].sql = $('edSql').value;
-      liveUpdate();
-    }, 300);
-    $('edDone').onclick = function () { state.editing = null; render(); };
     $('edSql').onkeydown = function (e) {
       if (e.key === 'Tab') { e.preventDefault(); var t = e.target, s = t.selectionStart; t.value = t.value.slice(0, s) + '    ' + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = s + 4; t.dispatchEvent(new Event('input')); }
     };
@@ -666,12 +807,80 @@
     if (res.warnings.length) return '<ul class="warnlist">' + res.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>';
     return '<p class="note" style="color:var(--ok)">Read ' + res.columns.length + ' columns with no problems.</p>';
   }
-  function liveUpdate() { // keep the editor (and focus) while everything else refreshes
-    analyze(); renderStats(); renderList(); renderGraph(); renderReport(); save();
-    var ed = state.editing, msg = $('edMsg');
-    if (ed && ed.kind === 'model' && msg) msg.innerHTML = editMsg(state.result.models[state.project.models[ed.index].name.toLowerCase()]);
+  function liveUpdate() { // sources editor: keep the textarea (and focus) while everything else refreshes
+    analyze(); state.checks = U.runChecks(state.result); renderStats(); renderList(); renderGraph(); renderReport(); renderChecks(); save();
   }
   function debounce(fn, ms) { var h; return function () { clearTimeout(h); h = setTimeout(fn, ms); }; }
+
+
+  function exprShown(nd) {
+    var e = nd.def || nd.expr;
+    if (!e || nd.kind !== 'model' || e === nd.name) return '';
+    var tail = e.split('.').pop();
+    return tail === nd.name && /^[\w$"]+\.[\w$"]+$/.test(e) ? '' : e + ' as ' + nd.name;
+  }
+  function markSql(sql, spans, defSpan) {
+    var sp = spans.filter(function (x) { return x && x[1] > x[0]; }).map(function (x) { return [x[0], x[1]]; }).sort(function (a, b) { return a[0] - b[0]; });
+    var merged = [];
+    sp.forEach(function (x) { var last = merged[merged.length - 1]; if (last && x[0] <= last[1]) last[1] = Math.max(last[1], x[1]); else merged.push(x); });
+    var out = '', at = 0;
+    merged.forEach(function (x) { var isDef = defSpan && defSpan[0] >= x[0] && defSpan[1] <= x[1]; out += esc(sql.slice(at, x[0])) + '<mark' + (isDef ? ' class="def"' : '') + '>' + esc(sql.slice(x[0], x[1])) + '</mark>'; at = x[1]; });
+    return out + esc(sql.slice(at)).replace(/^\s+|\s+$/g, '');
+  }
+
+  function journeyHtml(id) {
+    var r = state.result, ids = U.upstreamOf(r, id).concat([id]), groups = {};
+    ids.forEach(function (x) { var nd = r.nodes[x]; if (nd) (groups[nd.owner] = groups[nd.owner] || []).push(nd); });
+    var owners = Object.keys(groups).sort(function (a, b) {
+      return (r.layers[a] || 0) - (r.layers[b] || 0) || r.order.indexOf(a) - r.order.indexOf(b);
+    });
+    var html = '<ol class="journey">';
+    owners.forEach(function (o) {
+      var lay = layerOf(o), here = o === r.nodes[id].owner;
+      html += '<li' + (here ? ' class="here"' : '') + '><div class="own"><span class="layer l-' + lay.k + '">' + lay.label + '</span>' + modelLink(o) + '</div>';
+      groups[o].forEach(function (nd) {
+        if (here && nd.id !== id) return;
+        var what = nd.kind === 'source' ? 'raw' : ({ direct: 'passed through', renamed: 'renamed', derived: 'calculated', masked: 'masked', aggregated: nd.reduced ? 'summed / counted' : 'aggregated, value kept', window: 'window', constant: 'constant', missing: 'missing' })[nd.transform] || nd.transform;
+        html += '<div class="jcol"><div class="top">' + (nd.id === id ? '<b>' + esc(nd.name) + '</b>' : nodeLink(nd.id).replace('>' + esc(nd.id) + '<', '>' + esc(nd.name) + '<')) +
+          (nd.pii ? '<i class="pi ' + nd.pii.level + '" title="' + esc(nd.pii.cats.join(', ')) + '"></i>' : '') + '<span class="tf" style="margin-left:auto">' + esc(what) + '</span></div>' +
+          (exprShown(nd) ? '<code>' + esc(exprShown(nd)) + '</code>' : '') + '</div>';
+      });
+      html += '</li>';
+    });
+    return html + '</ol>';
+  }
+
+  /* ------------ checks ------------ */
+  function renderChecks() {
+    var c = state.checks, col = c.score >= 90 ? 'var(--ok)' : c.score >= 70 ? '#B54708' : 'var(--bad)';
+    $('score').innerHTML = '<span class="num" style="color:' + col + '">' + c.score + '</span><span class="lbl"><b>' + c.label + '</b>' +
+      c.count.high + ' high · ' + c.count.medium + ' medium · ' + c.count.low + ' low</span>';
+    if (!c.findings.length) { $('findings').innerHTML = '<li><span class="sev low">ok</span><b>No problems found</b><p>Nothing in these models breaks a check.</p></li>'; return; }
+    $('findings').innerHTML = c.findings.map(function (f) {
+      var go = f.target ? '<button type="button" class="btn go" ' + (f.target.type === 'col' ? 'data-col' : 'data-model') + '="' + esc(f.target.id) + '">Show me</button>' : '';
+      return '<li><span class="sev ' + f.sev + '">' + f.sev + '</span><b>' + esc(f.title) + '</b>' + go + '<p>' + esc(f.detail) + '</p></li>';
+    }).join('');
+  }
+
+  /* ------------ links ------------ */
+  function syncHash() {
+    var h = state.sel ? '#' + (state.sel.type === 'col' ? 'col=' : 'model=') + encodeURIComponent(state.sel.id) : '';
+    if (h !== location.hash && (h || /^#(col|model)=/.test(location.hash))) {
+      try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) { /* ignore */ }
+    }
+  }
+  function readHash() {
+    var m = location.hash.match(/^#(col|model)=(.+)$/);
+    if (!m) return false;
+    var id = decodeURIComponent(m[2]), sel = { type: m[1] === 'col' ? 'col' : 'model', id: id };
+    if (!exists(sel)) return false;
+    state.sel = sel; return true;
+  }
+  function scrollToSel(fromGraph) {
+    if (!state.sel) return;
+    if (state.focusing) { $('canvas').scrollTo({ left: 0, top: 0, behavior: 'smooth' }); return; }
+    if (!fromGraph) scrollToCol(state.sel.id);
+  }
 
   /* ------------ report ------------ */
   function piiRows() {
@@ -772,42 +981,49 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-col],[data-model],button');
     if (!t) return;
+    if ((t.dataset.col || t.dataset.model) && !t.closest('.work')) { var wk = document.querySelector('.work'); if (wk) wk.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     if (t.dataset.col) {
       var id = t.dataset.col;
       if (!state.result.nodes[id]) return;
       state.editing = null;
       state.sel = state.sel && state.sel.type === 'col' && state.sel.id === id && t.classList.contains('col') ? null : { type: 'col', id: id };
       if (state.drop && (!state.sel || state.drop !== state.sel.id)) state.drop = null;
-      render(); if (!t.classList.contains('col')) scrollToCol(id); return;
+      if (state.focus) state.manualZoom = false;
+      render(); scrollToSel(t.classList.contains('col')); return;
     }
     if (t.dataset.model) {
       state.editing = null;
       var n = t.dataset.model;
       state.sel = state.sel && state.sel.type === 'model' && state.sel.id === n && t.tagName === 'HEADER' ? null : { type: 'model', id: n };
-      state.drop = null; render(); if (t.tagName !== 'HEADER') scrollToCol(n); return;
+      state.drop = null; render(); scrollToSel(t.tagName === 'HEADER'); return;
     }
     switch (t.id) {
       case 'bClear': state.sel = null; state.drop = null; render(); break;
+      case 'bShowAll': state.focus = false; $('focusOn').checked = false; renderGraph(); if (state.sel) scrollToCol(state.sel.id); break;
+      case 'bLink':
+        var url = location.href;
+        (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied'); }, function () { prompt('Copy this link', url); });
+        break;
       case 'bDrop': state.drop = state.drop === state.sel.id ? null : state.sel.id; render(); break;
       case 'bEdit':
         var idx = state.project.models.findIndex(function (m) { return m.name.toLowerCase() === state.sel.id; });
-        if (idx >= 0) { state.editing = { kind: 'model', index: idx }; renderInspector(); $('edSql').focus(); }
+        if (idx >= 0) { startEdit(idx); $('edSql').focus(); }
         break;
       case 'bSources': case 'bSources2': state.editing = { kind: 'sources' }; renderInspector(); $('edSql').focus(); break;
       case 'bAddModel':
         var base = 'new_model', k = 1, names = state.project.models.map(function (m) { return m.name; });
         while (names.indexOf(base + (k > 1 ? '_' + k : '')) >= 0) k++;
         var nm = base + (k > 1 ? '_' + k : '');
-        state.project.models.push({ name: nm, sql: 'select\n    \nfrom ' });
-        state.sel = { type: 'model', id: nm }; state.editing = { kind: 'model', index: state.project.models.length - 1 };
-        render(); $('edName').select(); break;
+        state.project.models.push({ name: nm, sql: 'select 1 as id' });
+        state.sel = { type: 'model', id: nm };
+        render(); startEdit(state.project.models.length - 1); $('edName').select(); break;
       case 'bSample':
         if (!confirm('Replace your current project with the sample?')) return;
         state.project = sampleProject(); state.sel = null; state.drop = null; state.editing = null; render(); toast('Sample project loaded'); break;
       case 'bPaste': $('pasteText').value = ''; $('dPaste').showModal(); $('pasteText').focus(); break;
       case 'bUpload': $('file').click(); break;
-      case 'zIn': setZoom(state.zoom * 1.2); break;
-      case 'zOut': setZoom(state.zoom / 1.2); break;
+      case 'zIn': setZoom((state.effZoom || state.zoom) * 1.2); break;
+      case 'zOut': setZoom((state.effZoom || state.zoom) / 1.2); break;
       case 'zFit':
         var c = $('canvas'), st = $('stage');
         setZoom(Math.min(1, (c.clientWidth - 20) / parseFloat(st.style.width), (c.clientHeight - 50) / parseFloat(st.style.height)));
@@ -825,20 +1041,34 @@
     }
   });
 
-  function setZoom(z) { state.zoom = Math.max(0.35, Math.min(1.6, z)); renderGraph(); }
+  function setZoom(z) { state.zoom = Math.max(0.35, Math.min(1.6, z)); state.manualZoom = true; renderGraph(); }
 
   var canvas = $('canvas');
   canvas.addEventListener('mouseover', function (e) {
     var c = e.target.closest('.col'); var id = c ? c.dataset.col : null;
-    if (id === state.hover || state.sel) return;
+    if (id === state.hover || state.sel || pan) return;
     state.hover = id; paintHover();
   });
   canvas.addEventListener('mouseleave', function () { if (state.hover) { state.hover = null; paintHover(); } });
-  function paintHover() { // cheap: only restyle edges touching the hovered column
+  function paintHover() { // restyle only the edges touching the hovered column
     document.querySelectorAll('#edges .edge.hover').forEach(function (p) { p.classList.remove('hover'); });
     if (!state.hover) return;
-    renderGraph();
+    var k = cssEsc(state.hover);
+    document.querySelectorAll('#edges path[data-f="' + k + '"], #edges path[data-t="' + k + '"]').forEach(function (p) { p.classList.add('hover'); });
   }
+  var pan = null;
+  canvas.addEventListener('mousedown', function (e) {
+    if (e.button !== 0 || e.target.closest('.card,button,.legend,.focusbar')) return;
+    pan = { x: e.clientX, y: e.clientY, l: canvas.scrollLeft, t: canvas.scrollTop, moved: false };
+    canvas.classList.add('panning');
+  });
+  window.addEventListener('mousemove', function (e) {
+    if (!pan) return;
+    var dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) pan.moved = true;
+    canvas.scrollLeft = pan.l - dx; canvas.scrollTop = pan.t - dy;
+  });
+  window.addEventListener('mouseup', function () { if (pan) { pan = null; canvas.classList.remove('panning'); } });
 
   $('q').addEventListener('input', debounce(function () {
     state.q = $('q').value; renderGraph();
@@ -849,6 +1079,7 @@
     var first = document.querySelector('.col.hit'); if (first) first.click();
   });
   $('piiOnly').addEventListener('change', function () { state.piiOnly = this.checked; renderGraph(); });
+  $('focusOn').addEventListener('change', function () { state.focus = this.checked; renderGraph(); if (state.sel) scrollToSel(); });
 
   $('dPaste').addEventListener('close', function () {
     var v = $('dPaste').returnValue;
@@ -862,19 +1093,28 @@
   });
 
   $('file').addEventListener('change', function () {
-    var files = Array.prototype.slice.call(this.files), models = [], srcLines = [], left = files.length;
+    var files = Array.prototype.slice.call(this.files), models = [], srcLines = [], left = files.length, manifestLoaded = null;
     if (!left) return;
     files.forEach(function (f) {
       var rd = new FileReader();
       rd.onload = function () {
         var txt = String(rd.result);
-        if (/\.ya?ml$/i.test(f.name)) srcLines = srcLines.concat(parseDbtYaml(txt));
+        if (/\.json$/i.test(f.name)) {
+          try {
+            var man = U.fromManifest(txt);
+            if (!confirm('Load the dbt project' + (man.project ? ' "' + man.project + '"' : '') + ' (' + man.models.length + ' models)? This replaces what’s here now.')) { left--; return; }
+            state.project = { name: man.project || 'dbt project', models: man.models, sources: man.sources, tags: {} };
+            manifestLoaded = man;
+          } catch (err) { toast(err.message || 'Couldn’t read that JSON file'); }
+        }
+        else if (/\.ya?ml$/i.test(f.name)) srcLines = srcLines.concat(parseDbtYaml(txt));
         else if (/^\s*--\s*(model|file)\s*:/im.test(txt)) models = models.concat(parsePasted(txt).models);
         else models.push({ name: f.name.replace(/\.(sql|txt)$/i, ''), sql: txt });
         if (--left === 0) {
           mergeModels(models, false); mergeSources(srcLines, false);
           state.sel = null; render();
-          toast(models.length + ' model' + (models.length === 1 ? '' : 's') + (srcLines.length ? ' and ' + srcLines.length + ' source table' + (srcLines.length === 1 ? '' : 's') : '') + ' added');
+          if (manifestLoaded) toast('Loaded ' + manifestLoaded.models.length + ' models from manifest.json' + (models.length ? ' plus ' + models.length + ' more' : ''));
+          else toast(models.length + ' model' + (models.length === 1 ? '' : 's') + (srcLines.length ? ' and ' + srcLines.length + ' source table' + (srcLines.length === 1 ? '' : 's') : '') + ' added');
         }
       };
       rd.readAsText(f);
@@ -883,10 +1123,13 @@
   });
 
   // test hook: #selftest prints a summary for automated checks
-  window.__upstream = { state: state, render: render, parsePasted: parsePasted, parseDbtYaml: parseDbtYaml };
+  window.__upstream = { state: state, render: render, parsePasted: parsePasted, parseDbtYaml: parseDbtYaml, startEdit: startEdit };
 
   state.project = load();
+  analyze(); readHash();
   render();
+  if (state.sel) setTimeout(function () { scrollToSel(); var w = document.querySelector('.work'); if (w) w.scrollIntoView({ block: 'start' }); }, 50);
+  window.addEventListener('hashchange', function () { if (readHash()) { state.editing = null; render(); scrollToSel(); } });
 })();
 </script>
 </body>
