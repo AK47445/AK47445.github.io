@@ -4,6 +4,8 @@
   ],
   "rewrites": [
     { "source": "/dayframe/", "destination": "https://ak47445.github.io/dayframe/" },
-    { "source": "/dayframe/:path*", "destination": "https://ak47445.github.io/dayframe/:path*" }
+    { "source": "/dayframe/:path*", "destination": "https://ak47445.github.io/dayframe/:path*" },
+    { "source": "/breachmeter", "destination": "https://duo-xi-jade.vercel.app/breachmeter" },
+    { "source": "/breachmeter/:path*", "destination": "https://duo-xi-jade.vercel.app/breachmeter/:path*" }
   ]
 }
