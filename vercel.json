@@ -1,11 +1,37 @@
 {
   "redirects": [
-    { "source": "/dayframe", "destination": "/dayframe/", "permanent": false }
+    {
+      "source": "/dayframe",
+      "destination": "/dayframe/",
+      "permanent": false
+    },
+    {
+      "source": "/breachmeter/",
+      "destination": "/breachmeter",
+      "permanent": false
+    },
+    {
+      "source": "/breachmeter/:path+/",
+      "destination": "/breachmeter/:path+",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    { "source": "/dayframe/", "destination": "https://ak47445.github.io/dayframe/" },
-    { "source": "/dayframe/:path*", "destination": "https://ak47445.github.io/dayframe/:path*" },
-    { "source": "/breachmeter", "destination": "https://duo-xi-jade.vercel.app/breachmeter" },
-    { "source": "/breachmeter/:path*", "destination": "https://duo-xi-jade.vercel.app/breachmeter/:path*" }
+    {
+      "source": "/dayframe/",
+      "destination": "https://ak47445.github.io/dayframe/"
+    },
+    {
+      "source": "/dayframe/:path*",
+      "destination": "https://ak47445.github.io/dayframe/:path*"
+    },
+    {
+      "source": "/breachmeter",
+      "destination": "https://duo-xi-jade.vercel.app/breachmeter"
+    },
+    {
+      "source": "/breachmeter/:path*",
+      "destination": "https://duo-xi-jade.vercel.app/breachmeter/:path*"
+    }
   ]
 }
