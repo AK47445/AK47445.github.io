@@ -7,7 +7,7 @@
 <meta name="description" content="Every project on ayank.org in plain English: what it is, why I built it, and when you'd actually use it.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <script>(function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 <style>
@@ -62,6 +62,130 @@
   .links a{font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1.5px;text-underline-offset:5px}
   .links a:hover{color:var(--red);text-decoration-color:var(--red)}
 
+  /* Previews: the same artwork as the home page gallery */
+.team-badge{position:absolute;right:14px;top:14px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#161615;font:600 13px 'Instrument Sans',system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.team-badge svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.li-ico{width:1.05em;height:1.05em;flex:none;fill:currentColor;transition:transform .2s ease}
+.contact-mail .li-ico{width:.85em;height:.85em}
+.hero-links a:hover .li-ico,.contact-row a:hover .li-ico{transform:translateY(-1px) scale(1.08)}
+@media (prefers-reduced-motion:reduce){.li-ico{transition:none}.hero-links a:hover .li-ico,.contact-row a:hover .li-ico{transform:none}}
+.proj-art{position:relative;display:block;aspect-ratio:4/3;border-radius:16px;overflow:hidden;text-decoration:none;
+    background:linear-gradient(180deg,#0B1026 0%,#141B3D 45%,#2A2358 72%,#8E4A63 100%);transition:transform .3s ease,box-shadow .3s ease}
+.proj-art:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 18px 40px rgba(11,16,38,.28)}
+.proj-stars{position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 20% 18%,#fff,transparent),radial-gradient(1px 1px at 62% 12%,#fff,transparent),radial-gradient(1.4px 1.4px at 82% 30%,#fff,transparent),radial-gradient(1px 1px at 38% 36%,#fff,transparent),radial-gradient(1px 1px at 12% 44%,#fff,transparent),radial-gradient(1.2px 1.2px at 74% 50%,#fff,transparent);opacity:.8}
+.proj-sun{position:absolute;left:50%;bottom:-70px;width:220px;height:150px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,210,122,.95),rgba(255,138,91,.6) 55%,transparent 75%);transition:bottom .5s ease}
+.proj-art:hover .proj-sun{bottom:-40px}
+.proj-mark{position:absolute;left:18px;top:16px;display:flex;align-items:center;gap:8px;color:#fff;font:800 20px var(--f-head);letter-spacing:-.02em}
+.proj-mark svg{width:26px;height:26px}
+.pcard .proj-art{aspect-ratio:16/10;border-radius:18px;width:100%}
+.pcard .proj-art:hover{transform:translateY(-3px);box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:reduce){.pcard .proj-art:hover{transform:none}}
+.proj-art-ou{background:linear-gradient(160deg,#FCE3D6 0%,#F6CFE0 50%,#D9D2F5 100%)}
+html:not([data-theme="light"]) .proj-art-ou{background:linear-gradient(160deg,#3A2A33 0%,#3B2A44 50%,#2A2C4A 100%)}
+.ou-frame{position:absolute;width:42%;aspect-ratio:4/5;background:#fff;padding:7px 7px 20px;border-radius:6px;box-shadow:0 10px 24px rgba(40,20,40,.18);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.ou-frame span{display:block;width:100%;height:100%;border-radius:3px}
+.ou-a{left:16%;top:24%;transform:rotate(-8deg)}
+.ou-a span{background:linear-gradient(180deg,#FFB86B,#F2727F)}
+.ou-b{right:14%;top:20%;transform:rotate(7deg)}
+.ou-b span{background:linear-gradient(180deg,#7CC6F2,#6C7BE0)}
+.proj-art-ou:hover .ou-a{transform:translateX(-6px) rotate(-12deg)}
+.proj-art-ou:hover .ou-b{transform:translateX(6px) rotate(11deg)}
+.ou-lock{position:absolute;right:12px;bottom:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center}
+.ou-lock svg{width:17px;height:17px;fill:none;stroke:#3B2A44;stroke-width:2;stroke-linecap:round}
+.ou-mark{color:#3B2A44}
+html:not([data-theme="light"]) .ou-mark{color:#fff}
+.proj-art-li{background:linear-gradient(150deg,#17171A 0%,#22222A 60%,#2B2640 100%)}
+.li-code{position:absolute;left:18px;top:56px;font:500 14px/1.7 'JetBrains Mono',ui-monospace,monospace;color:#E8E6E1}
+.li-code i{font-style:normal;color:#FF8A7E}
+.li-code b{font-weight:500;color:#A9E5BF}
+.li-tags{position:absolute;left:18px;bottom:16px;display:flex;gap:6px}
+.li-tags em{font:600 11px 'JetBrains Mono',monospace;font-style:normal;padding:3px 8px;border-radius:999px;color:#fff;background:var(--c);transition:transform .3s}
+.proj-art-li:hover .li-tags em:nth-child(odd){transform:translateY(-4px)}
+.li-mark{color:#fff}
+.proj-art-ga{background:linear-gradient(150deg,#1B1640 0%,#2B1F5C 55%,#3E2A6E 100%)}
+.ga-grid{position:absolute;right:16px;top:50px;display:grid;grid-template-columns:repeat(2,52px);gap:10px}
+.ga-grid span{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);transition:transform .3s cubic-bezier(.2,.8,.2,1.4)}
+.ga-grid svg{width:28px;height:28px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.proj-art-ga:hover .ga-grid span:nth-child(odd){transform:translateY(-5px) rotate(-4deg)}
+.proj-art-ga:hover .ga-grid span:nth-child(even){transform:translateY(4px) rotate(4deg)}
+.ga-mark{color:#fff}
+.proj-art-bm{background:#161615;background-image:radial-gradient(circle at 85% 15%,rgba(212,71,43,.22),transparent 55%)}
+.bm-score{position:absolute;left:18px;bottom:18px;color:#f3f2ee;font:800 64px/0.9 var(--f-head);letter-spacing:-.04em}
+.bm-score small{display:block;margin-top:8px;font-family:inherit;font-size:12px;font-weight:500;letter-spacing:0;color:#a3a19a}
+.bm-score em{font-style:normal;font-size:22px;color:#85837c;margin-left:2px}
+.bm-loss{position:absolute;left:18px;top:52px;padding:6px 10px;border-radius:8px;background:rgba(212,71,43,.16);color:#ec6a4c;font:700 15px var(--f-head)}
+.bm-heat{position:absolute;right:18px;bottom:18px;display:grid;grid-template-columns:repeat(5,22px);gap:5px}
+.bm-heat i{width:22px;height:22px;border-radius:5px;background:#2b2b28;transition:transform .35s cubic-bezier(.2,.8,.2,1.4)}
+.bm-heat i.m{background:#6b5233}
+.bm-heat i.h{background:#a6533e}
+.bm-heat i.c{background:#d4472b}
+.proj-art-bm:hover .bm-heat i.c{transform:scale(1.18)}
+.proj-art-bm:hover .bm-heat i.h{transform:scale(1.08)}
+.bm-mark{color:#f3f2ee}
+html:not([data-theme="light"]) .proj-art-bm{box-shadow:inset 0 0 0 1px #34332f}
+@media(max-width:600px){.bm-heat{grid-template-columns:repeat(5,15px);gap:4px}.bm-heat i{width:15px;height:15px;border-radius:4px}.bm-score{font-size:52px}}
+.proj-art-sp{background:linear-gradient(150deg,#0E2233 0%,#13324A 55%,#1B4B5E 100%)}
+.sp-kpis{position:absolute;left:18px;right:18px;top:52px;display:flex;gap:8px}
+.sp-kpis span{flex:1;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.08);font:600 10px 'JetBrains Mono',ui-monospace,monospace;color:#9FC3D6;line-height:1.3}
+.sp-kpis b{display:block;font:700 15px 'Archivo',sans-serif;color:#fff}
+.sp-bars{position:absolute;left:18px;right:18px;bottom:16px;height:42%;display:flex;align-items:flex-end;gap:6px}
+.sp-bars i{flex:1;height:var(--h);border-radius:4px 4px 0 0;background:#3FB6A8;transition:height .45s cubic-bezier(.2,.8,.2,1)}
+.sp-bars i:nth-child(10){background:#F2A65A}
+.proj-art-sp:hover .sp-bars i{height:calc(var(--h) + 8%)}
+.sp-mark{color:#fff}
+.proj-art-sc{background:#F3F6F5;background-image:linear-gradient(#E1E8E5 1px,transparent 1px),linear-gradient(90deg,#E1E8E5 1px,transparent 1px);background-size:20px 20px}
+html:not([data-theme="light"]) .proj-art-sc{background-color:#17201D;background-image:linear-gradient(#22302B 1px,transparent 1px),linear-gradient(90deg,#22302B 1px,transparent 1px)}
+.sc-sheet{position:absolute;left:18px;right:18px;top:54px;background:#fff;border:1px solid #D6DFDB;border-radius:6px;font:500 12.5px/1 'JetBrains Mono',ui-monospace,monospace;box-shadow:0 14px 28px -16px rgba(28,35,33,.4);transform:rotate(1deg);transition:transform .35s ease}
+.proj-art-sc:hover .sc-sheet{transform:rotate(-.5deg) translateY(-3px)}
+.sc-sheet span{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid #E6ECE9;color:#1C2321;white-space:nowrap;overflow:hidden}
+.sc-sheet span:last-child{border-bottom:0}
+.sc-sheet s{color:#C23A2E}
+.sc-sheet b{font-weight:500;color:#17855A}
+.sc-sheet .sc-gone{background:#FBE9E6;color:#C23A2E;text-decoration:line-through}
+.proj-art-ps{background:#1B1D24}
+.ps-code{position:absolute;left:18px;right:18px;top:54px;font:500 12.5px/1.75 'JetBrains Mono',ui-monospace,monospace;color:#E6E8EF;white-space:pre}
+.ps-code i{font-style:normal;color:#8FB0FF}
+.ps-code b{font-weight:500;color:#F2C58A}
+.ps-rows{position:absolute;left:18px;right:18px;bottom:16px;display:grid;gap:5px}
+.ps-rows span{display:flex;align-items:center;gap:8px;font:500 11px 'JetBrains Mono',monospace;color:#7D8396}
+.ps-rows span::after{content:"";height:5px;border-radius:3px;background:#2747D8;width:var(--w);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.ps-rows span.hot::after{background:#E9A23B}
+.proj-art-ps:hover .ps-rows span.hot::after{width:calc(var(--w) + 14%)}
+.ps-mark{color:#fff}
+.proj-art-up{background:radial-gradient(120% 90% at 85% 10%,#1B3357 0%,#0D1726 60%)}
+.up-art{position:absolute;inset:0;width:100%;height:100%}
+.up-lines path{stroke-dasharray:140;stroke-dashoffset:0;transition:stroke-dashoffset .6s ease}
+.proj-art-up:hover .up-lines path{animation:upflow 1.1s ease}
+@media (prefers-reduced-motion:reduce){.proj-art-up:hover .up-lines path{animation:none}}
+.up-mark{color:#fff}
+.proj-art-fl{background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E6EA}
+html:not([data-theme="light"]) .proj-art-fl{background:#1E2127;box-shadow:inset 0 0 0 1px #30343C}
+.fl-pipe{position:absolute;left:28px;top:56px;bottom:18px;width:5px;border-radius:2px;background:#24272E}
+html:not([data-theme="light"]) .fl-pipe{background:#4A505B}
+.fl-steps{position:absolute;left:18px;right:18px;top:52px;display:grid;gap:9px}
+.fl-steps span{position:relative;display:flex;justify-content:space-between;align-items:center;margin-left:26px;padding:6px 10px;border-radius:8px;background:#fff;border:1.5px solid #E3E6EA;font:600 12.5px 'Archivo',sans-serif;color:#1C1F25}
+html:not([data-theme="light"]) .fl-steps span{background:#262A31;border-color:#363B45;color:#EDEFF2}
+.fl-steps span::before{content:"";position:absolute;left:-23px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#F2610D;box-shadow:0 0 0 3px rgba(242,97,13,.22)}
+.fl-steps em{font:500 11px 'JetBrains Mono',monospace;font-style:normal;color:#6B7280}
+.fl-steps .fl-up em{color:#B54203}
+.proj-art-fl:hover .fl-steps span{transform:translateX(3px)}
+.fl-steps span{transition:transform .3s ease}
+.fl-steps span:nth-child(2){transition-delay:.05s}
+.fl-steps span:nth-child(3){transition-delay:.1s}
+.fl-steps span:nth-child(4){transition-delay:.15s}
+.fl-mark{color:#1C1F25}
+html:not([data-theme="light"]) .fl-mark{color:#fff}
+html:not([data-theme="light"]) .proj-art-ps{box-shadow:inset 0 0 0 1px #30333F}
+.sc-mark{color:#1C2321}
+html:not([data-theme="light"]) .sc-mark{color:#fff}
+@keyframes upflow{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
+  .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:40px;align-items:start}
+  .preview .proj-art{display:block;aspect-ratio:16/10;border-radius:18px;width:100%}
+  .preview .proj-art:hover{transform:translateY(-3px)}
+  .top .links{margin-top:22px}
+  @media(max-width:1100px){.top{grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:28px}}
+  @media(max-width:700px){.top{grid-template-columns:1fr;gap:22px}.preview{order:-1}}
+
   footer{border-top:1px solid var(--line)}
   footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:28px;font-size:15px;color:var(--steel)}
   footer a{color:var(--ink)}
@@ -100,134 +224,255 @@
     <ol class="toc" aria-label="Projects on this page"><li><a href="#breachmeter"><i style="--c:#D4472B" aria-hidden="true"></i>Breachmeter<em>Team</em></a></li><li><a href="#upstream"><i style="--c:#53B1FD" aria-hidden="true"></i>Upstream</a></li><li><a href="#flowline"><i style="--c:#F2610D" aria-hidden="true"></i>Flowline</a></li><li><a href="#sales-performance"><i style="--c:#3FB6A8" aria-hidden="true"></i>Sales Performance</a></li><li><a href="#plain-sql"><i style="--c:#2747D8" aria-hidden="true"></i>Plain SQL</a></li><li><a href="#scrubbed"><i style="--c:#17855A" aria-hidden="true"></i>Scrubbed</a></li><li><a href="#learn-it"><i style="--c:#4B8BBE" aria-hidden="true"></i>Learn IT the Real Way</a></li><li><a href="#sunup"><i style="--c:#FFB347" aria-hidden="true"></i>Sunup</a></li><li><a href="#dayframe"><i style="--c:#F2727F" aria-hidden="true"></i>Dayframe<em>Team</em></a></li><li><a href="#arcade"><i style="--c:#B9A6FF" aria-hidden="true"></i>Arcade</a></li></ol>
     <div>
     <article class="proj" id="breachmeter" style="--c:#D4472B">
+      <div class="top">
+      <div class="lead">
       <header>
         <h2><i aria-hidden="true"></i>Breachmeter</h2>
         <p class="area"><span class="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project with Manvir Saini</span>Cybersecurity risk management</p>
       </header>
       <p class="one">Tells a business how exposed it is to hackers, and what that could cost in real dollars.</p>
+      <p class="links"><a href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener">Try the demo<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/duo" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+      </div>
+      <div class="preview"><a class="proj-art proj-art-bm" href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener" aria-label="Open Breachmeter">
+        <span class="team-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project</span>
+        <span class="bm-loss" aria-hidden="true">$1.1M / yr at risk</span>
+        <span class="bm-score" aria-hidden="true">47<em>/100</em><small>Security score</small></span>
+        <span class="bm-heat" aria-hidden="true"><i class="m"></i><i class="h"></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i class="m"></i><i class="h"></i><i class="c"></i><i class="c"></i><i></i><i class="m"></i><i class="m"></i><i class="h"></i><i class="c"></i><i></i><i></i><i class="m"></i><i class="m"></i><i class="h"></i><i></i><i></i><i></i><i></i><i class="m"></i></span>
+        <span class="proj-mark bm-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 12 15.5v14.2C12 42.4 20.6 52.9 32 56c11.4-3.1 20-13.6 20-26.3V15.5Z" fill="none" stroke="#f3f2ee" stroke-width="5" stroke-linejoin="round"/><path d="M32 8v48c11.4-3.1 20-13.6 20-26.3V15.5Z" fill="#d4472b"/></svg>Breachmeter</span>
+      </a></div>
+      </div>
       <dl>
         <div><dt>What it is</dt><dd>You answer 19 yes-or-no questions about how a company protects itself: things like “do admins need a second login step?” or “are backups ever tested?”. It gives back a score out of 100, a dollar figure for how much attacks could cost per year, and a short list of what to fix first.</dd></div>
         <div><dt>Why we built it</dt><dd>Security people talk in jargon, and the people paying for security think in money. Most small companies know they have gaps but can’t tell which ones actually matter. We wanted something that turns “you’re missing MFA” into “this gap could cost you about $357K a year, and fixing it costs about $3K.”</dd></div>
         <div><dt>When you’d use it</dt><dd>The owner of a dental office answers the questions in ten minutes, sees that untested backups are their biggest risk, and prints a one-page report to show their business partner before spending anything.</dd></div>
       </dl>
-      <p class="links"><a href="https://duo-xi-jade.vercel.app/" target="_blank" rel="noopener">Try the demo<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/duo" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
     </article>
     <article class="proj" id="upstream" style="--c:#53B1FD">
+      <div class="top">
+      <div class="lead">
       <header>
         <h2><i aria-hidden="true"></i>Upstream</h2>
         <p class="area">Data governance</p>
       </header>
       <p class="one">Draws a map of where every piece of a company’s data came from.</p>
+      <p class="links"><a href="/upstream/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/upstream" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+      </div>
+      <div class="preview"><a class="proj-art proj-art-up" href="/upstream/" aria-label="Open Upstream">
+        <svg class="up-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g class="up-lines" fill="none" stroke-width="2.2" stroke-linecap="round">
+            <path d="M150 106 C 200 106, 200 92, 250 92" stroke="#53B1FD"/>
+            <path d="M150 132 C 200 132, 200 118, 250 118" stroke="#53B1FD"/>
+            <path d="M150 158 C 200 158, 200 196, 250 196" stroke="#F178B6"/>
+            <path d="M150 184 C 200 184, 200 144, 250 144" stroke="#3B4A63"/>
+          </g>
+          <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11">
+            <rect x="34" y="68" width="116" height="134" rx="8" fill="#16243A" stroke="#2B3C57"/>
+            <text x="46" y="86" fill="#8DA2C0" font-size="9.5">raw.customers</text>
+            <text x="46" y="110" fill="#E6EDF7">id</text><text x="46" y="136" fill="#E6EDF7">name</text>
+            <text x="46" y="162" fill="#E6EDF7">email</text><circle cx="138" cy="158" r="3.5" fill="#F178B6"/>
+            <text x="46" y="188" fill="#E6EDF7">signup</text>
+            <rect x="250" y="54" width="122" height="160" rx="8" fill="#16243A" stroke="#2B3C57"/>
+            <text x="262" y="72" fill="#8DA2C0" font-size="9.5">mart_audience</text>
+            <text x="262" y="96" fill="#E6EDF7">customer_id</text><text x="262" y="122" fill="#E6EDF7">full_name</text>
+            <text x="262" y="148" fill="#E6EDF7">signed_up</text>
+            <text x="262" y="200" fill="#E6EDF7">email</text><circle cx="360" cy="196" r="3.5" fill="#F178B6"/>
+          </g>
+        </svg>
+        <span class="proj-mark up-mark">Upstream</span>
+      </a></div>
+      </div>
       <dl>
         <div><dt>What it is</dt><dd>Companies build their reports out of layers of SQL code: raw tables feed cleaned tables, which feed the final reports. You paste that code in and Upstream draws the whole chain, column by column. It also marks personal info like emails and Social Security numbers, so you can see every place it ends up.</dd></div>
         <div><dt>Why I built it</dt><dd>On a big data team, nobody can quickly answer “where does this number come from?” or “who can see customer emails?”. The answer is buried across hundreds of files. I wanted to see it in one picture instead of digging.</dd></div>
         <div><dt>When you’d use it</dt><dd>Before you delete a column, you click it and Upstream shows the 12 reports that would break. Or a privacy review asks where customer emails go, and you have the answer in a minute instead of a week.</dd></div>
       </dl>
-      <p class="links"><a href="/upstream/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/upstream" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
     </article>
     <article class="proj" id="flowline" style="--c:#F2610D">
+      <div class="top">
+      <div class="lead">
       <header>
         <h2><i aria-hidden="true"></i>Flowline</h2>
         <p class="area">Data engineering</p>
       </header>
       <p class="one">Build a data pipeline like stacking Lego, and watch what each step does.</p>
+      <p class="links"><a href="/flowline/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/flowline" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+      </div>
+      <div class="preview"><a class="proj-art proj-art-fl" href="/flowline/" aria-label="Open Flowline">
+        <span class="fl-pipe" aria-hidden="true"></span>
+        <span class="fl-steps" aria-hidden="true"><span>orders<em>150 rows</em></span><span>filter<em>131</em></span><span class="fl-up">join items<em>+189</em></span><span>group<em>48</em></span></span>
+        <span class="proj-mark fl-mark">Flowline</span>
+      </a></div>
+      </div>
       <dl>
         <div><dt>What it is</dt><dd>You drop in a spreadsheet, then add steps one at a time: keep only these rows, join this other file, add up by month. After every step you see how many rows are left and what they look like. When you’re done, it writes the SQL for you.</dd></div>
         <div><dt>Why I built it</dt><dd>When I was learning data engineering, the hard part was that you can’t see what a step does to your data until something comes out wrong at the end. Flowline makes every step visible, so mistakes show up where they happen.</dd></div>
         <div><dt>When you’d use it</dt><dd>You have a year of coffee shop sales and want the best-selling drink each month. Five steps later you have the answer, and you can paste the SQL it wrote into a real database.</dd></div>
       </dl>
-      <p class="links"><a href="/flowline/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/flowline" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
     </article>
     <article class="proj" id="sales-performance" style="--c:#3FB6A8">
+      <div class="top">
+      <div class="lead">
       <header>
         <h2><i aria-hidden="true"></i>Sales Performance</h2>
         <p class="area">Data analytics</p>
       </header>
       <p class="one">A sales dashboard you can click around, with a chat box that answers questions about the numbers.</p>
+      <p class="links"><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/sales-performance-demo" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+      </div>
+      <div class="preview"><a class="proj-art proj-art-sp" href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener" aria-label="Open the Sales Performance dashboard">
+        <span class="sp-kpis" aria-hidden="true"><span><b>$</b>Revenue</span><span><b>#</b>Orders</span><span><b>%</b>Margin</span></span>
+        <span class="sp-bars" aria-hidden="true"><i style="--h:38%"></i><i style="--h:46%"></i><i style="--h:42%"></i><i style="--h:55%"></i><i style="--h:50%"></i><i style="--h:61%"></i><i style="--h:58%"></i><i style="--h:66%"></i><i style="--h:63%"></i><i style="--h:78%"></i><i style="--h:70%"></i><i style="--h:74%"></i></span>
+        <span class="proj-mark sp-mark">Sales Performance</span>
+      </a></div>
+      </div>
       <dl>
         <div><dt>What it is</dt><dd>It shows a year of sales by region, month and product. Pick a filter and every chart updates. Type a question like “how much did the West sell in October?” and it answers from the data on screen. You can also load your own sales file.</dd></div>
         <div><dt>Why I built it</dt><dd>I built it for my IBM interview to show how I’d hand data to a sales team. The goal was answers in a couple of clicks instead of a spreadsheet with 40 tabs.</dd></div>
         <div><dt>When you’d use it</dt><dd>A sales manager opens it Monday morning, sees the West region’s profit dropped in October, and clicks in to find which product caused it, without emailing the data team.</dd></div>
       </dl>
-      <p class="links"><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/sales-performance-demo" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
     </article>
     <article class="proj" id="plain-sql" style="--c:#2747D8">
+      <div class="top">
+      <div class="lead">
       <header>
         <h2><i aria-hidden="true"></i>Plain SQL</h2>
         <p class="area">Databases and SQL</p>
       </header>
       <p class="one">Paste a SQL query and it explains it in plain English, then points out mistakes.</p>
+      <p class="links"><a href="/plain-sql/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/plain-sql" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+      </div>
+      <div class="preview"><a class="proj-art proj-art-ps" href="/plain-sql/" aria-label="Open Plain SQL">
+        <span class="ps-code" aria-hidden="true"><i>SELECT</i> SUM(p.amount)
+<i>FROM</i> orders o
+<i>JOIN</i> payments p <i>ON</i> …</span>
+        <span class="ps-rows" aria-hidden="true"><span style="--w:30%">120</span><span style="--w:52%">280</span><span class="hot" style="--w:62%">333</span></span>
+        <span class="proj-mark ps-mark">Plain SQL</span>
+      </a></div>
+      </div>
       <dl>
         <div><dt>What it is</dt><dd>It walks through the query step by step in the order the database actually runs it, which isn’t the order it’s written in. Then it checks for mistakes that don’t cause an error but quietly give you wrong numbers, like a join that counts the same sale twice.</dd></div>
         <div><dt>Why I built it</dt><dd>SQL is read top to bottom but run in a different order, and that trips everyone up. The worst mistakes are the silent ones: the query runs fine, the total is just wrong, and nobody notices until it’s in a meeting.</dd></div>
         <div><dt>When you’d use it</dt><dd>You take over a coworker’s report and need to know what their query does before you trust it. Or you check your own query before sending totals to your boss.</dd></div>
       </dl>
-      <p class="links"><a href="/plain-sql/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/plain-sql" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
     </article>
     <article class="proj" id="scrubbed" style="--c:#17855A">
+      <div class="top">
+      <div class="lead">
       <header>
         <h2><i aria-hidden="true"></i>Scrubbed</h2>
         <p class="area">Data quality</p>
       </header>
       <p class="one">Drop in a messy spreadsheet and it cleans it up, showing every change.</p>
+      <p class="links"><a href="/scrubbed/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/scrubbed" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+      </div>
+      <div class="preview"><a class="proj-art proj-art-sc" href="/scrubbed/" aria-label="Open Scrubbed">
+        <span class="sc-sheet" aria-hidden="true">
+          <span><s>texas</s><b>Texas</b></span>
+          <span><s>03/04/2025</s><b>2025-03-04</b></span>
+          <span><s>$1,240.00</s><b>1240.00</b></span>
+          <span class="sc-gone">duplicate row</span>
+        </span>
+        <span class="proj-mark sc-mark">Scrubbed</span>
+      </a></div>
+      </div>
       <dl>
         <div><dt>What it is</dt><dd>It fixes dates written five different ways, money stored as text, extra spaces, the same state spelled three ways, empty rows and duplicates. Every change is highlighted, so you can see exactly what it did before you download the clean file.</dd></div>
         <div><dt>Why I built it</dt><dd>Most of data work is cleaning, and doing it by hand in Excel is slow and easy to mess up. I also didn’t want people uploading private files to some random website, so everything happens in your own browser. The file never leaves your computer.</dd></div>
         <div><dt>When you’d use it</dt><dd>You export a customer list where the states say “tx”, “Texas” and “TEXAS” and the dates are all over the place. Ten seconds later it’s clean and ready to import into your CRM.</dd></div>
       </dl>
-      <p class="links"><a href="/scrubbed/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/scrubbed" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
     </article>
     <article class="proj" id="learn-it" style="--c:#4B8BBE">
+      <div class="top">
+      <div class="lead">
       <header>
         <h2><i aria-hidden="true"></i>Learn IT the Real Way</h2>
         <p class="area">Programming and education</p>
       </header>
       <p class="one">95 short coding lessons you do right in the browser, nothing to install.</p>
+      <p class="links"><a href="/learn-it/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/learn-it" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+      </div>
+      <div class="preview"><a class="proj-art proj-art-li" href="/learn-it/" aria-label="Open Learn IT the Real Way">
+        <span class="li-code" aria-hidden="true"><i>def</i> learn():<br>&nbsp;&nbsp;<i>return</i> <b>"by doing"</b></span>
+        <span class="li-tags" aria-hidden="true"><em style="--c:#4B8BBE">py</em><em style="--c:#E0A800">js</em><em style="--c:#E76F00">java</em><em style="--c:#E34F26">html</em><em style="--c:#2F80ED">sql</em></span>
+        <span class="proj-mark li-mark">Learn IT</span>
+      </a></div>
+      </div>
       <dl>
         <div><dt>What it is</dt><dd>Lessons in Python, JavaScript, Java, HTML/CSS and SQL. Each one explains a single idea, then has you write the code and run it on the same page.</dd></div>
         <div><dt>Why I built it</dt><dd>It’s the site I wish I had my first year. Most tutorials have you watch someone else code. You only really learn by typing it yourself, and setting up software is where a lot of beginners give up.</dd></div>
         <div><dt>When you’d use it</dt><dd>A first-year student practices for 15 minutes between classes on a school laptop that won’t let them install anything.</dd></div>
       </dl>
-      <p class="links"><a href="/learn-it/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/learn-it" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
     </article>
     <article class="proj" id="sunup" style="--c:#FFB347">
+      <div class="top">
+      <div class="lead">
       <header>
         <h2><i aria-hidden="true"></i>Sunup</h2>
         <p class="area">Automation</p>
       </header>
       <p class="one">Finds jobs for you overnight and gets the applications ready.</p>
+      <p class="links"><a href="https://sunup-wheat.vercel.app/" target="_blank" rel="noopener">Join the waitlist<span aria-hidden="true">&nbsp;↗</span></a></p>
+      </div>
+      <div class="preview"><a class="proj-art" href="https://sunup-wheat.vercel.app/" target="_blank" rel="noopener" aria-label="Open Sunup">
+        <span class="proj-stars" aria-hidden="true"></span>
+        <span class="proj-sun" aria-hidden="true"></span>
+        <span class="proj-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 21a9 9 0 0118 0" fill="#FFB347"/><path d="M5 24.5h22" stroke="#FFB347" stroke-width="2.4" stroke-linecap="round"/><path d="M16 6v3M8.2 9.2l2 2M23.8 9.2l-2 2" stroke="#FFD27A" stroke-width="2.2" stroke-linecap="round"/></svg>Sunup</span>
+      </a></div>
+      </div>
       <dl>
         <div><dt>What it is</dt><dd>While you sleep, it looks for openings that fit you and prepares an application for each one, with your resume tailored to that job. In the morning you look them over. Nothing gets sent until you say OK.</dd></div>
         <div><dt>Why I built it</dt><dd>Job hunting is a second full-time job, and rewriting the same resume 50 times is the worst part. I wanted the busywork done before you wake up, with you still in charge of what goes out.</dd></div>
         <div><dt>When you’d use it</dt><dd>You wake up to five jobs that fit, each with a tailored resume and cover letter. You approve three, skip two, and you’re done before breakfast. It’s on a waitlist right now.</dd></div>
       </dl>
-      <p class="links"><a href="https://sunup-wheat.vercel.app/" target="_blank" rel="noopener">Join the waitlist<span aria-hidden="true">&nbsp;↗</span></a></p>
     </article>
     <article class="proj" id="dayframe" style="--c:#F2727F">
+      <div class="top">
+      <div class="lead">
       <header>
         <h2><i aria-hidden="true"></i>Dayframe</h2>
         <p class="area"><span class="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project with Manvir Saini</span>Cloud and app security</p>
       </header>
       <p class="one">A private photo-a-day feed for up to 8 people.</p>
+      <p class="links"><a href="/dayframe/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="/dayframe/privacy.html">How privacy works<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/dayframe" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+      </div>
+      <div class="preview"><a class="proj-art proj-art-ou" href="/dayframe/" aria-label="Open Dayframe">
+        <span class="team-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project</span>
+        <span class="ou-frame ou-a"><span></span></span>
+        <span class="ou-frame ou-b"><span></span></span>
+        <span class="proj-mark ou-mark">Dayframe</span>
+      </a></div>
+      </div>
       <dl>
         <div><dt>What it is</dt><dd>Everyone in your group posts one photo a day, and you all see each other’s days in one feed. Only people in the group can see anything, and the database itself enforces that.</dd></div>
         <div><dt>Why we built it</dt><dd>Group chats bury photos, and social media is for everyone. We wanted something small and private, and we wanted to prove the privacy with real security rules on the database instead of just promising it.</dd></div>
         <div><dt>When you’d use it</dt><dd>A family spread across three states each posts one photo a day, and grandma sees everyone’s day in one place without joining Instagram.</dd></div>
       </dl>
-      <p class="links"><a href="/dayframe/">Open it<span aria-hidden="true">&nbsp;↗</span></a><a href="/dayframe/privacy.html">How privacy works<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/dayframe" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
     </article>
     <article class="proj" id="arcade" style="--c:#B9A6FF">
+      <div class="top">
+      <div class="lead">
       <header>
         <h2><i aria-hidden="true"></i>Arcade</h2>
         <p class="area">Game development</p>
       </header>
       <p class="one">A handful of browser games, including chess against a computer I programmed.</p>
+      <p class="links"><a href="/games/">Play<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/games" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
+      </div>
+      <div class="preview"><a class="proj-art proj-art-ga" href="/games/" aria-label="Open the Arcade">
+        <span class="ga-grid" aria-hidden="true">
+          <span style="--c:#2EAD62"><svg viewBox="0 0 24 24"><path d="M4 18h6a3 3 0 000-6H8a3 3 0 010-6h10"/></svg></span>
+          <span style="--c:#FFD23F"><svg viewBox="0 0 24 24"><path d="M3 4h7v6H6v4h4M21 4h-7v6h4v4h-4M3 20h18"/></svg></span>
+          <span style="--c:#F07A2B"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/></svg></span>
+          <span style="--c:#B9A6FF"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 3h-4zM10 7c-1.5 3-1.5 6 0 8h4c1.5-2 1.5-5 0-8M7 18h10v2H7z"/></svg></span>
+        </span>
+        <span class="proj-mark ga-mark">Arcade</span>
+      </a></div>
+      </div>
       <dl>
         <div><dt>What it is</dt><dd>A one-page arcade of quick games that work with a keyboard or on a phone. The chess opponent is my own code: it thinks a few moves ahead and picks the move that leaves you worst off.</dd></div>
         <div><dt>Why I built it</dt><dd>Mostly for fun. It was also a good way to practice game logic and learn how chess bots decide what to play.</dd></div>
         <div><dt>When you’d use it</dt><dd>You have five minutes to kill. Try to beat the chess bot. It’s harder than it looks.</dd></div>
       </dl>
-      <p class="links"><a href="/games/">Play<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/games" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a></p>
     </article>
     </div>
   </div>
