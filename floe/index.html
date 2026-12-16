@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floe: watch an Iceberg table work, one commit at a time</title>
+<meta name="description" content="A working model of an Apache Iceberg table in your browser. Run SQL and watch snapshots, manifests, data files and delete files change. Time travel, schema and partition evolution, compaction, branches and snapshot expiry.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101828'/%3E%3Cpath d='M6 18h20M9 18l3-8h8l3 8M12 22l-1 3M20 22l1 3' stroke='%232DD4BF' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  /* IDEA: a glass-walled table. Top half is where you act (SQL) and where history lives (snapshots).
+     Bottom half is the storage underneath, so every action has a visible consequence.
+     COLOUR: cool grey page, white cards. One colour per kind of file, used everywhere:
+     metadata.json slate, manifest list violet, manifest indigo, data file teal, delete file orange-red.
+     Snapshot operations: append teal, overwrite amber, delete red, replace violet.
+     TYPE: IBM Plex Sans for words, IBM Plex Mono for anything that is a name, id or path. */
+  :root{
+    --bg:#F3F5F8;--panel:#FFFFFF;--ink:#101828;--muted:#556173;--faint:#8A94A6;--line:#DCE1E8;--soft:#EEF1F5;
+    --brand:#0F9F8E;--brand-soft:#E3F6F3;
+    --k-meta:#475467;--k-list:#7A5AF8;--k-man:#3E63DD;--k-data:#0E9384;--k-del:#E04F16;
+    --op-append:#0E9384;--op-overwrite:#C77700;--op-delete:#D92D20;--op-replace:#7A5AF8;
+    --ok:#067647;--bad:#D92D20;--bad-soft:#FEE9E7;--warn-soft:#FFF4DE;
+    --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font:15px/1.5 var(--sans);color:var(--ink);background:var(--bg);overflow-x:clip}
+  a{color:inherit}
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--k-man);outline-offset:2px;border-radius:4px}
+  code,.mono{font-family:var(--mono)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  .wrap{max-width:1480px;margin:0 auto;padding:0 24px}
+  @media(max-width:640px){.wrap{padding:0 14px}}
+
+  .top{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em;text-decoration:none}
+  .brand svg{width:30px;height:30px;flex:none}
+  .top nav{display:flex;align-items:center;gap:20px;font-size:14.5px}
+  .top nav a{color:var(--muted);text-decoration:none;white-space:nowrap}
+  @media(max-width:560px){.top nav{gap:12px;font-size:13.5px}}
+  .top nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+  @media(max-width:720px){.hide-sm{display:none}}
+
+  .intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px 48px;align-items:end;padding:14px 0 20px}
+  h1{font-size:clamp(30px,3.6vw,46px);line-height:1.05;letter-spacing:-.025em;font-weight:600;max-width:17ch}
+  .intro p{color:var(--muted);font-size:16.5px;max-width:56ch}
+  .ctas{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  @media(max-width:860px){.intro{grid-template-columns:1fr}}
+
+  .btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:500;white-space:nowrap;text-decoration:none}
+  .btn:hover{border-color:#B9C2CF;background:var(--soft)}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.primary:hover{background:#26324A}
+  .btn.brand{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.brand:hover{filter:brightness(1.07)}
+  .btn.sm{height:28px;padding:0 10px;font-size:13px;border-radius:7px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn svg{width:15px;height:15px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px 10px}
+  .card-h h2{font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .card-h .sub{color:var(--muted);font-size:13px}
+
+  /* numbers strip */
+  .stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .stat b{display:block;font-size:20px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12.5px;color:var(--muted)}
+  .stat i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
+  .stat.bump{animation:bump .6s ease}
+  @keyframes bump{0%{box-shadow:0 0 0 0 rgba(15,159,142,.45)}100%{box-shadow:0 0 0 8px rgba(15,159,142,0)}}
+  @media(max-width:1100px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+  #historyCard{position:sticky;top:12px}
+  .oplegend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 16px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+  .oplegend i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;color:#fff;font:600 8.5px var(--mono);font-style:normal;margin-right:5px;vertical-align:-3px}
+  @media(max-width:1060px){.grid{grid-template-columns:1fr}#historyCard{position:static}}
+
+  /* console */
+  .modes{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--soft)}
+  .seg button{border:0;background:transparent;padding:4px 10px;font-size:13px;font-weight:500;color:var(--muted)}
+  .seg button.on{background:var(--ink);color:var(--panel)}
+  .actions{padding:0 16px 8px;display:grid;gap:6px}
+  .arow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .arow > span{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);width:72px;flex:none}
+  .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 11px;font-size:13px;font-weight:500}
+  .chip:hover{border-color:var(--brand);color:var(--brand)}
+  .chip[disabled]{opacity:.4;cursor:not-allowed}
+  @media(max-width:560px){.arow > span{width:100%}}
+  .editor{margin:4px 16px 0;border:1px solid var(--line);border-radius:10px;background:var(--soft);overflow:hidden}
+  .editor textarea{display:block;width:100%;min-height:118px;max-height:340px;resize:vertical;border:0;background:transparent;padding:12px 14px;font:13.5px/1.55 var(--mono);outline:none;tab-size:2}
+  .edbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-top:1px solid var(--line);background:var(--panel)}
+  .edbar small{color:var(--faint);font-size:12.5px}
+  .kbd{font:11.5px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--muted)}
+  .out{padding:12px 16px 16px;display:grid;gap:10px}
+  .res{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .res-h{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--soft)}
+  .res-h .dot{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;font:600 11px var(--mono);margin-top:1px}
+  .res-h b{font-weight:600;font-size:14px}
+  .res-h p{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .res-h .q{font:12px var(--mono);color:var(--faint);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res.err .res-h{background:var(--bad-soft)}
+  .res.err .res-h b{color:var(--bad)}
+  .tbl{max-height:320px;overflow:auto;border-top:1px solid var(--line)}
+  table.data{border-collapse:collapse;width:100%;font-size:13px}
+  table.data th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-family:var(--mono);font-size:12px}
+  table.data td{padding:5px 10px;border-bottom:1px solid var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+  table.data td.num{text-align:right}
+  table.data td.mono{font-family:var(--mono);font-size:12px}
+  .null{color:var(--faint);font-style:italic}
+  .more{font-size:12.5px;color:var(--muted);padding:6px 10px;border-top:1px solid var(--line)}
+  .plan{padding:10px 12px;border-top:1px solid var(--line);display:grid;gap:8px}
+  .plan p{font-size:13.5px}
+  .plan .hd{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+  .squares{display:flex;flex-wrap:wrap;gap:4px}
+  .sq{width:18px;height:18px;border-radius:4px;border:1.5px solid transparent;cursor:pointer;position:relative}
+  .sq.scan{background:var(--k-data)}
+  .sq.partition{background:transparent;border-color:var(--k-data);opacity:.55}
+  .sq.stats{background:repeating-linear-gradient(135deg,var(--k-data) 0 2px,transparent 2px 5px);border-color:var(--k-data);opacity:.6}
+  .sq.manifest{background:var(--line)}
+  .sq.del{background:var(--k-del)}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);align-items:center}
+  .legend > span{white-space:nowrap}
+  .legend .sq{width:12px;height:12px;display:inline-block;vertical-align:-2px;margin-right:5px;cursor:default}
+  details.files summary{cursor:pointer;font-size:13px;color:var(--muted)}
+  details.files ul{list-style:none;margin-top:6px;display:grid;gap:3px;font-size:12.5px}
+  details.files li{display:flex;gap:8px;align-items:baseline}
+  details.files li code{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+  .tagx{font:600 10.5px var(--mono);border-radius:4px;padding:1px 5px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+  .tagx.scan{background:var(--brand-soft);color:var(--k-data)}
+  .tagx.skip{background:var(--soft);color:var(--muted)}
+  .tagx.added{background:var(--brand-soft);color:var(--k-data)}
+  .tagx.existing{background:var(--soft);color:var(--muted)}
+  .tagx.deleted{background:var(--bad-soft);color:var(--bad)}
+
+  /* history */
+  .tl{overflow-x:auto;padding:0 8px 2px;border-bottom:1px solid var(--line)}
+  .tl svg{display:block}
+  .tl .lane-label{font:600 11px var(--mono);fill:var(--faint)}
+  .tl .edge{fill:none;stroke:#B9C2CF;stroke-width:2}
+  .tl .node{cursor:pointer}
+  .tl .node circle{stroke:var(--panel);stroke-width:2}
+  .tl .node text{font:600 9.5px var(--mono);fill:#fff;pointer-events:none}
+  .tl .node.off{opacity:.33}
+  .tl .ring{fill:none;stroke:var(--ink);stroke-width:2}
+  .tl .ref rect{rx:4}
+  .tl .ref text{font:600 10px var(--mono)}
+  .snapd{padding:12px 16px 16px;display:grid;gap:10px}
+  .snapd .t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .op{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:#fff;border-radius:5px;padding:2px 7px}
+  .idbtn{font:500 13px var(--mono);border:1px dashed var(--line);background:transparent;border-radius:6px;padding:1px 7px}
+  .idbtn:hover{border-color:var(--muted)}
+  .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .kv div{background:var(--soft);border-radius:8px;padding:7px 9px}
+  .kv b{display:block;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+  .kv span{font-size:12px;color:var(--muted)}
+  .snapd .meta{font-size:13px;color:var(--muted)}
+  .snapd .meta code{font-size:12px;color:var(--ink)}
+  .snapd .btns{display:flex;flex-wrap:wrap;gap:6px}
+  .note{font-size:13px;color:var(--muted);background:var(--soft);border-radius:8px;padding:8px 10px}
+  .note.warn{background:var(--warn-soft);color:#7A4A00}
+  .reflist{display:flex;flex-wrap:wrap;gap:6px}
+  .pill{font:600 11px var(--mono);border-radius:999px;padding:1px 8px;border:1px solid var(--line)}
+  .pill.b-main{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+  .pill.tag{border-style:dashed}
+
+  /* explorer */
+  .explore{margin-top:14px}
+  .tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);overflow-x:auto}
+  .tabs button{border:0;background:transparent;padding:11px 12px 10px;font-size:14px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+  .tabs button .n{font:500 11px var(--mono);background:var(--soft);border-radius:999px;padding:0 6px;margin-left:5px}
+  .xbody{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:420px}
+  .xbody.full{grid-template-columns:1fr}
+  .xmain{padding:14px 16px;min-width:0}
+  .insp{border-left:1px solid var(--line);padding:14px 16px;background:linear-gradient(var(--panel),var(--panel));position:relative}
+  .insp-in{position:sticky;top:12px;display:grid;gap:10px}
+  @media(max-width:980px){.xbody{grid-template-columns:1fr}.insp{border-left:0;border-top:1px solid var(--line)}}
+  .xnote{font-size:13px;color:var(--muted);margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .folder{margin-bottom:14px}
+  .folder h4{font:500 12.5px var(--mono);color:var(--muted);margin-bottom:6px;display:flex;gap:8px;align-items:center}
+  .folder h4 em{font-style:normal;color:var(--faint);font-family:var(--sans);font-size:12px}
+  .tiles{display:flex;flex-wrap:wrap;gap:5px}
+  .tile{width:30px;height:36px;border-radius:6px;border:2px solid var(--kc);background:var(--kc);position:relative;padding:0;overflow:hidden;transition:transform .15s}
+  .tile.sized{background:color-mix(in srgb,var(--kc) 38%,var(--panel))}
+  .tile:hover{transform:translateY(-2px)}
+  .tile .fill{position:absolute;left:0;right:0;bottom:0;background:var(--kc)}
+  .tile.out{background:transparent;opacity:.55}
+  .tile.out .fill{opacity:.22}
+  .tile.sel{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+  .tile.fresh{animation:pop .7s ease}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .tile .lab{position:absolute;inset:auto 0 2px 0;text-align:center;font:600 8.5px var(--mono);color:#fff}
+  .tile.out .lab{color:var(--kc)}
+  .kinds{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}
+  .kinds i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .kinds i.o{background:transparent!important;border:2px solid var(--faint)}
+  .insp h3{font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center}
+  .insp h3 i{width:12px;height:12px;border-radius:3px;flex:none}
+  .insp .path{font:11.5px/1.45 var(--mono);color:var(--muted);word-break:break-all}
+  .insp dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}
+  .insp dt{color:var(--muted)}
+  .insp dd{font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+  .insp .mini{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .insp table.data td,.insp table.data th{padding:4px 8px}
+  tr.gone td{text-decoration:line-through;color:var(--faint)}
+  .empty{color:var(--faint);font-size:13.5px}
+
+  .tree,.tree ul{list-style:none}
+  .tree ul{margin-left:14px;padding-left:14px;border-left:1px dashed var(--line)}
+  .tree li{margin:4px 0;position:relative}
+  .tree ul > li::before{content:"";position:absolute;left:-14px;top:13px;width:11px;border-top:1px dashed var(--line)}
+  .tnode{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:3px 9px;font-size:13px;max-width:100%;text-align:left}
+  .tnode:hover{border-color:var(--muted)}
+  .tnode.sel{box-shadow:0 0 0 2px var(--ink)}
+  .tnode i{width:10px;height:10px;border-radius:3px;flex:none}
+  .tnode code{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tnode small{color:var(--muted);font-size:12px;white-space:nowrap}
+
+  pre.json{font:12.5px/1.55 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;max-height:560px;overflow:auto;white-space:pre}
+  .j-k{color:#3E63DD}.j-s{color:#0E7C6F}.j-n{color:#B54708}.j-b{color:#7A5AF8}
+  select.sel{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px;font-size:13px;max-width:100%}
+
+  .sch{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .box{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .box h4{font-size:13.5px;font-weight:600;padding:8px 12px;background:var(--soft);display:flex;justify-content:space-between;gap:8px}
+  .box h4 small{font-weight:400;color:var(--muted)}
+  .box .b{padding:8px 12px;font-size:13px}
+  .hist{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}
+  .hist span{font:11.5px var(--mono);background:var(--soft);border-radius:6px;padding:2px 7px}
+  .hist span.cur{background:var(--ink);color:var(--panel)}
+
+  .acts{list-style:none;display:grid;gap:8px}
+  .acts li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+  .acts li.seed{opacity:.72}
+  .acts time{font:12px var(--mono);color:var(--muted)}
+  .acts b{font-weight:600;font-size:14px}
+  .acts p{color:var(--muted);font-size:13.5px;margin-top:2px}
+  @media(max-width:600px){.acts li{grid-template-columns:1fr}}
+
+  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:22px 0 40px;color:var(--muted);font-size:13px}
+
+  /* tour */
+  .tour-card{position:fixed;right:20px;bottom:20px;width:min(400px,calc(100vw - 28px));background:var(--ink);color:#fff;border-radius:14px;padding:16px 16px 14px;z-index:50;box-shadow:0 18px 50px rgba(16,24,40,.35)}
+  .tour-card[hidden]{display:none}
+  .tour-card .k{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#7EE0D3}
+  .tour-card h3{font-size:17px;font-weight:600;margin:3px 0 6px;letter-spacing:-.01em}
+  .tour-card p{font-size:14px;color:#C9D2DE}
+  .tour-card p + p{margin-top:6px}
+  .tour-card code{font-size:12.5px;color:#fff}
+  .tour-nav{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
+  .tour-nav button{border:1px solid #3A4556;background:transparent;color:#fff;border-radius:8px;height:32px;padding:0 12px;font-size:13.5px;font-weight:500}
+  .tour-nav button.next{background:#fff;color:var(--ink);border-color:#fff}
+  .tour-dots{display:flex;gap:4px}
+  .tour-dots i{width:6px;height:6px;border-radius:50%;background:#3A4556}
+  .tour-dots i.on{background:#7EE0D3}
+  .tour-x{position:absolute;top:10px;right:10px;border:0;background:transparent;color:#9AA6B6;font-size:20px;line-height:1;width:28px;height:28px}
+  .tour-focus{outline:3px solid #2DD4BF!important;outline-offset:3px;border-radius:14px;transition:outline-color .3s}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-size:13.5px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.on{opacity:1}
+
+  /* light / dark switch */
+  .theme-btn{display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;padding:0}
+  .theme-btn:hover{background:rgba(127,127,127,.12)}
+  .theme-btn svg{width:18px;height:18px}
+  .theme-btn .sun{display:none}
+  html[data-theme="dark"] .theme-btn .sun{display:block}
+  html[data-theme="dark"] .theme-btn .moon{display:none}
+  html[data-theme="dark"]{color-scheme:dark;
+    --bg:#0D1117;--panel:#141A23;--ink:#E6EBF2;--muted:#9AA6B6;--faint:#6E7A8C;--line:#273142;--soft:#1C2431;
+    --brand:#2DBFAE;--brand-soft:#123430;--k-meta:#98A2B3;--k-list:#9B8AFB;--k-man:#6E8EF7;--k-data:#2DBFAE;--k-del:#FF7A45;
+    --op-append:#22A895;--op-overwrite:#D99A1E;--op-delete:#F05A4E;--op-replace:#8F76F8;--bad:#FF7A6E;--bad-soft:#3E1A16;--warn-soft:#33270F}
+  html[data-theme="dark"] .btn.primary{background:#E6EBF2;border-color:#E6EBF2;color:#0D1117}
+  html[data-theme="dark"] .btn.primary:hover{background:#C9D2DE}
+  html[data-theme="dark"] .btn:hover{border-color:#3A4556}
+  html[data-theme="dark"] .brand svg rect{fill:#1C2431}
+  html[data-theme="dark"] .tour-card{background:#1C2431;border:1px solid #2E3A4C}
+  html[data-theme="dark"] .toast{background:#E6EBF2;color:#0D1117}
+  html[data-theme="dark"] .tl .edge{stroke:#3B475A}
+  html[data-theme="dark"] .note.warn{color:#F5C76B}
+  html[data-theme="dark"] .j-k{color:#8FB0FF}html[data-theme="dark"] .j-s{color:#5FD4C2}html[data-theme="dark"] .j-n{color:#F2A541}html[data-theme="dark"] .j-b{color:#B4A4FF}
+  html[data-theme="dark"] .pill.b-main{color:#0D1117}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./" aria-label="Floe home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#101828"/><path d="M5 17h22" stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round"/><path d="M9 17l3.5-8h7L23 17" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M11 21.5l-1.5 3.5M16 21.5v3.5M21 21.5l1.5 3.5" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>
+      Floe
+    </a>
+    <nav><a href="how-to-use/">How to use</a><a class="hide-sm" href="#tour" id="tourLink">Take the tour</a><a class="hide-sm" href="#explore">Storage</a><a href="https://ayank.org" target="_blank" rel="noopener">By Ayan Khan</a><button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to dark theme" title="Switch theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></svg></button></nav>
+  </header>
+
+  <section class="intro">
+    <h1>Watch a lakehouse table work, one commit at a time.</h1>
+    <div><p>Floe is a working model of an Apache Iceberg table, the format behind Snowflake, Databricks and AWS lakehouses. Run SQL against it and see what really happens underneath: new snapshots, manifests, data files and delete files. Travel back in time, change the schema without rewriting data, compact small files, branch the table, and clean up old history.</p>
+      <div class="ctas"><a class="btn brand" href="#tour" id="tourBtn">Take the guided tour</a><a class="btn" href="how-to-use/">How to use it</a><button class="btn" id="resetBtn" type="button">Reset to the sample</button></div></div>
+  </section>
+
+  <div class="stats" id="stats" aria-live="polite"></div>
+
+  <div class="grid">
+    <section class="card" id="consoleCard" aria-label="SQL console">
+      <div class="card-h">
+        <h2>Run SQL on <code>sales.orders</code></h2>
+        <div class="modes"><span>Updates &amp; deletes:</span><div class="seg" role="group" aria-label="Write mode"><button type="button" data-mode="copy-on-write" title="Rewrite every file that holds a changed row">Copy-on-write</button><button type="button" data-mode="merge-on-read" title="Write a small delete file instead of rewriting data">Merge-on-read</button></div></div>
+      </div>
+      <div class="actions" id="actions"></div>
+      <div class="editor">
+        <textarea id="sql" spellcheck="false" aria-label="SQL to run" placeholder="SELECT region, count(*) FROM orders GROUP BY region;"></textarea>
+        <div class="edbar"><small>Separate statements with <code>;</code> to run several at once.</small><div style="display:flex;gap:6px;align-items:center"><span class="kbd" id="kbdHint">Ctrl ↵</span><button class="btn primary sm" id="runBtn" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg>Run</button></div></div>
+      </div>
+      <div class="out" id="out"><div class="empty">Pick an action above or write your own SQL. Results, the scan plan, and an explanation of what changed will show up here.</div></div>
+    </section>
+
+    <section class="card" id="historyCard" aria-label="Snapshot history">
+      <div class="card-h"><h2>Snapshot history</h2><span class="sub" id="histSub"></span></div>
+      <div class="tl" id="tl"></div>
+      <div class="oplegend"><span><i style="background:var(--op-append)">A</i>append</span><span><i style="background:var(--op-overwrite)">O</i>overwrite</span><span><i style="background:var(--op-delete)">D</i>delete</span><span><i style="background:var(--op-replace)">R</i>replace</span><span>Faded = not reachable from any branch or tag</span></div>
+      <div class="snapd" id="snapd"></div>
+    </section>
+  </div>
+
+  <section class="card explore" id="explore" aria-label="What's in storage">
+    <div class="tabs" role="tablist" id="tabs">
+      <button type="button" role="tab" data-tab="storage" class="on">Files in storage<span class="n" id="nObj"></span></button>
+      <button type="button" role="tab" data-tab="tree">Metadata tree</button>
+      <button type="button" role="tab" data-tab="json">metadata.json</button>
+      <button type="button" role="tab" data-tab="schema">Schema &amp; layout</button>
+      <button type="button" role="tab" data-tab="activity">Activity<span class="n" id="nAct"></span></button>
+    </div>
+    <div class="xbody" id="xbody">
+      <div class="xmain" id="xmain"></div>
+      <aside class="insp" id="insp" aria-label="Inspector"><div class="insp-in" id="inspIn"></div></aside>
+    </div>
+  </section>
+
+  <footer><span>Floe, built by <a href="https://ayank.org">Ayan Khan</a>. The orders table and its customers are made up.</span><span>Runs entirely in your browser. Your table is saved only on this device.</span></footer>
+</div>
+
+<div class="tour-card" id="tour" hidden role="dialog" aria-label="Guided tour">
+  <button class="tour-x" id="tourX" type="button" aria-label="Close the tour">×</button>
+  <div class="k" id="tourK"></div>
+  <h3 id="tourT"></h3>
+  <div id="tourB"></div>
+  <div class="tour-nav"><div class="tour-dots" id="tourDots"></div><div style="display:flex;gap:6px"><button type="button" id="tourPrev">Back</button><button type="button" class="next" id="tourNext">Next</button></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  const F = window.Floe;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const KEY = 'floe-state-v1';
+  const KIND = { metadata: ['metadata.json', 'var(--k-meta)'], 'manifest-list': ['Manifest list', 'var(--k-list)'], manifest: ['Manifest', 'var(--k-man)'], data: ['Data file', 'var(--k-data)'], delete: ['Delete file', 'var(--k-del)'] };
+  const OPC = { append: 'var(--op-append)', overwrite: 'var(--op-overwrite)', delete: 'var(--op-delete)', replace: 'var(--op-replace)' };
+  const OPL = { append: 'A', overwrite: 'O', delete: 'D', replace: 'R' };
+  const short = (id) => id ? '…' + String(id).slice(-6) : '–';
+  const plural = (n, w, ws) => n + ' ' + (n === 1 ? w : (ws || w + 's'));
+
+  let T, E;
+  let selSnap = null;        // null = follow main
+  let selObj = null;
+  let tab = 'storage';
+  let fresh = new Set();     // object paths created by the last run
+  let lastStats = null;
+
+  /* ------------------------------------------------ state */
+  function load() {
+    try { const s = localStorage.getItem(KEY); if (s) { T = F.deserialize(s); if (!T.snapshots || !T.objects) throw 0; } } catch (e) { T = null; }
+    if (!T) T = F.buildSample();
+    E = new F.Engine(T);
+  }
+  function save() {
+    try { localStorage.setItem(KEY, F.serialize(T)); } catch (e) { /* storage full or blocked: the page still works */ }
+  }
+  function reset() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    T = F.buildSample(); E = new F.Engine(T); selSnap = null; selObj = null; fresh = new Set();
+    $('#out').innerHTML = '<div class="empty">The table is back to the sample: 6 snapshots of made-up orders from September to November 2026.</div>';
+    lastStats = null; render();
+  }
+  const curSnap = () => selSnap && T.snapshots[selSnap] ? selSnap : T.headOf('main');
+
+  /* ------------------------------------------------ helpers that adapt SQL to the current schema */
+  const colName = (id) => { const f = T.fieldById(T.schema(), id); return f ? f.name : null; };
+  function genRows(n, from, to) {
+    const rows = F.sampleRows(T, n, { from, to });
+    const map = { order_id: 1, customer: 2, region: 3, amount: 4, order_ts: 5 };
+    return rows.map(r => { const o = {}; Object.keys(map).forEach(k => { const c = colName(map[k]); if (c) o[c.toLowerCase()] = r[k]; }); return o; });
+  }
+  function insertSql(n) {
+    const to = T.clock, from = to - 6 * 86400000;
+    return F.rowsToValuesSql(T, genRows(n, from, to));
+  }
+  const day = (ms) => F.fmtTs(ms).slice(0, 10);
+  function existingCustomers() {
+    const c = colName(2); if (!c) return [];
+    try { const r = E.runOne('SELECT ' + c + ', count(*) AS n FROM orders GROUP BY ' + c + ' ORDER BY n DESC'); return r.rows.map(x => x[0]).filter(Boolean); } catch (e) { return []; }
+  }
+  function oldestSnapshot() { const ids = T.snapOrder.filter(id => T.snapshots[id]); return ids[0]; }
+  function nextName(base) { let i = 1; while (T.refs[base + i]) i++; return base + i; }
+
+  const ACTIONS = [
+    ['Write', [
+      ['Insert 20 orders', () => insertSql(20)],
+      ['Raise West prices 5%', () => { const a = colName(4), r = colName(3), ts = colName(5); if (!a || !r) return null; return 'UPDATE orders\nSET ' + a + ' = round(' + a + ' * 1.05, 2)\nWHERE ' + r + " = 'West'" + (ts ? ' AND ' + ts + " >= '" + day(T.clock - 20 * 86400000) + "'" : '') + ';'; }],
+      ['Delete a customer', () => { const c = colName(2); const list = existingCustomers(); if (!c || !list.length) return null; const pick = list[Math.floor(Math.random() * Math.min(list.length, 8))]; return 'DELETE FROM orders\nWHERE ' + c + " = '" + pick.replace(/'/g, "''") + "';"; }],
+    ]],
+    ['Evolve', [
+      ['Add a column', () => { const opts = [['channel', 'string'], ['coupon_code', 'string'], ['is_gift', 'boolean'], ['discount', 'double']]; const o = opts.find(x => !T.fieldByName(T.schema(), x[0])); return o ? 'ALTER TABLE orders ADD COLUMN ' + o[0] + ' ' + o[1] + ';' : null; }],
+      ['Rename a column', () => { const c = colName(2); if (!c) return null; return 'ALTER TABLE orders RENAME COLUMN ' + c + ' TO ' + (c === 'customer' ? 'customer_name' : 'customer') + ';'; }],
+      ['Partition by day', () => { const ts = colName(5); if (!ts) return null; const sp = T.spec(); const has = (k) => sp.fields.some(f => f['source-id'] === 5 && f.transform === k); if (has('month')) return 'ALTER TABLE orders\nREPLACE PARTITION FIELD month(' + ts + ') WITH day(' + ts + ');'; if (has('day')) return 'ALTER TABLE orders\nREPLACE PARTITION FIELD day(' + ts + ') WITH month(' + ts + ');'; return 'ALTER TABLE orders ADD PARTITION FIELD month(' + ts + ');'; }, () => { const sp = T.spec(); return sp.fields.some(f => f['source-id'] === 5 && f.transform === 'day') ? 'Partition by month' : 'Partition by day'; }],
+    ]],
+    ['Travel', [
+      ['Compare to the first snapshot', () => { const id = oldestSnapshot(); const a = colName(4); if (!id) return null; const agg = 'count(*) AS orders' + (a ? ', round(sum(' + a + '), 2) AS revenue' : ''); return 'SELECT ' + agg + '\nFROM orders VERSION AS OF ' + id + ';\n\nSELECT ' + agg + '\nFROM orders;'; }],
+      ['Query by time', () => { const log = T.snapshotLog.filter(e => T.snapshots[e['snapshot-id']]); if (log.length < 2) return null; const mid = log[Math.floor(log.length / 2)]; return "SELECT count(*) AS orders\nFROM orders TIMESTAMP AS OF '" + F.fmtTs(mid['timestamp-ms'] + 60000) + "';"; }],
+      ['Branch, change, publish', () => { const b = nextName('audit_'); const a = colName(4); if (!a) return null; return '-- write-audit-publish: change a branch, check it, then publish\nALTER TABLE orders CREATE BRANCH ' + b + ';\nDELETE FROM orders.branch_' + b + ' WHERE ' + a + ' < 30;\nSELECT count(*) AS on_branch FROM orders.branch_' + b + ';\nSELECT count(*) AS on_main FROM orders;\nCALL system.fast_forward(\'orders\', \'main\', \'' + b + '\');'; }],
+      ['Tag this version', () => 'ALTER TABLE orders CREATE TAG ' + nextName('release_') + ';'],
+    ]],
+    ['Maintain', [
+      ['Compact small files', () => "CALL system.rewrite_data_files(table => 'sales.orders');"],
+      ['Rewrite manifests', () => "CALL system.rewrite_manifests('sales.orders');"],
+      ['Expire old snapshots', () => "CALL system.expire_snapshots(table => 'sales.orders', retain_last => 3);"],
+    ]],
+    ['Inspect', [
+      ['Pruning demo', () => { const ts = colName(5), r = colName(3); if (!ts) return null; const cols = [colName(1), colName(2), r, colName(4), ts].filter(Boolean).join(', '); return 'SELECT ' + cols + '\nFROM orders\nWHERE ' + ts + " >= '" + day(T.clock - 14 * 86400000) + "'" + (r ? ' AND ' + r + " = 'West'" : '') + '\nORDER BY ' + ts + ';'; }],
+      ['orders.snapshots', () => 'SELECT * FROM orders.snapshots;'],
+      ['orders.files', () => 'SELECT * FROM orders.files;'],
+      ['orders.partitions', () => 'SELECT * FROM orders.partitions;'],
+    ]],
+  ];
+
+  function renderActions() {
+    $('#actions').innerHTML = ACTIONS.map((g, gi) => '<div class="arow"><span>' + g[0] + '</span>' + g[1].map((a, ai) => {
+      let ok = true; try { ok = a[1]() != null; } catch (e) { ok = false; }
+      const label = a[2] ? a[2]() : a[0];
+      return '<button type="button" class="chip" data-a="' + gi + '.' + ai + '"' + (ok ? '' : ' disabled title="Not available with the current schema"') + '>' + esc(label) + '</button>';
+    }).join('') + '</div>').join('');
+  }
+
+  /* ------------------------------------------------ running */
+  function runSql(sql, opts) {
+    opts = opts || {};
+    const before = new Set(Object.keys(T.objects));
+    const parts = (() => { try { return F.splitStatements(sql); } catch (e) { return [sql]; } })();
+    const blocks = []; let lastSnap = null;
+    for (const p of parts) {
+      try {
+        const r = E.runOne(p);
+        blocks.push({ r });
+        if (r.snapshotId && r.kind !== 'rows') lastSnap = r.snapshotId;
+      } catch (e) {
+        blocks.push({ err: e, sql: p });
+        if (!(e instanceof F.FloeError)) console.error(e);
+        break;
+      }
+    }
+    fresh = new Set(Object.keys(T.objects).filter(p => !before.has(p)));
+    if (lastSnap || blocks.some(b => b.r && b.r.kind !== 'rows')) selSnap = null; // follow main again after a write
+    if (opts.select) selSnap = opts.select;
+    save();
+    $('#out').innerHTML = blocks.map(renderBlock).join('');
+    render();
+    return blocks;
+  }
+
+  function fmtVal(v, type) {
+    if (v === null || v === undefined) return '<span class="null">NULL</span>';
+    if (type === 'timestamp' && typeof v === 'number') return esc(F.fmtTs(v));
+    if (typeof v === 'number') return esc(Number.isInteger(v) ? String(v) : v.toFixed(2));
+    if (typeof v === 'boolean') return v ? 'true' : 'false';
+    return esc(v);
+  }
+  function dataTable(columns, rows, max) {
+    max = max || 200;
+    const isNum = columns.map((c, i) => rows.length && rows.every(r => r[i] == null || (typeof r[i] === 'number' && c.type !== 'timestamp')));
+    const isMono = columns.map(c => /(_id|path|file|manifest_list|partition)$/.test(c.name));
+    return '<table class="data"><thead><tr>' + columns.map(c => '<th>' + esc(c.name) + '</th>').join('') + '</tr></thead><tbody>' +
+      rows.slice(0, max).map(r => '<tr>' + r.map((v, i) => '<td class="' + (isNum[i] ? 'num' : '') + (isMono[i] ? ' mono' : '') + '" title="' + esc(v == null ? '' : columns[i].type === 'timestamp' && typeof v === 'number' ? F.fmtTs(v) : v) + '">' + fmtVal(v, columns[i].type) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+  }
+  function renderBlock(b) {
+    if (b.err) {
+      return '<div class="res err"><div class="res-h"><div class="dot" style="background:var(--bad)">!</div><div><b>That didn\'t run</b><p>' + esc(b.err.message) + '</p><div class="q">' + esc(b.sql.replace(/\s+/g, ' ')) + '</div></div></div></div>';
+    }
+    const r = b.r;
+    if (r.kind === 'rows') {
+      const n = r.total;
+      let head = plural(n, 'row');
+      let sub = r.meta ? 'Metadata table <code>orders.' + esc(r.meta) + '</code>, read from the current metadata, not from data files.' : '';
+      if (!r.meta && r.snapshotId) {
+        const s = T.snapshots[r.snapshotId];
+        sub = (r.timeTravel ? 'Time travel: read snapshot <code>' + esc(short(r.snapshotId)) + '</code> from ' + esc(F.fmtTs(s['timestamp-ms'])) + ' with schema ' + r.schemaId + '.' : 'Read snapshot <code>' + esc(short(r.snapshotId)) + '</code>' + (s._branch !== 'main' || T.headOf('main') !== r.snapshotId ? '' : ', the current state of main') + '.');
+      }
+      if (!r.meta && !r.snapshotId) sub = 'The table has no snapshots on that branch, so there is nothing to read.';
+      let html = '<div class="res"><div class="res-h"><div class="dot" style="background:var(--k-man)">Q</div><div><b>' + head + '</b><p>' + sub + '</p><div class="q">' + esc(r.sql.replace(/\s+/g, ' ')) + '</div></div></div>';
+      if (r.columns.length) html += '<div class="tbl">' + dataTable(r.columns, r.rows) + '</div>' + (r.rows.length > 200 ? '<div class="more">Showing 200 of ' + r.rows.length + ' rows.</div>' : '');
+      if (r.plan) html += renderPlan(r);
+      return html + '</div>';
+    }
+    const ev = r.event;
+    const kind = ev ? ev.kind : 'meta';
+    const col = OPC[kind] || (kind === 'noop' ? 'var(--faint)' : kind === 'expire' ? 'var(--op-delete)' : 'var(--k-meta)');
+    const letter = OPL[kind] || (kind === 'noop' ? '–' : kind === 'expire' ? 'X' : kind === 'ref' ? 'B' : 'M');
+    return '<div class="res"><div class="res-h"><div class="dot" style="background:' + col + '">' + letter + '</div><div><b>' + esc(ev ? ev.title : 'Done') + '</b><p>' + esc(ev ? ev.detail : '') + '</p><div class="q">' + esc(r.sql.replace(/\s+/g, ' ')) + '</div></div></div></div>';
+  }
+  function renderPlan(r) {
+    const p = r.plan; const files = p.files;
+    const n = { scan: 0, manifest: 0, partition: 0, stats: 0 }; files.forEach(f => n[f.status]++);
+    const mSkip = p.manifests.filter(m => m.skipped).length;
+    const delRows = p.deleteFilesApplied.reduce((s, f) => s + f.recordCount, 0);
+    const parts = [];
+    if (mSkip) parts.push(plural(mSkip, 'manifest') + ' skipped by partition range (' + plural(n.manifest, 'file') + ' never looked at)');
+    if (n.partition) parts.push(plural(n.partition, 'file') + ' skipped by partition value');
+    if (n.stats) parts.push(plural(n.stats, 'file') + ' skipped by column min/max');
+    let txt = '<b>Read ' + n.scan + ' of ' + plural(files.length, 'data file') + '.</b> ';
+    txt += parts.length ? 'Pruning: ' + parts.join(', ') + '. ' : (r.sql.match(/\bwhere\b/i) ? 'Nothing could be pruned for this filter. ' : 'There was no filter, so every file was read. ');
+    if (p.deleteFilesApplied.length) txt += 'Applied ' + plural(p.deleteFilesApplied.length, 'delete file') + ' to hide ' + plural(r.readInfo.skippedByDeletes, 'row') + ' (merge-on-read). ';
+    txt += plural(r.readInfo.read, 'row') + ' read from disk.';
+    const sqs = files.map(f => '<span class="sq ' + f.status + '" title="' + esc(f.file.path.split('/').slice(-2).join('/') + ' · ' + f.file.recordCount + ' rows' + (f.reason ? ' · skipped: ' + f.reason : ' · read')) + '" data-obj="' + esc(f.file.path) + '"></span>').join('') +
+      p.deleteFilesApplied.map(f => '<span class="sq del" title="' + esc('delete file · ' + f.recordCount + ' positions') + '" data-obj="' + esc(f.path) + '"></span>').join('');
+    const list = files.map(f => '<li><span class="tagx ' + (f.status === 'scan' ? 'scan' : 'skip') + '">' + (f.status === 'scan' ? 'read' : 'skipped') + '</span><code title="' + esc(f.file.path) + '">' + esc(f.file.path.split('/').slice(-2).join('/')) + '</code><span>' + esc(f.reason || f.file.recordCount + ' rows') + '</span></li>').join('');
+    void delRows;
+    return '<div class="plan"><div class="hd">Scan plan</div><p>' + txt + '</p><div class="squares">' + sqs + '</div><div class="legend"><span><span class="sq scan"></span>read</span><span><span class="sq manifest"></span>skipped with its manifest</span><span><span class="sq partition"></span>skipped by partition</span><span><span class="sq stats"></span>skipped by min/max</span>' + (p.deleteFilesApplied.length ? '<span><span class="sq del"></span>delete file applied</span>' : '') + '</div><details class="files"><summary>Every file and why</summary><ul>' + list + '</ul></details></div>';
+  }
+
+  /* ------------------------------------------------ top numbers */
+  function renderStats() {
+    const head = T.headOf('main');
+    const live = head ? T.liveFiles(head) : { data: [], deletes: [] };
+    const ms = head ? T.manifestsOf(T.snapshots[head]) : [];
+    const rows = head ? Number(T.snapshots[head].summary['total-records']) - Number(T.snapshots[head].summary['total-position-deletes']) : 0;
+    const bytes = Object.values(T.objects).reduce((s, o) => s + o.bytes, 0);
+    const st = [
+      ['snap', Object.keys(T.snapshots).length, 'Snapshots', 'var(--op-append)'],
+      ['rows', rows, 'Rows on main', 'var(--ink)'],
+      ['data', live.data.length, 'Data files on main', 'var(--k-data)'],
+      ['del', live.deletes.length, 'Delete files on main', 'var(--k-del)'],
+      ['man', ms.length, 'Manifests on main', 'var(--k-man)'],
+      ['meta', T.metadataVersion + 1, 'metadata.json versions', 'var(--k-meta)'],
+      ['bytes', F.fmtBytes(bytes), 'Total in storage', 'var(--faint)'],
+    ];
+    $('#stats').innerHTML = st.map(s => '<div class="stat' + (lastStats && lastStats[s[0]] !== s[1] ? ' bump' : '') + '"><b>' + esc(typeof s[1] === 'number' ? s[1].toLocaleString() : s[1]) + '</b><span><i style="background:' + s[3] + '"></i>' + s[2] + '</span></div>').join('');
+    lastStats = {}; st.forEach(s => lastStats[s[0]] = s[1]);
+  }
+
+  /* ------------------------------------------------ timeline */
+  function refsAt(id) { return Object.keys(T.refs).filter(k => T.refs[k]['snapshot-id'] === id).sort((a, b) => (a === 'main' ? -1 : b === 'main' ? 1 : T.refs[a].type === T.refs[b].type ? a.localeCompare(b) : T.refs[a].type === 'branch' ? -1 : 1)); }
+  function renderTimeline() {
+    const ids = T.snapOrder.filter(id => T.snapshots[id]);
+    const box = $('#tl');
+    $('#histSub').textContent = ids.length ? plural(ids.length, 'snapshot') + ' · ' + plural(Object.keys(T.refs).filter(k => T.refs[k]['snapshot-id'] != null).length, 'ref') : '';
+    if (!ids.length) { box.innerHTML = '<div class="empty" style="padding:16px">No snapshots yet.</div>'; return; }
+    const lanes = ['main'];
+    ids.forEach(id => { const b = T.snapshots[id]._branch; if (!lanes.includes(b)) lanes.push(b); });
+    const reach = new Set();
+    Object.keys(T.refs).forEach(k => { const h = T.refs[k]['snapshot-id']; if (h) T.ancestors(h).forEach(s => reach.add(s['snapshot-id'])); });
+    const maxRefs = Math.max(1, ...ids.map(id => refsAt(id).length));
+    const top = 18 + maxRefs * 17, laneH = 48, x0 = 74, dx = 46;
+    const X = (i) => x0 + i * dx, Y = (l) => top + l * laneH;
+    const pos = {}; ids.forEach((id, i) => pos[id] = [X(i), Y(lanes.indexOf(T.snapshots[id]._branch))]);
+    const lowRefs = Math.max(0, ...ids.filter(id => lanes.indexOf(T.snapshots[id]._branch) > 0).map(id => refsAt(id).length));
+    const W = Math.max(X(ids.length - 1) + 60, 320), H = Y(lanes.length - 1) + 26 + lowRefs * 17;
+    let svg = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Snapshot graph">';
+    lanes.forEach((l, i) => { svg += '<text class="lane-label" x="6" y="' + (Y(i) + 4) + '">' + esc(l.length > 9 ? l.slice(0, 8) + '…' : l) + '</text>'; });
+    ids.forEach(id => {
+      const s = T.snapshots[id]; const p = s['parent-snapshot-id'];
+      if (p && pos[p]) {
+        const [x1, y1] = pos[p], [x2, y2] = pos[id];
+        const d = y1 === y2 ? 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 : 'M' + x1 + ' ' + y1 + 'C' + (x1 + dx * .6) + ' ' + y1 + ' ' + (x2 - dx * .6) + ' ' + y2 + ' ' + x2 + ' ' + y2;
+        svg += '<path class="edge" d="' + d + '"' + (reach.has(id) ? '' : ' opacity=".35"') + '/>';
+      } else if (p) {
+        const [x2, y2] = pos[id];
+        svg += '<path class="edge" d="M' + (x2 - 26) + ' ' + y2 + 'L' + x2 + ' ' + y2 + '" stroke-dasharray="3 3"/>';
+      }
+    });
+    const cur = curSnap();
+    ids.forEach(id => {
+      const s = T.snapshots[id]; const [x, y] = pos[id]; const op = s.summary.operation;
+      svg += '<g class="node' + (reach.has(id) ? '' : ' off') + '" data-snap="' + id + '" tabindex="0" role="button" aria-label="Snapshot ' + esc(op + ' ' + F.fmtTs(s['timestamp-ms'])) + '"><title>' + esc(op + ' · ' + F.fmtTs(s['timestamp-ms']) + ' · ' + id) + '</title>' +
+        (id === cur ? '<circle class="ring" cx="' + x + '" cy="' + y + '" r="14"/>' : '') +
+        '<circle cx="' + x + '" cy="' + y + '" r="10" fill="' + (OPC[op] || 'var(--k-meta)') + '"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle">' + (OPL[op] || '?') + '</text></g>';
+      refsAt(id).forEach((r, k) => {
+        const tag = T.refs[r].type === 'tag'; const label = (tag ? '#' : '') + r; const w = label.length * 6.3 + 10;
+        const below = lanes.indexOf(s._branch) > 0;
+        const ry = below ? y + 28 + k * 17 : y - 24 - k * 17;
+        const isMain = r === 'main';
+        svg += '<g class="ref"><rect x="' + (x - w / 2) + '" y="' + (ry - 10) + '" width="' + w + '" height="15" fill="' + (isMain ? 'var(--ink)' : 'var(--panel)') + '" stroke="' + (isMain ? 'var(--ink)' : tag ? 'var(--faint)' : 'var(--brand)') + '"' + (tag ? ' stroke-dasharray="3 2"' : '') + '/><text x="' + x + '" y="' + (ry + 1) + '" text-anchor="middle" fill="' + (isMain ? 'var(--panel)' : tag ? 'var(--muted)' : 'var(--brand)') + '">' + esc(label) + '</text></g>';
+      });
+    });
+    svg += '</svg>';
+    const atEnd = box.scrollLeft + box.clientWidth >= box.scrollWidth - 30;
+    box.innerHTML = svg;
+    if (atEnd || !box.dataset.init) { box.scrollLeft = box.scrollWidth; box.dataset.init = 1; }
+  }
+  function renderSnapDetail() {
+    const id = curSnap(); const el = $('#snapd');
+    if (!id) { el.innerHTML = '<div class="empty">No data has been written yet.</div>'; return; }
+    const s = T.snapshots[id]; const sm = s.summary; const op = sm.operation;
+    const refs = refsAt(id);
+    const headMain = T.headOf('main');
+    const onMain = T.isAncestor(id, headMain);
+    const isHead = id === headMain;
+    const mst = s._manifestStats || {};
+    const rows = Number(sm['total-records']) - Number(sm['total-position-deletes']);
+    const opText = { append: 'Added new rows without touching existing files.', overwrite: 'Replaced some files: rows were changed or removed.', delete: 'Removed rows, either by dropping whole files or by writing delete files.', replace: 'Reorganized files without changing the data (compaction or manifest rewrite).' }[op] || '';
+    el.innerHTML =
+      '<div class="t"><span class="op" style="background:' + (OPC[op] || 'var(--k-meta)') + '">' + esc(op) + '</span><button class="idbtn" type="button" data-copy="' + id + '" title="Copy the full snapshot id">' + esc(id) + '</button>' + refs.map(r => '<span class="pill ' + (r === 'main' ? 'b-main' : T.refs[r].type === 'tag' ? 'tag' : '') + '">' + esc((T.refs[r].type === 'tag' ? '#' : '') + r) + '</span>').join('') + '</div>' +
+      '<div class="meta">' + esc(F.fmtTs(s['timestamp-ms'])) + ' UTC · sequence ' + s['sequence-number'] + ' · schema ' + s['schema-id'] + ' · committed to <code>' + esc(s._branch) + '</code> · parent ' + (s['parent-snapshot-id'] ? (T.snapshots[s['parent-snapshot-id']] ? '<button class="idbtn" type="button" data-snap="' + s['parent-snapshot-id'] + '">' + esc(short(s['parent-snapshot-id'])) + '</button>' : '<code>' + esc(short(s['parent-snapshot-id'])) + '</code> (expired)') : 'none') + '</div>' +
+      '<div class="meta">' + esc(opText) + '</div>' +
+      '<div class="kv">' +
+        '<div><b>+' + sm['added-data-files'] + ' / −' + sm['deleted-data-files'] + '</b><span>data files added / removed</span></div>' +
+        '<div><b>+' + sm['added-delete-files'] + ' / −' + sm['removed-delete-files'] + '</b><span>delete files added / removed</span></div>' +
+        '<div><b>+' + sm['added-records'] + ' / −' + sm['deleted-records'] + '</b><span>rows in files added / removed</span></div>' +
+        '<div><b>' + rows.toLocaleString() + '</b><span>rows visible here</span></div>' +
+        '<div><b>' + sm['total-data-files'] + ' + ' + sm['total-delete-files'] + '</b><span>data + delete files</span></div>' +
+        '<div><b>' + (mst.reused || 0) + ' · ' + ((mst.rewritten || 0) + (mst.created || 0)) + '</b><span>manifests reused · written</span></div>' +
+      '</div>' +
+      (onMain ? '' : '<div class="note warn">main doesn\'t include this snapshot' + (s._branch !== 'main' && T.refs[s._branch] ? ' (it lives on branch ' + esc(s._branch) + ')' : ' (it was rolled back or its branch was dropped)') + '. It stays readable until expire_snapshots removes it.</div>') +
+      '<div class="btns"><button class="btn sm" type="button" data-do="query">Query this snapshot</button><button class="btn sm" type="button" data-do="files">See its files</button>' +
+      '<button class="btn sm" type="button" data-do="rollback"' + (isHead ? ' disabled title="main already points here"' : '') + '>' + (onMain ? 'Roll main back here' : 'Point main here') + '</button><button class="btn sm" type="button" data-do="tag">Tag it</button>' +
+      (selSnap ? '<button class="btn sm" type="button" data-do="follow">Back to main</button>' : '') + '</div>';
+  }
+
+  /* ------------------------------------------------ explorer */
+  function snapshotObjectSet(id) {
+    const set = new Set(); const s = T.snapshots[id]; if (!s) return set;
+    set.add(s['manifest-list']);
+    T.manifestsOf(s).forEach(m => { set.add(m.path); m.entries.forEach(e => { if (e.status !== 'DELETED') set.add(e.file); }); });
+    return set;
+  }
+  function usedBy(path) { return T.snapOrder.filter(id => T.snapshots[id] && snapshotObjectSet(id).has(path)); }
+  const fname = (p) => p.split('/').pop();
+
+  function tileHtml(o, inSet) {
+    const k = KIND[o.kind];
+    const target = +T.props['floe.target-file-rows'] || 60;
+    const fill = o.kind === 'data' ? Math.min(100, Math.round(o.recordCount / target * 100)) : o.kind === 'delete' ? Math.min(100, o.recordCount * 4) : 100;
+    const lab = o.kind === 'data' ? o.recordCount : o.kind === 'delete' ? o.recordCount : o.kind === 'metadata' ? 'v' + o.version : o.kind === 'manifest' ? (o.content === 'deletes' ? 'D' : 'M') : 'L';
+    const tip = fname(o.path) + (o.kind === 'data' ? ' · ' + o.recordCount + ' rows' : o.kind === 'delete' ? ' · ' + o.recordCount + ' deleted positions' : '') + (inSet ? '' : ' · not in the selected snapshot');
+    return '<button type="button" class="tile' + (o.kind === 'data' || o.kind === 'delete' ? ' sized' : '') + (inSet ? '' : ' out') + (selObj === o.path ? ' sel' : '') + (fresh.has(o.path) ? ' fresh' : '') + '" style="--kc:' + k[1] + '" data-obj="' + esc(o.path) + '" title="' + esc(tip) + '" aria-label="' + esc(k[0] + ' ' + tip) + '"><span class="fill" style="height:' + (o.kind === 'data' || o.kind === 'delete' ? fill : 0) + '%"></span><span class="lab">' + esc(lab) + '</span></button>';
+  }
+  function renderStorage() {
+    const id = curSnap(); const set = snapshotObjectSet(id);
+    const objs = Object.values(T.objects);
+    const meta = objs.filter(o => o.kind === 'metadata').sort((a, b) => a.version - b.version);
+    const lists = objs.filter(o => o.kind === 'manifest-list').sort((a, b) => a.created - b.created);
+    const mans = objs.filter(o => o.kind === 'manifest').sort((a, b) => a.created - b.created);
+    const files = objs.filter(o => o.kind === 'data' || o.kind === 'delete');
+    const dirs = {};
+    files.forEach(f => { const rel = f.path.replace(T.location + '/data/', ''); const d = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '(unpartitioned)'; (dirs[d] = dirs[d] || []).push(f); });
+    const minSpec = (d) => Math.min(...dirs[d].map(f => f.specId));
+    const dirKeys = Object.keys(dirs).sort((a, b) => minSpec(a) - minSpec(b) || (a < b ? -1 : 1));
+    const metaSet = new Set([T.currentMetadata]);
+    let h = '<div class="xnote"><span>Everything the table has written to object storage, as of now. Solid tiles belong to ' + (selSnap ? 'the selected snapshot <code>' + esc(short(id)) + '</code>' : 'the current snapshot of <code>main</code>') + '; hollow ones are only kept for other snapshots (time travel) until they expire. Numbers on data files are row counts. Click any tile.</span>' +
+      '<span class="kinds">' + ['metadata', 'manifest-list', 'manifest', 'data', 'delete'].map(k => '<span><i style="background:' + KIND[k][1] + '"></i>' + KIND[k][0] + '</span>').join('') + '<span><i class="o"></i>Not in this snapshot</span></span></div>';
+    h += '<div class="folder"><h4>' + esc(T.location.replace('s3://', '')) + '/metadata/ <em>table metadata: one JSON per change, one list per snapshot, many manifests</em></h4>' +
+      '<div class="tiles" style="margin-bottom:6px">' + meta.map(o => tileHtml(o, metaSet.has(o.path))).join('') + '</div>' +
+      '<div class="tiles" style="margin-bottom:6px">' + lists.map(o => tileHtml(o, set.has(o.path))).join('') + '</div>' +
+      '<div class="tiles">' + mans.map(o => tileHtml(o, set.has(o.path))).join('') + '</div></div>';
+    dirKeys.forEach(d => {
+      const list = dirs[d].sort((a, b) => a.created - b.created || (a.path < b.path ? -1 : 1));
+      const liveRows = list.filter(f => f.kind === 'data' && set.has(f.path)).reduce((s, f) => s + f.recordCount, 0);
+      h += '<div class="folder"><h4>data/' + esc(decodeURIComponent(d)) + '/ <em>' + plural(list.length, 'file') + (liveRows ? ' · ' + plural(liveRows, 'row') + ' in this snapshot (before deletes)' : '') + '</em></h4><div class="tiles">' + list.map(o => tileHtml(o, set.has(o.path))).join('') + '</div></div>';
+    });
+    if (!files.length) h += '<div class="empty">No data files yet.</div>';
+    $('#xmain').innerHTML = h;
+  }
+  function renderTree() {
+    const id = curSnap(); const s = T.snapshots[id];
+    if (!s) { $('#xmain').innerHTML = '<div class="empty">No snapshots yet.</div>'; return; }
+    const node = (o, label, small) => '<button type="button" class="tnode' + (selObj === o.path ? ' sel' : '') + '" data-obj="' + esc(o.path) + '"><i style="background:' + KIND[o.kind][1] + '"></i><code>' + esc(label) + '</code>' + (small ? '<small>' + esc(small) + '</small>' : '') + '</button>';
+    const md = T.get(T.currentMetadata);
+    let h = '<div class="xnote"><span>How a reader finds data for snapshot <code>' + esc(short(id)) + '</code>: open the newest metadata.json, find the snapshot, read its manifest list, read each manifest, then open only the data files it needs. Pick another snapshot in the history to compare.</span></div>';
+    h += '<ul class="tree"><li>' + node(md, fname(md.path), 'v' + md.version + ' · current') + '<ul><li><span class="tnode" style="cursor:default"><i style="background:' + (OPC[s.summary.operation] || 'var(--k-meta)') + ';border-radius:50%"></i><code>snapshot ' + esc(id) + '</code><small>' + esc(s.summary.operation + ' · seq ' + s['sequence-number']) + '</small></span><ul><li>';
+    const ml = T.get(s['manifest-list']);
+    h += node(ml, fname(ml.path), plural(ml.manifests.length, 'manifest')) + '<ul>';
+    ml.manifests.forEach(mp => {
+      const m = T.get(mp); if (!m) return;
+      const spec = T.spec(m.specId);
+      const rng = spec.fields.map((f, i) => { const p = m.partitions[i]; return p && p['lower-bound'] != null ? f.name + ' ' + p['lower-bound'] + (p['lower-bound'] !== p['upper-bound'] ? '…' + p['upper-bound'] : '') : null; }).filter(Boolean).join(', ');
+      h += '<li>' + node(m, fname(m.path), m.content + ' · spec ' + m.specId + (rng ? ' · ' + rng : '') + (m.addedSnapshotId === id ? ' · new' : ' · reused')) + '<ul>';
+      const ents = m.entries;
+      ents.slice(0, 14).forEach(e => {
+        const f = T.get(e.file);
+        const label = e.file.replace(T.location + '/data/', '');
+        h += '<li><span class="tagx ' + e.status.toLowerCase() + '">' + e.status + '</span> ' + (f ? node(f, label, f.kind === 'data' ? plural(f.recordCount, 'row') : plural(f.recordCount, 'delete')) : '<code class="empty">' + esc(label) + ' (expired)</code>') + '</li>';
+      });
+      if (ents.length > 14) h += '<li class="empty">… and ' + (ents.length - 14) + ' more entries</li>';
+      h += '</ul></li>';
+    });
+    h += '</ul></li></ul></li></ul></li></ul>';
+    $('#xmain').innerHTML = h;
+  }
+  function highlightJson(s) {
+    return esc(s).replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(true|false|null)\b|(-?\b\d+(?:\.\d+)?\b)/g, (m, str, colon, bool, num) => {
+      if (str) return colon ? '<span class="j-k">' + str + '</span>' + colon : '<span class="j-s">' + str + '</span>';
+      if (bool) return '<span class="j-b">' + bool + '</span>';
+      return '<span class="j-n">' + num + '</span>';
+    });
+  }
+  let jsonVer = null;
+  function renderJson() {
+    const metas = Object.values(T.objects).filter(o => o.kind === 'metadata').sort((a, b) => b.version - a.version);
+    const cur = metas.find(m => m.version === jsonVer) || metas[0];
+    const text = JSON.stringify(cur.json, null, 2).replace(/"((?:parent-|current-)?snapshot-id)": "(\d+)"/g, '"$1": $2');
+    $('#xmain').innerHTML = '<div class="xnote"><span>Every change to the table writes a brand-new metadata.json. The catalog then swaps one pointer to it, and that single swap is what makes a commit atomic. Old versions stay listed in <code>metadata-log</code>.</span><select class="sel" id="jsonSel" aria-label="metadata.json version">' + metas.map(m => '<option value="' + m.version + '"' + (m === cur ? ' selected' : '') + '>v' + m.version + ' · ' + esc(m.reason) + (m.path === T.currentMetadata ? ' (current)' : '') + '</option>').join('') + '</select></div><pre class="json">' + highlightJson(text) + '</pre>';
+  }
+  function renderSchema() {
+    const s = T.schema(); const sp = T.spec();
+    const fieldUsed = (id) => T.specs.some(x => x.fields.some(f => f['source-id'] === id));
+    let h = '<div class="xnote"><span>Iceberg tracks columns by numeric field ID and partitions through transforms. That is why renaming a column or changing how the table is partitioned only edits metadata.json.</span></div><div class="sch">';
+    h += '<div class="box"><h4>Current schema <small>schema-id ' + s['schema-id'] + '</small></h4><div class="b"><table class="data"><thead><tr><th>id</th><th>name</th><th>type</th><th></th></tr></thead><tbody>' + s.fields.map(f => '<tr><td class="mono">' + f.id + '</td><td class="mono">' + esc(f.name) + '</td><td>' + f.type + '</td><td>' + (f.required ? 'required' : '') + (fieldUsed(f.id) ? ' <span class="tagx existing">partition source</span>' : '') + '</td></tr>').join('') + '</tbody></table></div>' +
+      '<div class="hist">' + T.schemas.map(x => '<span class="' + (x['schema-id'] === s['schema-id'] ? 'cur' : '') + '" title="' + esc(x.fields.map(f => f.id + ':' + f.name).join(', ')) + '">schema ' + x['schema-id'] + ': ' + x.fields.length + ' cols</span>').join('') + '</div></div>';
+    h += '<div class="box"><h4>Partition specs <small>default spec ' + sp['spec-id'] + '</small></h4><div class="b">' + T.specs.slice().reverse().map(x => '<div style="margin-bottom:8px"><b class="mono" style="font-size:12.5px">spec ' + x['spec-id'] + '</b>' + (x['spec-id'] === sp['spec-id'] ? ' <span class="tagx scan">default</span>' : ' <span class="tagx existing">older files still use it</span>') + '<div style="color:var(--muted);font-size:13px">' + (x.fields.length ? x.fields.map(f => esc(f.transform + '(' + T.anyFieldName(f['source-id']) + ') → ') + '<code>' + esc(f.name) + '</code>').join(', ') : 'unpartitioned') + '</div></div>').join('') + '</div></div>';
+    h += '<div class="box"><h4>Table properties</h4><div class="b"><table class="data"><tbody>' + Object.keys(T.props).map(k => '<tr><td class="mono">' + esc(k) + '</td><td class="mono">' + esc(T.props[k]) + '</td></tr>').join('') + '</tbody></table><p style="font-size:12.5px;color:var(--muted);margin-top:6px"><code>floe.target-file-rows</code> stands in for Iceberg\'s <code>write.target-file-size-bytes</code>, scaled down so small files are easy to see.</p></div></div>';
+    h += '<div class="box"><h4>Branches and tags</h4><div class="b"><table class="data"><thead><tr><th>name</th><th>type</th><th>snapshot</th></tr></thead><tbody>' + Object.keys(T.refs).filter(k => T.refs[k]['snapshot-id'] != null).map(k => '<tr><td class="mono">' + esc(k) + '</td><td>' + T.refs[k].type + '</td><td class="mono"><button class="idbtn" type="button" data-snap="' + T.refs[k]['snapshot-id'] + '">' + esc(short(T.refs[k]['snapshot-id'])) + '</button></td></tr>').join('') + '</tbody></table></div></div>';
+    h += '</div>';
+    $('#xmain').innerHTML = h;
+  }
+  function renderActivity() {
+    const ev = T.events.slice().reverse();
+    $('#xmain').innerHTML = '<div class="xnote"><span>Everything that has happened to the table, newest first. Times are the table\'s own clock, which starts in November 2026 and moves forward a few minutes with every change. Faded entries are the sample\'s history.</span></div><ul class="acts">' + ev.map(e => '<li class="' + (e.seed ? 'seed' : '') + '"><time>' + esc(F.fmtTs(e.ts)) + '</time><div><b>' + esc(e.title) + '</b><p>' + esc(e.detail) + '</p></div></li>').join('') + '</ul>';
+  }
+
+  /* ------------------------------------------------ inspector */
+  function renderInspector() {
+    const el = $('#inspIn');
+    const o = selObj && T.get(selObj);
+    if (!o) {
+      el.innerHTML = '<h3>Inspector</h3><p class="empty">Click any file tile, tree node or scan-plan square to see what\'s inside it: rows, column statistics, manifest entries, and which snapshots still need it.</p>' +
+        '<div class="note"><b>Reading order.</b> A query opens metadata.json → finds its snapshot → reads the manifest list → reads manifests, skipping any whose partition range can\'t match → opens only the data files that survive, then applies delete files.</div>';
+      return;
+    }
+    const k = KIND[o.kind]; const used = o.kind === 'metadata' ? [] : usedBy(o.path);
+    let h = '<h3><i style="background:' + k[1] + '"></i>' + k[0] + '</h3><div class="path">' + esc(o.path) + '</div><dl>';
+    h += '<dt>Size</dt><dd>' + F.fmtBytes(o.bytes) + '</dd><dt>Written</dt><dd>' + esc(F.fmtTs(o.created)) + '</dd>';
+    if (o.kind !== 'metadata') h += '<dt>Needed by</dt><dd>' + (used.length ? plural(used.length, 'snapshot') + (used.includes(T.headOf('main')) ? ', including main' : ', not main') : 'no snapshot (will be removed)') + '</dd>';
+    if (o.kind === 'data' || o.kind === 'delete') {
+      h += '<dt>Partition</dt><dd class="mono">' + esc(Object.keys(o.partition).length ? Object.keys(o.partition).map(k2 => k2 + '=' + o.partition[k2]).join(', ') : '(none)') + '</dd><dt>Spec</dt><dd>' + o.specId + '</dd><dt>Sequence</dt><dd>' + o.seq + '</dd><dt>' + (o.kind === 'data' ? 'Rows' : 'Deleted positions') + '</dt><dd>' + o.recordCount + '</dd>';
+    }
+    if (o.kind === 'manifest') h += '<dt>Content</dt><dd>' + o.content + '</dd><dt>Spec</dt><dd>' + o.specId + '</dd><dt>Entries</dt><dd>' + o.counts.added + ' added, ' + o.counts.existing + ' existing, ' + o.counts.deleted + ' deleted</dd><dt>Written by</dt><dd class="mono">' + esc(short(o.addedSnapshotId)) + '</dd>';
+    if (o.kind === 'manifest-list') h += '<dt>Snapshot</dt><dd class="mono">' + esc(o.snapshotId) + '</dd><dt>Manifests</dt><dd>' + o.manifests.length + '</dd>';
+    if (o.kind === 'metadata') h += '<dt>Version</dt><dd>v' + o.version + (o.path === T.currentMetadata ? ' (current)' : '') + '</dd><dt>Why</dt><dd>' + esc(o.reason) + '</dd>';
+    h += '</dl>';
+    if (o.kind === 'data') {
+      const schema = T.schema(T.snapshots[curSnap()] ? T.snapshots[curSnap()]['schema-id'] : undefined) || T.schema();
+      const ids = Array.from(new Set(Object.keys(o.stats).map(Number))).sort((a, b) => a - b);
+      const nm = (id) => { const f = T.fieldById(schema, id); return f ? f.name : T.anyFieldName(id) + ' (dropped)'; };
+      const tp = (id) => { const f = T.fieldById(schema, id) || T.schemas.map(s => T.fieldById(s, id)).find(Boolean); return f ? f.type : null; };
+      h += '<div><div class="hd" style="font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:4px">Column stats (used for pruning)</div><div class="mini"><table class="data"><thead><tr><th>field</th><th>min</th><th>max</th><th>nulls</th></tr></thead><tbody>' +
+        ids.map(id => { const st = o.stats[id]; return '<tr><td class="mono">' + id + ' ' + esc(nm(id)) + '</td><td>' + fmtVal(st.min, tp(id)) + '</td><td>' + fmtVal(st.max, tp(id)) + '</td><td class="num">' + st.nulls + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+      const live = T.snapshots[curSnap()] ? T.liveFiles(curSnap()).deletes : [];
+      const dead = T.deletedPositions(live)[o.path] || new Set();
+      const cols = schema.fields;
+      h += '<div><div style="font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:4px">Rows inside' + (dead.size ? ' · ' + dead.size + ' hidden by delete files' : '') + '</div><div class="mini"><table class="data"><thead><tr><th>pos</th>' + cols.map(f => '<th>' + esc(f.name) + '</th>').join('') + '</tr></thead><tbody>' +
+        o.rows.slice(0, 80).map((r, i) => '<tr class="' + (dead.has(i) ? 'gone' : '') + '"><td class="num">' + i + '</td>' + cols.map(f => '<td>' + fmtVal(r[f.id], f.type) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' + (o.rows.length > 80 ? '<div class="more">First 80 of ' + o.rows.length + ' rows.</div>' : '') + '</div>';
+    }
+    if (o.kind === 'delete') {
+      h += '<div class="note">Merge-on-read delete file. Each line says "skip row N of that data file". Readers combine it with the data file; compaction applies it for good.</div><div class="mini"><table class="data"><thead><tr><th>data file</th><th>pos</th></tr></thead><tbody>' + o.deletes.slice(0, 120).map(d => '<tr><td class="mono" title="' + esc(d.path) + '"><button class="idbtn" type="button" data-obj="' + esc(d.path) + '" style="font-size:11px">' + esc(fname(d.path).slice(0, 22)) + '…</button></td><td class="num">' + d.pos + '</td></tr>').join('') + '</tbody></table></div>';
+    }
+    if (o.kind === 'manifest') {
+      h += '<div class="mini"><table class="data"><thead><tr><th>status</th><th>file</th><th>rows</th></tr></thead><tbody>' + o.entries.map(e => { const f = T.get(e.file); return '<tr><td><span class="tagx ' + e.status.toLowerCase() + '">' + e.status + '</span></td><td class="mono" title="' + esc(e.file) + '">' + (f ? '<button class="idbtn" type="button" data-obj="' + esc(e.file) + '" style="font-size:11px">' + esc(e.file.replace(T.location + '/data/', '').slice(0, 30)) + '…</button>' : esc(fname(e.file).slice(0, 20)) + '… (gone)') + '</td><td class="num">' + (f ? f.recordCount : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    }
+    if (o.kind === 'manifest-list') {
+      h += '<div class="mini"><table class="data"><thead><tr><th>manifest</th><th>content</th><th>files</th></tr></thead><tbody>' + o.manifests.map(p => { const m = T.get(p); return '<tr><td class="mono"><button class="idbtn" type="button" data-obj="' + esc(p) + '" style="font-size:11px">' + esc(fname(p).slice(0, 22)) + '…</button></td><td>' + (m ? m.content : '') + '</td><td class="num">' + (m ? m.entries.filter(e => e.status !== 'DELETED').length : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    }
+    if (o.kind === 'metadata') h += '<button class="btn sm" type="button" data-json="' + o.version + '">Open this metadata.json</button>';
+    el.innerHTML = h;
+  }
+
+  /* ------------------------------------------------ render all */
+  function renderTab() {
+    $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('#xbody').classList.toggle('full', tab === 'json' || tab === 'schema' || tab === 'activity');
+    $('#insp').hidden = tab === 'json' || tab === 'schema' || tab === 'activity';
+    ({ storage: renderStorage, tree: renderTree, json: renderJson, schema: renderSchema, activity: renderActivity })[tab]();
+    $('#nObj').textContent = Object.keys(T.objects).length;
+    const na = T.events.filter(e => !e.seed).length; $('#nAct').textContent = na; $('#nAct').hidden = !na;
+    renderInspector();
+  }
+  function render() {
+    if (selSnap && !T.snapshots[selSnap]) selSnap = null;
+    if (selObj && !T.get(selObj)) selObj = null;
+    const mode = T.props['write.delete.mode'] === 'merge-on-read' && T.props['write.update.mode'] === 'merge-on-read' ? 'merge-on-read' : T.props['write.delete.mode'] === 'copy-on-write' && T.props['write.update.mode'] === 'copy-on-write' ? 'copy-on-write' : 'mixed';
+    $$('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+    renderStats(); renderActions(); renderTimeline(); renderSnapDetail(); renderTab();
+  }
+
+  /* ------------------------------------------------ events */
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 1800); }
+  function setSql(s) { $('#sql').value = s; try { localStorage.setItem('floe-sql', s); } catch (e) {} }
+  function runEditor() { const s = $('#sql').value; if (!s.trim()) { toast('Type some SQL first.'); return; } runSql(s); }
+
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-a]');
+    if (a) { const [g, i] = a.dataset.a.split('.').map(Number); const sql = ACTIONS[g][1][i][1](); if (sql) { setSql(sql); runSql(sql); } return; }
+    const m = e.target.closest('.seg button');
+    if (m) { const v = m.dataset.mode; if (m.classList.contains('on')) return; const sql = "ALTER TABLE orders SET TBLPROPERTIES (\n  'write.delete.mode' = '" + v + "',\n  'write.update.mode' = '" + v + "'\n);"; setSql(sql); runSql(sql); return; }
+    const sn = e.target.closest('[data-snap]');
+    if (sn) { const id = sn.dataset.snap; selSnap = id === T.headOf('main') ? null : id; selObj = null; render(); return; }
+    const ob = e.target.closest('[data-obj]');
+    if (ob) { selObj = ob.dataset.obj; if (tab !== 'storage' && tab !== 'tree') tab = 'storage'; renderTab(); if (!ob.closest('#explore')) $('#explore').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    const cp = e.target.closest('[data-copy]');
+    if (cp) { try { navigator.clipboard.writeText(cp.dataset.copy); toast('Snapshot id copied'); } catch (err) {} return; }
+    const js = e.target.closest('[data-json]');
+    if (js) { jsonVer = +js.dataset.json; tab = 'json'; renderTab(); return; }
+    const d = e.target.closest('[data-do]');
+    if (d) {
+      const id = curSnap(); const s = T.snapshots[id];
+      if (d.dataset.do === 'query') { const sql = 'SELECT *\nFROM orders VERSION AS OF ' + id + '\nLIMIT 50;'; setSql(sql); runSql(sql, { select: selSnap }); $('#consoleCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if (d.dataset.do === 'files') { tab = 'tree'; renderTab(); $('#explore').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if (d.dataset.do === 'rollback') { const onMain = T.isAncestor(id, T.headOf('main')); const sql = 'CALL system.' + (onMain ? 'rollback_to_snapshot' : 'set_current_snapshot') + "('sales.orders', " + id + ');'; setSql(sql); runSql(sql); }
+      if (d.dataset.do === 'tag') { const sql = 'ALTER TABLE orders CREATE TAG ' + nextName('snap_') + ' AS OF VERSION ' + id + ';'; setSql(sql); runSql(sql, { select: selSnap }); }
+      if (d.dataset.do === 'follow') { selSnap = null; render(); }
+      void s; return;
+    }
+    const tb = e.target.closest('#tabs button');
+    if (tb) { tab = tb.dataset.tab; renderTab(); return; }
+  });
+  document.addEventListener('keydown', (e) => {
+    const n = e.target.closest && e.target.closest('.node');
+    if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); n.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  });
+  document.addEventListener('change', (e) => { if (e.target.id === 'jsonSel') { jsonVer = +e.target.value; renderJson(); } });
+  $('#sql').addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); runEditor(); }
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const t = e.target, s = t.selectionStart; t.value = t.value.slice(0, s) + '  ' + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = s + 2; }
+  });
+  $('#sql').addEventListener('input', () => { try { localStorage.setItem('floe-sql', $('#sql').value); } catch (e) {} });
+  $('#runBtn').addEventListener('click', runEditor);
+  $('#resetBtn').addEventListener('click', () => { if (confirm('Reset the table to the original sample? Everything you\'ve done here will be cleared.')) { reset(); toast('Back to the sample'); } });
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $('#kbdHint').textContent = '⌘ ↵';
+
+  // theme
+  const themeBtn = $('#themeBtn');
+  const syncTheme = () => { const d = document.documentElement.getAttribute('data-theme') === 'dark'; themeBtn.setAttribute('aria-label', d ? 'Switch to light theme' : 'Switch to dark theme'); };
+  themeBtn.addEventListener('click', () => { const d = document.documentElement.getAttribute('data-theme') === 'dark'; document.documentElement.setAttribute('data-theme', d ? 'light' : 'dark'); try { localStorage.setItem('theme', d ? 'light' : 'dark'); } catch (e) {} syncTheme(); });
+  syncTheme();
+
+  /* ------------------------------------------------ tour */
+  let tourI = -1, tourFocus = null;
+  const TOUR = [
+    { k: 'Start', t: 'A table made of files', b: ['This is <code>sales.orders</code>, stored the way Apache Iceberg stores tables. It already has six snapshots of order data. Each dot in the history is one commit, and the tag on the right marks where <code>main</code> points.', 'The tour resets the table to the sample, then makes a change at each step. Watch the numbers at the top change as you go.'], focus: '#historyCard', before() { reset(); } },
+    { k: 'Storage', t: 'Nothing is ever edited in place', b: ['Down here is every file the table has written. Teal tiles are data files (the number is how many rows each one holds). Above them is the metadata: JSON files, manifest lists and manifests.', 'Iceberg never changes a file after writing it. Every change adds new files and a new snapshot that points at the right set.'], focus: '#explore', run() { tab = 'storage'; renderTab(); } },
+    { k: 'Append', t: 'Insert some orders', b: ['This inserts 20 new orders. Look at the result: Iceberg wrote new data files and one new snapshot, and every existing file stayed exactly as it was. The new tiles pop in below.'], focus: '#consoleCard', sql: () => insertSql(20) },
+    { k: 'Time travel', t: 'Read the table as it was', b: ['Old snapshots still point at their files, so you can query any of them. These two queries read the very first snapshot and the current one side by side.'], focus: '#out', sql: () => { const id = oldestSnapshot(); return 'SELECT count(*) AS orders, round(sum(amount), 2) AS revenue\nFROM orders VERSION AS OF ' + id + ';\n\nSELECT count(*) AS orders, round(sum(amount), 2) AS revenue\nFROM orders;'; } },
+    { k: 'Copy-on-write', t: 'Update a few rows the expensive way', b: ['The table starts in copy-on-write mode. Changing a handful of rows means rewriting <i>every file</i> that holds one of them. Read the message to see how many rows got copied just to change a few.'], focus: '#out', sql: () => "UPDATE orders\nSET amount = round(amount * 1.05, 2)\nWHERE region = 'West' AND order_ts >= '" + day(T.clock - 20 * 86400000) + "';" },
+    { k: 'Merge-on-read', t: 'Now the cheap way', b: ['After switching to merge-on-read, the same kind of update writes a tiny <b>delete file</b> (orange) listing the old row positions, plus a small file with the new values. No big file gets rewritten.', 'The catch: every reader now has to apply that delete file. You\'ll see it in scan plans.'], focus: '#explore', sql: () => "ALTER TABLE orders SET TBLPROPERTIES (\n  'write.delete.mode' = 'merge-on-read',\n  'write.update.mode' = 'merge-on-read'\n);\nUPDATE orders\nSET amount = round(amount * 1.05, 2)\nWHERE region = 'East' AND order_ts >= '" + day(T.clock - 20 * 86400000) + "';", after() { tab = 'storage'; renderTab(); } },
+    { k: 'Schema evolution', t: 'Rename and add columns for free', b: ['Iceberg knows columns by number, not by name. Renaming <code>customer</code> and adding <code>channel</code> only writes new metadata. Zero data files are rewritten, and old files read the new column as NULL.', 'Open the Schema &amp; layout tab to see the field IDs.'], focus: '#out', sql: () => 'ALTER TABLE orders RENAME COLUMN customer TO customer_name;\nALTER TABLE orders ADD COLUMN channel string;' },
+    { k: 'Partition evolution', t: 'Change the layout without moving data', b: ['The table is split into folders by month. This switches new data to daily folders. Old files stay where they are under the old spec, new ones land in <code>order_ts_day=…</code> folders, and queries handle both.'], focus: '#explore', sql: () => "ALTER TABLE orders\nREPLACE PARTITION FIELD month(order_ts) WITH day(order_ts);\n" + insertSql(8), after() { tab = 'storage'; renderTab(); } },
+    { k: 'Pruning', t: 'Skip files you don\'t need', b: ['This query only wants recent West orders. Before reading anything, Iceberg checks each manifest\'s partition range and each file\'s column min/max, then skips whatever can\'t match. The squares show what was read and what was skipped.'], focus: '#out', sql: () => "SELECT order_id, customer_name, amount, order_ts\nFROM orders\nWHERE order_ts >= '" + day(T.clock - 10 * 86400000) + "' AND region = 'West'\nORDER BY order_ts;" },
+    { k: 'Compaction', t: 'Clean up small files and deletes', b: ['All those appends and merge-on-read changes left small files and delete files around. <code>rewrite_data_files</code> merges them into well-sized files and applies the deletes for good. The data stays the same, so this is a "replace" snapshot.'], focus: '#explore', sql: () => "CALL system.rewrite_data_files(table => 'sales.orders');" },
+    { k: 'Expire', t: 'Forget old history', b: ['Every old snapshot keeps its files alive, so storage only grows. <code>expire_snapshots</code> drops all but the last 3 snapshots and deletes every file that nothing needs anymore. Watch the hollow tiles disappear.', 'After this, time travel to the first snapshot fails. That\'s the trade-off.'], focus: '#explore', sql: () => "CALL system.expire_snapshots(table => 'sales.orders', retain_last => 3);" },
+    { k: 'Branches', t: 'Write, audit, publish', b: ['Last one. This creates a branch, deletes tiny orders only on the branch, checks both counts, then fast-forwards main to publish. The history shows the branch on its own lane.', 'That\'s the tour. Everything here is real SQL, so try your own in the console.'], focus: '#historyCard', sql: () => "ALTER TABLE orders CREATE BRANCH audit;\nDELETE FROM orders.branch_audit WHERE amount < 30;\nSELECT count(*) AS on_branch FROM orders.branch_audit;\nSELECT count(*) AS on_main FROM orders;\nCALL system.fast_forward('orders', 'main', 'audit');" },
+  ];
+  function tourShow(i) {
+    tourI = i; const s = TOUR[i];
+    if (s.before) s.before();
+    if (s.sql) { const q = s.sql(); setSql(q); runSql(q); }
+    if (s.run) s.run();
+    if (s.after) s.after();
+    $('#tour').hidden = false;
+    $('#tourK').textContent = 'Step ' + (i + 1) + ' of ' + TOUR.length + ' · ' + s.k;
+    $('#tourT').textContent = s.t;
+    $('#tourB').innerHTML = s.b.map(p => '<p>' + p + '</p>').join('');
+    $('#tourDots').innerHTML = TOUR.map((_, j) => '<i class="' + (j === i ? 'on' : '') + '"></i>').join('');
+    $('#tourPrev').disabled = i === 0; $('#tourPrev').style.opacity = i === 0 ? .4 : 1;
+    $('#tourNext').textContent = i === TOUR.length - 1 ? 'Finish' : 'Next';
+    if (tourFocus) tourFocus.classList.remove('tour-focus');
+    tourFocus = $(s.focus); if (tourFocus) { tourFocus.classList.add('tour-focus'); tourFocus.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+  function tourEnd() { $('#tour').hidden = true; if (tourFocus) tourFocus.classList.remove('tour-focus'); tourI = -1; if (location.hash === '#tour') history.replaceState(null, '', location.pathname); }
+  $('#tourNext').addEventListener('click', () => { if (tourI >= TOUR.length - 1) tourEnd(); else tourShow(tourI + 1); });
+  $('#tourPrev').addEventListener('click', () => {
+    if (tourI <= 0) return;
+    // steps change the table, so going back replays from the start
+    const target = tourI - 1; reset(); for (let j = 1; j < target; j++) { const s = TOUR[j]; if (s.sql) runSql(s.sql()); } tourShow(target);
+  });
+  $('#tourX').addEventListener('click', tourEnd);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tourI >= 0) tourEnd(); });
+  const startTour = (e) => { if (e) e.preventDefault(); history.replaceState(null, '', '#tour'); tourShow(0); };
+  $('#tourBtn').addEventListener('click', startTour);
+  $('#tourLink').addEventListener('click', startTour);
+
+  /* ------------------------------------------------ boot */
+  load();
+  try { const s = localStorage.getItem('floe-sql'); setSql(s || 'SELECT region, count(*) AS orders, round(sum(amount), 2) AS revenue\nFROM orders\nGROUP BY region\nORDER BY revenue DESC;'); } catch (e) { setSql('SELECT * FROM orders LIMIT 20;'); }
+  render();
+  try { if (/^\s*select/i.test($('#sql').value)) $('#out').innerHTML = E.run($('#sql').value).map(r => renderBlock({ r })).join(''); } catch (e) { /* leave the hint */ }
+  if (location.hash === '#tour') setTimeout(() => tourShow(0), 300);
+})();
+</script>
+</body>
+</html>

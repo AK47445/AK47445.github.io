@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use Floe</title>
+<meta name="description" content="What Floe is for, what each part of the screen shows, walkthroughs for time travel, merge-on-read, schema and partition evolution, compaction and branches, and the SQL it understands.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101828'/%3E%3Cpath d='M6 18h20M9 18l3-8h8l3 8M12 22l-1 3M20 22l1 3' stroke='%232DD4BF' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{--bg:#F3F5F8;--panel:#FFFFFF;--ink:#101828;--muted:#556173;--faint:#8A94A6;--line:#DCE1E8;--soft:#EEF1F5;--brand:#0F9F8E;--brand-soft:#E3F6F3;
+    --k-meta:#475467;--k-list:#7A5AF8;--k-man:#3E63DD;--k-data:#0E9384;--k-del:#E04F16;
+    --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{font:17px/1.65 var(--sans);color:var(--ink);background:var(--bg)}
+  a{color:var(--brand)}
+  code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:4px}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;text-decoration:none;color:var(--ink)}
+  .brand svg{width:30px;height:30px}
+  .top nav{display:flex;align-items:center;gap:16px;font-size:15px}
+  .top nav a{color:var(--muted);text-decoration:none;white-space:nowrap}
+  .top nav a:hover{color:var(--ink)}
+  .top nav a.open{color:var(--ink);border:1px solid var(--ink);border-radius:9px;padding:6px 14px;font-weight:600}
+  .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;padding:44px 0 40px;border-bottom:1px solid var(--line)}
+  h1{font-size:clamp(36px,5vw,58px);line-height:1.02;letter-spacing:-.035em;font-weight:600}
+  .lede{margin-top:18px;color:var(--muted);font-size:18.5px;max-width:34em}
+  .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15.5px;text-decoration:none;border:1px solid var(--ink);color:var(--ink);background:transparent}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .toc{list-style:none;border-left:3px solid var(--ink);padding-left:22px;align-self:start;counter-reset:t}
+  .toc li{counter-increment:t;display:flex;gap:16px;padding:6px 0}
+  .toc li::before{content:counter(t);font:500 14px var(--mono);color:var(--brand);width:16px;padding-top:3px}
+  .toc a{color:var(--ink);text-decoration:none;font-weight:600}
+  .toc a:hover{text-decoration:underline;text-underline-offset:4px}
+  section{padding:56px 0 6px;scroll-margin-top:12px}
+  h2{font-size:clamp(26px,3.2vw,38px);letter-spacing:-.025em;line-height:1.1;font-weight:600}
+  h3{font-size:19px;letter-spacing:-.01em;font-weight:600}
+  .sub{color:var(--muted);margin-top:10px;max-width:44em}
+  p + p{margin-top:12px}
+  .prose{max-width:44em;margin-top:18px}
+  .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+  .three > div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+  .three b{display:block;font-size:17px;margin-bottom:6px}
+  .three p{color:var(--muted);font-size:15.5px}
+  .layers{margin-top:26px;display:grid;gap:8px;max-width:760px}
+  .layer{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+  .layer b{display:flex;gap:9px;align-items:center;font-size:15px}
+  .layer b i{width:14px;height:14px;border-radius:4px}
+  .layer span{color:var(--muted);font-size:15px}
+  .layer:nth-child(2){margin-left:24px}.layer:nth-child(3){margin-left:48px}.layer:nth-child(4){margin-left:72px}
+  .parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+  .parts > div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .parts p{color:var(--muted);font-size:15.5px;margin-top:4px}
+  .walk{display:grid;gap:14px;margin-top:24px}
+  .walk article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+  .walk ol{padding-left:20px;color:var(--muted);font-size:15.5px;margin-top:8px}
+  .walk li{margin:4px 0}
+  .walk .look{background:var(--soft);border-radius:10px;padding:14px 16px;font-size:15px}
+  .walk .look b{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+  pre{font:13.5px/1.6 var(--mono);background:#0F1722;color:#E6EBF2;border-radius:10px;padding:14px 16px;overflow-x:auto;margin-top:10px}
+  table{border-collapse:collapse;width:100%;margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--soft);font-weight:600;font-size:14px}
+  td:first-child{font-family:var(--mono);font-size:13.5px;white-space:nowrap}
+  td:last-child{color:var(--muted)}
+  .faq{margin-top:22px;display:grid;gap:10px;max-width:50em}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+  .faq summary{cursor:pointer;font-weight:600}
+  .faq p{color:var(--muted);margin-top:8px;font-size:15.5px}
+  .end{margin:64px 0 0;background:var(--ink);color:#fff;border-radius:18px;padding:32px 36px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .end p{color:#C9D2DE}
+  .end .btn{border-color:#fff;color:#fff}
+  .end .btn.primary{background:#fff;color:var(--ink)}
+  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:26px 0 44px;color:var(--muted);font-size:14px}
+  @media(max-width:860px){.hero,.walk article{grid-template-columns:1fr}.three,.parts{grid-template-columns:1fr}.layer{grid-template-columns:1fr;gap:2px}.layer:nth-child(n){margin-left:0}.toc{display:none}}
+  @media(max-width:560px){.top nav a:not(.open){display:none}}
+  .theme-btn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+  .theme-btn svg{width:18px;height:18px}.theme-btn .sun{display:none}
+  html[data-theme="dark"] .theme-btn .sun{display:block}html[data-theme="dark"] .theme-btn .moon{display:none}
+  html[data-theme="dark"]{color-scheme:dark;--bg:#0D1117;--panel:#141A23;--ink:#E6EBF2;--muted:#9AA6B6;--faint:#6E7A8C;--line:#273142;--soft:#1C2431;--brand:#2DBFAE;--brand-soft:#123430;--k-meta:#98A2B3;--k-list:#9B8AFB;--k-man:#6E8EF7;--k-data:#2DBFAE;--k-del:#FF7A45}
+  html[data-theme="dark"] .brand svg rect{fill:#1C2431}
+  html[data-theme="dark"] .end{background:#1C2431;border:1px solid #2E3A4C}
+  html[data-theme="dark"] .end .btn.primary{color:#0D1117}
+  html[data-theme="dark"] .btn.primary{color:#0D1117}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#101828"/><path d="M5 17h22" stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round"/><path d="M9 17l3.5-8h7L23 17" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M11 21.5l-1.5 3.5M16 21.5v3.5M21 21.5l1.5 3.5" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>Floe</a>
+    <nav><a href="#walkthroughs">Walkthroughs</a><a href="#sql">SQL</a><a href="https://ayank.org">By Ayan Khan</a><a class="open" href="../">Open Floe</a><button class="theme-btn" id="themeBtn" type="button" aria-label="Switch theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></svg></button></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>How to use Floe</h1>
+      <p class="lede">Floe shows what a lakehouse table actually does when you change it. You run normal SQL, and it shows you the files, snapshots and metadata that Apache Iceberg writes underneath. This page explains the idea, the screen, and a few things worth trying.</p>
+      <div class="ctas"><a class="btn primary" href="../#tour">Take the guided tour</a><a class="btn" href="../">Open Floe</a></div>
+    </div>
+    <ol class="toc" aria-label="On this page">
+      <li><a href="#purpose">The idea, in plain English</a></li>
+      <li><a href="#layers">How a table is stored</a></li>
+      <li><a href="#screen">The parts of the screen</a></li>
+      <li><a href="#walkthroughs">Walkthroughs</a></li>
+      <li><a href="#sql">The SQL Floe understands</a></li>
+      <li><a href="#real">How close is this to real Iceberg?</a></li>
+      <li><a href="#faq">Questions</a></li>
+    </ol>
+  </div>
+
+  <section id="purpose">
+    <h2>The idea, in plain English</h2>
+    <div class="prose">
+      <p>Companies used to keep their analytics data inside one database. Now a lot of it sits as plain files in cheap cloud storage like Amazon S3, and a <b>table format</b> such as Apache Iceberg makes those files behave like a database table. Snowflake, Databricks, AWS Athena, Spark and Trino can all read the same Iceberg table.</p>
+      <p>Most people only see the SQL side. The interesting part, and the part that decides cost and speed, is what happens in storage: which files get written, which get skipped, and what piles up over time. Floe makes that part visible.</p>
+    </div>
+    <div class="three">
+      <div><b>Files never change</b><p>Iceberg never edits a file after writing it. Inserts, updates and deletes all add new files, plus a new snapshot that says which files make up the table now.</p></div>
+      <div><b>History is free, until it isn't</b><p>Because old files stick around, you can query the table as it was last week. But that history costs storage until you expire it.</p></div>
+      <div><b>Reads can skip work</b><p>Metadata keeps partition ranges and column min/max for every file, so a query can rule files out before opening them.</p></div>
+    </div>
+  </section>
+
+  <section id="layers">
+    <h2>How a table is stored</h2>
+    <p class="sub">Every Iceberg table is a small tree of files. A reader always walks it from the top down.</p>
+    <div class="layers">
+      <div class="layer"><b><i style="background:var(--k-meta)"></i>metadata.json</b><span>The table's current state: schema, partitioning, properties, every snapshot, and the branches and tags. Every change writes a new one.</span></div>
+      <div class="layer"><b><i style="background:var(--k-list)"></i>Manifest list</b><span>One per snapshot. Lists the manifests that make up that version of the table.</span></div>
+      <div class="layer"><b><i style="background:var(--k-man)"></i>Manifest</b><span>Lists a group of files, with each file's partition and column statistics. Unchanged manifests are reused by later snapshots.</span></div>
+      <div class="layer"><b><i style="background:var(--k-data)"></i>Data &amp; <span style="color:var(--k-del)">delete</span> files</b><span>The actual rows (Parquet in real life). Delete files list rows to hide, used by merge-on-read.</span></div>
+    </div>
+  </section>
+
+  <section id="screen">
+    <h2>The parts of the screen</h2>
+    <div class="parts">
+      <div><h3>The numbers strip</h3><p>Snapshots, rows, data files, delete files and manifests on <code>main</code>, how many metadata.json versions exist, and total storage. They pulse when a change moves them.</p></div>
+      <div><h3>The SQL console</h3><p>Write SQL or click an action. Each result says what happened in plain words. Queries also get a <b>scan plan</b>: one square per data file, showing which were read and why the others were skipped. The switch at the top picks copy-on-write or merge-on-read.</p></div>
+      <div><h3>Snapshot history</h3><p>Every commit as a dot, colored by operation: append, overwrite, delete or replace. Branches get their own lane, and labels show where <code>main</code>, other branches and tags point. Click a dot to inspect it, query it, tag it or roll back to it.</p></div>
+      <div><h3>Files in storage</h3><p>Every file the table has written, grouped by folder. Solid tiles belong to the selected snapshot. Hollow ones only exist for history. New tiles pop in after each change. Click one to see its rows, stats, and which snapshots still need it.</p></div>
+      <div><h3>Metadata tree</h3><p>The path a reader takes for the selected snapshot: metadata.json → snapshot → manifest list → manifests → files, with each file's ADDED, EXISTING or DELETED status.</p></div>
+      <div><h3>metadata.json, schema, activity</h3><p>The real JSON for every version of the table, the schema with field IDs and partition specs, and a log of everything that has happened with an explanation for each.</p></div>
+    </div>
+  </section>
+
+  <section id="walkthroughs">
+    <h2>Walkthroughs</h2>
+    <p class="sub">The tour covers all of these in order. These are the same ideas, one at a time.</p>
+    <div class="walk">
+      <article><div><h3>1. Time travel</h3><ol><li>Click <b>Compare to the first snapshot</b> under Travel.</li><li>Two counts come back: the table as it first was and the table now.</li><li>Click any older dot in the history and choose <b>Query this snapshot</b>.</li></ol><pre>SELECT count(*) FROM orders VERSION AS OF 'release_1';
+SELECT count(*) FROM orders TIMESTAMP AS OF '2026-11-12 09:00';</pre></div><div class="look"><b>What to notice</b>Nothing was copied to make this work. The old snapshot still points at its old files. Time travel also uses the schema the table had back then, so renamed or dropped columns show up as they were.</div></article>
+      <article><div><h3>2. Copy-on-write vs merge-on-read</h3><ol><li>With <b>Copy-on-write</b> selected, click <b>Raise West prices 5%</b>. Read how many rows were copied.</li><li>Switch to <b>Merge-on-read</b> and click it again.</li><li>Run any query and look at the scan plan.</li></ol></div><div class="look"><b>What to notice</b>Copy-on-write rewrites every file holding a changed row, so writing is slow and reading stays simple. Merge-on-read writes a small orange delete file instead, so writing is fast but every read has to apply it. Teams choose based on whether the table is written or read more often.</div></article>
+      <article><div><h3>3. Schema and partition evolution</h3><ol><li>Click <b>Rename a column</b> and <b>Add a column</b>.</li><li>Click <b>Partition by day</b>, then <b>Insert 20 orders</b>.</li><li>Open the Schema &amp; layout tab.</li></ol></div><div class="look"><b>What to notice</b>"0 data files were rewritten" every time. Columns are tracked by number, so a rename is just a label change. New inserts land in <code>order_ts_day=</code> folders while old files stay in <code>order_ts_month=</code> folders, and queries read both.</div></article>
+      <article><div><h3>4. Pruning</h3><ol><li>Click <b>Pruning demo</b>.</li><li>Open <b>Every file and why</b> under the scan plan.</li><li>Change the date or region in the SQL and run it again.</li></ol></div><div class="look"><b>What to notice</b>Whole manifests get skipped when their partition range can't match. Files are skipped by partition value, then by column min/max. A filter on a column that was added later skips every older file, because those files hold only NULLs for it.</div></article>
+      <article><div><h3>5. Maintenance</h3><ol><li>Make a few small inserts and merge-on-read changes.</li><li>Click <b>Compact small files</b>, then <b>Rewrite manifests</b>.</li><li>Click <b>Expire old snapshots</b> and watch storage.</li></ol></div><div class="look"><b>What to notice</b>Compaction merges small files and applies delete files, but the data doesn't change, so it shows as a "replace" snapshot. Expiring keeps the last 3 snapshots plus anything tagged, deletes every file nothing needs, and makes older time travel fail.</div></article>
+      <article><div><h3>6. Branches: write, audit, publish</h3><ol><li>Click <b>Branch, change, publish</b>.</li><li>The branch gets its own lane in the history.</li><li>main only changes at the last step.</li></ol><pre>ALTER TABLE orders CREATE BRANCH audit;
+DELETE FROM orders.branch_audit WHERE amount &lt; 30;
+SELECT count(*) FROM orders.branch_audit;
+CALL system.fast_forward('orders', 'main', 'audit');</pre></div><div class="look"><b>What to notice</b>This is how data teams publish safely. A pipeline writes to a branch, checks run against the branch, and only then does main move forward. Publishing is one metadata change, so readers never see half-finished data.</div></article>
+    </div>
+  </section>
+
+  <section id="sql">
+    <h2>The SQL Floe understands</h2>
+    <p class="sub">It follows the Spark SQL syntax used with Iceberg. Statements can be chained with <code>;</code>.</p>
+    <table>
+      <thead><tr><th>Statement</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>SELECT … FROM orders</td><td>WHERE, GROUP BY, HAVING, ORDER BY, LIMIT, DISTINCT, and the functions count, sum, avg, min, max, round, upper, lower, coalesce, year, month, day, date.</td></tr>
+        <tr><td>… VERSION AS OF &lt;id or tag&gt;</td><td>Read an older snapshot. The last 6 digits of a snapshot id are enough.</td></tr>
+        <tr><td>… TIMESTAMP AS OF '2026-11-20 10:00'</td><td>Read whatever main was at that time.</td></tr>
+        <tr><td>orders.branch_x · orders.tag_x</td><td>Read (or, for branches, write to) a branch or tag.</td></tr>
+        <tr><td>orders.snapshots · .history · .files · .data_files · .delete_files · .manifests · .partitions · .refs · .metadata_log_entries</td><td>Iceberg's metadata tables.</td></tr>
+        <tr><td>INSERT INTO orders VALUES (…)</td><td>Also INSERT … SELECT.</td></tr>
+        <tr><td>UPDATE · DELETE</td><td>Follow the copy-on-write or merge-on-read setting.</td></tr>
+        <tr><td>ALTER TABLE orders ADD / RENAME / DROP COLUMN</td><td>Schema evolution. Types: string, long, double, timestamp, boolean.</td></tr>
+        <tr><td>ADD / DROP / REPLACE PARTITION FIELD</td><td>Transforms: year, month, day, hour, bucket(n, col), truncate(n, col), or a plain column.</td></tr>
+        <tr><td>SET TBLPROPERTIES (…)</td><td><code>write.delete.mode</code>, <code>write.update.mode</code>, <code>floe.target-file-rows</code>.</td></tr>
+        <tr><td>CREATE / DROP TAG · BRANCH</td><td><code>CREATE TAG v1 AS OF VERSION &lt;id&gt;</code> works too.</td></tr>
+        <tr><td>CALL system.rewrite_data_files</td><td>Compaction.</td></tr>
+        <tr><td>CALL system.rewrite_manifests</td><td>Merges manifests.</td></tr>
+        <tr><td>CALL system.expire_snapshots</td><td><code>retain_last =&gt; n</code> and/or <code>older_than =&gt; TIMESTAMP '…'</code>.</td></tr>
+        <tr><td>CALL system.rollback_to_snapshot · set_current_snapshot · rollback_to_timestamp · fast_forward</td><td>Move main around.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="real">
+    <h2>How close is this to real Iceberg?</h2>
+    <div class="prose">
+      <p>The structure follows the Iceberg v2 spec: snapshots with sequence numbers, manifest lists, manifests that are reused until something in them changes, position delete files, field IDs, partition specs with transforms, refs for branches and tags, and the same procedure names. The metadata.json tab uses the real field names.</p>
+      <p>A few things are simplified so they're easy to see. Files are JavaScript objects instead of Parquet and Avro. The target file size is counted in rows (<code>floe.target-file-rows</code>) and set very low, so small files show up quickly. Bucket partitioning uses a simple hash instead of Murmur3. Compaction keeps each partition in the layout it was written with. There's no catalog service: the newest metadata.json just becomes current. The table's clock is simulated, so times are predictable.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Questions</h2>
+    <div class="faq">
+      <details><summary>Does anything leave my browser?</summary><p>No. The whole engine runs on the page. Your table is saved in this browser's local storage so it survives a refresh. "Reset to the sample" starts over.</p></details>
+      <details><summary>Why did my old snapshot stop working?</summary><p>It was expired. Once a snapshot is expired, files only it needed are deleted, so it can't be read anymore. Tag a snapshot first if you want to keep it.</p></details>
+      <details><summary>Why are some dots in the history faded?</summary><p>No branch or tag can reach them anymore, usually after a rollback. They still exist and can be queried by id until expire_snapshots removes them.</p></details>
+      <details><summary>Why did compaction make a "replace" snapshot?</summary><p>Because the rows didn't change, only how they're stored. Iceberg uses "replace" for that, so tools that track changes know there's nothing new to process.</p></details>
+      <details><summary>Why are there so many metadata.json files?</summary><p>Every change writes a new one, including schema changes that don't touch data. In production, <code>write.metadata.previous-versions-max</code> limits how many are kept.</p></details>
+    </div>
+  </section>
+
+  <div class="end"><div><h2 style="font-size:28px">Ready to try it?</h2><p>Open Floe with the sample table loaded, or let the tour drive.</p></div><div class="ctas" style="margin-top:0"><a class="btn primary" href="../#tour">Take the tour</a><a class="btn" href="../">Open Floe</a></div></div>
+  <footer><span>Floe runs entirely in your browser.</span><span>Built by <a href="https://ayank.org">Ayan Khan</a></span></footer>
+</div>
+<script>
+(function(){var b=document.getElementById('themeBtn');b.addEventListener('click',function(){var d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark');try{localStorage.setItem('theme',d?'light':'dark');}catch(e){}});})();
+</script>
+</body>
+</html>

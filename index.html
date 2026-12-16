@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Ayan Khan — Cybersecurity & Analytics</title>
-<meta name="description" content="Ayan Khan: Cyber Security and Analytics at Penn State, joining IBM in Dallas as a Data Platforms Consultant. 10 projects you can try in your browser.">
+<meta name="description" content="Ayan Khan: Cyber Security and Analytics at Penn State, joining IBM in Dallas as a Data Platforms Consultant. 11 projects you can try in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ayank.org/">
 <meta property="og:title" content="Ayan Khan">
-<meta property="og:description" content="Cyber Security and Analytics at Penn State. Joining IBM in Dallas, February 2027. 10 projects you can try.">
+<meta property="og:description" content="Cyber Security and Analytics at Penn State. Joining IBM in Dallas, February 2027. 11 projects you can try.">
 <meta property="og:image" content="https://ayank.org/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ayan Khan, with a headshot and the line: Cyber Security and Analytics at Penn State, joining IBM in Dallas.">
@@ -910,6 +910,15 @@
   @keyframes upflow{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
   @media (prefers-reduced-motion:reduce){.proj-art-up:hover .up-lines path{animation:none}}
   .up-mark{color:#fff}
+  .proj-art-fe{background:radial-gradient(110% 90% at 15% 0%,#0F3A3A 0%,#0A1A22 62%)}
+  .fe-art{position:absolute;inset:0;width:100%;height:100%}
+  .fe-tiles rect{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s;transform-box:fill-box;transform-origin:center bottom}
+  .fe-tiles rect.new{opacity:0;transform:scale(.3)}
+  .proj-art-fe:hover .fe-tiles rect.new{opacity:1;transform:scale(1)}
+  .fe-dots circle.new{opacity:.25;transition:opacity .4s}
+  .proj-art-fe:hover .fe-dots circle.new{opacity:1}
+  @media (prefers-reduced-motion:reduce){.fe-tiles rect.new{opacity:1;transform:none}.fe-dots circle.new{opacity:1}}
+  .fe-mark{color:#fff}
   .proj-art-fl{background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E6EA}
   html:not([data-theme="light"]) .proj-art-fl{background:#1E2127;box-shadow:inset 0 0 0 1px #30343C}
   .fl-pipe{position:absolute;left:28px;top:56px;bottom:18px;width:5px;border-radius:2px;background:#24272E}
@@ -972,6 +981,7 @@
         <div class="nav-dd-menu" id="navProjectsMenu">
           <ul class="nav-dd-panel">
             <li><a href="/breachmeter"><i style="--c:#D4472B"></i><span><b>Breachmeter</b><small>Team project · cyber risk, priced in dollars</small></span></a></li>
+            <li><a href="floe/"><i style="--c:#2DD4BF"></i><span><b>Floe</b><small>An Iceberg lakehouse table you can watch work</small></span></a></li>
             <li><a href="upstream/"><i style="--c:#53B1FD"></i><span><b>Upstream</b><small>Column-level lineage and PII tracing</small></span></a></li>
             <li><a href="flowline/"><i style="--c:#F2610D"></i><span><b>Flowline</b><small>Build a data pipeline step by step</small></span></a></li>
             <li><a href="https://sales-performance-demo.vercel.app/" target="_blank" rel="noopener"><i style="--c:#3FB6A8"></i><span><b>Sales Performance</b><small>Interactive sales dashboard</small></span></a></li>
@@ -1135,6 +1145,31 @@
       <div class="pcard-meta"><span class="pcard-cat">Cybersecurity Risk Management · 2026 · <b class="team-by">With Manvir Saini</b></span><span class="pcard-links"><a href="/breachmeter">Try the demo<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/duo" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div>
     </article>
     <article class="pcard">
+      <a class="proj-art proj-art-fe" href="floe/" aria-label="Open Floe">
+        <svg class="fe-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g class="fe-dots">
+            <path d="M40 92H350" stroke="#2B4A52" stroke-width="2"/>
+            <path d="M232 92C258 92 258 124 284 124H330" stroke="#2B4A52" stroke-width="2" fill="none"/>
+            <circle cx="52" cy="92" r="8" fill="#2DD4BF"/><circle cx="96" cy="92" r="8" fill="#2DD4BF"/><circle cx="140" cy="92" r="8" fill="#E9A23B"/>
+            <circle cx="184" cy="92" r="8" fill="#2DD4BF"/><circle cx="228" cy="92" r="8" fill="#F0644E"/><circle cx="272" cy="92" r="8" fill="#9B8AFB"/>
+            <circle cx="316" cy="92" r="8" fill="#2DD4BF" class="new"/><circle cx="306" cy="124" r="7" fill="#F0644E" class="new"/>
+            <rect x="290" y="62" width="40" height="15" rx="4" fill="#E6EDF7"/><text x="310" y="73" text-anchor="middle" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0A1A22">main</text>
+          </g>
+          <g class="fe-tiles">
+            <rect x="40" y="164" width="22" height="28" rx="4" fill="#2DD4BF"/><rect x="66" y="164" width="22" height="28" rx="4" fill="#2DD4BF"/><rect x="92" y="164" width="22" height="28" rx="4" fill="none" stroke="#2DD4BF" stroke-width="2" opacity=".5"/>
+            <rect x="118" y="164" width="22" height="28" rx="4" fill="#2DD4BF"/><rect x="144" y="164" width="22" height="28" rx="4" fill="#FF7A45"/><rect x="170" y="164" width="22" height="28" rx="4" fill="none" stroke="#2DD4BF" stroke-width="2" opacity=".5"/>
+            <rect x="196" y="164" width="22" height="28" rx="4" fill="#2DD4BF"/><rect x="222" y="164" width="22" height="28" rx="4" fill="#2DD4BF" class="new"/><rect x="248" y="164" width="22" height="28" rx="4" fill="#2DD4BF" class="new"/>
+            <rect x="40" y="200" width="22" height="16" rx="4" fill="#6E8EF7"/><rect x="66" y="200" width="22" height="16" rx="4" fill="#6E8EF7"/><rect x="92" y="200" width="22" height="16" rx="4" fill="#9B8AFB"/><rect x="118" y="200" width="22" height="16" rx="4" fill="#98A2B3"/>
+          </g>
+          <text x="40" y="152" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="9.5" fill="#7FA3A8">data/order_ts_month=2026-11/</text>
+        </svg>
+        <span class="proj-mark fe-mark">Floe</span>
+      </a>
+      <h3 class="pcard-title"><a href="floe/">Floe</a></h3>
+      <p class="pcard-desc">A lakehouse table you can watch work. Run SQL against a working model of an Apache Iceberg table and see every snapshot, manifest and file it writes, with time travel, schema changes, compaction and branches.</p>
+      <div class="pcard-meta"><span class="pcard-cat">Data Platforms &amp; Lakehouse · 2026</span><span class="pcard-links"><a href="floe/">Open Floe<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/floe" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div>
+    </article>
+    <article class="pcard">
       <a class="proj-art proj-art-up" href="upstream/" aria-label="Open Upstream">
         <svg class="up-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <g class="up-lines" fill="none" stroke-width="2.2" stroke-linecap="round">
@@ -1268,7 +1303,7 @@
       <div><b>Why it was built</b><span>The problem that bugged me (or us) enough to make it.</span></div>
       <div><b>When you&rsquo;d use it</b><span>A real situation where it saves someone time.</span></div>
     </div>
-    <a class="ex-go" href="projects/">Read about all 10 projects<span aria-hidden="true">&nbsp;&rarr;</span></a>
+    <a class="ex-go" href="projects/">Read about all 11 projects<span aria-hidden="true">&nbsp;&rarr;</span></a>
   </div>
 </section>
 
@@ -1412,18 +1447,22 @@
         a:"<p>On the security side I work with <b>Metasploit, Nmap, Wireshark and OpenSSL</b> for testing, and <b>Snort, Suricata, Sguil and Kibana</b> for detection and monitoring. PenTest+ and Security+ back that up.</p>",
         next:["What certifications do you have?","Tell me about Auntim"]},
       {id:'datatools',keys:['data skills','python','sql','excel','analytics','data engineering','data tools','etl','pipelines'],
-        a:"<p>On the data side: <b>Python, SQL, Power BI, Tableau, Excel and Snowflake</b>. The best place to see it in action is my data projects: <b>Flowline</b> (a pipeline builder), <b>Plain SQL</b> (explains and reviews queries) and <b>Scrubbed</b> (cleans messy CSVs).</p>",
+        a:"<p>On the data side: <b>Python, SQL, Power BI, Tableau, Excel and Snowflake</b>. The best place to see it in action is my data projects: <b>Floe</b> (an Iceberg lakehouse table you can watch work), <b>Flowline</b> (a pipeline builder), <b>Plain SQL</b> (explains and reviews queries) and <b>Scrubbed</b> (cleans messy CSVs).</p>",
         next:["Tell me about Flowline","Tell me about Plain SQL","Tell me about Scrubbed"]},
       {id:'why',keys:['why security','why data','why cyber','why both','why analytics','interested in','passion','motivat','why ibm'],
         a:"<p>I got into security because I like knowing how things work underneath. Along the way I ended up spending just as much time on data: cleaning it, modeling it, and getting it in front of the people who need it.</p><p>What I like most is the moment a security finding turns into a decision someone actually makes. That's a big part of why the data platforms role at IBM fits.</p>",
         next:["What's next after graduation?","Which project should I look at first?"]},
       // projects
       {id:'projects',keys:['projects','project','portfolio','what have you built','built','side projects','apps','working on','currently building'],
-        a:"<p>Here's what I've built, data work first:</p><ul><li><b>Upstream</b>: column-level lineage and personal-data tracing for SQL and dbt</li><li><b>Flowline</b>: build a data pipeline step by step</li><li><b>Sales Performance</b>: interactive sales dashboard</li><li><b>Plain SQL</b>: any SQL query, explained in plain English</li><li><b>Scrubbed</b>: clean up a messy CSV in your browser</li><li><b>Learn IT the Real Way</b>: 95 free interactive coding lessons</li><li><b>Sunup</b>: job applications, prepped overnight</li><li><b>Dayframe</b>: a photo a day with your people</li><li><b>Arcade</b>: browser games, including chess vs. AI</li></ul>",
+        a:"<p>Here's what I've built, data work first:</p><ul><li><b>Floe</b>: a working Apache Iceberg table you can watch, commit by commit</li><li><b>Upstream</b>: column-level lineage and personal-data tracing for SQL and dbt</li><li><b>Flowline</b>: build a data pipeline step by step</li><li><b>Sales Performance</b>: interactive sales dashboard</li><li><b>Plain SQL</b>: any SQL query, explained in plain English</li><li><b>Scrubbed</b>: clean up a messy CSV in your browser</li><li><b>Learn IT the Real Way</b>: 95 free interactive coding lessons</li><li><b>Sunup</b>: job applications, prepped overnight</li><li><b>Dayframe</b>: a photo a day with your people</li><li><b>Arcade</b>: browser games, including chess vs. AI</li></ul>",
         next:["Which project should I look at first?","Tell me about Flowline","Tell me about Sunup"],links:[J('See all projects','projects')]},
       {id:'best',keys:['best project','favorite project','favourite','proudest','look at first','start with','where should i start','most impressive','which project','show your data skills','recommend'],
-        a:"<p>Start with <b>Flowline</b>. It's the closest to what I'll be doing at IBM: you build a data pipeline step by step, watch the row counts at every step, and get the whole thing as SQL. It even catches a join that quietly double counts a total.</p><p class=\"dim\">If you only have a minute, open the “double-counting trap” example and look at the yellow warning.</p>",
-        next:["Tell me about Plain SQL","Tell me about Scrubbed"],links:[L('Open Flowline','flowline/'),L('Take the tour','flowline/#tour',true)]},
+        a:"<p>Start with <b>Floe</b>. It's the closest to what I'll be doing at IBM: a working model of an Apache Iceberg table, the format modern data platforms are built on. Run SQL and watch the snapshots, manifests and files change underneath, including time travel, merge-on-read deletes, compaction and branches.</p><p class=\"dim\">If you only have a minute, take its guided tour. For something quicker, open <b>Flowline</b> and try the “double-counting trap” example.</p>",
+        next:["Tell me about Floe","Tell me about Flowline"],links:[L('Open Floe','floe/'),L('Take the tour','floe/#tour',true)]},
+      {id:'floe',keys:['floe','iceberg','apache iceberg','lakehouse','data lakehouse','table format','snapshot','snapshots','time travel','compaction','merge-on-read','copy-on-write','partition evolution','schema evolution','parquet'],
+        a:"<p><b>Floe</b> is a working model of an Apache Iceberg table that runs in your browser. You run normal SQL, and it shows what the table writes underneath: snapshots, manifest lists, manifests, data files and delete files. You can time travel to old versions, compare copy-on-write and merge-on-read updates, rename columns or change partitioning without rewriting data, compact small files, and branch the table.</p>",
+        more:"<p>I wrote the engine for the page: a SQL parser, a scan planner that skips files using partition ranges and column min/max, and procedures like rewrite_data_files, expire_snapshots and fast_forward. It follows the Iceberg v2 layout, so the metadata.json it shows uses the real field names. It ties straight into my IBM work, where I compared ways to land data in Snowflake through Iceberg tables.</p>",
+        next:["Tell me more","Tell me about Upstream"],links:[L('Open Floe','floe/'),L('Take the tour','floe/#tour',true)]},
       {id:'upstream',keys:['upstream','lineage','column lineage','data lineage','governance','data governance','pii','personal data','dbt','impact analysis','where does this column come from'],
         a:"<p><b>Upstream</b> traces column-level lineage for SQL and dbt models. Paste your models and it follows every column back through CTEs, joins and unions to the raw table it came from, tracks personal data like emails and phone numbers to the tables people actually read, and shows what would break if you dropped or renamed a column.</p>",
         more:"<p>Under the hood it's a small SQL parser I wrote for the page. It handles <code>ref()</code> and <code>source()</code>, <code>SELECT *</code> with EXCLUDE, USING joins, window functions and nested CTEs. It also knows that hashing masks personal data, that COUNT and SUM hide it, but that MIN, MAX and ANY_VALUE still return real values. Everything runs in your browser.</p>",
@@ -1511,7 +1550,7 @@
       const second=pick.find(x=>x!==top&&x.s>=3&&x.s>=top.s*0.75&&!sameFamily(x.t.id,top.t.id));
       return {t:top.t,second:second&&second.t};
     }
-    const FAM=[['projects','best','upstream','flowline','sales','plainsql','scrubbed','learnit','sunup','dayframe','arcade','datatools'],['school','gpa','grad'],['next','ibm','hiring'],['skills','sectools','datatools','certs'],['exp','ibm','adp','auntim','la','ctp']];
+    const FAM=[['projects','best','floe','upstream','flowline','sales','plainsql','scrubbed','learnit','sunup','dayframe','arcade','datatools'],['school','gpa','grad'],['next','ibm','hiring'],['skills','sectools','datatools','certs'],['exp','ibm','adp','auntim','la','ctp']];
     const sameFamily=(a,b)=>FAM.some(f=>f.includes(a)&&f.includes(b));
 
     /* ----- rendering ----- */
