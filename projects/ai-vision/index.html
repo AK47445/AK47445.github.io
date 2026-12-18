@@ -592,6 +592,43 @@ footer {
         transition: none !important;
     }
 }
+
+.code-all {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 28px;
+}
+
+.code-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 22px;
+    margin-top: 16px;
+    font-size: 15px;
+}
+
+.code-links a {
+    color: var(--text);
+    font-weight: 600;
+    border-bottom: 1.5px solid var(--border);
+    padding-bottom: 1px;
+    transition: border-color .15s;
+}
+
+.code-links a:hover {
+    border-color: var(--accent);
+}
+
+.code-links span {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.code-links.logs {
+    margin-top: 28px;
+}
 </style>
 </head>
 
@@ -643,6 +680,10 @@ footer {
 
             <a class="button" href="#architecture">
                 Explore architecture
+            </a>
+
+            <a class="button" href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">
+                View source code ↗
             </a>
         </div>
 
@@ -896,6 +937,11 @@ footer {
             inference, safety decisions and vehicle control.
         </p>
 
+        <div class="code-all">
+            <a class="button primary" href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Browse all the code on GitHub ↗</a>
+            <a class="button" href="code/ai-vision-6.0-source.zip" download>Download source (.zip)</a>
+        </div>
+
         <details>
             <summary>
                 <span class="filename">live_ai.py</span>
@@ -907,6 +953,11 @@ footer {
                 object tracking, depth estimation, visualization
                 and the safety control pipeline.
             </p>
+            <div class="code-links">
+                <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py" target="_blank" rel="noopener">View full file on GitHub ↗</a>
+                <a href="code/live_ai.py" download>Download</a>
+                <span>1,988 lines</span>
+            </div>
         </details>
 
         <details>
@@ -932,6 +983,11 @@ results = model.predict(
     conf=0.4,
     verbose=False
 )</code></pre>
+            <div class="code-links">
+                <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py" target="_blank" rel="noopener">View full file on GitHub ↗</a>
+                <a href="code/ai_server.py" download>Download</a>
+                <span>84 lines</span>
+            </div>
         </details>
 
         <details>
@@ -958,6 +1014,11 @@ stopping_distance = (
     + braking_distance
     + 1.5
 )</code></pre>
+            <div class="code-links">
+                <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py" target="_blank" rel="noopener">View full file on GitHub ↗</a>
+                <a href="code/safety_system.py" download>Download</a>
+                <span>387 lines</span>
+            </div>
         </details>
 
         <details>
@@ -971,6 +1032,11 @@ stopping_distance = (
                 back to CARLA's normal autopilot control after
                 hazard conditions clear.
             </p>
+            <div class="code-links">
+                <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py" target="_blank" rel="noopener">View full file on GitHub ↗</a>
+                <a href="code/brake_controller.py" download>Download</a>
+                <span>544 lines</span>
+            </div>
         </details>
 
         <details>
@@ -985,6 +1051,11 @@ stopping_distance = (
                 Lane perception is an auxiliary feature rather
                 than the primary steering controller.
             </p>
+            <div class="code-links">
+                <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/lane_detection.py" target="_blank" rel="noopener">View full file on GitHub ↗</a>
+                <a href="code/lane_detection.py" download>Download</a>
+                <span>326 lines</span>
+            </div>
         </details>
 
         <details>
@@ -999,6 +1070,11 @@ stopping_distance = (
                 and green signals. Ambiguous detections are
                 classified as unknown.
             </p>
+            <div class="code-links">
+                <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/traffic_light.py" target="_blank" rel="noopener">View full file on GitHub ↗</a>
+                <a href="code/traffic_light.py" download>Download</a>
+                <span>178 lines</span>
+            </div>
         </details>
 
         <details>
@@ -1012,6 +1088,11 @@ stopping_distance = (
                 over time. Provides additional perception
                 information for visualization and experimentation.
             </p>
+            <div class="code-links">
+                <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/pedestrian_prediction.py" target="_blank" rel="noopener">View full file on GitHub ↗</a>
+                <a href="code/pedestrian_prediction.py" download>Download</a>
+                <span>251 lines</span>
+            </div>
         </details>
 
     </section>
@@ -1096,6 +1177,12 @@ stopping_distance = (
                 different stages of the same intervention.
             </p>
         </div>
+    
+        <p class="code-links logs">
+            <span>Raw logs:</span>
+            <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/logs/braking_events_v60.csv" target="_blank" rel="noopener">braking_events_v60.csv ↗</a>
+            <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/logs/safety_events_v60.csv" target="_blank" rel="noopener">safety_events_v60.csv ↗</a>
+        </p>
     </section>
 
     <section id="footage">

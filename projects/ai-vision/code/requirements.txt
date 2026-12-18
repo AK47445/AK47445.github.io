@@ -1,0 +1,12 @@
+# Mac (inference server)
+flask
+torch
+ultralytics
+opencv-python
+numpy
+
+# Windows (simulation client)
+carla        # use the Python API version that matches your CARLA simulator
+requests
+opencv-python
+numpy

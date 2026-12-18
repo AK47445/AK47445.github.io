@@ -1,0 +1,5 @@
+Timestamp,Speed_MPH,Object,Object_ID,Distance_M,Stopping_Distance_M,Risk,Brake_Strength,Reason
+2026-12-02T23:55:22.353151,9.4,car,27,5.289912700653076,5.36,CRITICAL,0.75,car within stopping distance
+2026-12-02T23:55:43.695695,12.77,car,64,8.572579383850098,7.61,CRITICAL,1.0,Emergency: car at 8.6m
+2026-12-02T23:56:43.587820,12.76,bus,135,9.798110961914062,7.61,CRITICAL,1.0,Emergency: bus at 9.8m
+2026-12-03T00:17:27.932851,9.75,truck,506,5.360395431518555,5.58,CRITICAL,0.75,truck within stopping distance
