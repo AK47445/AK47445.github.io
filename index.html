@@ -481,7 +481,37 @@
   .ak-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:16px;font-size:13.5px;color:var(--steel)}
   .ak-meta button{font:inherit;color:var(--steel);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
   .ak-meta button:hover{color:var(--ink)}
-  .ak-next{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .ak-next{display:flex;flex-direction:column;margin-top:22px;max-width:62ch}
+  .ak-next span{font-size:13.5px;color:var(--steel);padding-bottom:6px}
+  .ak-next button{display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;padding:12px 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:500 16.5px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:color .15s}
+  .ak-next button:last-child{border-bottom:1px solid var(--line)}
+  .ak-next button i{font-style:normal;color:var(--steel);transition:transform .15s,color .15s}
+  .ak-next button:hover{color:var(--red);border-color:var(--line)}
+  .ak-next button:hover i{transform:translateX(4px);color:var(--red)}
+  .ak-kbd{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--steel);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 7px;margin-right:4px;flex:none}
+  .ak-field:focus-within .ak-kbd{display:none}
+  .ak-sub{min-height:0;margin-top:8px;justify-content:flex-end}
+  .ak-thumb{position:relative;display:block;flex:none;overflow:hidden;border-radius:12px}
+  a.ak-thumb{transition:transform .25s ease,box-shadow .25s ease}
+  a.ak-thumb:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(11,16,38,.25)}
+  .ak-thumb-in{position:absolute;inset:0}
+  .ak-a.has-art{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start;max-width:none}
+  .ak-body{min-width:0}
+  .ak-plist a.with-thumb{flex-direction:row;align-items:center;gap:14px;padding:10px}
+  .ak-plist a.with-thumb .ak-thumb{border-radius:9px}
+  .ak-plist a.with-thumb > *:not(.ak-thumb){min-width:0}
+  .ak-plist a.with-thumb{display:grid;grid-template-columns:104px 1fr;grid-template-rows:auto auto auto;column-gap:14px;align-content:center}
+  .ak-plist a.with-thumb .ak-thumb{grid-row:1/4;align-self:center}
+  .ak-cmp th .ak-thumb{margin-bottom:10px;border-radius:10px}
+  .ak-jobs{display:grid;margin:2px 0 14px;max-width:62ch}
+  .ak-job{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .ak-job:first-child{padding-top:4px}
+  .ak-job .eng-logo.job-logo{width:44px;height:44px;border-radius:12px}
+  .ak-job-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .ak-job-top b{font:700 17px var(--f-head,'Instrument Sans'),sans-serif;color:var(--ink);letter-spacing:-.01em}
+  .ak-job-top span{font-size:14px;color:var(--steel);white-space:nowrap}
+  .ak-job-role{font-size:15px;color:var(--ink)}
+  .ak-job-role span{color:var(--steel)}
   .ak-more{align-self:flex-start;margin-top:4px;font:600 15px 'Instrument Sans',system-ui,sans-serif;color:var(--ink);background:none;border:0;padding:0 0 2px;border-bottom:1.5px solid var(--line);cursor:pointer}
   .ak-more:hover{border-color:var(--ink)}
   @media(max-width:640px){
@@ -491,6 +521,9 @@
     .ak-send span{display:none}
     .ak-plist{grid-template-columns:1fr}
     .ak-a{font-size:16px}
+    .ak-a.has-art{grid-template-columns:1fr;gap:16px}
+    .ak-a.has-art .ak-thumb{order:-1}
+    .ak-kbd{display:none}
     .ak-sub .ak-keys{display:none}
   }
   @media (prefers-reduced-motion:reduce){.ak-typing i,.ak-entry{animation:none}}
@@ -1111,12 +1144,13 @@
         <div class="ak-field">
           <svg class="ak-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           <input class="ak-in" id="akIn" type="text" placeholder="Ask about my work, projects or what's next" aria-label="Your question" role="combobox" aria-controls="akSugg" aria-expanded="false" aria-autocomplete="list">
+          <kbd class="ak-kbd" aria-hidden="true" title="Press / anywhere to ask">/</kbd>
           <button class="ak-mic" id="akMic" type="button" aria-label="Ask by voice" title="Ask by voice (uses your browser's speech service)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
           <button class="ak-send" type="submit" aria-label="Ask"><span>Ask</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg></button>
         </div>
         <div class="ak-sugg" id="akSugg" role="listbox" aria-label="Suggested questions" hidden></div>
       </form>
-      <div class="ak-sub"><span class="ak-keys">Press <kbd>/</kbd> anywhere to ask</span><button class="ak-reset" id="akClear" type="button" hidden>Clear answers</button></div>
+      <div class="ak-sub"><button class="ak-reset" id="akClear" type="button" hidden>Clear answers</button></div>
       <div class="ak-log" id="akLog" aria-live="polite"></div>
     </div>
   </div>
@@ -1751,8 +1785,40 @@
     const clearBtn=document.getElementById('akClear');
     function linksHTML(links){ if(!links||!links.length) return ''; return '<div class="ak-links">'+links.map(l=>l.jump?'<button type="button" data-jump="'+esc(l.jump)+'">'+esc(l.label)+' ↓</button>':l.knicks?'<button type="button" data-knicks="1">'+esc(l.label)+'</button>':'<a href="'+esc(l.href)+'"'+(/^https?:/.test(l.href)?' target="_blank" rel="noopener"':'')+'>'+esc(l.label)+(/^mailto:/.test(l.href)?'':' ↗')+'</a>').join('')+'</div>'; }
     function metaHTML(r){ const src=(r.src||[]).filter(s=>SECTION[s]); return '<div class="ak-meta">'+(src.length?'<span>From '+src.map(s=>'<button type="button" data-jump="'+s+'">'+SECTION[s]+'</button>').join(', ')+'</span>':'')+'<button type="button" class="ak-copy" data-copy="1">Copy</button></div>'; }
-    const chipsHTML=list=>list&&list.length?'<div class="ak-next">'+list.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>':'';
+    const chipsHTML=list=>list&&list.length?'<div class="ak-next"><span>Keep going</span>'+list.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'<i aria-hidden="true">→</i></button>').join('')+'</div>':'';
     const clearChips=()=>log.querySelectorAll('.ak-next,.ak-start').forEach(n=>n.remove());
+    // reuse the page's own project artwork and experience rows inside answers
+    const cards=()=>Array.from(document.querySelectorAll('#projects .pcard'));
+    const artFor=name=>{ const c=cards().find(c=>{ const t=c.querySelector('.pcard-title'); return t&&t.textContent.trim().toLowerCase()===name.toLowerCase(); }); return c&&c.querySelector('.proj-art'); };
+    function thumb(name,w,link){
+      const a=artFor(name); if(!a) return null;
+      const box=document.createElement(link?'a':'span'); box.className='ak-thumb'; box.style.width=w+'px'; box.style.height=Math.round(w/1.6)+'px';
+      if(link){ box.href=a.getAttribute('href'); box.setAttribute('aria-label','Open '+name); if(/^https?:/.test(box.href)&&!box.href.startsWith(location.origin)){ box.target='_blank'; box.rel='noopener'; } }
+      const c=document.createElement('span'); c.className=a.className; c.innerHTML=a.innerHTML; c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+      const W=480; c.setAttribute('aria-hidden','true'); c.style.cssText='display:block;width:'+W+'px;aspect-ratio:16/10;border-radius:'+Math.round(18*W/w)+'px;transform:scale('+(w/W)+');transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none';
+      const tag=document.createElement('span'); tag.className='ak-thumb-in'; tag.appendChild(c); box.appendChild(tag);
+      return box;
+    }
+    const JOBS={ibm:['IBM'],adp:['ADP'],auntim:['Auntim LLC'],la:['Penn State University'],ctp:['Smeal College of Business'],exp:null,next:['IBM']};
+    function jobRows(filter,onlyNext){
+      return Array.from(document.querySelectorAll('#engagements .job')).filter(j=>{ const h=j.querySelector('h3'); const n=h?h.firstChild.textContent.trim():''; if(onlyNext) return j.classList.contains('job-next'); return !filter||filter.includes(n); }).map(j=>{
+        const logo=j.querySelector('.job-logo'), h=j.querySelector('h3'), role=j.querySelector('.job-role'), when=j.querySelector('.job-when');
+        return '<div class="ak-job">'+(logo?logo.outerHTML.replace(' loading="lazy"',''):'')+'<div class="ak-job-main"><div class="ak-job-top"><b>'+esc(h.firstChild.textContent.trim())+'</b><span>'+esc(when?when.textContent.trim():'')+'</span></div><div class="ak-job-role">'+(role?role.innerHTML:'')+'</div></div></div>';
+      }).join('');
+    }
+    function decorate(entry,r){
+      if(!r||r.miss) return;
+      const a=entry.querySelector('.ak-a');
+      // experience rows on top of job answers
+      if(r.topic==='exp'){ const rows=jobRows(null); if(rows){ const ul=a.querySelector('ul'); if(ul) ul.outerHTML='<div class="ak-jobs">'+rows+'</div>'; } }
+      else if(JOBS[r.topic]&&!r.compare){ const rows=r.topic==='next'?jobRows(null,true):jobRows(JOBS[r.topic]); if(rows) a.insertAdjacentHTML('afterbegin','<div class="ak-jobs">'+rows+'</div>'); }
+      // project artwork beside a single-project answer
+      const p=PROJ.find(x=>x.id===r.topic);
+      if(p&&!a.querySelector('.ak-cmp')&&!a.querySelector('.ak-plist')){ const t=thumb(p.name,300,true); if(t){ const wrap=document.createElement('div'); wrap.className='ak-body'; while(a.firstChild) wrap.appendChild(a.firstChild); a.classList.add('has-art'); a.appendChild(wrap); a.appendChild(t); } }
+      // small artwork in project lists and comparison headers
+      a.querySelectorAll('.ak-plist a').forEach(card=>{ const n=card.querySelector('b'); const t=n&&thumb(n.textContent,104,false); if(t){ card.classList.add('with-thumb'); card.insertBefore(t,card.firstChild); } });
+      a.querySelectorAll('.ak-cmp thead th').forEach(th=>{ if(!th.textContent.trim()) return; const t=thumb(th.textContent.trim(),160,false); if(t){ th.insertBefore(t,th.firstChild); } });
+    }
     function setStatus(){}
     const CAPS={ibm:'IBM',adp:'ADP',sql:'SQL',gpa:'GPA',psu:'PSU',ai:'AI',aws:'AWS',csv:'CSV',dbt:'dbt',floe:'Floe',upstream:'Upstream',flowline:'Flowline',breachmeter:'Breachmeter',dayframe:'Dayframe',sunup:'Sunup',scrubbed:'Scrubbed',auntim:'Auntim',snowflake:'Snowflake',iceberg:'Iceberg',python:'Python',knicks:'Knicks',dallas:'Dallas','penn state':'Penn State',i:'I',im:"I'm"};
     const nice=t=>{ t=t.trim().replace(/\b(penn state|[a-z]+)\b/gi,w=>CAPS[w.toLowerCase()]||w); t=t.charAt(0).toUpperCase()+t.slice(1); if(/^(who|what|whats|when|where|why|how|which|can|could|do|does|did|is|are|have|will|would)\b/i.test(t)&&!/[?.!]$/.test(t)) t+='?'; return t; };
@@ -1786,6 +1852,7 @@
           remember(r);
         }
         entry.querySelector('.ak-a').innerHTML=html+linksHTML(links)+meta;
+        try{ decorate(entry,r); }catch(err){}
         entry.insertAdjacentHTML('beforeend',chipsHTML((next||[]).slice(0,3)));
         busy=false; log.removeAttribute('aria-busy'); save();
         const top=entry.getBoundingClientRect().top; if(top<60||top>innerHeight-120) entry.scrollIntoView({behavior:reduce()?'auto':'smooth',block:'nearest'});
