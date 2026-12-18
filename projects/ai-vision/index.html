@@ -1,1 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Vision 6.0 — Ayan Khan</title>
+<meta name="description" content="Autonomous driving perception and safety engineering project by Ayan Khan.">
+<link rel="icon" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+<style>
+:root {
+    --bg: #121211;
+    --card: #1B1B19;
+    --text: #EDECE8;
+    --muted: #A3A19B;
+    --border: #2C2B28;
+    --accent: #FF6B5E;
+    --green: #5FD38F;
+    --yellow: #F4C76B;
+}
+
+html[data-theme="light"] {
+    --bg: #F3F2EE;
+    --card: #FFFFFF;
+    --text: #161615;
+    --muted: #6B6A65;
+    --border: #E2E0DA;
+    --accent: #D9452F;
+    --green: #168447;
+    --yellow: #946600;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    line-height: 1.65;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button, select {
+    cursor: pointer;
+}
+
+button:focus-visible, a:focus-visible,
+input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+    max-width: 1120px;
+    margin: auto;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.brand {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.brand span {
+    color: var(--accent);
+}
+
+.nav-links {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.nav-links a:hover {
+    color: var(--accent);
+}
+
+button, .button {
+    display: inline-block;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 20px;
+    transition: .2s;
+}
+
+button:hover, .button:hover {
+    border-color: var(--accent);
+}
+
+.primary {
+    background: var(--text);
+    color: var(--bg);
+}
+
+.container {
+    max-width: 1120px;
+    margin: auto;
+    padding: 0 28px;
+}
+
+.hero {
+    padding: 100px 0 75px;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 7px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 25px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+}
+
+h1, h2, h3 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+}
+
+h1 {
+    font-size: clamp(65px, 11vw, 145px);
+    font-weight: 800;
+    letter-spacing: -5px;
+    line-height: .95;
+}
+
+h1 span {
+    color: var(--accent);
+}
+
+.subtitle {
+    font-size: clamp(22px, 3vw, 32px);
+    margin-top: 25px;
+    max-width: 750px;
+}
+
+.description {
+    color: var(--muted);
+    font-size: 18px;
+    max-width: 720px;
+    margin-top: 18px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+}
+
+.tag {
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 13px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+section {
+    padding: 65px 0;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 85px;
+}
+
+h2 {
+    font-size: clamp(30px, 4vw, 46px);
+    letter-spacing: -1px;
+    margin-bottom: 15px;
+}
+
+.section-description {
+    color: var(--muted);
+    max-width: 720px;
+    margin-bottom: 30px;
+}
+
+.grid {
+    display: grid;
+    gap: 16px;
+}
+
+.stats {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+}
+
+.stat-value {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 45px;
+    font-weight: 800;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.dashboard {
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--card);
+}
+
+.dashboard-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.dashboard-body {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+}
+
+.road-panel {
+    background: #101215;
+    min-height: 420px;
+    position: relative;
+    overflow: hidden;
+}
+
+canvas {
+    width: 100%;
+    height: 420px;
+    display: block;
+}
+
+.canvas-label {
+    position: absolute;
+    left: 18px;
+    top: 16px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: #A3A19B;
+}
+
+.telemetry {
+    padding: 24px;
+}
+
+.telemetry-row {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.telemetry-row span {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.telemetry-row strong {
+    font-size: 20px;
+    text-align: right;
+}
+
+.controls {
+    padding: 24px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.control label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+}
+
+select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.scenarios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 24px 24px;
+}
+
+.scenarios button {
+    font-size: 13px;
+}
+
+.risk-low {
+    color: var(--green);
+}
+
+.risk-elevated {
+    color: var(--yellow);
+}
+
+.risk-critical {
+    color: var(--accent);
+}
+
+.architecture {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: center;
+    gap: 15px;
+}
+
+.arch-node {
+    min-height: 180px;
+    text-align: left;
+    padding: 22px;
+}
+
+.arch-node h3 {
+    font-size: 21px;
+    margin: 12px 0;
+}
+
+.arch-node p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.arch-node.active {
+    border-color: var(--accent);
+}
+
+.arrow {
+    color: var(--accent);
+    font-size: 28px;
+}
+
+.arch-detail {
+    margin-top: 18px;
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.arch-detail p {
+    color: var(--muted);
+    margin-top: 10px;
+}
+
+details {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    margin-bottom: 12px;
+    padding: 20px 24px;
+}
+
+summary {
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+details p {
+    margin-top: 15px;
+    color: var(--muted);
+}
+
+.filename {
+    display: block;
+    color: var(--accent);
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+pre {
+    overflow-x: auto;
+    padding: 18px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+    margin-top: 18px;
+    line-height: 1.8;
+}
+
+.bar-row {
+    margin: 20px 0;
+}
+
+.bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.bar-track {
+    height: 12px;
+    border-radius: 8px;
+    background: var(--bg);
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 8px;
+}
+
+.note {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 20px;
+}
+
+.two-columns {
+    grid-template-columns: 1fr 1fr;
+}
+
+.card h3 {
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: var(--muted);
+}
+
+.video-placeholder {
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+    min-height: 260px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 35px;
+    background: var(--card);
+}
+
+.video-placeholder h3 {
+    font-size: 25px;
+}
+
+.video-placeholder p {
+    color: var(--muted);
+    max-width: 500px;
+    margin-top: 12px;
+}
+
+footer {
+    border-top: 1px solid var(--border);
+    padding: 30px 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.footer-inner {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+@media (max-width: 800px) {
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .dashboard-body,
+    .architecture,
+    .two-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .arrow {
+        text-align: center;
+        transform: rotate(90deg);
+    }
+
+    .nav-links a {
+        display: none;
+    }
+
+    .hero {
+        padding-top: 65px;
+    }
+
+    h1 {
+        letter-spacing: -3px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 0 18px;
+    }
+
+    .controls {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .stat-value {
+        font-size: 35px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="nav-inner">
+        <a class="brand" href="/">ayan<span>.</span></a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/projects/">Projects</a>
+            <a href="#simulation">Simulation</a>
+            <a href="#architecture">Architecture</a>
+            <button id="themeButton" aria-label="Toggle color theme">
+                ☀ / ☾
+            </button>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+
+    <div class="hero">
+        <div class="eyebrow">Personal engineering project / 2026</div>
+
+        <div class="badge">
+            <span class="dot"></span>
+            Version 6.0 — Simulation prototype
+        </div>
+
+        <h1>AI Vision<span>.</span></h1>
+
+        <div class="subtitle">
+            Autonomous Driving Perception & Safety System
+        </div>
+
+        <p class="description">
+            A distributed computer vision system built to explore
+            autonomous vehicle perception, object tracking, collision
+            risk assessment and automatic emergency braking in a
+            simulated driving environment.
+        </p>
+
+        <div class="actions">
+            <a class="button primary" href="#simulation">
+                Try the simulator ↗
+            </a>
+
+            <a class="button" href="#architecture">
+                Explore architecture
+            </a>
+        </div>
+
+        <div class="tags">
+            <span class="tag">Python</span>
+            <span class="tag">CARLA</span>
+            <span class="tag">YOLO11</span>
+            <span class="tag">PyTorch</span>
+            <span class="tag">OpenCV</span>
+            <span class="tag">Flask</span>
+            <span class="tag">REST API</span>
+            <span class="tag">Computer Vision</span>
+        </div>
+    </div>
+
+    <section id="overview">
+        <div class="eyebrow">01 / Overview</div>
+
+        <h2>Engineering intelligent perception.</h2>
+
+        <p class="section-description">
+            AI Vision combines a Windows-based CARLA simulation
+            with a Mac-based deep learning inference server.
+            The system processes camera images, estimates obstacle
+            distances and evaluates when braking intervention
+            may be necessary.
+        </p>
+
+        <div class="grid stats">
+            <div class="card">
+                <div class="stat-value">7</div>
+                <div class="stat-label">Python modules</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-value">2</div>
+                <div class="stat-label">Computing systems</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-value">82</div>
+                <div class="stat-label">Braking log records</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-value">6.0</div>
+                <div class="stat-label">Project version</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="simulation">
+        <div class="eyebrow">02 / Interactive lab</div>
+
+        <h2>Test the braking logic.</h2>
+
+        <p class="section-description">
+            Change the vehicle speed and obstacle distance to
+            explore the project's stopping-distance and collision
+            risk calculations directly in your browser.
+        </p>
+
+        <div class="dashboard">
+
+            <div class="dashboard-header">
+                <strong>AI VISION / SAFETY LAB</strong>
+                <span>Illustrative browser simulation</span>
+            </div>
+
+            <div class="dashboard-body">
+
+                <div class="road-panel">
+                    <div class="canvas-label">
+                        PERCEPTION VISUALIZATION
+                    </div>
+                    <canvas id="roadCanvas"
+                        aria-label="Illustration of a vehicle and obstacle">
+                    </canvas>
+                </div>
+
+                <div class="telemetry">
+
+                    <div class="telemetry-row">
+                        <span>Vehicle speed</span>
+                        <strong id="speedOutput">25 MPH</strong>
+                    </div>
+
+                    <div class="telemetry-row">
+                        <span>Obstacle distance</span>
+                        <strong id="distanceOutput">20 m</strong>
+                    </div>
+
+                    <div class="telemetry-row">
+                        <span>Stopping distance</span>
+                        <strong id="stoppingOutput">--</strong>
+                    </div>
+
+                    <div class="telemetry-row">
+                        <span>Time to collision</span>
+                        <strong id="ttcOutput">--</strong>
+                    </div>
+
+                    <div class="telemetry-row">
+                        <span>Collision risk</span>
+                        <strong id="riskOutput">--</strong>
+                    </div>
+
+                    <div class="telemetry-row">
+                        <span>Brake request</span>
+                        <strong id="brakeOutput">--</strong>
+                    </div>
+
+                    <p class="note" id="reasonOutput"></p>
+                </div>
+            </div>
+
+            <div class="controls">
+
+                <div class="control">
+                    <label for="speed">
+                        Vehicle speed
+                        <strong id="speedLabel">25 MPH</strong>
+                    </label>
+
+                    <input type="range" id="speed"
+                        min="0" max="60" value="25">
+                </div>
+
+                <div class="control">
+                    <label for="distance">
+                        Obstacle distance
+                        <strong id="distanceLabel">20 m</strong>
+                    </label>
+
+                    <input type="range" id="distance"
+                        min="1" max="100" value="20">
+                </div>
+
+                <div class="control">
+                    <label for="object">Detected object</label>
+
+                    <select id="object">
+                        <option value="car">Vehicle</option>
+                        <option value="person">Pedestrian</option>
+                        <option value="bicycle">Cyclist</option>
+                    </select>
+                </div>
+
+                <div class="control">
+                    <label for="closing">Obstacle motion</label>
+
+                    <select id="closing">
+                        <option value="stationary">Stationary obstacle</option>
+                        <option value="moving">Moving at half ego speed</option>
+                        <option value="equal">Moving at ego speed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="scenarios">
+                <button onclick="scenario(25,65,'car','moving')">
+                    Normal driving
+                </button>
+
+                <button onclick="scenario(20,12,'person','stationary')">
+                    Pedestrian hazard
+                </button>
+
+                <button onclick="scenario(35,3,'car','stationary')">
+                    Emergency braking
+                </button>
+
+                <button onclick="scenario(15,25,'bicycle','moving')">
+                    Cyclist
+                </button>
+
+                <button onclick="scenario(25,20,'car','stationary')">
+                    Reset
+                </button>
+            </div>
+        </div>
+
+        <p class="note">
+            This interactive demonstration reproduces selected
+            calculations from the Python safety system. It assumes
+            valid sensor data, a confirmed obstacle within the
+            driving corridor and simplified obstacle motion.
+            It does not run CARLA or YOLO in the browser.
+        </p>
+    </section>
+
+    <section id="architecture">
+
+        <div class="eyebrow">03 / System architecture</div>
+
+        <h2>Two machines. One system.</h2>
+
+        <p class="section-description">
+            Select a component to explore how camera data,
+            deep learning inference and vehicle control work together.
+        </p>
+
+        <div class="architecture">
+
+            <button class="arch-node active"
+                onclick="showArchitecture(0,this)">
+                <span class="filename">01 / Windows</span>
+                <h3>CARLA Simulation</h3>
+                <p>RTX 4070 Ti, RGB camera and depth sensors.</p>
+            </button>
+
+            <div class="arrow">→</div>
+
+            <button class="arch-node"
+                onclick="showArchitecture(1,this)">
+                <span class="filename">02 / Mac</span>
+                <h3>AI Inference</h3>
+                <p>Apple M2, YOLO11 Nano, Flask and PyTorch.</p>
+            </button>
+
+            <div class="arrow">→</div>
+
+            <button class="arch-node"
+                onclick="showArchitecture(2,this)">
+                <span class="filename">03 / Windows</span>
+                <h3>Safety & Control</h3>
+                <p>Object tracking, risk assessment and braking.</p>
+            </button>
+        </div>
+
+        <div class="arch-detail">
+            <h3 id="archTitle">CARLA Simulation</h3>
+
+            <p id="archText">
+                The Windows machine runs the CARLA simulator.
+                RGB camera images are encoded as JPEG and sent
+                to the Mac inference server. Depth images provide
+                distance information for detected objects.
+            </p>
+        </div>
+    </section>
+
+    <section id="modules">
+
+        <div class="eyebrow">04 / Source architecture</div>
+
+        <h2>Under the hood.</h2>
+
+        <p class="section-description">
+            Seven Python modules separate perception,
+            inference, safety decisions and vehicle control.
+        </p>
+
+        <details>
+            <summary>
+                <span class="filename">live_ai.py</span>
+                Central Intelligence System
+            </summary>
+
+            <p>
+                Coordinates CARLA sensors, network communication,
+                object tracking, depth estimation, visualization
+                and the safety control pipeline.
+            </p>
+        </details>
+
+        <details>
+            <summary>
+                <span class="filename">ai_server.py</span>
+                Deep Learning Inference Engine
+            </summary>
+
+            <p>
+                Runs a Flask API on the Mac and processes incoming
+                images using a pretrained YOLO11 Nano model.
+                Returns object classifications, confidence scores,
+                bounding boxes and processing latency.
+            </p>
+
+<pre><code>device = "mps" if torch.backends.mps.is_available() else "cpu"
+
+model = YOLO("yolo11n.pt")
+
+results = model.predict(
+    frame,
+    device=device,
+    conf=0.4,
+    verbose=False
+)</code></pre>
+        </details>
+
+        <details>
+            <summary>
+                <span class="filename">safety_system.py</span>
+                Collision Risk Assessment
+            </summary>
+
+            <p>
+                Calculates stopping distance and evaluates detected
+                obstacles inside a forward driving corridor.
+                Uses distance, closing speed, time to collision
+                and repeated observations to request braking.
+            </p>
+
+<pre><code>speed = speed_mph * 0.44704
+
+reaction_distance = speed * 0.5
+
+braking_distance = speed ** 2 / (2 * 5.0)
+
+stopping_distance = (
+    reaction_distance
+    + braking_distance
+    + 1.5
+)</code></pre>
+        </details>
+
+        <details>
+            <summary>
+                <span class="filename">brake_controller.py</span>
+                Automatic Braking Controller
+            </summary>
+
+            <p>
+                Manages braking interventions and the transition
+                back to CARLA's normal autopilot control after
+                hazard conditions clear.
+            </p>
+        </details>
+
+        <details>
+            <summary>
+                <span class="filename">lane_detection.py</span>
+                Lane Perception System
+            </summary>
+
+            <p>
+                Uses computer vision techniques to identify
+                and visualize lane boundaries in camera images.
+                Lane perception is an auxiliary feature rather
+                than the primary steering controller.
+            </p>
+        </details>
+
+        <details>
+            <summary>
+                <span class="filename">traffic_light.py</span>
+                Traffic Signal Recognition
+            </summary>
+
+            <p>
+                Analyzes detected traffic light image regions
+                using HSV color masks to classify red, yellow
+                and green signals. Ambiguous detections are
+                classified as unknown.
+            </p>
+        </details>
+
+        <details>
+            <summary>
+                <span class="filename">pedestrian_prediction.py</span>
+                Pedestrian Motion Estimation
+            </summary>
+
+            <p>
+                Estimates pedestrian movement using observations
+                over time. Provides additional perception
+                information for visualization and experimentation.
+            </p>
+        </details>
+
+    </section>
+
+    <section id="performance">
+
+        <div class="eyebrow">05 / Recorded performance</div>
+
+        <h2>Simulation event analytics.</h2>
+
+        <p class="section-description">
+            Event counts from the project's recorded braking
+            and safety logs.
+        </p>
+
+        <div class="grid stats">
+
+            <div class="card">
+                <div class="stat-value">29</div>
+                <div class="stat-label">Brake commands</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-value">25</div>
+                <div class="stat-label">Full stop records</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-value">27</div>
+                <div class="stat-label">Recovery events</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-value">4</div>
+                <div class="stat-label">Critical safety records</div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+
+            <h3>Recorded event counts</h3>
+
+            <div class="bar-row">
+                <div class="bar-label">
+                    <span>Brake commands</span><strong>29</strong>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width:100%"></div>
+                </div>
+            </div>
+
+            <div class="bar-row">
+                <div class="bar-label">
+                    <span>Full stops</span><strong>25</strong>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width:86.21%"></div>
+                </div>
+            </div>
+
+            <div class="bar-row">
+                <div class="bar-label">
+                    <span>Recovery events</span><strong>27</strong>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width:93.10%"></div>
+                </div>
+            </div>
+
+            <div class="bar-row">
+                <div class="bar-label">
+                    <span>Critical safety records</span><strong>4</strong>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width:13.79%"></div>
+                </div>
+            </div>
+
+            <p class="note">
+                These are logged event counts, not collision
+                avoidance success rates. Categories may represent
+                different stages of the same intervention.
+            </p>
+        </div>
+    </section>
+
+    <section id="footage">
+
+        <div class="eyebrow">06 / Simulation footage</div>
+
+        <h2>AI Vision in action.</h2>
+
+        <div class="video-placeholder">
+            <div>
+                <h3>CARLA demonstration</h3>
+
+                <p>
+                    Recorded driving footage and synchronized
+                    telemetry will be added in a future update.
+                    The interactive safety lab above is available now.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="engineering">
+
+        <div class="eyebrow">07 / Engineering decisions</div>
+
+        <h2>Beyond object detection.</h2>
+
+        <div class="grid two-columns">
+
+            <div class="card">
+                <h3>Distributed computing</h3>
+                <p>
+                    Separating the simulation and AI inference
+                    across two computers allows experimentation
+                    with network-based perception pipelines.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Hardware acceleration</h3>
+                <p>
+                    The inference server uses Apple Metal
+                    Performance Shaders when available,
+                    with CPU execution as a fallback.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Sensor synchronization</h3>
+                <p>
+                    RGB and depth observations are matched
+                    to associate detected objects with estimated
+                    physical distances.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Safety decision logic</h3>
+                <p>
+                    The system combines physics-based stopping
+                    distance calculations with obstacle tracking
+                    and graduated braking requests.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Event logging</h3>
+                <p>
+                    CSV logs record safety decisions and braking
+                    events for offline inspection and analysis.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Current limitations</h3>
+                <p>
+                    CARLA autopilot handles normal navigation
+                    and steering. The custom system focuses on
+                    perception and braking interventions.
+                    No real-world vehicle validation has been performed.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="eyebrow">Built by Ayan Khan</div>
+
+        <h2>Explore more of my work.</h2>
+
+        <p class="section-description">
+            Personal projects in artificial intelligence,
+            cybersecurity, data platforms and software engineering.
+        </p>
+
+        <div class="actions">
+            <a class="button primary" href="/">
+                Back to portfolio ↗
+            </a>
+
+            <a class="button"
+                href="https://github.com/AK47445"
+                target="_blank"
+                rel="noopener noreferrer">
+                GitHub profile ↗
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="container footer-inner">
+        <span>© 2026 Ayan Khan</span>
+        <span>AI Vision 6.0 / Simulation research prototype</span>
+    </div>
+</footer>
+
+<script>
+
+// THEME MANAGEMENT
+
+const root = document.documentElement;
+
+try {
+    const saved = localStorage.getItem("theme");
+
+    if (saved === "light" || saved === "dark") {
+        root.dataset.theme = saved;
+    }
+} catch (error) {}
+
+document.getElementById("themeButton")
+    .addEventListener("click", () => {
+
+    const theme = root.dataset.theme === "light"
+        ? "dark"
+        : "light";
+
+    root.dataset.theme = theme;
+
+    try {
+        localStorage.setItem("theme", theme);
+    } catch (error) {}
+});
+
+
+// SIMULATION CONTROLS
+
+const speedInput = document.getElementById("speed");
+const distanceInput = document.getElementById("distance");
+const objectInput = document.getElementById("object");
+const closingInput = document.getElementById("closing");
+
+function scenario(speed, distance, object, closing) {
+    speedInput.value = speed;
+    distanceInput.value = distance;
+    objectInput.value = object;
+    closingInput.value = closing;
+    updateSimulation();
+}
+
+
+// SAFETY CALCULATIONS
+
+function updateSimulation() {
+
+    const speedMPH = Number(speedInput.value);
+    const distance = Number(distanceInput.value);
+    const object = objectInput.value;
+
+    const speedMS = speedMPH * 0.44704;
+
+    const reactionTime = 0.5;
+    const deceleration = 5.0;
+    const safetyBuffer = 1.5;
+
+    const stoppingDistance =
+        speedMS * reactionTime +
+        speedMS ** 2 / (2 * deceleration) +
+        safetyBuffer;
+
+    let closingSpeed = speedMS;
+
+    if (closingInput.value === "moving") {
+        closingSpeed = speedMS * 0.5;
+    }
+
+    if (closingInput.value === "equal") {
+        closingSpeed = 0;
+    }
+
+    const ttc = closingSpeed > 0
+        ? distance / closingSpeed
+        : Infinity;
+
+    let risk = "LOW";
+    let brake = 0;
+    let reason = "No detected path hazard within the braking threshold.";
+
+    if (
+        distance <= 2.5 ||
+        (ttc <= 1.0 && distance <= stoppingDistance + 3)
+    ) {
+        risk = "CRITICAL";
+        brake = 1.0;
+        reason = "Emergency: obstacle within imminent collision threshold.";
+    }
+
+    else if (distance <= stoppingDistance) {
+        risk = "CRITICAL";
+        brake = 0.75;
+        reason = "Confirmed obstacle within calculated stopping distance.";
+    }
+
+    else if (distance <= stoppingDistance + 3) {
+        risk = "ELEVATED";
+
+        if (closingSpeed > 0.8 && speedMPH > 3) {
+            brake = 0.30;
+        }
+
+        reason = "Monitoring obstacle near the stopping distance.";
+    }
+
+    document.getElementById("speedOutput").textContent =
+        speedMPH + " MPH";
+
+    document.getElementById("distanceOutput").textContent =
+        distance + " m";
+
+    document.getElementById("speedLabel").textContent =
+        speedMPH + " MPH";
+
+    document.getElementById("distanceLabel").textContent =
+        distance + " m";
+
+    document.getElementById("stoppingOutput").textContent =
+        stoppingDistance.toFixed(1) + " m";
+
+    document.getElementById("ttcOutput").textContent =
+        Number.isFinite(ttc) ? ttc.toFixed(1) + " s" : "—";
+
+    const riskOutput = document.getElementById("riskOutput");
+
+    riskOutput.textContent = risk;
+    riskOutput.className = "risk-" + risk.toLowerCase();
+
+    document.getElementById("brakeOutput").textContent =
+        Math.round(brake * 100) + "%";
+
+    document.getElementById("reasonOutput").textContent =
+        reason;
+
+    drawRoad(distance, object, risk, stoppingDistance);
+}
+
+
+// CANVAS VISUALIZATION
+
+const canvas = document.getElementById("roadCanvas");
+const ctx = canvas.getContext("2d");
+
+function drawRoad(distance, object, risk, stoppingDistance) {
+
+    const ratio = window.devicePixelRatio || 1;
+
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+
+    if (!w || !h) return;
+
+    canvas.width = w * ratio;
+    canvas.height = h * ratio;
+
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    ctx.fillStyle = "#101215";
+    ctx.fillRect(0, 0, w, h);
+
+    const center = w / 2;
+    const roadWidth = Math.min(w * 0.64, 340);
+
+    const left = center - roadWidth / 2;
+    const right = center + roadWidth / 2;
+
+    ctx.fillStyle = "#202328";
+    ctx.fillRect(left, 0, roadWidth, h);
+
+    ctx.strokeStyle = "#777B80";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(left, 0);
+    ctx.lineTo(left, h);
+    ctx.moveTo(right, 0);
+    ctx.lineTo(right, h);
+    ctx.stroke();
+
+    ctx.setLineDash([20, 18]);
+    ctx.strokeStyle = "#64686D";
+
+    ctx.beginPath();
+    ctx.moveTo(center, 0);
+    ctx.lineTo(center, h);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    const carY = h - 80;
+
+    const scale = (h - 150) / 100;
+
+    const hazardY = Math.max(
+        35,
+        carY - 48 - distance * scale
+    );
+
+    const zoneHeight = Math.min(
+        stoppingDistance * scale,
+        carY - 25
+    );
+
+    const color = risk === "CRITICAL"
+        ? "#FF6B5E"
+        : risk === "ELEVATED"
+        ? "#F4C76B"
+        : "#5FD38F";
+
+    ctx.globalAlpha = 0.13;
+    ctx.fillStyle = color;
+
+    ctx.fillRect(
+        center - 42,
+        carY - zoneHeight,
+        84,
+        zoneHeight
+    );
+
+    ctx.globalAlpha = 1;
+
+    // Ego vehicle
+
+    ctx.fillStyle = "#EDECE8";
+    ctx.fillRect(center - 23, carY - 24, 46, 76);
+
+    ctx.fillStyle = "#333840";
+    ctx.fillRect(center - 18, carY - 12, 36, 20);
+    ctx.fillRect(center - 18, carY + 28, 36, 12);
+
+    ctx.fillStyle = "#FF6B5E";
+    ctx.fillRect(center - 20, carY + 45, 12, 4);
+    ctx.fillRect(center + 8, carY + 45, 12, 4);
+
+    // Detected obstacle
+
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2;
+
+    if (object === "person") {
+
+        ctx.beginPath();
+        ctx.arc(center, hazardY - 14, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillRect(center - 6, hazardY - 5, 12, 22);
+
+    } else if (object === "bicycle") {
+
+        ctx.beginPath();
+        ctx.arc(center - 12, hazardY, 9, 0, Math.PI * 2);
+        ctx.arc(center + 12, hazardY, 9, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillRect(center - 12, hazardY - 3, 24, 6);
+
+    } else {
+
+        ctx.fillStyle = "#69717B";
+        ctx.fillRect(center - 23, hazardY - 22, 46, 55);
+
+        ctx.fillStyle = "#333840";
+        ctx.fillRect(center - 17, hazardY - 13, 34, 16);
+    }
+
+    // Detection box
+
+    ctx.strokeStyle = color;
+    ctx.strokeRect(center - 32, hazardY - 30, 64, 70);
+
+    ctx.font = "12px Instrument Sans, sans-serif";
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        object.toUpperCase() + " / " + distance + "m",
+        center,
+        hazardY - 39
+    );
+
+    ctx.fillStyle = "#EDECE8";
+    ctx.fillText("EGO VEHICLE", center, h - 10);
+}
+
+[speedInput, distanceInput, objectInput, closingInput]
+    .forEach(element => {
+        element.addEventListener("input", updateSimulation);
+    });
+
+window.addEventListener("resize", updateSimulation);
+
+
+// INTERACTIVE ARCHITECTURE
+
+const architectureData = [
+
+    {
+        title: "CARLA Simulation",
+        text: "The Windows machine runs CARLA. RGB camera images are encoded as JPEG and sent to the Mac inference server. Depth images provide distance information for detected objects."
+    },
+
+    {
+        title: "AI Inference Server",
+        text: "The Mac receives camera images through a Flask REST API. A pretrained YOLO11 Nano model performs object detection using Apple MPS acceleration when available. The server returns JSON containing object names, confidence scores, bounding boxes and processing latency."
+    },
+
+    {
+        title: "Safety and Vehicle Control",
+        text: "The Windows application associates detections with depth information, tracks obstacles and calculates stopping distance and collision risk. The braking controller can intervene and return control to CARLA autopilot when appropriate."
+    }
+];
+
+function showArchitecture(index, element) {
+
+    document.querySelectorAll(".arch-node")
+        .forEach(node => node.classList.remove("active"));
+
+    element.classList.add("active");
+
+    document.getElementById("archTitle").textContent =
+        architectureData[index].title;
+
+    document.getElementById("archText").textContent =
+        architectureData[index].text;
+}
+
+document.fonts.ready.then(updateSimulation);
+updateSimulation();
+
+</script>
+
+</body>
+</html>
