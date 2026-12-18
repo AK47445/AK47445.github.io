@@ -1817,7 +1817,7 @@
     log.addEventListener('click',e=>{
       const b=e.target.closest('button'); if(!b) return;
       if(b.classList.contains('ak-more')){ log.classList.add('all'); collapse(); return; }
-      if(b.dataset.jump){ const el=document.getElementById(b.dataset.jump); if(el) el.scrollIntoView({behavior:reduce()?'auto':'smooth'}); return; }
+      if(b.dataset.jump){ const el=document.getElementById(({experience:'engagements'})[b.dataset.jump]||b.dataset.jump); if(el) el.scrollIntoView({behavior:reduce()?'auto':'smooth'}); return; }
       if(b.dataset.knicks){ const t=document.getElementById('knicksText'); if(t){ t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); } return; }
       if(b.dataset.copy){ const a=b.closest('.ak-a'); const txt=a?Array.from(a.childNodes).filter(n=>!(n.classList&&(n.classList.contains('ak-meta')||n.classList.contains('ak-links')))).map(n=>n.textContent).join('\n').trim():''; try{ navigator.clipboard.writeText(txt); b.textContent='Copied'; setTimeout(()=>b.textContent='Copy',1400); }catch(err){} return; }
       if(b.dataset.q) ask(b.dataset.q);
