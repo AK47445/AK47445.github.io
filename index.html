@@ -408,109 +408,92 @@
   .contact-mail .li-ico{width:.85em;height:.85em}
   .hero-links a:hover .li-ico,.contact-row a:hover .li-ico{transform:translateY(-1px) scale(1.08)}
   @media (prefers-reduced-motion:reduce){.li-ico{transition:none}.hero-links a:hover .li-ico,.contact-row a:hover .li-ico{transform:none}}
-  /* Ask Ayan: a plain chat card built from the site's own colors, type and borders. Follows light/dark. */
-  .ak-slot{min-width:0}
-  .ak-card{position:relative;display:flex;flex-direction:column;height:min(600px,78vh);min-width:0;max-width:100%;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden;font-family:'Instrument Sans',system-ui,sans-serif}
-  .ak-card *{min-width:0}
-  .ak-bar{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--line)}
-  .ak-av{width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 13px var(--f-head,'Instrument Sans'),sans-serif;letter-spacing:.02em;flex:none}
-  .ak-who{flex:1;min-width:0}
-  .ak-who b{display:block;font:600 15.5px 'Instrument Sans',system-ui,sans-serif}
-  .ak-who small{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--steel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ak-dot{width:7px;height:7px;border-radius:50%;background:#2ecc71;flex:none}
-  .ak-icon{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--steel);cursor:pointer;transition:color .15s,border-color .15s}
-  .ak-icon:hover{color:var(--ink);border-color:var(--steel)}
-  .ak-icon[hidden],.ak-mic[hidden]{display:none}
-  .ak-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-  .ak-log{flex:1;min-height:0;overflow-y:auto;padding:20px 16px 10px;display:flex;flex-direction:column;gap:14px;background:var(--paper);scroll-behavior:smooth}
-  .ak-hello h3{font:700 22px var(--f-head,'Instrument Sans'),sans-serif;letter-spacing:-.015em}
-  .ak-hello p{margin-top:4px;color:var(--steel);font-size:14.5px;max-width:52ch}
-  .ak-start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .ak-start button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .15s}
-  .ak-start button:hover{border-color:var(--red)}
-  .ak-start b{font-weight:600;font-size:14.5px;line-height:1.3}
-  .ak-start span{font-size:12.5px;color:var(--steel)}
-
-  .ak-msg{max-width:86%;font-size:15px;line-height:1.55;overflow-wrap:anywhere;animation:ak-in .25s ease both}
-  @keyframes ak-in{from{opacity:0;transform:translateY(4px)}}
-  .ak-msg.me{align-self:flex-end;padding:9px 15px;border-radius:16px 16px 4px 16px;background:var(--red);color:#fff}
-  .ak-msg.bot{align-self:flex-start;padding:12px 15px;border-radius:4px 16px 16px 16px;background:var(--card);border:1px solid var(--line)}
-  .ak-msg p+p,.ak-msg p+ul,.ak-msg ul+p,.ak-msg p+div,.ak-msg div+p{margin-top:8px}
-  .ak-msg ul{padding-left:18px;margin:0}
-  .ak-msg li{margin-top:4px}
-  .ak-msg b{font-weight:600}
-  .ak-msg .dim{color:var(--steel)}
-  .ak-msg a{color:var(--red);text-underline-offset:3px}
-  .ak-msg code{font-size:13px;background:var(--mono-bg);padding:1px 5px;border-radius:5px}
-  .ak-hr{border:0;border-top:1px solid var(--line);margin:12px 0}
-  .ak-fix{font-size:12.5px;color:var(--steel)}
-  .ak-fix s{opacity:.7}
-  .ak-plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-  .ak-plist a{display:flex;flex-direction:column;gap:1px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .15s}
-  .ak-plist a:hover{border-color:var(--red)}
-  .ak-plist b{font-size:14px}
-  .ak-plist span{font-size:12.5px;color:var(--steel);line-height:1.35}
-  .ak-plist em{font-size:11.5px;font-style:normal;color:var(--steel);opacity:.8;margin-top:2px}
-  .ak-cmp-wrap{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
-  .ak-cmp{border-collapse:collapse;width:100%;font-size:13.5px}
-  .ak-cmp th,.ak-cmp td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-  .ak-cmp th{font-weight:600;background:var(--paper)}
-  .ak-cmp td:first-child{font-size:12px;color:var(--steel);white-space:nowrap}
-  .ak-cmp tr:last-child td{border-bottom:0}
-  .ak-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .ak-links a,.ak-links button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 13px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;font:600 13.5px 'Instrument Sans',system-ui,sans-serif;color:#fff;background:var(--red)}
-  .ak-links a:hover,.ak-links button:hover{filter:brightness(1.08)}
-  .ak-links .ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-  .ak-links .ghost:hover{border-color:var(--red);color:var(--red);filter:none}
-  .ak-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:10px;font-size:12.5px;color:var(--steel)}
-  .ak-meta button{font:inherit;color:var(--steel);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
-  .ak-meta button:hover{color:var(--red)}
-  .ak-meta .ak-copy{margin-left:auto;text-decoration:none}
-  .ak-next{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start;max-width:94%}
-  .ak-next button{font:500 13.5px 'Instrument Sans',system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;min-height:34px;cursor:pointer;text-align:left}
-  .ak-next button:hover{border-color:var(--red);color:var(--red)}
-  .ak-typing{align-self:flex-start;display:flex;gap:4px;padding:13px 15px;background:var(--card);border:1px solid var(--line);border-radius:4px 16px 16px 16px}
-  .ak-typing i{width:6px;height:6px;border-radius:50%;background:var(--steel);animation:ak-b 1.1s infinite}
-  .ak-typing i:nth-child(2){animation-delay:.15s}.ak-typing i:nth-child(3){animation-delay:.3s}
-  @keyframes ak-b{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-3px);opacity:1}}
-
-  .ak-sugg{margin:0 14px;padding:4px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;gap:1px;box-shadow:0 -8px 24px rgba(0,0,0,.12)}
-  .ak-sugg[hidden]{display:none}
-  .ak-sugg button{text-align:left;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:14px 'Instrument Sans',system-ui,sans-serif;cursor:pointer}
-  .ak-sugg button:hover,.ak-sugg button.on{background:var(--red-soft)}
-  .ak-form{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);background:var(--card)}
-  .ak-field{flex:1;min-width:0;display:flex;align-items:center;border-radius:999px;border:1px solid var(--line);background:var(--paper);transition:border-color .15s,box-shadow .15s}
-  .ak-field:focus-within{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
-  .ak-in{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);padding:0 16px;min-height:44px;font:16px 'Instrument Sans',system-ui,sans-serif;outline:none}
-  .ak-in::placeholder{color:var(--steel)}
-  .ak-mic{width:34px;height:34px;margin-right:5px;flex:none;display:grid;place-items:center;border-radius:50%;border:0;background:transparent;color:var(--steel);cursor:pointer}
-  .ak-mic:hover{color:var(--ink)}
+  /* Ask me: a search bar and an answer list, styled like the rest of the page (no box, no bubbles). */
+  .ak{min-width:0;font-family:'Instrument Sans',system-ui,sans-serif}
+  .ak *{min-width:0}
+  .ak-lede{color:var(--steel);font-size:17px;margin-bottom:18px;max-width:52ch}
+  .ak-form{position:relative}
+  .ak-field{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 18px;box-shadow:0 1px 2px rgba(20,22,27,.04),0 8px 24px -12px rgba(20,22,27,.12);transition:border-color .15s,box-shadow .15s}
+  .ak-field:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px rgba(127,127,127,.14)}
+  .ak-ico{width:20px;height:20px;flex:none;fill:none;stroke:var(--steel);stroke-width:2;stroke-linecap:round}
+  .ak-in{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);padding:0 10px;min-height:52px;font:18px 'Instrument Sans',system-ui,sans-serif;outline:none}
+  .ak-in::placeholder{color:var(--steel);opacity:.85}
+  .ak-mic{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:10px;border:0;background:transparent;color:var(--steel);cursor:pointer}
+  .ak-mic:hover{color:var(--ink);background:rgba(127,127,127,.1)}
   .ak-mic.on{color:#fff;background:var(--red)}
-  .ak-mic svg,.ak-send svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-  .ak-send{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center}
-  .ak-send:hover{filter:brightness(1.08)}
+  .ak-mic[hidden]{display:none}
+  .ak-mic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ak-send{height:52px;flex:none;display:inline-flex;align-items:center;gap:8px;padding:0 20px;border:0;border-radius:10px;background:var(--ink);color:var(--paper);font:600 16px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:opacity .15s}
+  .ak-send:hover{opacity:.88}
+  .ak-send svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .ak-sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:0 16px 40px -12px rgba(20,22,27,.25);display:grid}
+  .ak-sugg[hidden]{display:none}
+  .ak-sugg button{text-align:left;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:15.5px 'Instrument Sans',system-ui,sans-serif;cursor:pointer}
+  .ak-sugg button:hover,.ak-sugg button.on{background:rgba(127,127,127,.1)}
+  .ak-sub{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:13.5px;color:var(--steel)}
+  .ak-sub kbd{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+  .ak-reset{font:inherit;color:var(--steel);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .ak-reset:hover{color:var(--ink)}
+  .ak-reset[hidden]{display:none}
 
-  .ak-overlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.5)}
-  .ak-overlay[hidden]{display:none}
-  .ak-card.docked{width:min(760px,100%);height:min(760px,calc(100vh - 48px));box-shadow:0 30px 80px rgba(0,0,0,.35)}
-  html.ak-lock,html.ak-lock body{overflow:hidden}
-  .ak-launch{position:fixed;left:20px;bottom:20px;z-index:60;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:opacity .2s,transform .2s}
-  .ak-launch:hover{border-color:var(--red)}
-  .ak-launch svg{width:18px;height:18px;fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .ak-launch.away,.ak-launch.early{opacity:0;transform:translateY(8px);pointer-events:none}
-  body:has(.ak-in:focus) .to-top{opacity:0!important;pointer-events:none!important}
+  .ak-log{display:flex;flex-direction:column;margin-top:22px}
+  .ak-start{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .ak-start span{font-size:14px;color:var(--steel);margin-right:2px}
+  .ak-start button,.ak-next button{font:500 14.5px 'Instrument Sans',system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;transition:border-color .15s}
+  .ak-start button:hover,.ak-next button:hover{border-color:var(--ink)}
+  .ak-entry{padding:28px 0;border-top:1px solid var(--line);animation:ak-in .3s ease both}
+  .ak-entry:first-child{border-top:0;padding-top:8px}
+  .ak-entry.old{display:none}
+  @keyframes ak-in{from{opacity:0;transform:translateY(6px)}}
+  .ak-q{font:700 clamp(21px,2.6vw,27px)/1.2 var(--f-head,'Instrument Sans'),sans-serif;letter-spacing:-.02em;color:var(--ink)}
+  .ak-a{margin-top:12px;font-size:17px;line-height:1.65;color:var(--steel);max-width:62ch}
+  .ak-a p+p,.ak-a p+ul,.ak-a ul+p,.ak-a p+div,.ak-a div+p{margin-top:10px}
+  .ak-a ul{padding-left:20px;margin:0}
+  .ak-a li{margin-top:6px}
+  .ak-a b{color:var(--ink);font-weight:600}
+  .ak-a a{color:var(--ink);text-underline-offset:4px;text-decoration-color:var(--line)}
+  .ak-a code{font-size:14.5px;background:var(--mono-bg);padding:1px 6px;border-radius:5px;color:var(--ink)}
+  .ak-a .dim{font-size:15.5px}
+  .ak-hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+  .ak-fix{font-size:13.5px}
+  .ak-fix s{opacity:.7}
+  .ak-typing{display:flex;gap:5px;padding:8px 0}
+  .ak-typing i{width:7px;height:7px;border-radius:50%;background:var(--steel);animation:ak-b 1.1s infinite}
+  .ak-typing i:nth-child(2){animation-delay:.15s}.ak-typing i:nth-child(3){animation-delay:.3s}
+  @keyframes ak-b{0%,60%,100%{opacity:.3}30%{opacity:1}}
+  .ak-plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;max-width:none}
+  .ak-plist a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+  .ak-plist a:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .ak-plist b{font:700 16px var(--f-head,'Instrument Sans'),sans-serif;letter-spacing:-.01em}
+  .ak-plist span{font-size:14px;color:var(--steel);line-height:1.4}
+  .ak-plist em{font-size:12.5px;font-style:normal;color:var(--steel);opacity:.8;margin-top:4px}
+  .ak-cmp-wrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .ak-cmp{border-collapse:collapse;width:100%;font-size:15px}
+  .ak-cmp th,.ak-cmp td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  .ak-cmp th{font:700 15.5px var(--f-head,'Instrument Sans'),sans-serif;color:var(--ink)}
+  .ak-cmp td{color:var(--ink)}
+  .ak-cmp td:first-child{font-size:13px;color:var(--steel);white-space:nowrap}
+  .ak-cmp tr:last-child td{border-bottom:0}
+  .ak-cmp a{font-weight:600;text-decoration:none}
+  .ak-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px}
+  .ak-links a,.ak-links button{font:600 16px 'Instrument Sans',system-ui,sans-serif;color:var(--ink);background:none;border:0;padding:0 0 2px;cursor:pointer;text-decoration:none;border-bottom:1.5px solid var(--line);transition:border-color .15s}
+  .ak-links a:hover,.ak-links button:hover{border-color:var(--ink)}
+  .ak-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:16px;font-size:13.5px;color:var(--steel)}
+  .ak-meta button{font:inherit;color:var(--steel);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+  .ak-meta button:hover{color:var(--ink)}
+  .ak-next{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .ak-more{align-self:flex-start;margin-top:4px;font:600 15px 'Instrument Sans',system-ui,sans-serif;color:var(--ink);background:none;border:0;padding:0 0 2px;border-bottom:1.5px solid var(--line);cursor:pointer}
+  .ak-more:hover{border-color:var(--ink)}
   @media(max-width:640px){
-    .ak-start{grid-template-columns:1fr}
+    .ak-field{padding-left:14px}
+    .ak-in{font-size:16px;min-height:48px;padding:0 8px}
+    .ak-send{height:48px;padding:0 14px}
+    .ak-send span{display:none}
     .ak-plist{grid-template-columns:1fr}
-    .ak-msg{max-width:92%}
-    .ak-log{padding:16px 12px 8px}
-    .ak-card{height:min(560px,76vh)}
-    .ak-overlay{padding:0}
-    .ak-card.docked{width:100%;height:100%;border-radius:0;border:0}
-    .ak-launch{left:14px;bottom:14px}
+    .ak-a{font-size:16px}
+    .ak-sub .ak-keys{display:none}
   }
-  @media (prefers-reduced-motion:reduce){.ak-typing i,.ak-msg{animation:none}.ak-log{scroll-behavior:auto}}
+  @media (prefers-reduced-motion:reduce){.ak-typing i,.ak-entry{animation:none}}
   #ayangpt .small-note kbd{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px}
 
   /* ---------- Contact ---------- */
@@ -1122,26 +1105,19 @@
 <section id="ayangpt" class="s2 reveal">
   <div class="s2-label"><h2>Ask me</h2></div>
   <div class="s2-body">
-    <p class="small-note top">Curious about my work, projects or what's next? Ask here, or press <kbd>/</kbd> anywhere on the page. Answers come straight from this site and my résumé.</p>
-    <div class="ak-slot" id="akSlot">
-      <div class="ak-card" id="akCard">
-        <div class="ak-bar">
-          <span class="ak-av" aria-hidden="true">AK</span>
-          <div class="ak-who"><b>Ask Ayan</b><small><span class="ak-dot" aria-hidden="true"></span><span id="akStatus">online</span></small></div>
-          <button class="ak-icon" id="akExpand" type="button" aria-label="Open full screen" title="Full screen (/ or Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-          <button class="ak-icon" id="akClose" type="button" aria-label="Close full screen" title="Close (Esc)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-          <button class="ak-icon" id="akClear" type="button" aria-label="Start over" title="Start over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+    <div class="ak" id="akCard">
+      <p class="ak-lede">Questions about my work, projects or what's next? Ask here. Answers come straight from this site and my résumé.</p>
+      <form class="ak-form" id="akForm" autocomplete="off" role="search">
+        <div class="ak-field">
+          <svg class="ak-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input class="ak-in" id="akIn" type="text" placeholder="Ask about my work, projects or what's next" aria-label="Your question" role="combobox" aria-controls="akSugg" aria-expanded="false" aria-autocomplete="list">
+          <button class="ak-mic" id="akMic" type="button" aria-label="Ask by voice" title="Ask by voice (uses your browser's speech service)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <button class="ak-send" type="submit" aria-label="Ask"><span>Ask</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg></button>
         </div>
-        <div class="ak-log" id="akLog" aria-live="polite"></div>
         <div class="ak-sugg" id="akSugg" role="listbox" aria-label="Suggested questions" hidden></div>
-        <form class="ak-form" id="akForm" autocomplete="off">
-          <div class="ak-field">
-            <input class="ak-in" id="akIn" type="text" placeholder="Ask about my work, projects, skills…" aria-label="Your question" role="combobox" aria-controls="akSugg" aria-expanded="false" aria-autocomplete="list">
-            <button class="ak-mic" id="akMic" type="button" aria-label="Ask by voice" title="Ask by voice (uses your browser's speech service)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-          </div>
-          <button class="ak-send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg></button>
-        </form>
-      </div>
+      </form>
+      <div class="ak-sub"><span class="ak-keys">Press <kbd>/</kbd> anywhere to ask</span><button class="ak-reset" id="akClear" type="button" hidden>Clear answers</button></div>
+      <div class="ak-log" id="akLog" aria-live="polite"></div>
     </div>
   </div>
 </section>
@@ -1434,8 +1410,6 @@
   </div>
 </section>
 
-<div class="ak-overlay" id="akOverlay" hidden></div>
-<button class="ak-launch" id="akLaunch" type="button" aria-label="Ask me a question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask me</button>
 
 <section id="contact" class="contact2 reveal">
   <h2 class="contact-big">Say hi.</h2>
@@ -1772,64 +1746,58 @@
     window.AskAyan={answer:q=>{ const r=understand(q); remember(r); return r; }};
 
     /* ================= rendering ================= */
-    const STARTS=[['What have you built?','11 projects, data and security first'],['Which project should I look at first?','The one that shows the most'],['What did you do at IBM?','Data platforms internship'],['How can I reach you?','Email, LinkedIn, résumé']];
+    const STARTS=['What have you built?','What did you do at IBM?','Which project should I look at first?','Compare Floe and Upstream','How can I reach you?'];
     const SECTION={about:'About',experience:'Experience',projects:'Projects',capabilities:'Skills',education:'Education',contact:'Contact'};
-    function linksHTML(links){ if(!links||!links.length) return ''; return '<div class="ak-links">'+links.map(l=>l.jump?'<button type="button" class="ghost" data-jump="'+esc(l.jump)+'">'+esc(l.label)+' ↓</button>':l.knicks?'<button type="button" data-knicks="1">'+esc(l.label)+'</button>':'<a href="'+esc(l.href)+'"'+(/^https?:/.test(l.href)?' target="_blank" rel="noopener"':'')+(l.ghost?' class="ghost"':'')+'>'+esc(l.label)+(/^mailto:/.test(l.href)?'':' ↗')+'</a>').join('')+'</div>'; }
-    function metaHTML(r){ const src=(r.src||[]).filter(s=>SECTION[s]); return '<div class="ak-meta">'+(src.length?'<span>From</span>'+src.map(s=>'<button type="button" data-jump="'+s+'">'+SECTION[s]+'</button>').join(''):'')+'<button type="button" class="ak-copy" data-copy="1" aria-label="Copy answer">copy</button></div>'; }
-    function add(html,cls){ const d=document.createElement('div'); d.className=cls; d.innerHTML=html; log.appendChild(d); return d; }
-    function nextChips(list){ if(!list||!list.length) return; add(list.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'</button>').join(''),'ak-next'); }
-    const scrollEnd=()=>{ log.scrollTop=log.scrollHeight; };
-    const clearChips=()=>log.querySelectorAll('.ak-next,.ak-start,.ak-hello').forEach(n=>n.remove());
-    function setStatus(s){ if(statusEl) statusEl.textContent=s; }
-    const IDLE='Answers from my résumé and projects';
-
-    // types the answer out word by word; tags are inserted whole so the HTML stays valid
-    function stream(el,html,done){
-      el.innerHTML=html; done(); return;
-      const parts=html.match(/<[^>]+>|[^<\s]+\s*|\s+/g)||[html];
-      let i=0, buf='', stopped=false; const per=Math.max(1,Math.ceil(parts.length/70));
-      const finish=()=>{ if(stopped) return; stopped=true; el.innerHTML=html; el.removeEventListener('click',finish); done(); };
-      el.addEventListener('click',finish);
-      (function tick(){ if(stopped) return; for(let k=0;k<per&&i<parts.length;k++){ buf+=parts[i++]; while(i<parts.length&&parts[i][0]==='<') buf+=parts[i++]; } el.innerHTML=buf+'<span class="ak-cursor" aria-hidden="true"></span>'; scrollEnd(); if(i<parts.length) setTimeout(tick,16); else finish(); })();
+    const clearBtn=document.getElementById('akClear');
+    function linksHTML(links){ if(!links||!links.length) return ''; return '<div class="ak-links">'+links.map(l=>l.jump?'<button type="button" data-jump="'+esc(l.jump)+'">'+esc(l.label)+' ↓</button>':l.knicks?'<button type="button" data-knicks="1">'+esc(l.label)+'</button>':'<a href="'+esc(l.href)+'"'+(/^https?:/.test(l.href)?' target="_blank" rel="noopener"':'')+'>'+esc(l.label)+(/^mailto:/.test(l.href)?'':' ↗')+'</a>').join('')+'</div>'; }
+    function metaHTML(r){ const src=(r.src||[]).filter(s=>SECTION[s]); return '<div class="ak-meta">'+(src.length?'<span>From '+src.map(s=>'<button type="button" data-jump="'+s+'">'+SECTION[s]+'</button>').join(', ')+'</span>':'')+'<button type="button" class="ak-copy" data-copy="1">Copy</button></div>'; }
+    const chipsHTML=list=>list&&list.length?'<div class="ak-next">'+list.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>':'';
+    const clearChips=()=>log.querySelectorAll('.ak-next,.ak-start').forEach(n=>n.remove());
+    function setStatus(){}
+    const CAPS={ibm:'IBM',adp:'ADP',sql:'SQL',gpa:'GPA',psu:'PSU',ai:'AI',aws:'AWS',csv:'CSV',dbt:'dbt',floe:'Floe',upstream:'Upstream',flowline:'Flowline',breachmeter:'Breachmeter',dayframe:'Dayframe',sunup:'Sunup',scrubbed:'Scrubbed',auntim:'Auntim',snowflake:'Snowflake',iceberg:'Iceberg',python:'Python',knicks:'Knicks',dallas:'Dallas','penn state':'Penn State',i:'I',im:"I'm"};
+    const nice=t=>{ t=t.trim().replace(/\b(penn state|[a-z]+)\b/gi,w=>CAPS[w.toLowerCase()]||w); t=t.charAt(0).toUpperCase()+t.slice(1); if(/^(who|what|whats|when|where|why|how|which|can|could|do|does|did|is|are|have|will|would)\b/i.test(t)&&!/[?.!]$/.test(t)) t+='?'; return t; };
+    const SHOW=3;
+    function collapse(){
+      const es=Array.from(log.querySelectorAll('.ak-entry')); let more=log.querySelector('.ak-more');
+      es.forEach((e,i)=>e.classList.toggle('old',i>=SHOW&&!log.classList.contains('all')));
+      const hidden=es.filter(e=>e.classList.contains('old')).length;
+      if(hidden){ if(!more){ more=document.createElement('button'); more.type='button'; more.className='ak-more'; log.appendChild(more); } more.textContent='Show '+hidden+' earlier '+(hidden===1?'answer':'answers'); log.appendChild(more); }
+      else if(more) more.remove();
     }
 
     let busy=false, history=[], hIdx=-1;
     function ask(text){
       text=String(text||'').trim(); if(!text||busy) return;
-      hideSugg(); clearChips();
-      history.push(text); hIdx=history.length;
-      add(esc(text),'ak-msg me'); input.value=''; scrollEnd();
+      hideSugg();
       const r=understand(text);
-      if(r&&r.cmd==='clear'){ greet(); save(); return; }
-      busy=true; card.classList.add('thinking'); log.setAttribute('aria-busy','true');
-      const th=add('<i></i><i></i><i></i>','ak-typing'); scrollEnd(); setStatus('typing…');
+      if(r&&r.cmd==='clear'){ input.value=''; greet(); save(); return; }
+      clearChips(); history.push(text); hIdx=history.length; input.value='';
+      const entry=document.createElement('article'); entry.className='ak-entry';
+      entry.innerHTML='<h3 class="ak-q">'+esc(nice(text))+'</h3><div class="ak-a"><div class="ak-typing" aria-label="Thinking"><i></i><i></i><i></i></div></div>';
+      log.prepend(entry); clearBtn.hidden=false; collapse(); busy=true; log.setAttribute('aria-busy','true');
       setTimeout(()=>{
-        th.remove();
         let html, links, next, meta='';
         if(!r||r.miss){
           const near=(r&&r.near)||[];
-          html=`<p>I don't have that one written down, so I won't guess. You can ask me directly at <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`+(near.length?'<p class="dim">Did you mean one of these?</p>':'<p class="dim">I can tell you about my experience, projects, skills, certifications, or what\'s next.</p>');
-          links=[L('Email me','mailto:'+EMAIL)]; next=near.length?near.map(t=>t.q):['What have you built?',"What's next after graduation?",'What are your skills?'];
+          html=`<p>I don't have that one written down, so I won't guess. You can ask me directly at <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`+(near.length?'<p>Maybe you meant one of these:</p>':'');
+          next=near.length?near.map(t=>t.q):['What have you built?',"What's next after graduation?",'What are your skills?'];
         } else {
-          html=(r.fixed&&r.fixed.length?'<p class="ak-fix">Reading that as: '+r.fixed.map(f=>'<s>'+esc(f[0])+'</s> '+esc(f[1])).join(', ')+'</p>':'')+r.html; links=r.links; next=r.next; meta=metaHTML(r);
+          html=(r.fixed&&r.fixed.length?'<p class="ak-fix">Read as: '+r.fixed.map(f=>'<s>'+esc(f[0])+'</s> '+esc(f[1])).join(', ')+'</p>':'')+r.html; links=r.links; next=r.next; meta=metaHTML(r);
           remember(r);
         }
-        const msg=add('','ak-msg bot');
-        stream(msg,html,()=>{
-          msg.insertAdjacentHTML('beforeend',linksHTML(links)+meta);
-          nextChips((next||[]).slice(0,3));
-          busy=false; card.classList.remove('thinking'); log.removeAttribute('aria-busy'); setStatus(IDLE); scrollEnd(); save();
-        });
-      }, reduce()?0:520+Math.min(420,text.length*5));
+        entry.querySelector('.ak-a').innerHTML=html+linksHTML(links)+meta;
+        entry.insertAdjacentHTML('beforeend',chipsHTML((next||[]).slice(0,3)));
+        busy=false; log.removeAttribute('aria-busy'); save();
+        const top=entry.getBoundingClientRect().top; if(top<60||top>innerHeight-120) entry.scrollIntoView({behavior:reduce()?'auto':'smooth',block:'nearest'});
+      }, reduce()?0:380+Math.min(380,text.length*4));
     }
     function greet(){
-      log.innerHTML=''; ctx={topic:null,proj:null,org:null};
-      add('<h3>Hey, I\'m Ayan 👋</h3><p>Ask about my work, projects or what\'s next, or start with one of these.</p>','ak-hello');
-      add(STARTS.map(([q,s])=>'<button type="button" data-q="'+esc(q)+'"><b>'+esc(q)+'</b><span>'+esc(s)+'</span></button>').join(''),'ak-start');
-      setStatus(IDLE);
+      log.innerHTML=''; log.classList.remove('all'); ctx={topic:null,proj:null,org:null};
+      log.insertAdjacentHTML('beforeend','<div class="ak-start"><span>Try</span>'+STARTS.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>');
+      clearBtn.hidden=true;
     }
-    function save(){ try{ sessionStorage.setItem('ak-v2',JSON.stringify({h:log.innerHTML,ctx,hist:history.slice(-20)})); }catch(e){} }
-    function restore(){ try{ const s=JSON.parse(sessionStorage.getItem('ak-v2')||'null'); if(s&&s.h){ log.innerHTML=s.h; ctx=s.ctx||ctx; history=s.hist||[]; hIdx=history.length; setStatus(IDLE); return true; } }catch(e){} return false; }
+    function save(){ try{ sessionStorage.setItem('ak-v3',JSON.stringify({h:log.innerHTML,ctx,hist:history.slice(-20)})); }catch(e){} }
+    function restore(){ try{ const s=JSON.parse(sessionStorage.getItem('ak-v3')||'null'); if(s&&s.h&&s.h.includes('ak-entry')){ log.innerHTML=s.h; ctx=s.ctx||ctx; history=s.hist||[]; hIdx=history.length; clearBtn.hidden=false; return true; } }catch(e){} return false; }
 
     /* ================= suggestions as you type ================= */
     const CANON=[...new Set(T.filter(t=>t.q&&!['hi','thanks','bye'].includes(t.id)).map(t=>t.q).concat(['Compare Floe and Upstream','Which projects use SQL?','Which projects are about security?','Which projects were team builds?','How many projects have you built?','When did you work at ADP?','Where is IBM?']))];
@@ -1837,20 +1805,21 @@
     function showSugg(){
       const v=input.value.trim(); if(v.length<2||v[0]==='/'){ hideSugg(); if(v==='/'){ sItems=['/projects','/resume','/contact','/clear']; renderSugg(); } return; }
       const qn=norm(v), qt=toks(v);
-      sItems=CANON.map(c=>{ const cn=norm(c); let s=0; if(cn.includes(qn.trim())) s+=5; if(cn.trim().startsWith(qn.trim())) s+=3; const ct=toks(c); qt.forEach(w=>{ if(ct.some(x=>x.startsWith(w)||w.startsWith(x))) s+=1.5; }); return {c,s}; }).filter(x=>x.s>=1.5).sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.c);
+      sItems=CANON.map(c=>{ const cn=norm(c); let s=0; if(cn.includes(qn.trim())) s+=5; if(cn.trim().startsWith(qn.trim())) s+=3; const ct=toks(c); qt.forEach(w=>{ if(ct.some(x=>x.startsWith(w)||w.startsWith(x))) s+=1.5; }); return {c,s}; }).filter(x=>x.s>=1.5).sort((a,b)=>b.s-a.s).slice(0,5).map(x=>x.c);
       if(!sItems.length){ hideSugg(); return; }
       renderSugg();
     }
-    function renderSugg(){ sIdx=-1; sugg.innerHTML=sItems.map((c,i)=>'<button type="button" role="option" id="akS'+i+'" data-s="'+esc(c)+'"><span aria-hidden="true">↳</span>'+esc(c)+'</button>').join('')+'<small>Tab to fill · Enter to ask</small>'; sugg.hidden=false; input.setAttribute('aria-expanded','true'); }
+    function renderSugg(){ sIdx=-1; sugg.innerHTML=sItems.map((c,i)=>'<button type="button" role="option" id="akS'+i+'" data-s="'+esc(c)+'">'+esc(c)+'</button>').join(''); sugg.hidden=false; input.setAttribute('aria-expanded','true'); }
     function hideSugg(){ sugg.hidden=true; sItems=[]; sIdx=-1; input.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant'); }
     function moveSugg(d){ if(sugg.hidden||!sItems.length) return false; sIdx=(sIdx+d+sItems.length)%sItems.length; sugg.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===sIdx)); input.setAttribute('aria-activedescendant','akS'+sIdx); return true; }
 
     /* ================= events ================= */
     log.addEventListener('click',e=>{
       const b=e.target.closest('button'); if(!b) return;
-      if(b.dataset.jump){ closeOverlay(); const el=document.getElementById(b.dataset.jump); if(el) el.scrollIntoView({behavior:reduce()?'auto':'smooth'}); return; }
+      if(b.classList.contains('ak-more')){ log.classList.add('all'); collapse(); return; }
+      if(b.dataset.jump){ const el=document.getElementById(b.dataset.jump); if(el) el.scrollIntoView({behavior:reduce()?'auto':'smooth'}); return; }
       if(b.dataset.knicks){ const t=document.getElementById('knicksText'); if(t){ t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); } return; }
-      if(b.dataset.copy){ const m=b.closest('.ak-msg'); const txt=m?Array.from(m.childNodes).filter(n=>!(n.classList&&(n.classList.contains('ak-meta')||n.classList.contains('ak-links')))).map(n=>n.textContent).join('\n').trim():''; try{ navigator.clipboard.writeText(txt); b.textContent='copied'; setTimeout(()=>b.textContent='copy',1400); }catch(err){} return; }
+      if(b.dataset.copy){ const a=b.closest('.ak-a'); const txt=a?Array.from(a.childNodes).filter(n=>!(n.classList&&(n.classList.contains('ak-meta')||n.classList.contains('ak-links')))).map(n=>n.textContent).join('\n').trim():''; try{ navigator.clipboard.writeText(txt); b.textContent='Copied'; setTimeout(()=>b.textContent='Copy',1400); }catch(err){} return; }
       if(b.dataset.q) ask(b.dataset.q);
     });
     sugg.addEventListener('mousedown',e=>{ const b=e.target.closest('button'); if(!b) return; e.preventDefault(); ask(b.dataset.s); });
@@ -1861,47 +1830,33 @@
       if(e.key==='ArrowUp'){ if(moveSugg(-1)){ e.preventDefault(); return; } if(!input.value&&history.length){ e.preventDefault(); hIdx=Math.max(0,hIdx-1); input.value=history[hIdx]||''; } return; }
       if(e.key==='Tab'&&!sugg.hidden&&sItems.length){ e.preventDefault(); input.value=sItems[Math.max(0,sIdx)]; showSugg(); return; }
       if(e.key==='Enter'&&!sugg.hidden&&sIdx>=0){ e.preventDefault(); ask(sItems[sIdx]); return; }
-      if(e.key==='Escape'){ if(!sugg.hidden){ hideSugg(); e.stopPropagation(); } }
+      if(e.key==='Escape'){ if(!sugg.hidden){ hideSugg(); e.stopPropagation(); } else input.blur(); }
     });
     form.addEventListener('submit',e=>{ e.preventDefault(); ask(input.value); });
-    document.getElementById('akClear').addEventListener('click',()=>{ greet(); save(); input.focus(); });
+    clearBtn.addEventListener('click',()=>{ greet(); save(); input.focus(); });
 
-    // rotating example questions in the empty input
-    const EX=['Ask about my work, projects, skills…','Try: compare Floe and Upstream','Try: which projects use SQL?','Try: when did you work at ADP?','Try: what did you do at IBM?','Type / for commands'];
-    let exI=0; setInterval(()=>{ if(document.activeElement!==input&&!input.value&&!reduce()){ exI=(exI+1)%EX.length; input.placeholder=EX[exI]; } },3600);
+    const EX=['Ask about my work, projects or what\'s next','Try: compare Floe and Upstream','Try: which projects use SQL?','Try: what did you do at IBM?','Try: how can I reach you?'];
+    let exI=0; setInterval(()=>{ if(document.activeElement!==input&&!input.value&&!reduce()){ exI=(exI+1)%EX.length; input.placeholder=EX[exI]; } },3800);
 
-    // voice input, where the browser supports it (the browser's own speech service does the listening)
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(SR&&micBtn){
       micBtn.hidden=false; let rec=null;
       micBtn.addEventListener('click',()=>{
         if(rec){ rec.stop(); return; }
         rec=new SR(); rec.lang='en-US'; rec.interimResults=true; rec.maxAlternatives=1;
-        micBtn.classList.add('on'); setStatus('listening…');
-        rec.onresult=ev=>{ let t=''; for(const r of ev.results) t+=r[0].transcript; input.value=t; };
+        micBtn.classList.add('on');
+        rec.onresult=ev=>{ let t=''; for(const x of ev.results) t+=x[0].transcript; input.value=t; };
         rec.onerror=()=>{};
-        rec.onend=()=>{ micBtn.classList.remove('on'); setStatus(IDLE); rec=null; if(input.value.trim()) ask(input.value); };
+        rec.onend=()=>{ micBtn.classList.remove('on'); rec=null; if(input.value.trim()) ask(input.value); };
         rec.start();
       });
     }
 
-    // full-screen mode and the floating launcher: the same chat moves into an overlay and back
-    const expandBtn=document.getElementById('akExpand'), closeBtn=document.getElementById('akClose');
-    let open=false, lastFocus=null;
-    function openOverlay(){ if(open) return; open=true; lastFocus=document.activeElement; overlay.hidden=false; overlay.appendChild(card); card.classList.add('docked'); closeBtn.hidden=false; expandBtn.hidden=true; document.documentElement.classList.add('ak-lock'); requestAnimationFrame(()=>overlay.classList.add('on')); setTimeout(()=>input.focus(),60); scrollEnd(); }
-    function closeOverlay(){ if(!open) return; open=false; overlay.classList.remove('on'); slot.appendChild(card); card.classList.remove('docked'); closeBtn.hidden=true; expandBtn.hidden=false; overlay.hidden=true; document.documentElement.classList.remove('ak-lock'); if(lastFocus&&lastFocus.focus) lastFocus.focus(); scrollEnd(); }
-    expandBtn.addEventListener('click',openOverlay); closeBtn.addEventListener('click',closeOverlay);
-    overlay.addEventListener('mousedown',e=>{ if(e.target===overlay) closeOverlay(); });
-    if(launch) launch.addEventListener('click',openOverlay);
+    // press / (or Ctrl/Cmd+K) anywhere to jump to the question box
     document.addEventListener('keydown',e=>{
       const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
-      if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); open?closeOverlay():openOverlay(); return; }
-      if(e.key==='/'&&!typing){ e.preventDefault(); openOverlay(); return; }
-      if(e.key==='Escape'&&open){ closeOverlay(); }
+      if(((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey))||(e.key==='/'&&!typing)){ e.preventDefault(); card.scrollIntoView({behavior:reduce()?'auto':'smooth',block:'center'}); input.focus({preventScroll:true}); }
     });
-    // hide the launcher while the chat section itself is on screen
-    if(launch){ const early=()=>launch.classList.toggle('early',scrollY<520); early(); addEventListener('scroll',early,{passive:true}); }
-    if(launch&&'IntersectionObserver' in window){ new IntersectionObserver(es=>es.forEach(en=>launch.classList.toggle('away',en.isIntersecting)),{threshold:.2}).observe(slot); }
 
     if(!restore()) greet();
   })();
