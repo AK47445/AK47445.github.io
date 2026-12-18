@@ -238,9 +238,28 @@ html:not([data-theme="light"]) .sc-mark{color:#fff}
   </section>
 
   <div class="wrap layout">
-    <ol class="toc" aria-label="Projects on this page"><li><a href="#breachmeter"><i style="--c:#D4472B" aria-hidden="true"></i>Breachmeter<em>Team</em></a></li><li><a href="#floe"><i style="--c:#2DD4BF" aria-hidden="true"></i>Floe</a></li><li><a href="#upstream"><i style="--c:#53B1FD" aria-hidden="true"></i>Upstream</a></li><li><a href="#flowline"><i style="--c:#F2610D" aria-hidden="true"></i>Flowline</a></li><li><a href="#sales-performance"><i style="--c:#3FB6A8" aria-hidden="true"></i>Sales Performance</a></li><li><a href="#plain-sql"><i style="--c:#2747D8" aria-hidden="true"></i>Plain SQL</a></li><li><a href="#scrubbed"><i style="--c:#17855A" aria-hidden="true"></i>Scrubbed</a></li><li><a href="#learn-it"><i style="--c:#4B8BBE" aria-hidden="true"></i>Learn IT the Real Way</a></li><li><a href="#sunup"><i style="--c:#FFB347" aria-hidden="true"></i>Sunup</a></li><li><a href="#dayframe"><i style="--c:#F2727F" aria-hidden="true"></i>Dayframe<em>Team</em></a></li><li><a href="#arcade"><i style="--c:#B9A6FF" aria-hidden="true"></i>Arcade</a></li></ol>
+    <ol class="toc" aria-label="Projects on this page"><li><a href="#ai-vision"><i style="--c:#FF6B5E" aria-hidden="true"></i>AI Vision</a></li><li><a href="#breachmeter"><i style="--c:#D4472B" aria-hidden="true"></i>Breachmeter<em>Team</em></a></li><li><a href="#floe"><i style="--c:#2DD4BF" aria-hidden="true"></i>Floe</a></li><li><a href="#upstream"><i style="--c:#53B1FD" aria-hidden="true"></i>Upstream</a></li><li><a href="#flowline"><i style="--c:#F2610D" aria-hidden="true"></i>Flowline</a></li><li><a href="#sales-performance"><i style="--c:#3FB6A8" aria-hidden="true"></i>Sales Performance</a></li><li><a href="#plain-sql"><i style="--c:#2747D8" aria-hidden="true"></i>Plain SQL</a></li><li><a href="#scrubbed"><i style="--c:#17855A" aria-hidden="true"></i>Scrubbed</a></li><li><a href="#learn-it"><i style="--c:#4B8BBE" aria-hidden="true"></i>Learn IT the Real Way</a></li><li><a href="#sunup"><i style="--c:#FFB347" aria-hidden="true"></i>Sunup</a></li><li><a href="#dayframe"><i style="--c:#F2727F" aria-hidden="true"></i>Dayframe<em>Team</em></a></li><li><a href="#arcade"><i style="--c:#B9A6FF" aria-hidden="true"></i>Arcade</a></li></ol>
     <div>
-    <article class="proj" id="breachmeter" style="--c:#D4472B">
+        <article class="proj" id="ai-vision" style="--c:#FF6B5E">
+      <div class="top">
+      <div class="lead">
+      <header>
+        <h2><i aria-hidden="true"></i>AI Vision</h2>
+        <p class="area">AI &amp; computer vision</p>
+      </header>
+      <p class="one">Teaches a simulated car to see obstacles and brake on its own.</p>
+      <p class="links"><a href="/projects/ai-vision/">Open it<span aria-hidden="true">&nbsp;↗</span></a></p>
+      </div>
+      <div class="preview"><a class="proj-art" href="/projects/ai-vision/" aria-label="Open AI Vision 6.0" style="background:#202421;color:#fff">
+<svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M145 55H255L355 250H45Z" fill="#343a38"/><path d="M145 55L45 250M255 55L355 250" stroke="#a3a19b" stroke-width="2"/><path d="M200 65V250" stroke="#a3a19b" stroke-dasharray="12 12"/><rect x="177" y="83" width="46" height="54" rx="8" fill="#a3a19b"/><rect x="169" y="75" width="62" height="70" fill="none" stroke="#ff6b5e" stroke-width="2"/><text x="169" y="68" fill="#ff9b90" font-size="11">OBJECT DETECTION</text><rect x="177" y="170" width="46" height="62" rx="10" fill="#edece8"/><rect x="184" y="183" width="32" height="20" rx="4" fill="#59615e"/><text x="380" y="30" text-anchor="end" fill="#a3a19b" font-size="11" letter-spacing="1">SIMULATION / V6.0</text></svg><span class="proj-mark" style="color:white">AI Vision</span></a></div>
+      </div>
+      <dl>
+        <div><dt>What it is</dt><dd>A self-driving safety experiment. A driving simulator called CARLA runs on one computer and sends what the car's camera sees to a second computer, where an AI model spots cars, people and cyclists. The system works out how far away each one is and decides whether the car needs to brake.</dd></div>
+        <div><dt>Why I built it</dt><dd>I wanted to see what it actually takes for a car to notice something in the road and stop in time: the detection, the distance, the physics of stopping, and the decision in between. Splitting it across two machines also let me learn how to pass camera images over a network fast enough to matter.</dd></div>
+        <div><dt>When you’d use it</dt><dd>Open the braking lab on the project page, set a speed and how far away an obstacle is, and you can see right away whether the car stops in time. It’s a quick way to understand why a few extra miles per hour makes such a big difference to stopping distance.</dd></div>
+      </dl>
+    </article>
+<article class="proj" id="breachmeter" style="--c:#D4472B">
       <div class="top">
       <div class="lead">
       <header>

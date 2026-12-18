@@ -1230,7 +1230,7 @@
     <div class="proj-grid">
 <article class="pcard">
 <a class="proj-art" href="/projects/ai-vision/" aria-label="Open AI Vision 6.0" style="background:#202421;color:#fff">
-<svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M145 55H255L355 250H45Z" fill="#343a38"/><path d="M145 55L45 250M255 55L355 250" stroke="#a3a19b" stroke-width="2"/><path d="M200 65V250" stroke="#a3a19b" stroke-dasharray="12 12"/><rect x="177" y="83" width="46" height="54" rx="8" fill="#a3a19b"/><rect x="169" y="75" width="62" height="70" fill="none" stroke="#ff6b5e" stroke-width="2"/><text x="169" y="68" fill="#ff9b90" font-size="11">OBJECT DETECTION</text><rect x="177" y="170" width="46" height="62" rx="10" fill="#edece8"/><rect x="184" y="183" width="32" height="20" rx="4" fill="#59615e"/><text x="20" y="28" fill="#edece8" font-size="12">SIMULATION / V6.0</text></svg><span class="proj-mark" style="color:white">AI Vision</span></a>
+<svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M145 55H255L355 250H45Z" fill="#343a38"/><path d="M145 55L45 250M255 55L355 250" stroke="#a3a19b" stroke-width="2"/><path d="M200 65V250" stroke="#a3a19b" stroke-dasharray="12 12"/><rect x="177" y="83" width="46" height="54" rx="8" fill="#a3a19b"/><rect x="169" y="75" width="62" height="70" fill="none" stroke="#ff6b5e" stroke-width="2"/><text x="169" y="68" fill="#ff9b90" font-size="11">OBJECT DETECTION</text><rect x="177" y="170" width="46" height="62" rx="10" fill="#edece8"/><rect x="184" y="183" width="32" height="20" rx="4" fill="#59615e"/><text x="380" y="30" text-anchor="end" fill="#a3a19b" font-size="11" letter-spacing="1">SIMULATION / V6.0</text></svg><span class="proj-mark" style="color:white">AI Vision</span></a>
 <h3 class="pcard-title"><a href="/projects/ai-vision/">AI Vision 6.0</a></h3><p class="pcard-desc">A distributed computer vision prototype for autonomous driving in CARLA. Explore object detection, collision risk and automatic braking through an interactive safety lab and recorded event data.</p><div class="pcard-meta"><span class="pcard-cat">AI &amp; Computer Vision · 2026</span><span class="pcard-links"><a href="/projects/ai-vision/">Try the lab&nbsp;↗</a></span></div></article>
     <article class="pcard">
       <a class="proj-art proj-art-bm" href="/breachmeter" aria-label="Open Breachmeter">
@@ -1403,7 +1403,7 @@
       <div><b>Why it was built</b><span>The problem that bugged me (or us) enough to make it.</span></div>
       <div><b>When you&rsquo;d use it</b><span>A real situation where it saves someone time.</span></div>
     </div>
-    <a class="ex-go" href="projects/">Read about all 11 projects<span aria-hidden="true">&nbsp;&rarr;</span></a>
+    <a class="ex-go" href="projects/">Read about all 12 projects<span aria-hidden="true">&nbsp;&rarr;</span></a>
   </div>
 </section>
 
@@ -1494,6 +1494,7 @@
 
     /* ================= structured facts ================= */
     const PROJ=[
+      {id:'aivision',name:'AI Vision 6.0',alias:['ai vision','aivision','ai vision 6','carla','autonomous driving','self driving','self-driving','yolo','computer vision','braking'],line:'Autonomous driving perception and braking lab',area:'AI & computer vision',team:'Solo',tags:['ai','python','vision','security','cars','pytorch','ml','simulation'],href:'/projects/ai-vision/'},
       {id:'breachmeter',name:'Breachmeter',alias:['breachmeter','breach meter','risklens','risk lens','duo'],line:'Cyber risk, priced in dollars',area:'Cybersecurity risk',team:'With Manvir Saini',tags:['security','risk','grc','cyber','team','business','dollars','nist','iso','soc'],href:'breachmeter/',src:'https://github.com/AK47445/duo'},
       {id:'floe',name:'Floe',alias:['floe','iceberg','lakehouse'],line:'An Iceberg lakehouse table you can watch work',area:'Data platforms',team:'Solo',tags:['data','sql','lakehouse','iceberg','snowflake','engine','parser','data engineering','platform'],href:'floe/',tour:'floe/#tour',src:'https://github.com/AK47445/AK47445.github.io/tree/main/floe'},
       {id:'upstream',name:'Upstream',alias:['upstream','up stream','lineage'],line:'Column-level lineage and PII tracing',area:'Data governance',team:'Solo',tags:['data','sql','dbt','governance','privacy','pii','lineage','parser','security','data engineering'],href:'upstream/',tour:'upstream/#tour',src:'https://github.com/AK47445/AK47445.github.io/tree/main/upstream'},
@@ -1571,6 +1572,10 @@
       {id:'best',q:'Which project should I look at first?',src:['projects'],keys:['best project','favorite project','favourite','proudest','look at first','start with','where should i start','most impressive','which project','show your data skills','recommend','coolest'],
         a:`<p>Start with <b>Floe</b>. It's the closest to what I'll be doing at IBM: a working model of an Apache Iceberg table, the format modern data platforms are built on. Run SQL and watch the snapshots, manifests and files change underneath, including time travel, merge-on-read deletes, compaction and branches.</p><p class="dim">If you're more into security, try <b>Breachmeter</b>. For something quick, open <b>Flowline</b> and try the "double-counting trap" example.</p>`,
         next:['Tell me about Floe','Tell me about Breachmeter'],links:[L('Open Floe','floe/'),L('Take the tour','floe/#tour',true)]},
+      {id:'aivision',q:'Tell me about AI Vision',src:['projects'],keys:['ai vision','aivision','carla','autonomous driving','self driving','self-driving','autonomous vehicle','yolo','yolo11','computer vision','object detection','emergency braking','braking','pytorch','opencv','flask','machine learning','ml project','ai project'],
+        a:`<p><b>AI Vision</b> is my autonomous driving perception and safety project. A Windows PC runs the <b>CARLA</b> driving simulator and sends camera images to a Mac, where a <b>YOLO11</b> model (PyTorch, behind a Flask API) detects cars, people and cyclists. Depth data turns each detection into a distance, and a safety system decides when to brake.</p><p class="dim">The project page has a braking lab you can play with in your browser: change the speed and the distance to an obstacle and watch the stopping distance, time to collision and brake request update.</p>`,
+        more:`<p>It's seven Python modules: one coordinates the sensors and the safety pipeline, one runs the inference server, and others handle collision risk, braking and the hand-back to autopilot, lane lines, traffic lights and pedestrian movement. Stopping distance is physics-based: reaction distance plus braking distance plus a safety buffer. Every decision is logged to CSV, and the recorded runs include 29 brake commands and 25 full stops. CARLA's autopilot still does the steering, and it has only been tested in simulation.</p>`,
+        next:['Tell me more','Which projects use AI?'],links:[L('Open AI Vision','/projects/ai-vision/'),L('Try the braking lab','/projects/ai-vision/#simulation',true)]},
       {id:'breachmeter',q:'Tell me about Breachmeter',src:['projects'],keys:['breachmeter','breach meter','risklens','cyber risk','risk app','risk score','security score','manvir'],
         a:`<p><b>Breachmeter</b> is a cyber risk app I built with <b>Manvir Saini</b>. Answer 19 questions about a company's security, and it scores the gaps, prices each threat in <b>dollars a year</b>, and ranks the fixes worth paying for.</p>`,
         more:`<p>The point is to turn a security assessment into something a business owner can act on: not "you're weak on MFA," but "this gap could cost about this much a year, and this fix closes most of it." It also builds a risk register mapped to frameworks like NIST CSF 2.0, ISO 27001 and SOC 2.</p>`,
@@ -1625,7 +1630,7 @@
         a:`<p>I'm starting at IBM in Dallas as a Data Platforms Consultant in February 2027, so I'm not job hunting right now. I'm still happy to connect and talk shop, though.</p>`,
         next:['How can I reach you?',"What's next after graduation?"]},
       {id:'github',q:'Where can I see your code?',keys:['github','git hub','source code','your code','see the code','repo','repos','repository','open source'],
-        a:`<p>All my code is on <b>GitHub</b> at <a href="${GH}" target="_blank" rel="noopener">github.com/AK47445</a>. Almost everything on this site (Floe, Upstream, Flowline, Plain SQL, Scrubbed, Learn IT, Dayframe and the Arcade) lives in one repo, with a README for each project. Breachmeter and Sales Performance have their own repos.</p>`,
+        a:`<p>All my code is on <b>GitHub</b> at <a href="${GH}" target="_blank" rel="noopener">github.com/AK47445</a>. Almost everything on this site (AI Vision's page, Floe, Upstream, Flowline, Plain SQL, Scrubbed, Learn IT, Dayframe and the Arcade) lives in one repo, with a README for each project. Breachmeter and Sales Performance have their own repos.</p>`,
         next:['Which project should I look at first?','How did you build this site?'],links:[L('Open my GitHub',GH),L("This site's code",'https://github.com/AK47445/AK47445.github.io',true)]},
       {id:'site',q:'How did you build this site?',keys:['this site','this website','your website','how did you build','how was this built','built this','github pages'],
         a:`<p>I built this site myself and update it through GitHub. It's hosted at ayank.org with no build step: plain HTML, CSS and JavaScript. The projects linked here run right in your browser, and so does this chat.</p>`,next:['How does this chat work?','Which project should I look at first?'],links:[L('See the code','https://github.com/AK47445/AK47445.github.io')]},
@@ -1638,7 +1643,7 @@
       {id:'bye',q:'Bye!',keys:['bye','goodbye','see you','later','cya'],a:`<p>Thanks for stopping by! 👋</p>`}
     ];
     const byId=Object.fromEntries(T.map(t=>[t.id,t]));
-    const FAM=[['projects','best','breachmeter','floe','upstream','flowline','sales','plainsql','scrubbed','learnit','sunup','dayframe','arcade','datatools','team'],['school','gpa','grad'],['next','ibm','hiring'],['skills','sectools','datatools','certs'],['exp','ibm','adp','auntim','la','ctp'],['hobbies','fun','knicks']];
+    const FAM=[['projects','best','aivision','breachmeter','floe','upstream','flowline','sales','plainsql','scrubbed','learnit','sunup','dayframe','arcade','datatools','team'],['school','gpa','grad'],['next','ibm','hiring'],['skills','sectools','datatools','certs'],['exp','ibm','adp','auntim','la','ctp'],['hobbies','fun','knicks']];
     const sameFamily=(a,b)=>FAM.some(f=>f.includes(a)&&f.includes(b));
 
     /* ================= text processing ================= */
@@ -1691,7 +1696,7 @@
     /* ================= understanding ================= */
     const findProjects=q=>{ const out=[]; PROJ.forEach(p=>{ const hit=p.alias.map(a=>q.indexOf(' '+norm(a).trim()+' ')).filter(i=>i>=0); if(hit.length) out.push({p,at:Math.min(...hit)}); }); return out.sort((a,b)=>a.at-b.at).map(x=>x.p); };
     const findOrg=q=>{ for(const k in ORGS){ if(ORGS[k].alias.some(a=>q.includes(' '+a+' '))) return k; } return null; };
-    const TAGWORDS={security:['security','cyber','cybersecurity','secure','risk','grc','privacy','pii','hacking'],data:['data','analytics','database','databases','data engineering'],sql:['sql','query','queries'],team:['team','teams','group','manvir','collab','collaboration','partner'],ai:['ai','assistant','chat','smart'],games:['game','games','gaming','fun'],education:['learn','learning','teach','teaching','education','lessons'],csv:['csv','spreadsheet','spreadsheets','excel'],privacy:['privacy','private','pii','personal data'],dbt:['dbt'],python:['python'],javascript:['javascript','js'],cloud:['cloud','firebase'],automation:['automation','automate','automated'],dashboard:['dashboard','dashboards','bi','charts']};
+    const TAGWORDS={vision:['vision','computer vision','self driving','autonomous','cars','car'],ml:['machine learning','ml','deep learning','pytorch','model'],security:['security','cyber','cybersecurity','secure','risk','grc','privacy','pii','hacking'],data:['data','analytics','database','databases','data engineering'],sql:['sql','query','queries'],team:['team','teams','group','manvir','collab','collaboration','partner'],ai:['ai','assistant','chat','smart'],games:['game','games','gaming','fun'],education:['learn','learning','teach','teaching','education','lessons'],csv:['csv','spreadsheet','spreadsheets','excel'],privacy:['privacy','private','pii','personal data'],dbt:['dbt'],python:['python'],javascript:['javascript','js'],cloud:['cloud','firebase'],automation:['automation','automate','automated'],dashboard:['dashboard','dashboards','bi','charts']};
     function tagIn(q){ for(const tag in TAGWORDS){ if(TAGWORDS[tag].some(w=>q.includes(' '+w+' '))) return tag; } return null; }
     const isList=p=>'<div class="ak-plist">'+p.map(x=>'<a href="'+esc(x.href)+'"'+(/^https?:/.test(x.href)?' target="_blank" rel="noopener"':'')+'><b>'+esc(x.name)+'</b><span>'+esc(x.line)+'</span><em>'+esc(x.area)+(x.team!=='Solo'?' · '+esc(x.team):'')+'</em></a>').join('')+'</div>';
 
@@ -1800,7 +1805,7 @@
       const box=document.createElement(link?'a':'span'); box.className='ak-thumb'; box.style.width=w+'px'; box.style.height=Math.round(w/1.6)+'px';
       if(link){ box.href=a.getAttribute('href'); box.setAttribute('aria-label','Open '+name); if(/^https?:/.test(box.href)&&!box.href.startsWith(location.origin)){ box.target='_blank'; box.rel='noopener'; } }
       const c=document.createElement('span'); c.className=a.className; c.innerHTML=a.innerHTML; c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
-      const W=480; c.setAttribute('aria-hidden','true'); c.style.cssText='display:block;width:'+W+'px;aspect-ratio:16/10;border-radius:'+Math.round(18*W/w)+'px;transform:scale('+(w/W)+');transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none';
+      const W=480; c.setAttribute('aria-hidden','true'); c.style.cssText=(a.getAttribute('style')||'')+';display:block;width:'+W+'px;aspect-ratio:16/10;border-radius:'+Math.round(18*W/w)+'px;transform:scale('+(w/W)+');transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none';
       const tag=document.createElement('span'); tag.className='ak-thumb-in'; tag.appendChild(c); box.appendChild(tag);
       return box;
     }
@@ -1825,8 +1830,8 @@
       a.querySelectorAll('.ak-cmp thead th').forEach(th=>{ if(!th.textContent.trim()) return; const t=thumb(th.textContent.trim(),160,false); if(t){ th.insertBefore(t,th.firstChild); } });
     }
     function setStatus(){}
-    const CAPS={ibm:'IBM',adp:'ADP',sql:'SQL',gpa:'GPA',psu:'PSU',ai:'AI',aws:'AWS',csv:'CSV',dbt:'dbt',floe:'Floe',upstream:'Upstream',flowline:'Flowline',breachmeter:'Breachmeter',dayframe:'Dayframe',sunup:'Sunup',scrubbed:'Scrubbed',auntim:'Auntim',snowflake:'Snowflake',iceberg:'Iceberg',python:'Python',knicks:'Knicks',dallas:'Dallas','penn state':'Penn State',i:'I',im:"I'm"};
-    const nice=t=>{ t=t.trim().replace(/\b(penn state|[a-z]+)\b/gi,w=>CAPS[w.toLowerCase()]||w); t=t.charAt(0).toUpperCase()+t.slice(1); if(/^(who|what|whats|when|where|why|how|which|can|could|do|does|did|is|are|have|will|would)\b/i.test(t)&&!/[?.!]$/.test(t)) t+='?'; return t; };
+    const CAPS={ibm:'IBM',adp:'ADP',sql:'SQL',gpa:'GPA',psu:'PSU',ai:'AI',aws:'AWS',csv:'CSV',dbt:'dbt',floe:'Floe',upstream:'Upstream',flowline:'Flowline',breachmeter:'Breachmeter',dayframe:'Dayframe',sunup:'Sunup',scrubbed:'Scrubbed',auntim:'Auntim',snowflake:'Snowflake',iceberg:'Iceberg',python:'Python',knicks:'Knicks',dallas:'Dallas','penn state':'Penn State','ai vision':'AI Vision',i:'I',im:"I'm"};
+    const nice=t=>{ t=t.trim().replace(/\b(penn state|ai vision|[a-z]+)\b/gi,w=>CAPS[w.toLowerCase()]||w); t=t.charAt(0).toUpperCase()+t.slice(1); if(/^(who|what|whats|when|where|why|how|which|can|could|do|does|did|is|are|have|will|would)\b/i.test(t)&&!/[?.!]$/.test(t)) t+='?'; return t; };
     const SHOW=3;
     function collapse(){
       const es=Array.from(log.querySelectorAll('.ak-entry')); let more=log.querySelector('.ak-more');
