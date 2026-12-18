@@ -408,51 +408,163 @@
   .contact-mail .li-ico{width:.85em;height:.85em}
   .hero-links a:hover .li-ico,.contact-row a:hover .li-ico{transform:translateY(-1px) scale(1.08)}
   @media (prefers-reduced-motion:reduce){.li-ico{transition:none}.hero-links a:hover .li-ico,.contact-row a:hover .li-ico{transform:none}}
-  .ak-card{border:1px solid var(--line);background:var(--card);border-radius:16px;overflow:hidden;min-width:0;max-width:100%}
+  /* Ask Ayan v2: a dark glass console. Site red, violet and cyan light up the edge; everything else stays quiet. */
+  @property --ak-ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+  .ak-slot{min-width:0}
+  .ak-card{--a:#FF4D67;--b:#8B5CF6;--c:#22D3EE;--tx:#E8ECF4;--mu:#8E97A8;--gl:rgba(255,255,255,.045);--gb:rgba(255,255,255,.09);
+    position:relative;isolation:isolate;display:flex;flex-direction:column;height:min(700px,84vh);min-width:0;max-width:100%;
+    border-radius:22px;background:#05070D;color:var(--tx);overflow:hidden;
+    box-shadow:0 40px 90px -40px rgba(139,92,246,.45),0 0 0 1px rgba(255,255,255,.05);font-family:'Instrument Sans',system-ui,sans-serif}
   .ak-card *{min-width:0}
-  .ak-bar{display:flex;align-items:center;gap:12px;padding:14px 16px 14px 18px;border-bottom:1px solid var(--line)}
-  .ak-av{width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:900 14px 'Archivo',sans-serif;letter-spacing:.02em;flex:none}
+  .ak-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;z-index:5;pointer-events:none;
+    background:conic-gradient(from var(--ak-ang),transparent 0 18%,var(--a) 28%,var(--b) 42%,var(--c) 56%,transparent 68% 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+    animation:ak-spin 9s linear infinite}
+  .ak-card.thinking::before{animation-duration:1.6s}
+  @keyframes ak-spin{to{--ak-ang:360deg}}
+  .ak-fx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+  .ak-fx i{position:absolute;width:62%;aspect-ratio:1;border-radius:50%;filter:blur(80px);opacity:.26;animation:ak-drift 20s ease-in-out infinite alternate}
+  .ak-fx .a1{background:var(--a);left:-18%;top:-30%}
+  .ak-fx .a2{background:var(--b);right:-22%;top:8%;animation-delay:-7s}
+  .ak-fx .a3{background:var(--c);left:22%;bottom:-40%;opacity:.16;animation-delay:-13s}
+  @keyframes ak-drift{to{transform:translate(14%,10%) scale(1.18)}}
+  .ak-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:34px 34px;
+    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 75%)}
+
+  .ak-bar{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 18px;border-bottom:1px solid var(--gb);background:rgba(8,10,18,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .ak-orb{position:relative;width:42px;height:42px;flex:none;border-radius:50%;
+    background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.95) 0 5%,transparent 20%),conic-gradient(from var(--ak-ang),var(--a),var(--b),var(--c),var(--a));
+    animation:ak-spin 6s linear infinite;box-shadow:0 0 22px rgba(139,92,246,.55)}
+  .ak-orb i{position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 50% 38%,rgba(5,7,13,.05),rgba(5,7,13,.88) 72%)}
+  .ak-orb::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(34,211,238,.35);animation:ak-ring 2.6s ease-out infinite}
+  @keyframes ak-ring{from{transform:scale(.85);opacity:1}to{transform:scale(1.35);opacity:0}}
+  .ak-card.thinking .ak-orb{animation-duration:1.1s;box-shadow:0 0 30px rgba(34,211,238,.85)}
   .ak-who{flex:1;min-width:0}
-  .ak-who b{display:block;font:600 16px 'Instrument Sans',system-ui,sans-serif}
-  .ak-who small{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--steel)}
-  .ak-dot{width:7px;height:7px;border-radius:50%;background:#2ecc71;flex:none}
-  .ak-clear{font:500 13px 'Instrument Sans',system-ui,sans-serif;color:var(--steel);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:36px}
-  .ak-clear:hover{border-color:var(--red);color:var(--red)}
-  .ak-log{max-height:520px;overflow-y:auto;padding:20px 18px 8px;display:flex;flex-direction:column;gap:14px;background:var(--paper);scroll-behavior:smooth}
-  .ak-msg{max-width:86%;font-size:15.5px;line-height:1.55;padding:12px 16px;border-radius:16px;overflow-wrap:anywhere}
-  .ak-msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px;color:var(--ink)}
-  .ak-msg.me{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:5px}
-  .ak-msg p+p,.ak-msg p+ul,.ak-msg ul+p{margin-top:8px}
+  .ak-who b{display:block;font:700 17px var(--f-head,'Instrument Sans'),sans-serif;letter-spacing:-.01em;color:#fff}
+  .ak-who small{display:flex;align-items:center;gap:8px;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ak-dot{width:7px;height:7px;border-radius:50%;background:#2EE6A6;flex:none;box-shadow:0 0 8px #2EE6A6;animation:ak-pulse 2s ease-in-out infinite}
+  .ak-card.thinking .ak-dot{background:var(--c);box-shadow:0 0 10px var(--c)}
+  @keyframes ak-pulse{50%{opacity:.4}}
+  .ak-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;border:1px solid var(--gb);background:var(--gl);color:var(--mu);cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+  .ak-icon:hover{color:#fff;border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.08)}
+  .ak-icon[hidden],.ak-mic[hidden]{display:none}
+  .ak-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  .ak-log{flex:1;min-height:0;overflow-y:auto;padding:22px 20px 12px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent}
+  .ak-hello{padding:10px 4px 2px}
+  .ak-kicker{font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;color:var(--c);text-shadow:0 0 12px rgba(34,211,238,.6)}
+  .ak-hello h3{margin-top:8px;font:800 clamp(28px,4vw,40px)/1.05 var(--f-head,'Instrument Sans'),sans-serif;letter-spacing:-.03em;
+    background:linear-gradient(100deg,#fff 0%,#fff 35%,#C9B8FF 60%,#7EEBFF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ak-hello p{margin-top:8px;color:var(--mu);font-size:15px;max-width:52ch}
+  .ak-start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .ak-start button{position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;padding:14px 14px 13px;min-height:104px;border-radius:14px;border:1px solid var(--gb);background:var(--gl);color:var(--tx);cursor:pointer;overflow:hidden;transition:border-color .2s,transform .2s,background .2s}
+  .ak-start button::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 0% 0%,rgba(139,92,246,.18),transparent 60%);opacity:0;transition:opacity .2s}
+  .ak-start button:hover{border-color:rgba(139,92,246,.6);transform:translateY(-2px);background:rgba(255,255,255,.06)}
+  .ak-start button:hover::after{opacity:1}
+  .ak-start i{font-style:normal;font-size:16px;color:var(--c);text-shadow:0 0 10px rgba(34,211,238,.7);margin-bottom:6px}
+  .ak-start b{font-weight:600;font-size:14.5px;line-height:1.3;color:#fff}
+  .ak-start span{font-size:12.5px;color:var(--mu)}
+  .ak-start em{position:absolute;top:11px;right:12px;font:500 10.5px ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal;color:rgba(255,255,255,.25)}
+
+  .ak-msg{max-width:88%;font-size:15.5px;line-height:1.6;overflow-wrap:anywhere;animation:ak-in .35s ease both}
+  @keyframes ak-in{from{opacity:0;transform:translateY(6px)}}
+  .ak-msg.me{align-self:flex-end;padding:10px 16px;border-radius:16px 16px 4px 16px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 10px 26px -12px rgba(255,77,103,.7)}
+  .ak-msg.bot{align-self:flex-start;position:relative;padding:14px 16px 12px 19px;border-radius:4px 16px 16px 16px;background:rgba(14,17,28,.72);border:1px solid var(--gb);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#D8DEEA}
+  .ak-msg.bot::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;border-radius:2px;background:linear-gradient(var(--c),var(--b),var(--a));box-shadow:0 0 10px rgba(34,211,238,.6)}
+  .ak-msg p+p,.ak-msg p+ul,.ak-msg ul+p,.ak-msg p+div,.ak-msg div+p{margin-top:9px}
   .ak-msg ul{padding-left:18px;margin:0}
   .ak-msg li{margin-top:4px}
-  .ak-msg li b,.ak-msg p b{color:var(--ink)}
-  .ak-msg .dim{color:var(--steel)}
-  .ak-msg a{color:var(--red);text-underline-offset:3px}
+  .ak-msg li::marker{color:var(--c)}
+  .ak-msg b{color:#fff;font-weight:600}
+  .ak-msg .dim{color:var(--mu)}
+  .ak-msg a{color:#7EEBFF;text-underline-offset:3px}
+  .ak-msg code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;color:#fff}
+  .ak-hr{border:0;height:1px;background:linear-gradient(90deg,rgba(139,92,246,.5),transparent);margin:12px 0}
+  .ak-fix{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mu)}
+  .ak-fix s{opacity:.6}
+  .ak-cursor{display:inline-block;width:8px;height:1.05em;vertical-align:-3px;margin-left:2px;background:var(--c);box-shadow:0 0 10px var(--c);animation:ak-blink .7s steps(2) infinite}
+  @keyframes ak-blink{50%{opacity:0}}
+  .ak-plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+  .ak-plist a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:11px;border:1px solid var(--gb);background:rgba(255,255,255,.03);text-decoration:none;color:var(--tx);transition:border-color .15s,background .15s}
+  .ak-plist a:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.06)}
+  .ak-plist b{font-size:14px}
+  .ak-plist span{font-size:12.5px;color:#BAC2D1;line-height:1.35}
+  .ak-plist em{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal;color:var(--mu);margin-top:3px}
+  .ak-cmp-wrap{overflow-x:auto;margin-top:8px;border:1px solid var(--gb);border-radius:11px}
+  .ak-cmp{border-collapse:collapse;width:100%;font-size:13.5px}
+  .ak-cmp th,.ak-cmp td{padding:8px 11px;text-align:left;vertical-align:top;border-bottom:1px solid rgba(255,255,255,.06)}
+  .ak-cmp th{font-weight:700;color:#fff;background:rgba(139,92,246,.12)}
+  .ak-cmp td:first-child{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mu);white-space:nowrap}
+  .ak-cmp tr:last-child td{border-bottom:0}
   .ak-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .ak-links a,.ak-links button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 13px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font:600 13.5px 'Instrument Sans',system-ui,sans-serif;border:0;cursor:pointer}
-  .ak-links a.ghost,.ak-links button.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
-  .ak-links a:hover{filter:brightness(1.08)}
-  .ak-links a.ghost:hover,.ak-links button.ghost:hover{border-color:var(--red);color:var(--red);filter:none}
-  .ak-next{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start;max-width:92%}
-  .ak-next button,.ak-start button{font:500 13.5px 'Instrument Sans',system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer;text-align:left}
-  .ak-next button:hover,.ak-start button:hover{border-color:var(--red);color:var(--red)}
-  .ak-start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-self:stretch}
-  .ak-start button{border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.35}
-  .ak-start button span{display:block;font-size:12.5px;color:var(--steel);margin-top:2px}
-  .ak-typing{align-self:flex-start;display:flex;gap:4px;padding:13px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;border-bottom-left-radius:5px}
-  .ak-typing i{width:6px;height:6px;border-radius:50%;background:var(--steel);animation:ak-b 1.1s infinite}
-  .ak-typing i:nth-child(2){animation-delay:.15s}.ak-typing i:nth-child(3){animation-delay:.3s}
-  @keyframes ak-b{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
-  .ak-form{display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--line);background:var(--card)}
-  .ak-in{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:0 18px;min-height:46px;font:16px 'Instrument Sans',system-ui,sans-serif;background:var(--paper);color:var(--ink)}
-  .ak-in:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft,rgba(255,77,103,.18))}
-  .ak-send{width:46px;height:46px;flex:none;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center}
-  .ak-send svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-  .ak-send:hover{filter:brightness(1.08)}
-  @media(max-width:640px){.ak-start{grid-template-columns:1fr}.ak-msg{max-width:92%}.ak-log{padding:16px 12px 6px;max-height:460px}}
-  @media (prefers-reduced-motion:reduce){.ak-typing i{animation:none}.ak-log{scroll-behavior:auto}}
+  .ak-links a,.ak-links button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;font:600 13.5px 'Instrument Sans',system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 6px 18px -8px rgba(139,92,246,.8)}
+  .ak-links a:hover,.ak-links button:hover{filter:brightness(1.12)}
+  .ak-links .ghost{background:transparent;box-shadow:none;border:1px solid var(--gb);color:#DDE3EE}
+  .ak-links .ghost:hover{border-color:rgba(34,211,238,.6);color:#fff;filter:none}
+  .ak-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.08);font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mu)}
+  .ak-meta button{font:inherit;color:#AEB8C9;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:2px 8px;cursor:pointer}
+  .ak-meta button:hover{color:#fff;border-color:rgba(34,211,238,.5)}
+  .ak-meta .ak-copy{margin-left:auto}
+  .ak-src{text-transform:uppercase;letter-spacing:.12em;font-size:10px;margin-right:2px}
+  .ak-next{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start;max-width:94%}
+  .ak-next button{font:500 13.5px 'Instrument Sans',system-ui,sans-serif;color:#DDE3EE;background:rgba(255,255,255,.04);border:1px solid var(--gb);border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer;text-align:left;transition:border-color .15s,color .15s,box-shadow .15s}
+  .ak-next button:hover{border-color:rgba(34,211,238,.6);color:#fff;box-shadow:0 0 16px -4px rgba(34,211,238,.5)}
+  .ak-think{align-self:flex-start;display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:12px;border:1px solid var(--gb);background:rgba(14,17,28,.7);font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:#9FE9F7}
+  .ak-scan{position:relative;width:72px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+  .ak-scan::after{content:"";position:absolute;inset:0;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,var(--c),transparent);animation:ak-scan 1s ease-in-out infinite}
+  @keyframes ak-scan{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+
+  .ak-sugg{position:relative;margin:0 16px -4px;padding:6px;border-radius:14px;border:1px solid rgba(139,92,246,.35);background:rgba(12,14,24,.96);box-shadow:0 -18px 40px -20px rgba(139,92,246,.5);display:grid;gap:2px}
+  .ak-sugg[hidden]{display:none}
+  .ak-sugg button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:#DDE3EE;font:14px 'Instrument Sans',system-ui,sans-serif;cursor:pointer}
+  .ak-sugg button span{color:var(--c);font-size:12px}
+  .ak-sugg button:hover,.ak-sugg button.on{background:rgba(139,92,246,.16);color:#fff}
+  .ak-sugg small{padding:4px 10px 2px;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mu)}
+  .ak-form{display:flex;gap:10px;padding:14px 16px 10px}
+  .ak-field{position:relative;flex:1;min-width:0;display:flex;align-items:center;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--gb);transition:border-color .2s,box-shadow .2s}
+  .ak-field:focus-within{border-color:rgba(34,211,238,.65);box-shadow:0 0 0 4px rgba(34,211,238,.10),0 0 28px -6px rgba(139,92,246,.6)}
+  .ak-in{flex:1;min-width:0;border:0;background:transparent;color:#fff;padding:0 16px;min-height:50px;font:16px 'Instrument Sans',system-ui,sans-serif;outline:none}
+  .ak-in::placeholder{color:#6C7588}
+  .ak-mic{width:38px;height:38px;margin-right:6px;flex:none;display:grid;place-items:center;border-radius:11px;border:0;background:transparent;color:var(--mu);cursor:pointer}
+  .ak-mic:hover{color:#fff;background:rgba(255,255,255,.06)}
+  .ak-mic.on{color:#fff;background:rgba(255,77,103,.2);box-shadow:0 0 0 0 rgba(255,77,103,.6);animation:ak-rec 1.2s ease-out infinite}
+  @keyframes ak-rec{to{box-shadow:0 0 0 12px rgba(255,77,103,0)}}
+  .ak-mic svg,.ak-send svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .ak-send{width:52px;height:52px;flex:none;border-radius:16px;border:0;color:#fff;cursor:pointer;display:grid;place-items:center;background:linear-gradient(135deg,var(--a),var(--b) 55%,var(--c));background-size:180% 180%;box-shadow:0 10px 24px -10px rgba(139,92,246,.9);transition:background-position .4s,transform .15s}
+  .ak-send:hover{background-position:100% 100%;transform:translateY(-1px)}
+  .ak-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 18px 12px;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:#5E677A}
+  .ak-foot kbd,.ak-launch kbd{font:inherit;border:1px solid rgba(255,255,255,.14);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:#AEB8C9}
+
+  /* full-screen overlay and floating launcher */
+  .ak-overlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:rgba(3,4,8,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .2s}
+  .ak-overlay.on{opacity:1}
+  .ak-overlay[hidden]{display:none}
+  .ak-card.docked{width:min(880px,100%);height:min(820px,calc(100vh - 48px))}
+  html.ak-lock,html.ak-lock body{overflow:hidden}
+  .ak-launch{position:fixed;left:22px;bottom:22px;z-index:60;display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 7px;border-radius:999px;border:1px solid rgba(139,92,246,.45);background:rgba(8,10,18,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:600 14px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;box-shadow:0 14px 34px -12px rgba(139,92,246,.7);transition:opacity .25s,transform .25s}
+  .ak-launch:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.6)}
+  .ak-launch .ak-orb{width:30px;height:30px}
+  .ak-launch .ak-orb::after{inset:-4px}
+  .ak-launch kbd{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mu,#8E97A8)}
+  .ak-launch.away,.ak-launch.early{opacity:0;transform:translateY(10px);pointer-events:none}
+  .ak-launch .ak-orb i{inset:5px;background:radial-gradient(circle at 50% 38%,rgba(5,7,13,0),rgba(5,7,13,.55) 75%)}
   body:has(.ak-in:focus) .to-top{opacity:0!important;pointer-events:none!important}
-  @media(max-width:640px){#ayangpt .ak-form{padding-right:16px}}
+  @media(max-width:720px){
+    .ak-start{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ak-start button{min-height:92px}
+    .ak-plist{grid-template-columns:1fr}
+    .ak-msg{max-width:94%}
+    .ak-log{padding:16px 12px 8px}
+    .ak-card{height:min(640px,80vh);border-radius:18px}
+    .ak-overlay{padding:0}
+    .ak-card.docked{width:100%;height:100%;border-radius:0}
+    .ak-foot span:last-child{display:none}
+    .ak-launch kbd{display:none}
+    .ak-launch{left:14px;bottom:14px}
+  }
+  @media(max-width:420px){.ak-start button em{display:none}.ak-who small{font-size:11px}}
+  @media (prefers-reduced-motion:reduce){.ak-card::before,.ak-orb,.ak-orb::after,.ak-fx i,.ak-dot,.ak-cursor,.ak-scan::after,.ak-msg{animation:none!important}.ak-log{scroll-behavior:auto}}
+  #ayangpt .small-note kbd{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px}
 
   /* ---------- Contact ---------- */
   .contact-wrap{
@@ -1352,21 +1464,33 @@
 <section id="ayangpt" class="s2 reveal">
   <div class="s2-label"><h2>Ask me</h2></div>
   <div class="s2-body">
-    <p class="small-note top">Curious about my work, projects or what's next? Ask here. Every answer comes from what's on this page, so it won't make things up.</p>
-    <div class="ak-card">
-      <div class="ak-bar">
-        <span class="ak-av" aria-hidden="true">AK</span>
-        <div class="ak-who"><b>Ask Ayan</b><small><span class="ak-dot" aria-hidden="true"></span>Answers from my résumé and projects</small></div>
-        <button class="ak-clear" id="akClear" type="button">Start over</button>
+    <p class="small-note top">Curious about my work, projects or what's next? Ask here, or press <kbd>/</kbd> anywhere on the page. Every answer comes from this site and my résumé, so it won't make things up.</p>
+    <div class="ak-slot" id="akSlot">
+      <div class="ak-card" id="akCard">
+        <div class="ak-fx" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><span class="ak-grid"></span></div>
+        <div class="ak-bar">
+          <span class="ak-orb" aria-hidden="true"><i></i></span>
+          <div class="ak-who"><b>Ask Ayan</b><small><span class="ak-dot" aria-hidden="true"></span><span id="akStatus">online</span></small></div>
+          <button class="ak-icon" id="akExpand" type="button" aria-label="Open full screen" title="Full screen (/ or Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <button class="ak-icon" id="akClose" type="button" aria-label="Close full screen" title="Close (Esc)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <button class="ak-icon" id="akClear" type="button" aria-label="Start over" title="Start over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+        </div>
+        <div class="ak-log" id="akLog" aria-live="polite"></div>
+        <div class="ak-sugg" id="akSugg" role="listbox" aria-label="Suggested questions" hidden></div>
+        <form class="ak-form" id="akForm" autocomplete="off">
+          <div class="ak-field">
+            <input class="ak-in" id="akIn" type="text" placeholder="Ask about my work, projects, skills…" aria-label="Your question" role="combobox" aria-controls="akSugg" aria-expanded="false" aria-autocomplete="list">
+            <button class="ak-mic" id="akMic" type="button" aria-label="Ask by voice" title="Ask by voice (uses your browser's speech service)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          </div>
+          <button class="ak-send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg></button>
+        </form>
+        <div class="ak-foot"><span>Answers are generated in your browser · no AI service</span><span><kbd>↑</kbd> last question · <kbd>Tab</kbd> fill · <kbd>/</kbd> commands</span></div>
       </div>
-      <div class="ak-log" id="akLog" aria-live="polite"></div>
-      <form class="ak-form" id="akForm" autocomplete="off">
-        <input class="ak-in" id="akIn" type="text" placeholder="Ask about my work, projects, skills…" aria-label="Your question">
-        <button class="ak-send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg></button>
-      </form>
     </div>
   </div>
 </section>
+<div class="ak-overlay" id="akOverlay" hidden></div>
+<button class="ak-launch" id="akLaunch" type="button" aria-label="Ask Ayan a question"><span class="ak-orb" aria-hidden="true"><i></i></span>Ask Ayan<kbd>/</kbd></button>
 
 <section id="contact" class="contact2 reveal">
   <h2 class="contact-big">Say hi.</h2>
@@ -1396,204 +1520,448 @@
   },{threshold:.08});
   document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
 
-  // Ask Ayan: answers questions from what's on this page. Runs in the browser, no AI service.
+  // Ask Ayan v2: a small question-answering engine that runs in the browser. No AI service, no network calls.
+  // It ranks answers with BM25 plus phrase matching, fixes typos, remembers context, compares and filters
+  // projects, and answers "when / where / how many" from structured facts.
   (function(){
+    const card=document.getElementById('akCard'); if(!card) return;
     const log=document.getElementById('akLog'), form=document.getElementById('akForm'), input=document.getElementById('akIn');
-    if(!log) return;
+    const sugg=document.getElementById('akSugg'), micBtn=document.getElementById('akMic'), statusEl=document.getElementById('akStatus');
+    const slot=document.getElementById('akSlot'), overlay=document.getElementById('akOverlay'), launch=document.getElementById('akLaunch');
+    const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
     const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const EMAIL='ayanthekhan123@gmail.com', LI='https://www.linkedin.com/in/ayan-khan-58477b301/';
+    const EMAIL='ayanthekhan123@gmail.com', LI='https://www.linkedin.com/in/ayan-khan-58477b301/', GH='https://github.com/AK47445';
     const L=(label,href,ghost)=>({label,href,ghost});
     const J=(label,id)=>({label,jump:id,ghost:true});
 
-    // Every answer is written from the text on this page.
-    const T=[
-      {id:'about',keys:['who are you','about you','about yourself','tell me about you','introduce','yourself','background','who is ayan','summary','elevator pitch'],
-        a:"<p>I'm Ayan Khan, finishing a B.S. in <b>Cyber Security and Analytics at Penn State</b> in December 2026.</p><p>This summer I interned at <b>IBM</b>, helping client teams like Bloomberg get their data ready for AI. I'm going back to Dallas in <b>February 2027 as a Data Platforms Consultant</b>. Before that I worked on network security at Auntim and outbound sales at ADP.</p>",
-        more:"<p>I got into security because I like knowing how things work underneath. Somewhere along the way I ended up spending just as much time on data: cleaning it, modeling it, and getting it in front of the people who need it. I like the moment a security finding turns into a decision someone actually makes.</p>",
-        next:["What did you do at IBM?","Which project should I look at first?","What are your skills?"]},
-      {id:'next',keys:['next','after graduation','after college','after school','full time','fulltime','offer','return offer','job','data platforms consultant','starting','start date','plans','future'],
-        a:"<p>I'm joining <b>IBM in Dallas as a Data Platforms Consultant in February 2027</b>, right after I graduate from Penn State in December 2026. It's the same team I interned with this summer, this time as a consultant on the data platforms side.</p>",
-        next:["What did you do at IBM?","Are you open to other roles?","Why data and security?"]},
-      {id:'ibm',keys:['ibm','hakkoda','snowflake','bloomberg','business transformation','ai readiness','data modernization','summer internship'],
-        a:"<p>At <b>IBM</b> (May to Aug 2026) I was a Business Transformation Consultant Intern on the Data Platforms side in Dallas.</p><ul><li>Worked with <b>Hakkoda and Snowflake</b> on data modernization and AI-readiness projects.</li><li>Spent most of my time with client teams like <b>Bloomberg</b>: sorting out messy data environments and doing the research.</li><li>Sat in on conversations about <b>governance and who gets access to what</b>.</li></ul>",
-        next:["What's next after graduation?","Tell me about ADP","Which project shows your data skills?"],links:[J('See my experience','experience')]},
-      {id:'adp',keys:['adp','outbound','sales intern','cold outreach','crm','prospect'],
-        a:"<p>At <b>ADP</b> (Jun to Aug 2025) I was a Client Outbound Intern in Allentown: prospect research, cold outreach, and email and CRM campaigns alongside the sales team.</p><p>It taught me how to explain things to people who will never read a technical report.</p>",
-        next:["Tell me about Auntim","What did you do at IBM?"]},
-      {id:'auntim',keys:['auntim','cybersecurity intern','security intern','power bi','tableau','dashboards','kpi'],
-        a:"<p>At <b>Auntim LLC</b> (Mar to Jun 2025) I was a Cybersecurity Intern. I helped the security team keep the network locked down and keep an eye on new threats.</p><p>I also built <b>Power BI and Tableau dashboards</b>, with plenty of SQL and Excel behind them, so the team could track KPIs and see where work was getting stuck.</p>",
-        next:["What certifications do you have?","What are your security tools?"]},
-      {id:'la',keys:['learning assistant','teaching','teach','tutor','office hours','intro to programming','ta'],
-        a:"<p>Since January 2026 I've been a <b>Learning Assistant for Intro to Programming</b> at Penn State. That means office hours, small-group sessions, a lot of debugging other people's code, and grading with feedback people can actually use.</p>",
-        next:["Tell me about Learn IT","Tell me about the Consultant Training Program"]},
-      {id:'ctp',keys:['consultant training','consulting program','training program','smeal','case studies','consulting'],
-        a:"<p>I'm in the <b>Consultant Training Program</b> at Penn State's Smeal College of Business (since January 2026): workshops and case studies on breaking down problems, working in a team, and talking to clients.</p>",
-        next:["What's next after graduation?","What did you do at IBM?"]},
-      {id:'exp',keys:['experience','internships','internship','intern','work history','worked','jobs','companies','where have you worked'],
-        a:"<p>Here's the short version:</p><ul><li><b>IBM</b>, Data Platforms Consultant, starting Feb 2027</li><li><b>IBM</b>, Business Transformation Consultant Intern, May to Aug 2026</li><li><b>Penn State</b>, Learning Assistant, Jan 2026 to now</li><li><b>Smeal</b>, Consultant Training Program, Jan 2026 to now</li><li><b>ADP</b>, Client Outbound Intern, Jun to Aug 2025</li><li><b>Auntim LLC</b>, Cybersecurity Intern, Mar to Jun 2025</li></ul>",
-        next:["What did you do at IBM?","Tell me about Auntim","Tell me about ADP"],links:[J('Jump to Experience','experience')]},
-      {id:'school',keys:['school','university','college','study','studying','major','degree','penn state','psu','classes','courses','coursework','education'],
-        a:"<p>I'm at <b>Penn State</b>, earning a B.S. in <b>Cyber Security and Analytics</b> with a <b>3.6 GPA</b>, graduating <b>December 2026</b>.</p><p>Classes I got the most out of: Network Security, Cyber Defense, Information Security, Risk Analysis, Data Analytics, Python, SQL and Databases, and Statistics.</p>",
-        next:["What certifications do you have?","What's next after graduation?"]},
-      {id:'gpa',keys:['gpa','grades','grade point'],a:"<p><b>3.6</b> out of 4.0, in Cyber Security and Analytics at Penn State.</p>",next:["When do you graduate?","What classes did you like?"]},
-      {id:'grad',keys:['graduate','graduating','graduation','when do you finish','class of'],a:"<p>I graduate from Penn State in <b>December 2026</b> and start at IBM in Dallas in <b>February 2027</b>.</p>",next:["What's next after graduation?"]},
-      {id:'certs',keys:['cert','certs','certification','certifications','certified','comptia','security+','securityplus','pentest+','pentest','a+','mos','microsoft office specialist'],
-        a:"<ul><li><b>CompTIA PenTest+</b>: pentesting from scoping all the way to the final report</li><li><b>CompTIA Security+</b>: architecture, threats, crypto, identity</li><li><b>CompTIA A+</b>: hardware, operating systems and IT support basics</li><li><b>Microsoft Office Specialist</b>: mostly for the Excel side</li></ul><p class=\"dim\">On the side I've done Learn Ethical Hacking from Scratch, The Complete Web Development Bootcamp, Learn Python the Hard Way, and a SQL for Data Science specialization.</p>",
-        next:["What are your security tools?","What are your data skills?"]},
-      {id:'skills',keys:['skills','skill','tools','stack','tech stack','technologies','what can you do','strengths'],
-        a:"<p><b>Security:</b> Metasploit, Nmap, Wireshark, OpenSSL, Snort, Suricata, Sguil, Kibana.</p><p><b>Data and building:</b> Python, SQL, Power BI, Tableau, Excel, Snowflake, Git, GitHub, HTML5.</p>",
-        next:["Which project shows your data skills?","What certifications do you have?"],links:[J('Jump to Skills','capabilities')]},
-      {id:'sectools',keys:['metasploit','nmap','wireshark','openssl','snort','suricata','sguil','kibana','security tools','pentesting tools','offensive','detection'],
-        a:"<p>On the security side I work with <b>Metasploit, Nmap, Wireshark and OpenSSL</b> for testing, and <b>Snort, Suricata, Sguil and Kibana</b> for detection and monitoring. PenTest+ and Security+ back that up.</p>",
-        next:["What certifications do you have?","Tell me about Auntim"]},
-      {id:'datatools',keys:['data skills','python','sql','excel','analytics','data engineering','data tools','etl','pipelines'],
-        a:"<p>On the data side: <b>Python, SQL, Power BI, Tableau, Excel and Snowflake</b>. The best place to see it in action is my data projects: <b>Floe</b> (an Iceberg lakehouse table you can watch work), <b>Flowline</b> (a pipeline builder), <b>Plain SQL</b> (explains and reviews queries) and <b>Scrubbed</b> (cleans messy CSVs).</p>",
-        next:["Tell me about Flowline","Tell me about Plain SQL","Tell me about Scrubbed"]},
-      {id:'why',keys:['why security','why data','why cyber','why both','why analytics','interested in','passion','motivat','why ibm'],
-        a:"<p>I got into security because I like knowing how things work underneath. Along the way I ended up spending just as much time on data: cleaning it, modeling it, and getting it in front of the people who need it.</p><p>What I like most is the moment a security finding turns into a decision someone actually makes. That's a big part of why the data platforms role at IBM fits.</p>",
-        next:["What's next after graduation?","Which project should I look at first?"]},
-      // projects
-      {id:'projects',keys:['projects','project','portfolio','what have you built','built','side projects','apps','working on','currently building'],
-        a:"<p>Here's what I've built, data work first:</p><ul><li><b>Floe</b>: a working Apache Iceberg table you can watch, commit by commit</li><li><b>Upstream</b>: column-level lineage and personal-data tracing for SQL and dbt</li><li><b>Flowline</b>: build a data pipeline step by step</li><li><b>Sales Performance</b>: interactive sales dashboard</li><li><b>Plain SQL</b>: any SQL query, explained in plain English</li><li><b>Scrubbed</b>: clean up a messy CSV in your browser</li><li><b>Learn IT the Real Way</b>: 95 free interactive coding lessons</li><li><b>Sunup</b>: job applications, prepped overnight</li><li><b>Dayframe</b>: a photo a day with your people</li><li><b>Arcade</b>: browser games, including chess vs. AI</li></ul>",
-        next:["Which project should I look at first?","Tell me about Flowline","Tell me about Sunup"],links:[J('See all projects','projects')]},
-      {id:'best',keys:['best project','favorite project','favourite','proudest','look at first','start with','where should i start','most impressive','which project','show your data skills','recommend'],
-        a:"<p>Start with <b>Floe</b>. It's the closest to what I'll be doing at IBM: a working model of an Apache Iceberg table, the format modern data platforms are built on. Run SQL and watch the snapshots, manifests and files change underneath, including time travel, merge-on-read deletes, compaction and branches.</p><p class=\"dim\">If you only have a minute, take its guided tour. For something quicker, open <b>Flowline</b> and try the “double-counting trap” example.</p>",
-        next:["Tell me about Floe","Tell me about Flowline"],links:[L('Open Floe','floe/'),L('Take the tour','floe/#tour',true)]},
-      {id:'floe',keys:['floe','iceberg','apache iceberg','lakehouse','data lakehouse','table format','snapshot','snapshots','time travel','compaction','merge-on-read','copy-on-write','partition evolution','schema evolution','parquet'],
-        a:"<p><b>Floe</b> is a working model of an Apache Iceberg table that runs in your browser. You run normal SQL, and it shows what the table writes underneath: snapshots, manifest lists, manifests, data files and delete files. You can time travel to old versions, compare copy-on-write and merge-on-read updates, rename columns or change partitioning without rewriting data, compact small files, and branch the table.</p>",
-        more:"<p>I wrote the engine for the page: a SQL parser, a scan planner that skips files using partition ranges and column min/max, and procedures like rewrite_data_files, expire_snapshots and fast_forward. It follows the Iceberg v2 layout, so the metadata.json it shows uses the real field names. It ties straight into my IBM work, where I compared ways to land data in Snowflake through Iceberg tables.</p>",
-        next:["Tell me more","Tell me about Upstream"],links:[L('Open Floe','floe/'),L('Take the tour','floe/#tour',true)]},
-      {id:'upstream',keys:['upstream','lineage','column lineage','data lineage','governance','data governance','pii','personal data','dbt','impact analysis','where does this column come from'],
-        a:"<p><b>Upstream</b> traces column-level lineage for SQL and dbt models. Paste your models and it follows every column back through CTEs, joins and unions to the raw table it came from, tracks personal data like emails and phone numbers to the tables people actually read, and shows what would break if you dropped or renamed a column.</p>",
-        more:"<p>Under the hood it's a small SQL parser I wrote for the page. It handles <code>ref()</code> and <code>source()</code>, <code>SELECT *</code> with EXCLUDE, USING joins, window functions and nested CTEs. It also knows that hashing masks personal data, that COUNT and SUM hide it, but that MIN, MAX and ANY_VALUE still return real values. Everything runs in your browser.</p>",
-        next:["Tell me more","Tell me about Flowline"],links:[L('Open Upstream','upstream/'),L('Take the tour','upstream/#tour',true)]},
-      {id:'flowline',keys:['flowline','pipeline builder','pipeline','flow line','ask flowline'],
-        a:"<p><b>Flowline</b> is a small data pipeline builder that runs in the browser. You stack steps (filter, clean, join, calculate, group, sort) and the data flows through live. Every step shows how many rows made it through, and it warns you when a total is about to double count.</p>",
-        more:"<p>Click any step to see the data at that point, or open the SQL tab to get the whole pipeline as SQL, one named block per step. There are five templates and you can load your own CSV. Its built-in assistant builds a pipeline from a plain question like “total sales by region”. I checked every template's output against its generated SQL in a real database, and they match row for row.</p>",
-        next:["Tell me more","Tell me about Plain SQL"],links:[L('Open Flowline','flowline/'),L('How to use it','flowline/how-to-use/',true)]},
-      {id:'sales',keys:['sales performance','sales dashboard','dashboard','sales'],
-        a:"<p><b>Sales Performance</b> is a dashboard for digging into a year of sales across four regions. Filter by region, month and product and watch revenue, orders and gross margin update. It points out what's worth a look, like a region whose sales went up while its margin dropped. You can drop in your own CSV, and there's a chat assistant for questions about the data.</p>",
-        next:["Tell me about Flowline","Tell me about Scrubbed"],links:[L('Open the dashboard','https://sales-performance-demo.vercel.app/')]},
-      {id:'plainsql',keys:['plain sql','plainsql','sql explainer','query explainer','explain sql','sql project'],
-        a:"<p><b>Plain SQL</b> takes any SQL query and explains it step by step, in the order the database actually runs it. It also reviews the query like a careful teammate would: a DELETE with no WHERE, <code>= NULL</code> checks that never match, a LEFT JOIN quietly turned into an inner join, and about 25 other mistakes. A sample database shows how many rows survive each step.</p>",
-        next:["Tell me about Flowline","Tell me about Scrubbed"],links:[L('Explain a query','plain-sql/')]},
-      {id:'scrubbed',keys:['scrubbed','csv cleaner','clean csv','data cleaning','messy csv','cleaner'],
-        a:"<p><b>Scrubbed</b> cleans up a messy CSV in your browser. It trims stray spaces, blanks out placeholders like N/A, converts dates written five different ways into YYYY-MM-DD, turns “$1,240.00” into a real number, makes “texas” and “TEXAS” match, and removes duplicates. Every change is shown, and nothing leaves your browser.</p>",
-        next:["Tell me about Flowline","Tell me about Plain SQL"],links:[L('Clean a file','scrubbed/'),L('Grab a messy test file','scrubbed/#testsTitle',true)]},
-      {id:'learnit',keys:['learn it','learnit','learn-it','coding lessons','lessons','learn it the real way','coding practice'],
-        a:"<p><b>Learn IT the Real Way</b> is the practice site I wish I'd had in my first year: <b>95 bite-sized lessons</b> in Python, JavaScript, Java, HTML/CSS and SQL, from “hello world” to expert-level work. Your code really runs in the browser, each lesson checks your answer automatically, and there's XP, streaks and Google sign-in to sync progress.</p>",
-        next:["Tell me about your teaching","Tell me about Flowline"],links:[L('Start learning','learn-it/')]},
-      {id:'sunup',keys:['sunup','sun up','job applications','job application','waitlist','job seekers'],
-        a:"<p><b>Sunup</b> is a side project for job seekers. Every night it finds new roles that fit you, tailors your résumé and cover letter for each one, and fills in the application. In the morning you review everything and send the ones you like. Nothing goes out without your OK.</p><p class=\"dim\">Right now the landing page and waitlist are live, so I can see who wants it before I build the full product.</p>",
-        next:["Tell me about Dayframe","Which project should I look at first?"],links:[L('Visit Sunup','https://sunup-wheat.vercel.app/'),L('Join the waitlist','https://sunup-wheat.vercel.app/#join',true)]},
-      {id:'dayframe',keys:['dayframe','day frame','photo app','photo a day','manvir','circle'],
-        a:"<p><b>Dayframe</b>, built with Manvir Saini, is a photo-a-day app for small groups. You start a circle of up to 8 people, send an invite link, and everyone posts photos of their day to a feed only that circle can see. The database rules do the privacy work, so even a broken page couldn't show your photos to strangers.</p>",
-        next:["Tell me about the Arcade","Tell me about Sunup"],links:[L('Try Dayframe','dayframe/'),L('How privacy works','dayframe/privacy.html',true)]},
-      {id:'arcade',keys:['arcade','games','game','chess','snake','glowbug','hoops','brick break','mines','four in a row','doubles','2048'],
-        a:"<p>The <b>Arcade</b> has Snake, Glowbug (my own maze chase), Hoops (a 60-second basketball shootout), Chess against an AI with three difficulty levels, plus Brick Break, Mines, Four in a Row and Doubles.</p><p>I wrote the <b>chess engine from scratch</b>, including castling, en passant, promotion and draw rules, and checked its move generation against standard test positions.</p>",
-        next:["Which project should I look at first?","What are your hobbies?"],links:[L('Play now','games/'),L('Challenge the chess AI','games/#chess',true)]},
-      // personal + logistics
-      {id:'languages',keys:['languages','language','speak','spanish','hindi','urdu','arabic','bilingual','multilingual'],a:"<p>Five: <b>English, Spanish, Hindi, Urdu and Arabic</b>. It comes in handy more than you'd think.</p>",next:["What are your hobbies?","Where are you based?"]},
-      {id:'location',keys:['location','located','where are you','where do you live','live','based','allentown','dallas','relocate','relocating','move','moving','texas','pennsylvania'],a:"<p>I'm in <b>Allentown, PA</b> right now and moving to <b>Dallas, TX</b> for IBM in February 2027.</p>",next:["What's next after graduation?","How can I reach you?"]},
-      {id:'hobbies',keys:['hobbies','hobby','free time','for fun','outside of work','basketball','climbing','climb','golf','sports','pickup'],a:"<p>Basketball (pickup, most weeks), climbing, and golf when it's warm, rarely as well as I'd like. You can also take a shot in the basketball game at the top of the page.</p>",next:["Are you a Knicks fan?","Tell me about the Arcade"]},
-      {id:'fun',keys:['fun fact','fun facts','something interesting','interesting fact','random fact','surprise me','something about you','personal'],a:"<p>A few things:</p><ul><li>I speak <b>five languages</b>: English, Spanish, Hindi, Urdu and Arabic.</li><li>I play pickup basketball most weeks, climb, and golf when it's warm.</li><li>I wrote a <b>chess engine from scratch</b> for my Arcade.</li><li>Knicks fan, through everything.</li></ul>",next:["Tell me about the Arcade","What are your hobbies?"],links:[L('Play the Arcade','games/',true)]},
-      {id:'knicks',keys:['knicks','nba','new york','favorite team','team'],a:"<p>Knicks fan, through everything. 🏀🟠🔵</p>",next:["What are your hobbies?"],links:[{label:'Go Knicks',knicks:true}]},
-      {id:'contact',keys:['contact','email','e-mail','reach','reach out','get in touch','linkedin','connect','message you','hire you','talk','socials'],
-        a:"<p>Email is best: <a href=\"mailto:"+EMAIL+"\">"+EMAIL+"</a>. I'm on LinkedIn too, and all my code is on GitHub. Always happy to talk about security, data or basketball.</p>",
-        next:["Where are you based?","Can I see your résumé?"],links:[L('Email me','mailto:'+EMAIL),L('LinkedIn','https://www.linkedin.com/in/ayan-khan-58477b301/',true),L('GitHub','https://github.com/AK47445',true)]},
-      {id:'resume',keys:['resume','résumé','cv','pdf'],a:"<p>Here's my résumé as a PDF, with a Word version too. The Experience and Skills sections on this page have the same info in more detail.</p>",next:["Walk me through your experience","How can I reach you?"],links:[L('Open my résumé','resume.pdf'),L('Download the Word version','resume.docx'),J('Jump to Experience','experience')]},
-      {id:'hiring',keys:['hiring','looking for','open to','opportunities','available','availability','recruit','recruiter','other roles','freelance','contract'],
-        a:"<p>I'm starting at IBM in Dallas as a Data Platforms Consultant in February 2027, so I'm not job hunting right now. I'm still happy to connect and talk shop, though.</p>",
-        next:["How can I reach you?","What's next after graduation?"]},
-      {id:'github',keys:['github','git hub','git','source code','your code','see the code','repo','repos','repository','open source'],
-        a:"<p>All my code is on <b>GitHub</b> at <a href=\"https://github.com/AK47445\" target=\"_blank\" rel=\"noopener\">github.com/AK47445</a>. Everything on this site (Flowline, Plain SQL, Scrubbed, Learn IT, Dayframe and the Arcade) is in one repo, with a README for each project. Sales Performance has its own repo.</p>",
-        next:["Which project should I look at first?","How did you build this site?"],links:[L('Open my GitHub','https://github.com/AK47445'),L('This site\'s code','https://github.com/AK47445/AK47445.github.io',true)]},
-      {id:'site',keys:['this site','this website','your website','how did you build','how was this built','built this','github pages','source code'],
-        a:"<p>I built this site myself and update it through GitHub. It's hosted on GitHub Pages at ayank.org, with no build step: plain HTML, CSS and JavaScript. The projects linked here run right in your browser, and so does this chat.</p>",next:["How does this chat work?","Which project should I look at first?"],links:[L('See the code','https://github.com/AK47445/AK47445.github.io')]},
-      {id:'bot',keys:['how does this chat work','are you ai','are you a bot','chatgpt','gpt','are you real','how do you work','this bot','this chat'],
-        a:"<p>This is a small bot I built that answers as me. It runs right in your browser and matches your question to what's written on this page, so it won't make things up. If something isn't covered here, it points you to my email.</p>",next:["Who are you?","What's next after graduation?"]},
-      {id:'hi',keys:['hi','hello','hey','yo','sup','hiya','good morning','good afternoon','good evening','whats up'],a:"<p>Hey! 👋 What would you like to know: my experience, projects, skills, or what's next?</p>",next:["Who are you?","What are you working on now?","How can I reach you?"]},
-      {id:'thanks',keys:['thanks','thank you','thx','ty','appreciate','cool','nice','awesome','great'],a:"<p>Anytime! If you want to keep talking, the best way is email: <a href=\"mailto:"+EMAIL+"\">"+EMAIL+"</a>.</p>",next:["How can I reach you?"]},
-      {id:'bye',keys:['bye','goodbye','see you','later','cya'],a:"<p>Thanks for stopping by! 👋</p>"}
+    /* ================= structured facts ================= */
+    const PROJ=[
+      {id:'breachmeter',name:'Breachmeter',alias:['breachmeter','breach meter','risklens','risk lens','duo'],line:'Cyber risk, priced in dollars',area:'Cybersecurity risk',team:'With Manvir Saini',tags:['security','risk','grc','cyber','team','business','dollars','nist','iso','soc'],href:'breachmeter/',src:'https://github.com/AK47445/duo'},
+      {id:'floe',name:'Floe',alias:['floe','iceberg','lakehouse'],line:'An Iceberg lakehouse table you can watch work',area:'Data platforms',team:'Solo',tags:['data','sql','lakehouse','iceberg','snowflake','engine','parser','data engineering','platform'],href:'floe/',tour:'floe/#tour',src:'https://github.com/AK47445/AK47445.github.io/tree/main/floe'},
+      {id:'upstream',name:'Upstream',alias:['upstream','up stream','lineage'],line:'Column-level lineage and PII tracing',area:'Data governance',team:'Solo',tags:['data','sql','dbt','governance','privacy','pii','lineage','parser','security','data engineering'],href:'upstream/',tour:'upstream/#tour',src:'https://github.com/AK47445/AK47445.github.io/tree/main/upstream'},
+      {id:'flowline',name:'Flowline',alias:['flowline','flow line'],line:'Build a data pipeline step by step',area:'Data engineering',team:'Solo',tags:['data','sql','pipeline','etl','csv','data engineering','ai'],href:'flowline/',tour:'flowline/#tour',src:'https://github.com/AK47445/AK47445.github.io/tree/main/flowline'},
+      {id:'sales',name:'Sales Performance',alias:['sales performance','sales dashboard','dashboard'],line:'Interactive sales dashboard',area:'Data analytics',team:'Solo',tags:['data','analytics','dashboard','csv','bi','ai','charts'],href:'https://sales-performance-demo.vercel.app/'},
+      {id:'plainsql',name:'Plain SQL',alias:['plain sql','plainsql','sql explainer'],line:'SQL queries explained in plain English',area:'Databases & SQL',team:'Solo',tags:['data','sql','database','education'],href:'plain-sql/'},
+      {id:'scrubbed',name:'Scrubbed',alias:['scrubbed','csv cleaner'],line:'Clean up a messy CSV in your browser',area:'Data quality',team:'Solo',tags:['data','csv','cleaning','quality','privacy'],href:'scrubbed/'},
+      {id:'learnit',name:'Learn IT the Real Way',alias:['learn it','learnit','learn-it','learn it the real way'],line:'95 free interactive coding lessons',area:'Education',team:'Solo',tags:['education','python','javascript','java','sql','html','coding','teaching'],href:'learn-it/'},
+      {id:'sunup',name:'Sunup',alias:['sunup','sun up'],line:'Job applications, prepped overnight',area:'Automation',team:'Solo',tags:['automation','jobs','startup','ai','business'],href:'https://sunup-wheat.vercel.app/'},
+      {id:'dayframe',name:'Dayframe',alias:['dayframe','day frame'],line:'A photo a day with your people',area:'Cloud & app security',team:'With Manvir Saini',tags:['app','security','privacy','cloud','firebase','team','social','photos'],href:'dayframe/'},
+      {id:'arcade',name:'Arcade',alias:['arcade','games','chess'],line:'Browser games, including chess vs. AI',area:'Game development',team:'Solo',tags:['games','chess','ai','javascript','fun'],href:'games/'},
     ];
-    const NO_MATCH="<p>I don't have that one written down here, but you can ask me directly at <a href=\"mailto:"+EMAIL+"\">"+EMAIL+"</a>.</p><p class=\"dim\">Here I can tell you about my experience, projects, skills, certifications, or what's next.</p>";
+    const ORGS={
+      ibm:{name:'IBM',alias:['ibm','hakkoda'],when:'I interned there <b>May to Aug 2026</b> and start full-time as a Data Platforms Consultant in <b>February 2027</b>.',where:'<b>Dallas, TX</b>.'},
+      adp:{name:'ADP',alias:['adp'],when:'<b>June to August 2025</b>.',where:'<b>Allentown, PA</b>.'},
+      auntim:{name:'Auntim',alias:['auntim'],when:'<b>March to June 2025</b>.',where:'<b>Allentown, PA</b>.'},
+      la:{name:'the Learning Assistant job',alias:['learning assistant','teaching assistant','intro to programming'],when:'Since <b>January 2026</b>, and still going.',where:'Penn State, <b>State College, PA</b>.'},
+      ctp:{name:'the Consultant Training Program',alias:['consultant training','smeal'],when:'Since <b>January 2026</b>.',where:'Penn State\'s Smeal College of Business, <b>State College, PA</b>.'},
+      psu:{name:'Penn State',alias:['penn state','psu','college','university','school','graduate','graduation','graduating'],when:'I graduate in <b>December 2026</b>.',where:'<b>Penn State</b>, State College, PA.'},
+    };
 
-    /* ----- matching: whole words, phrases, light typo tolerance ----- */
+    /* ================= knowledge base ================= */
+    // q: the question this answers (used for suggestions and "did you mean"); src: section on this page it comes from
+    const T=[
+      {id:'about',q:'Who are you?',src:['about'],keys:['who are you','about you','about yourself','tell me about you','introduce','yourself','background','who is ayan','summary','elevator pitch','who am i talking to'],
+        a:`<p>I'm Ayan Khan, finishing a B.S. in <b>Cyber Security and Analytics at Penn State</b> in December 2026.</p><p>This summer I interned at <b>IBM</b> on the data platforms side, and I'm going back to Dallas in <b>February 2027 as a Data Platforms Consultant</b>. Before that I worked on network security at Auntim and outbound sales at ADP.</p>`,
+        more:`<p>I got into security because I like knowing how things work underneath. Somewhere along the way I ended up spending just as much time on data: cleaning it, modeling it, and getting it in front of the people who need it. I like the moment a security finding turns into a decision someone actually makes.</p>`,
+        next:['What did you do at IBM?','Which project should I look at first?','What are your skills?']},
+      {id:'next',q:"What's next after graduation?",src:['experience'],keys:['next','after graduation','after college','after school','full time','fulltime','offer','return offer','data platforms consultant','starting','start date','plans','future','whats next'],
+        a:`<p>I'm joining <b>IBM in Dallas as a Data Platforms Consultant in February 2027</b>, right after I graduate from Penn State in December 2026. It's the same team I interned with this summer, this time as a consultant.</p>`,
+        next:['What did you do at IBM?','Are you open to other roles?','Why data and security?']},
+      {id:'ibm',q:'What did you do at IBM?',src:['experience'],keys:['ibm','hakkoda','snowflake','bloomberg','bbg','business transformation','ai readiness','data modernization','summer internship','qlik','openflow','ingestion','data engineering work'],
+        a:`<p>At <b>IBM</b> (May to Aug 2026) I was a Business Transformation Consultant Intern on the Data Platforms team in Dallas.</p><ul><li>Supported data engineering on <b>Snowflake modernization and AI-readiness</b> work with <b>Hakkoda</b>, alongside client data teams like Bloomberg.</li><li>Evaluated ways to load a client's data: <b>Qlik</b>, <b>Snowflake Openflow</b>, and a <b>SQL Server → AWS S3 (Apache Iceberg) → Snowflake</b> pipeline, then presented the trade-offs.</li><li>Helped organize messy data environments and tighten <b>governance and access</b> so the data was ready for analytics and AI.</li></ul>`,
+        more:`<p>The ingestion comparison is the part I'd talk about most. Each option trades off cost, how fresh the data is, and how much the team has to maintain. That work is also why I built <b>Floe</b>: I wanted to see exactly what an Iceberg table does underneath.</p>`,
+        next:['Tell me about Floe',"What's next after graduation?",'Tell me about ADP'],links:[J('See my experience','experience')]},
+      {id:'adp',q:'What did you do at ADP?',src:['experience'],keys:['adp','outbound','sales intern','cold outreach','crm','prospect','sales experience'],
+        a:`<p>At <b>ADP</b> (Jun to Aug 2025) I was a Client Outbound Intern in Allentown: prospect research, cold outreach, and email and CRM campaigns alongside the sales team.</p><p>It taught me how to explain things to people who will never read a technical report.</p>`,
+        next:['Tell me about Auntim','What did you do at IBM?']},
+      {id:'auntim',q:'What did you do at Auntim?',src:['experience'],keys:['auntim','cybersecurity intern','security intern','security internship','power bi','tableau','dashboards','kpi','network security job'],
+        a:`<p>At <b>Auntim LLC</b> (Mar to Jun 2025) I was a Cybersecurity Intern. I helped the security team keep the network locked down and keep an eye on new threats.</p><p>I also built <b>Power BI and Tableau dashboards</b>, with plenty of SQL and Excel behind them, so the team could track KPIs and see where work was getting stuck.</p>`,
+        next:['What certifications do you have?','What security tools do you use?']},
+      {id:'la',q:'Tell me about your teaching',src:['experience'],keys:['learning assistant','teaching','teach','tutor','office hours','intro to programming','ta','teaching assistant'],
+        a:`<p>Since January 2026 I've been a <b>Learning Assistant for Intro to Programming</b> at Penn State. That means office hours, small-group sessions, a lot of debugging other people's code, and grading with feedback people can actually use.</p>`,
+        next:['Tell me about Learn IT','Tell me about the Consultant Training Program']},
+      {id:'ctp',q:'Tell me about the Consultant Training Program',src:['experience'],keys:['consultant training','consulting program','training program','smeal','case studies','consulting'],
+        a:`<p>I'm in the <b>Consultant Training Program</b> at Penn State's Smeal College of Business (since January 2026): workshops and case studies on breaking down problems, working in a team, and talking to clients.</p>`,
+        next:["What's next after graduation?",'What did you do at IBM?']},
+      {id:'exp',q:'Walk me through your experience',src:['experience'],keys:['experience','internships','internship','intern','work history','worked','jobs','job','companies','where have you worked','resume walkthrough','work experience'],
+        a:`<p>Here's the short version:</p><ul><li><b>IBM</b>, Data Platforms Consultant, starting Feb 2027</li><li><b>IBM</b>, Business Transformation Consultant Intern, May to Aug 2026</li><li><b>Penn State</b>, Learning Assistant, Jan 2026 to now</li><li><b>Smeal</b>, Consultant Training Program, Jan 2026 to now</li><li><b>ADP</b>, Client Outbound Intern, Jun to Aug 2025</li><li><b>Auntim LLC</b>, Cybersecurity Intern, Mar to Jun 2025</li></ul>`,
+        next:['What did you do at IBM?','Tell me about Auntim','Tell me about ADP'],links:[J('Jump to Experience','experience')]},
+      {id:'school',q:'Where do you go to school?',src:['education'],keys:['school','university','college','study','studying','major','degree','penn state','psu','classes','courses','coursework','education','what did you study'],
+        a:`<p>I'm at <b>Penn State</b>, earning a B.S. in <b>Cyber Security and Analytics</b> with a <b>3.6 GPA</b>, graduating <b>December 2026</b>.</p><p>Classes I got the most out of: Network Security, Cyber Defense, Information Security, Risk Analysis, Data Analytics, Python, SQL and Databases, and Statistics.</p>`,
+        next:['What certifications do you have?',"What's next after graduation?"],links:[J('Jump to Education','education')]},
+      {id:'gpa',q:"What's your GPA?",src:['education'],keys:['gpa','grades','grade point'],a:`<p><b>3.6</b> out of 4.0, in Cyber Security and Analytics at Penn State.</p>`,next:['When do you graduate?','What classes did you like?']},
+      {id:'grad',q:'When do you graduate?',src:['education'],keys:['graduate','graduating','graduation','when do you finish','class of'],a:`<p>I graduate from Penn State in <b>December 2026</b> and start at IBM in Dallas in <b>February 2027</b>.</p>`,next:["What's next after graduation?"]},
+      {id:'certs',q:'What certifications do you have?',src:['capabilities'],keys:['cert','certs','certification','certifications','certified','comptia','security+','securityplus','pentest+','pentest','a+','mos','microsoft office specialist','credentials'],
+        a:`<ul><li><b>CompTIA PenTest+</b>: pentesting from scoping all the way to the final report</li><li><b>CompTIA Security+</b>: architecture, threats, crypto, identity</li><li><b>CompTIA A+</b>: hardware, operating systems and IT support basics</li><li><b>Microsoft Office Specialist</b>: mostly for the Excel side</li></ul><p class="dim">On the side I've done Learn Ethical Hacking from Scratch, The Complete Web Development Bootcamp, Learn Python the Hard Way, and a SQL for Data Science specialization.</p>`,
+        next:['What security tools do you use?','What are your data skills?']},
+      {id:'skills',q:'What are your skills?',src:['capabilities'],keys:['skills','skill','tools','stack','tech stack','technologies','what can you do','strengths','good at'],
+        a:`<p><b>Security:</b> Metasploit, Nmap, Wireshark, OpenSSL, Snort, Suricata, Sguil, Kibana.</p><p><b>Data and building:</b> Python, SQL, Power BI, Tableau, Excel, Snowflake, Git, GitHub, HTML5.</p>`,
+        next:['Which project shows your data skills?','What certifications do you have?'],links:[J('Jump to Skills','capabilities')]},
+      {id:'sectools',q:'What security tools do you use?',src:['capabilities'],keys:['metasploit','nmap','wireshark','openssl','snort','suricata','sguil','kibana','security tools','pentesting tools','offensive','detection','security skills'],
+        a:`<p>On the security side I work with <b>Metasploit, Nmap, Wireshark and OpenSSL</b> for testing, and <b>Snort, Suricata, Sguil and Kibana</b> for detection and monitoring. PenTest+ and Security+ back that up.</p><p class="dim">For something you can try, <b>Breachmeter</b> scores a company's security gaps and prices each threat in dollars.</p>`,
+        next:['Tell me about Breachmeter','What certifications do you have?']},
+      {id:'datatools',q:'What are your data skills?',src:['capabilities','projects'],keys:['data skills','python','sql','excel','analytics','data engineering','data tools','etl','pipelines','data experience'],
+        a:`<p>On the data side: <b>Python, SQL, Power BI, Tableau, Excel and Snowflake</b>. The best place to see it in action is my data projects: <b>Floe</b> (an Iceberg lakehouse table you can watch work), <b>Upstream</b> (column lineage), <b>Flowline</b> (a pipeline builder), <b>Plain SQL</b> (explains and reviews queries) and <b>Scrubbed</b> (cleans messy CSVs).</p>`,
+        next:['Tell me about Floe','Compare Floe and Flowline','Which projects use SQL?']},
+      {id:'why',q:'Why data and security?',src:['about'],keys:['why security','why data','why cyber','why both','why analytics','interested in','passion','motivat','why ibm','why this field'],
+        a:`<p>I got into security because I like knowing how things work underneath. Along the way I ended up spending just as much time on data: cleaning it, modeling it, and getting it in front of the people who need it.</p><p>What I like most is the moment a security finding turns into a decision someone actually makes. That's a big part of why the data platforms role at IBM fits.</p>`,
+        next:["What's next after graduation?",'Which project should I look at first?']},
+      // projects
+      {id:'projects',q:'What have you built?',src:['projects'],keys:['projects','project','portfolio','what have you built','built','side projects','apps','working on','currently building','what are you working on'],
+        a:'__PROJECT_LIST__',
+        next:['Which project should I look at first?','Which projects are about security?','Compare Floe and Upstream'],links:[J('See all projects','projects')]},
+      {id:'best',q:'Which project should I look at first?',src:['projects'],keys:['best project','favorite project','favourite','proudest','look at first','start with','where should i start','most impressive','which project','show your data skills','recommend','coolest'],
+        a:`<p>Start with <b>Floe</b>. It's the closest to what I'll be doing at IBM: a working model of an Apache Iceberg table, the format modern data platforms are built on. Run SQL and watch the snapshots, manifests and files change underneath, including time travel, merge-on-read deletes, compaction and branches.</p><p class="dim">If you're more into security, try <b>Breachmeter</b>. For something quick, open <b>Flowline</b> and try the "double-counting trap" example.</p>`,
+        next:['Tell me about Floe','Tell me about Breachmeter'],links:[L('Open Floe','floe/'),L('Take the tour','floe/#tour',true)]},
+      {id:'breachmeter',q:'Tell me about Breachmeter',src:['projects'],keys:['breachmeter','breach meter','risklens','cyber risk','risk app','risk score','security score','manvir'],
+        a:`<p><b>Breachmeter</b> is a cyber risk app I built with <b>Manvir Saini</b>. Answer 19 questions about a company's security, and it scores the gaps, prices each threat in <b>dollars a year</b>, and ranks the fixes worth paying for.</p>`,
+        more:`<p>The point is to turn a security assessment into something a business owner can act on: not "you're weak on MFA," but "this gap could cost about this much a year, and this fix closes most of it." It also builds a risk register mapped to frameworks like NIST CSF 2.0, ISO 27001 and SOC 2.</p>`,
+        next:['Tell me more','Tell me about Dayframe'],links:[L('Try the demo','breachmeter/'),L('Source','https://github.com/AK47445/duo',true)]},
+      {id:'floe',q:'Tell me about Floe',src:['projects'],keys:['floe','iceberg','apache iceberg','lakehouse','data lakehouse','table format','snapshot','snapshots','time travel','compaction','merge-on-read','copy-on-write','partition evolution','schema evolution','parquet'],
+        a:`<p><b>Floe</b> is a working model of an Apache Iceberg table that runs in your browser. You run normal SQL, and it shows what the table writes underneath: snapshots, manifest lists, manifests, data files and delete files. You can time travel to old versions, compare copy-on-write and merge-on-read updates, rename columns or change partitioning without rewriting data, compact small files, and branch the table.</p>`,
+        more:`<p>I wrote the engine for the page: a SQL parser, a scan planner that skips files using partition ranges and column min/max, and procedures like rewrite_data_files, expire_snapshots and fast_forward. It follows the Iceberg v2 layout, so the metadata.json it shows uses the real field names. It ties straight into my IBM work, where I compared ways to land data in Snowflake through Iceberg tables.</p>`,
+        next:['Tell me more','Compare Floe and Upstream'],links:[L('Open Floe','floe/'),L('Take the tour','floe/#tour',true)]},
+      {id:'upstream',q:'Tell me about Upstream',src:['projects'],keys:['upstream','lineage','column lineage','data lineage','governance','data governance','pii','personal data','dbt','impact analysis','where does this column come from'],
+        a:`<p><b>Upstream</b> traces column-level lineage for SQL and dbt models. Paste your models and it follows every column back through CTEs, joins and unions to the raw table it came from, tracks personal data like emails and phone numbers to the tables people actually read, and shows what would break if you dropped or renamed a column.</p>`,
+        more:`<p>Under the hood it's a small SQL parser I wrote for the page. It handles <code>ref()</code> and <code>source()</code>, <code>SELECT *</code> with EXCLUDE, USING joins, window functions and nested CTEs. It also knows that hashing masks personal data, that COUNT and SUM hide it, but that MIN, MAX and ANY_VALUE still return real values. Everything runs in your browser.</p>`,
+        next:['Tell me more','Tell me about Flowline'],links:[L('Open Upstream','upstream/'),L('Take the tour','upstream/#tour',true)]},
+      {id:'flowline',q:'Tell me about Flowline',src:['projects'],keys:['flowline','pipeline builder','pipeline','flow line','ask flowline'],
+        a:`<p><b>Flowline</b> is a small data pipeline builder that runs in the browser. You stack steps (filter, clean, join, calculate, group, sort) and the data flows through live. Every step shows how many rows made it through, and it warns you when a total is about to double count.</p>`,
+        more:`<p>Click any step to see the data at that point, or open the SQL tab to get the whole pipeline as SQL, one named block per step. There are five templates and you can load your own CSV. Its built-in assistant builds a pipeline from a plain question like "total sales by region". I checked every template's output against its generated SQL in a real database, and they match row for row.</p>`,
+        next:['Tell me more','Tell me about Plain SQL'],links:[L('Open Flowline','flowline/'),L('How to use it','flowline/how-to-use/',true)]},
+      {id:'sales',q:'Tell me about Sales Performance',src:['projects'],keys:['sales performance','sales dashboard','dashboard','sales'],
+        a:`<p><b>Sales Performance</b> is a dashboard for digging into a year of sales across four regions. Filter by region, month and product and watch revenue, orders and gross margin update. It points out what's worth a look, like a region whose sales went up while its margin dropped. You can drop in your own CSV, and there's a chat assistant for questions about the data.</p>`,
+        next:['Tell me about Flowline','Tell me about Scrubbed'],links:[L('Open the dashboard','https://sales-performance-demo.vercel.app/')]},
+      {id:'plainsql',q:'Tell me about Plain SQL',src:['projects'],keys:['plain sql','plainsql','sql explainer','query explainer','explain sql','sql project'],
+        a:`<p><b>Plain SQL</b> takes any SQL query and explains it step by step, in the order the database actually runs it. It also reviews the query like a careful teammate would: a DELETE with no WHERE, <code>= NULL</code> checks that never match, a LEFT JOIN quietly turned into an inner join, and about 25 other mistakes. A sample database shows how many rows survive each step.</p>`,
+        next:['Tell me about Flowline','Tell me about Scrubbed'],links:[L('Explain a query','plain-sql/')]},
+      {id:'scrubbed',q:'Tell me about Scrubbed',src:['projects'],keys:['scrubbed','csv cleaner','clean csv','data cleaning','messy csv','cleaner'],
+        a:`<p><b>Scrubbed</b> cleans up a messy CSV in your browser. It trims stray spaces, blanks out placeholders like N/A, converts dates written five different ways into YYYY-MM-DD, turns "$1,240.00" into a real number, makes "texas" and "TEXAS" match, and removes duplicates. Every change is shown, and nothing leaves your browser.</p>`,
+        next:['Tell me about Flowline','Tell me about Plain SQL'],links:[L('Clean a file','scrubbed/'),L('Grab a messy test file','scrubbed/#testsTitle',true)]},
+      {id:'learnit',q:'Tell me about Learn IT',src:['projects'],keys:['learn it','learnit','learn-it','coding lessons','lessons','learn it the real way','coding practice'],
+        a:`<p><b>Learn IT the Real Way</b> is the practice site I wish I'd had in my first year: <b>95 bite-sized lessons</b> in Python, JavaScript, Java, HTML/CSS and SQL, from "hello world" to expert-level work. Your code really runs in the browser, each lesson checks your answer automatically, and there's XP, streaks and Google sign-in to sync progress.</p>`,
+        next:['Tell me about your teaching','Tell me about Flowline'],links:[L('Start learning','learn-it/')]},
+      {id:'sunup',q:'Tell me about Sunup',src:['projects'],keys:['sunup','sun up','job applications','job application','waitlist','job seekers'],
+        a:`<p><b>Sunup</b> is a side project for job seekers. Every night it finds new roles that fit you, tailors your résumé and cover letter for each one, and fills in the application. In the morning you review everything and send the ones you like. Nothing goes out without your OK.</p><p class="dim">Right now the landing page and waitlist are live, so I can see who wants it before I build the full product.</p>`,
+        next:['Tell me about Dayframe','Which project should I look at first?'],links:[L('Visit Sunup','https://sunup-wheat.vercel.app/'),L('Join the waitlist','https://sunup-wheat.vercel.app/#join',true)]},
+      {id:'dayframe',q:'Tell me about Dayframe',src:['projects'],keys:['dayframe','day frame','photo app','photo a day','circle'],
+        a:`<p><b>Dayframe</b>, built with Manvir Saini, is a photo-a-day app for small groups. You start a circle of up to 8 people, send an invite link, and everyone posts photos of their day to a feed only that circle can see. The database rules do the privacy work, so even a broken page couldn't show your photos to strangers.</p>`,
+        next:['Tell me about Breachmeter','Tell me about the Arcade'],links:[L('Try Dayframe','dayframe/'),L('How privacy works','dayframe/privacy.html',true)]},
+      {id:'arcade',q:'Tell me about the Arcade',src:['projects'],keys:['arcade','games','game','chess','snake','glowbug','hoops','brick break','mines','four in a row','doubles','chess engine'],
+        a:`<p>The <b>Arcade</b> has Snake, Glowbug (my own maze chase), Hoops (a 60-second basketball shootout), Chess against an AI with three difficulty levels, plus Brick Break, Mines, Four in a Row and Doubles.</p><p>I wrote the <b>chess engine from scratch</b>, including castling, en passant, promotion and draw rules, and checked its move generation against standard test positions.</p>`,
+        next:['Which project should I look at first?','What are your hobbies?'],links:[L('Play now','games/'),L('Challenge the chess AI','games/#chess',true)]},
+      {id:'team',q:'Do you work well on a team?',src:['projects'],keys:['team','teamwork','collaborate','collaboration','work with others','group project','team projects'],
+        a:`<p>Yes. Two of my projects are team builds with <b>Manvir Saini</b>: <b>Breachmeter</b> (cyber risk in dollars) and <b>Dayframe</b> (a private photo-a-day app). At IBM I worked inside client teams, and the Consultant Training Program at Smeal is built around team case work.</p>`,
+        next:['Tell me about Breachmeter','Tell me about Dayframe']},
+      // personal + logistics
+      {id:'languages',q:'What languages do you speak?',keys:['languages do you speak','speak','spanish','hindi','urdu','arabic','bilingual','multilingual','spoken languages'],a:`<p>Five: <b>English, Spanish, Hindi, Urdu and Arabic</b>. It comes in handy more than you'd think.</p>`,next:['What are your hobbies?','Where are you based?']},
+      {id:'location',q:'Where are you based?',keys:['location','located','where are you','where do you live','live','based','allentown','dallas','relocate','relocating','move','moving','texas','pennsylvania'],a:`<p>I'm in <b>Allentown, PA</b> right now and moving to <b>Dallas, TX</b> for IBM in February 2027.</p>`,next:["What's next after graduation?",'How can I reach you?']},
+      {id:'hobbies',q:'What are your hobbies?',src:['about'],keys:['hobbies','hobby','free time','for fun','outside of work','basketball','climbing','climb','golf','sports','pickup'],a:`<p>Basketball (pickup, most weeks), climbing, and golf when it's warm, rarely as well as I'd like. You can also take a shot in the basketball game at the top of the page.</p>`,next:['Are you a Knicks fan?','Tell me about the Arcade']},
+      {id:'fun',q:'Tell me a fun fact',keys:['fun fact','fun facts','something interesting','interesting fact','random fact','surprise me','something about you','personal'],a:`<p>A few things:</p><ul><li>I speak <b>five languages</b>: English, Spanish, Hindi, Urdu and Arabic.</li><li>I play pickup basketball most weeks, climb, and golf when it's warm.</li><li>I wrote a <b>chess engine from scratch</b> for my Arcade.</li><li>Knicks fan, through everything.</li></ul>`,next:['Tell me about the Arcade','What are your hobbies?'],links:[L('Play the Arcade','games/',true)]},
+      {id:'knicks',q:'Are you a Knicks fan?',keys:['knicks','nba','new york','favorite team'],a:`<p>Knicks fan, through everything. 🏀🟠🔵</p>`,next:['What are your hobbies?'],links:[{label:'Go Knicks',knicks:true}]},
+      {id:'contact',q:'How can I reach you?',src:['contact'],keys:['contact','email','e-mail','reach','reach out','get in touch','linkedin','connect','message you','hire you','talk','socials','phone'],
+        a:`<p>Email is best: <a href="mailto:${EMAIL}">${EMAIL}</a>. I'm on LinkedIn too, and all my code is on GitHub. Always happy to talk about security, data or basketball.</p>`,
+        next:['Where are you based?','Can I see your résumé?'],links:[L('Email me','mailto:'+EMAIL),L('LinkedIn',LI,true),L('GitHub',GH,true)]},
+      {id:'resume',q:'Can I see your résumé?',src:['experience'],keys:['resume','cv','pdf','word version'],a:`<p>Here's my résumé as a PDF, with a Word version too. The Experience and Skills sections on this page have the same info in more detail.</p>`,next:['Walk me through your experience','How can I reach you?'],links:[L('Open my résumé','resume.pdf'),L('Download the Word version','resume.docx',true),J('Jump to Experience','experience')]},
+      {id:'hiring',q:'Are you open to other roles?',keys:['hiring','looking for','open to','opportunities','available','availability','recruit','recruiter','other roles','freelance','contract','job hunting'],
+        a:`<p>I'm starting at IBM in Dallas as a Data Platforms Consultant in February 2027, so I'm not job hunting right now. I'm still happy to connect and talk shop, though.</p>`,
+        next:['How can I reach you?',"What's next after graduation?"]},
+      {id:'github',q:'Where can I see your code?',keys:['github','git hub','source code','your code','see the code','repo','repos','repository','open source'],
+        a:`<p>All my code is on <b>GitHub</b> at <a href="${GH}" target="_blank" rel="noopener">github.com/AK47445</a>. Almost everything on this site (Floe, Upstream, Flowline, Plain SQL, Scrubbed, Learn IT, Dayframe and the Arcade) lives in one repo, with a README for each project. Breachmeter and Sales Performance have their own repos.</p>`,
+        next:['Which project should I look at first?','How did you build this site?'],links:[L('Open my GitHub',GH),L("This site's code",'https://github.com/AK47445/AK47445.github.io',true)]},
+      {id:'site',q:'How did you build this site?',keys:['this site','this website','your website','how did you build','how was this built','built this','github pages'],
+        a:`<p>I built this site myself and update it through GitHub. It's hosted at ayank.org with no build step: plain HTML, CSS and JavaScript. The projects linked here run right in your browser, and so does this chat.</p>`,next:['How does this chat work?','Which project should I look at first?'],links:[L('See the code','https://github.com/AK47445/AK47445.github.io')]},
+      {id:'bot',q:'How does this chat work?',keys:['how does this chat work','under the hood','how does this work','how was this chat built','search engine','are you ai','are you a bot','chatgpt','gpt','are you real','how do you work','this bot','this chat','llm','is this ai'],
+        a:`<p>It's a small search engine I wrote that answers as me. It runs entirely in your browser, with no AI service behind it, so it can only say what's actually on this site and my résumé. It won't make things up.</p>`,
+        more:`<p>It scores your question against about 50 written answers with <b>BM25</b> (the ranking method classic search engines use), plus phrase matching, synonyms and typo fixing. It also keeps track of what you just asked, so "tell me more" or "when was that?" work, and it can compare and filter my projects from structured data.</p>`,
+        next:['Tell me more','Who are you?']},
+      {id:'hi',q:'Hi!',keys:['hi','hello','hey','yo','sup','hiya','good morning','good afternoon','good evening','whats up','howdy'],a:`<p>Hey! 👋 What would you like to know: my experience, projects, skills, or what's next?</p>`,next:['Who are you?','What have you built?','How can I reach you?']},
+      {id:'thanks',q:'Thanks!',keys:['thanks','thank you','thx','ty','appreciate','cool','nice','awesome','great','perfect'],a:`<p>Anytime! If you want to keep talking, the best way is email: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`,next:['How can I reach you?']},
+      {id:'bye',q:'Bye!',keys:['bye','goodbye','see you','later','cya'],a:`<p>Thanks for stopping by! 👋</p>`}
+    ];
+    const byId=Object.fromEntries(T.map(t=>[t.id,t]));
+    const FAM=[['projects','best','breachmeter','floe','upstream','flowline','sales','plainsql','scrubbed','learnit','sunup','dayframe','arcade','datatools','team'],['school','gpa','grad'],['next','ibm','hiring'],['skills','sectools','datatools','certs'],['exp','ibm','adp','auntim','la','ctp'],['hobbies','fun','knicks']];
+    const sameFamily=(a,b)=>FAM.some(f=>f.includes(a)&&f.includes(b));
+
+    /* ================= text processing ================= */
+    const STOP=new Set('a an the is are was were be been am do does did you your yours i me my mine we our us to of in on at for with and or but what whats which who whom how about tell can could would should will any some it its this that these those there their they them have has had from as by so than then just really please give show list explain describe like know want get let much very also more most into out up'.split(' '));
+    const SYN={job:'work',jobs:'work',worked:'work',working:'work',employer:'work',employers:'work',company:'work',companies:'work',gig:'work',career:'work',interned:'internship',interning:'internship',internships:'internship',uni:'school',college:'school',university:'school',degree:'school',major:'school',grades:'gpa',cert:'certification',certs:'certification',certifications:'certification',certified:'certification',credential:'certification',projects:'project',proj:'project',apps:'project',app:'project',portfolio:'project',built:'build',building:'build',made:'build',make:'build',created:'build',create:'build',tools:'skill',skills:'skill',stack:'skill',tech:'skill',technologies:'skill',cv:'resume',résumé:'resume',hobby:'hobbies',email:'contact',mail:'contact',reach:'contact',linkedin:'contact',hire:'contact',cyber:'security',cybersecurity:'security',infosec:'security',hacking:'security',pentesting:'pentest',databases:'database',db:'database',analytics:'data',analysis:'data',lakehouse:'iceberg',teaching:'teach',tutoring:'teach',tutor:'teach',ai:'ai',ml:'ai'};
+    const stem=w=>{ if(w.length>5&&w.endsWith('ing')) return w.slice(0,-3); if(w.length>4&&w.endsWith('ed')) return w.slice(0,-2); if(w.length>4&&w.endsWith('ies')) return w.slice(0,-3)+'y'; if(w.length>3&&w.endsWith('s')&&!w.endsWith('ss')) return w.slice(0,-1); return w; };
     const norm=s=>' '+String(s).toLowerCase().replace(/[’']/g,'').replace(/résumé/g,'resume').replace(/[^a-z0-9+#\s-]/g,' ').replace(/\s+/g,' ').trim()+' ';
-    function lev(a,b){if(Math.abs(a.length-b.length)>1)return 2;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t;}}return d[b.length];}
-    function score(q,topic){
-      const words=q.trim().split(' ');let s=0;
-      for(const k of topic.keys){const nk=norm(k).trim();
+    const toks=s=>norm(s).trim().split(' ').filter(w=>w&&!STOP.has(w)).map(w=>SYN[w]||w).map(stem);
+    const strip=h=>String(h).replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/g,' ');
+    function lev(a,b,max){ if(Math.abs(a.length-b.length)>max) return max+1; const d=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){ let p=d[0],m=d[0]=i; for(let j=1;j<=b.length;j++){ const t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1)); if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) d[j]=Math.min(d[j],p); p=t; m=Math.min(m,d[j]); } if(m>max) return max+1; } return d[b.length]; }
+
+    // vocabulary for typo fixing
+    const VOCAB=new Map();
+    const addVocab=s=>norm(s).trim().split(' ').forEach(w=>{ if(w.length>=3) VOCAB.set(w,(VOCAB.get(w)||0)+1); });
+    T.forEach(t=>{ t.keys.forEach(addVocab); addVocab(t.q||''); addVocab(strip(t.a==='__PROJECT_LIST__'?'':t.a)); });
+    PROJ.forEach(p=>{ addVocab(p.name); p.alias.forEach(addVocab); p.tags.forEach(addVocab); });
+    ['compare','versus','difference','which','when','where','projects','security','graduate','experience','internship','certifications','contact','resume'].forEach(addVocab);
+    function spellfix(q){
+      const fixed=[]; let changed=false;
+      const words=norm(q).trim().split(' ').map(w=>{
+        if(w.length<4||VOCAB.has(w)||STOP.has(w)||/\d/.test(w)) return w;
+        const max=w.length>=8?2:1; let best=null,bd=max+1,bf=0;
+        VOCAB.forEach((f,v)=>{ if(Math.abs(v.length-w.length)>max||v[0]!==w[0]&&max<2) return; const d=lev(w,v,max); if(d<bd||(d===bd&&f>bf)){ bd=d; best=v; bf=f; } });
+        if(best&&bd<=max){ changed=true; fixed.push([w,best]); return best; }
+        return w;
+      });
+      return {text:words.join(' '),changed,fixed};
+    }
+
+    // BM25 index over each answer (keys weigh more than prose)
+    const DOCS=T.map(t=>{ const bag=[]; for(let i=0;i<3;i++) t.keys.forEach(k=>bag.push(...toks(k))); bag.push(...toks(t.q||''),...toks(t.q||'')); bag.push(...toks(strip(t.a==='__PROJECT_LIST__'?PROJ.map(p=>p.name+' '+p.line).join(' '):t.a))); if(t.more) bag.push(...toks(strip(t.more))); const tf={}; bag.forEach(w=>tf[w]=(tf[w]||0)+1); return {tf,len:bag.length}; });
+    const AVG=DOCS.reduce((s,d)=>s+d.len,0)/DOCS.length;
+    const DF={}; DOCS.forEach(d=>Object.keys(d.tf).forEach(w=>DF[w]=(DF[w]||0)+1));
+    function bm25(qt,i){ const d=DOCS[i]; let s=0; const N=DOCS.length; new Set(qt).forEach(w=>{ const f=d.tf[w]; if(!f) return; const idf=Math.log(1+(N-DF[w]+.5)/(DF[w]+.5)); s+=idf*(f*2.2)/(f+1.2*(1-.75+.75*d.len/AVG)); }); return s; }
+    function keyScore(q,t){
+      const words=q.trim().split(' '); let s=0;
+      for(const k of t.keys){ const nk=norm(k).trim();
         if(nk.includes(' ')){ if(q.includes(' '+nk+' ')) s+=3+nk.split(' ').length; continue; }
-        if(q.includes(' '+nk+' ')) { s+= nk.length<=2?1.5:3; continue; }
-        if(nk.length>=4&&words.some(w=>w.startsWith(nk)||(w.length>=5&&nk.startsWith(w)))) { s+=2; continue; }
-        if(nk.length>=5&&words.some(w=>w.length>=5&&lev(w,nk)===1)) s+=1.5;
+        if(q.includes(' '+nk+' ')){ s+=nk.length<=2?1.5:3; continue; }
+        if(nk.length>=4&&words.some(w=>w.length>=4&&(w.startsWith(nk)||nk.startsWith(w)))) s+=2;
       }
       return s;
     }
-    let last=null;
-    function answer(raw){
-      const q=norm(raw);
-      // follow-ups that depend on the last answer
-      if(last&&/^ (tell me more|more|go on|more details|details|keep going|and|elaborate|expand|what else) $/.test(q)){
-        if(last.more) return {t:last,html:last.more,more:true};
-        return {t:last,html:"<p>That's the main of it. Want to hear about something related?</p>",more:true};
-      }
-      if(last&&last.links&&/\b(open it|show me|link|take me there|where can i see it|try it)\b/.test(q)) return {t:last,html:"<p>Here you go:</p>",onlyLinks:true};
-      const ranked=T.map(t=>({t,s:score(q,t)})).filter(x=>x.s>=1.5).sort((a,b)=>b.s-a.s);
-      if(!ranked.length) return null;
-      // a greeting plus a real question: answer the question
-      let pick=ranked.filter(x=>!['hi','thanks','cool'].includes(x.t.id)||ranked.length===1);
-      if(!pick.length) pick=ranked;
-      const top=pick[0];
-      // two clearly different topics in one question ("school and certs"): answer both
-      const second=pick.find(x=>x!==top&&x.s>=3&&x.s>=top.s*0.75&&!sameFamily(x.t.id,top.t.id));
-      return {t:top.t,second:second&&second.t};
+    function rank(text){
+      const q=norm(text), qt=toks(text);
+      const uq=[...new Set(qt)];
+      return T.map((t,i)=>{ const k=keyScore(q,t), m=bm25(qt,i), cov=uq.length?uq.filter(w=>DOCS[i].tf[w]).length/uq.length:0; return {t,k,m,cov,s:k+m*0.55}; }).sort((a,b)=>b.s-a.s);
     }
-    const FAM=[['projects','best','floe','upstream','flowline','sales','plainsql','scrubbed','learnit','sunup','dayframe','arcade','datatools'],['school','gpa','grad'],['next','ibm','hiring'],['skills','sectools','datatools','certs'],['exp','ibm','adp','auntim','la','ctp']];
-    const sameFamily=(a,b)=>FAM.some(f=>f.includes(a)&&f.includes(b));
 
-    /* ----- rendering ----- */
-    function linksHTML(links){if(!links||!links.length)return '';return '<div class="ak-links">'+links.map((l,i)=>l.jump?'<button type="button" class="ghost" data-jump="'+esc(l.jump)+'">'+esc(l.label)+' ↓</button>':l.knicks?'<button type="button" data-knicks="1">'+esc(l.label)+'</button>':'<a href="'+esc(l.href)+'"'+(/^https?:/.test(l.href)?' target="_blank" rel="noopener"':'')+(l.ghost?' class="ghost"':'')+'>'+esc(l.label)+(/^mailto:/.test(l.href)?'':' ↗')+'</a>').join('')+'</div>';}
-    function add(html,cls){const d=document.createElement('div');d.className=cls;d.innerHTML=html;log.appendChild(d);return d;}
-    function nextChips(list){if(!list||!list.length)return;add(list.map(q=>'<button type="button">'+esc(q)+'</button>').join(''),'ak-next');}
-    function scrollEnd(){log.scrollTop=log.scrollHeight;}
-    function clearChips(){log.querySelectorAll('.ak-next,.ak-start').forEach(n=>n.remove());}
-    let busy=false;
+    /* ================= understanding ================= */
+    const findProjects=q=>{ const out=[]; PROJ.forEach(p=>{ const hit=p.alias.map(a=>q.indexOf(' '+norm(a).trim()+' ')).filter(i=>i>=0); if(hit.length) out.push({p,at:Math.min(...hit)}); }); return out.sort((a,b)=>a.at-b.at).map(x=>x.p); };
+    const findOrg=q=>{ for(const k in ORGS){ if(ORGS[k].alias.some(a=>q.includes(' '+a+' '))) return k; } return null; };
+    const TAGWORDS={security:['security','cyber','cybersecurity','secure','risk','grc','privacy','pii','hacking'],data:['data','analytics','database','databases','data engineering'],sql:['sql','query','queries'],team:['team','teams','group','manvir','collab','collaboration','partner'],ai:['ai','assistant','chat','smart'],games:['game','games','gaming','fun'],education:['learn','learning','teach','teaching','education','lessons'],csv:['csv','spreadsheet','spreadsheets','excel'],privacy:['privacy','private','pii','personal data'],dbt:['dbt'],python:['python'],javascript:['javascript','js'],cloud:['cloud','firebase'],automation:['automation','automate','automated'],dashboard:['dashboard','dashboards','bi','charts']};
+    function tagIn(q){ for(const tag in TAGWORDS){ if(TAGWORDS[tag].some(w=>q.includes(' '+w+' '))) return tag; } return null; }
+    const isList=p=>'<div class="ak-plist">'+p.map(x=>'<a href="'+esc(x.href)+'"'+(/^https?:/.test(x.href)?' target="_blank" rel="noopener"':'')+'><b>'+esc(x.name)+'</b><span>'+esc(x.line)+'</span><em>'+esc(x.area)+(x.team!=='Solo'?' · '+esc(x.team):'')+'</em></a>').join('')+'</div>';
+
+    let ctx={topic:null,proj:null,org:null};
+    function understand(raw){
+      let text=String(raw||'').trim();
+      let q=norm(text);
+      // slash commands
+      if(/^\s*\//.test(text)){
+        const c=text.trim().slice(1).toLowerCase().split(/\s+/)[0];
+        if(c==='clear'||c==='reset') return {cmd:'clear'};
+        if(c==='projects') return topicAnswer(byId.projects);
+        if(c==='resume'||c==='cv') return topicAnswer(byId.resume);
+        if(c==='contact'||c==='email') return topicAnswer(byId.contact);
+        return {html:`<p>Commands you can type:</p><ul><li><code>/projects</code>: everything I've built</li><li><code>/resume</code>: my résumé</li><li><code>/contact</code>: how to reach me</li><li><code>/clear</code>: start over</li></ul><p class="dim">Or just ask a normal question.</p>`,next:['What have you built?','Who are you?']};
+      }
+      // fix typos, then resolve "it / that / there" to what we were just talking about
+      const sp=spellfix(text); if(sp.changed){ q=norm(sp.text); }
+      let projs=findProjects(q), org=findOrg(q);
+      const pron=/ (it|that|this|that one|this one|there|them|those) /.test(q);
+      if(!projs.length&&!org&&pron){ const lp=PROJ.find(p=>p.id===ctx.topic); if(lp) projs=[lp]; else if(ORGS[ctx.topic]) org=ctx.topic; else if(!ctx.topic&&ctx.proj) projs=[PROJ.find(p=>p.id===ctx.proj)]; }
+      const res=(r)=>{ if(sp.changed&&r) r.fixed=sp.fixed; return r; };
+
+      // follow-ups
+      if(ctx.topic&&/^ (tell me more|more|go on|more details|details|keep going|and|elaborate|expand|what else|go deeper|more please|tell me more about (it|that)) $/.test(q)){
+        const t=byId[ctx.topic];
+        if(t&&t.more) return res({html:t.more,links:t.links,next:(t.next||[]).filter(x=>!/tell me more/i.test(x)),topic:t.id,src:t.src,keep:true});
+        return res({html:`<p>That's the main of it. Want to hear about something related?</p>`,next:t?t.next:[],keep:true});
+      }
+      // compare two projects
+      if(projs.length>=2&&/ (compare|comparison|vs|versus|difference|differ|different|better|or|between) /.test(q)) return res(compare(projs.slice(0,3)));
+      if(projs.length===1&&/ (compare|vs|versus|difference|differ) /.test(q)&&ctx.proj&&ctx.proj!==projs[0].id) return res(compare([PROJ.find(p=>p.id===ctx.proj),projs[0]]));
+      // how many
+      if(/ how many /.test(q)){
+        if(/ project| app| thing| build/.test(q)) return res({html:`<p><b>${PROJ.length} projects</b>, ${PROJ.filter(p=>p.team!=='Solo').length} of them team builds with Manvir Saini.</p>`+isList(PROJ),next:['Which project should I look at first?','Which projects are about security?'],src:['projects']});
+        if(/ language/.test(q)&&!/ programming| coding/.test(q)) return res(topicAnswer(byId.languages));
+        if(/ cert/.test(q)) return res({html:`<p><b>Four</b>: CompTIA PenTest+, Security+ and A+, plus Microsoft Office Specialist.</p>`,next:['What certifications do you have?'],src:['capabilities'],topic:'certs'});
+        if(/ intern/.test(q)) return res({html:`<p><b>Three internships</b>: IBM (2026), ADP (2025) and Auntim (2025). Plus I'm a Learning Assistant at Penn State now.</p>`,next:['Walk me through your experience'],src:['experience'],topic:'exp'});
+        if(/ lesson/.test(q)) return res(topicAnswer(byId.learnit));
+      }
+      // filter projects by topic ("which projects use SQL", "security projects")
+      const tag=tagIn(q);
+      if(tag&&(/ (project|projects|build|built|thing|things|app|apps|made|work) /.test(q))&&!projs.length&&!/ (skill|tool|cert)/.test(q)){
+        const list=PROJ.filter(p=>p.tags.includes(tag)||(tag==='team'&&p.team!=='Solo'));
+        if(list.length) { ctx.topic='projects'; return res({html:`<p>${list.length===1?'One project':list.length+' projects'} ${tag==='team'?'built as a team':'that involve <b>'+esc(tag==='ai'?'AI or an assistant':tag)+'</b>'}:</p>`+isList(list),next:list.length>1?['Compare '+list[0].name+' and '+list[1].name,'Tell me about '+list[0].name]:['Tell me about '+list[0].name],src:['projects']}); }
+      }
+      // when / where / how long
+      const target=org||(projs.length===1?null:null);
+      if(/ (when|what year|how long|dates|what dates|since when) /.test(q)){
+        if(org){ ctx.org=org; return res({html:`<p>${ORGS[org].when}</p>`,next:[ORGS[org].name==='Penn State'?"What's next after graduation?":'What did you do there?'],src:['experience']}); }
+        if(projs.length===1) return res({html:`<p>I built <b>${esc(projs[0].name)}</b> in <b>2026</b>.</p>`,next:['Tell me about '+projs[0].name],src:['projects']});
+      }
+      if(/ where /.test(q)&&org&&!/ where (can|do) i (see|find|try)/.test(q)){ ctx.org=org; return res({html:`<p>${ORGS[org].where}</p>`,next:[ORGS[org].name==='Penn State'?'What did you study?':'What did you do there?'],src:['experience']}); }
+      void target;
+      // "is it a team project?"
+      if(projs.length===1&&/ (team|solo|alone|yourself|by yourself|with someone|who built|who made|partner) /.test(q)){ const p=projs[0]; ctx.proj=p.id; return res({html:p.team==='Solo'?`<p>Solo. I built <b>${esc(p.name)}</b> myself.</p>`:`<p>Yes, <b>${esc(p.name)}</b> is a team project. ${esc(p.team)}.</p>`,next:['Which projects were team builds?','Tell me about '+p.name],src:['projects'],topic:p.id}); }
+      // open / try / link
+      if(projs.length===1&&/ (open|link|url|try|demo|play|take me|launch|go to|visit|source|code|repo) /.test(q)){
+        const p=projs[0]; ctx.proj=p.id; const wantsCode=/ (source|code|repo|github) /.test(q)&&p.src;
+        return res({html:`<p>${wantsCode?'Here\'s the code for':'Here you go:'} <b>${esc(p.name)}</b>.</p>`,links:wantsCode?[L('View source',p.src)]:[L('Open '+p.name,p.href)].concat(p.tour?[L('Take the tour',p.tour,true)]:[]),next:['Tell me about '+p.name],src:['projects']});
+      }
+      // "what did you do there" style follow-ups after when/where
+      if(org&&/ (do|did|role|job|work) /.test(q)&&byId[org]) { ctx.org=org; return res(topicAnswer(byId[org])); }
+      if(!projs.length&&!org&&pron&&/ (do|did) (there|it) /.test(q)&&ctx.org&&byId[ctx.org]) return res(topicAnswer(byId[ctx.org]));
+      if(projs.length===1&&!/ (and|also) /.test(q)) return res(topicAnswer(byId[projs[0].id]));
+
+      // general ranking
+      const ranked=rank(sp.changed?sp.text:text);
+      const good=ranked.filter(x=>x.s>=2.2&&(x.k>=1.5||(x.m>=4&&x.cov>=0.67)));
+      if(!good.length) return res({miss:true,near:ranked.slice(0,3).filter(x=>x.s>0.6).map(x=>x.t)});
+      let pick=good.filter(x=>!['hi','thanks','bye'].includes(x.t.id)||good.length===1);
+      if(!pick.length) pick=good;
+      const top=pick[0];
+      const second=pick.find(x=>x!==top&&(x.k>=3||(x.s>=3.2&&x.s>=top.s*0.72))&&!sameFamily(x.t.id,top.t.id)&&!['hi','thanks','bye'].includes(x.t.id));
+      if(second){ const a=topicAnswer(top.t), b=topicAnswer(second.t); return res({html:a.html+'<hr class="ak-hr">'+b.html,links:(a.links||[]).concat(b.links||[]),next:[...new Set((a.next||[]).concat(b.next||[]))].slice(0,3),src:[...new Set((a.src||[]).concat(b.src||[]))],topic:second.t.id}); }
+      return res(topicAnswer(top.t));
+    }
+    function topicAnswer(t){
+      const html=t.a==='__PROJECT_LIST__'?`<p>Here's everything, data and security work first:</p>`+isList(PROJ):t.a;
+      return {html,links:t.links,next:t.next,src:t.src,topic:t.id};
+    }
+    function compare(list){
+      list=list.filter(Boolean);
+      const rows=[['What it is',p=>p.line],['Area',p=>p.area],['Built',p=>p.team==='Solo'?'Solo':p.team],['Try it',p=>'<a href="'+esc(p.href)+'"'+(/^https?:/.test(p.href)?' target="_blank" rel="noopener"':'')+'>Open ↗</a>']];
+      const html=`<p>Side by side:</p><div class="ak-cmp-wrap"><table class="ak-cmp"><thead><tr><th></th>${list.map(p=>'<th>'+esc(p.name)+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr><td>'+r[0]+'</td>'+list.map(p=>'<td>'+(r[0]==='Try it'?r[1](p):esc(r[1](p)))+'</td>').join('')+'</tr>').join('')}</tbody></table></div><p class="dim">${list.map(p=>byId[p.id]?strip(byId[p.id].a).split('. ')[0].trim()+'.':'').filter(Boolean).slice(0,2).map(esc).join(' ')}</p>`;
+      ctx.proj=list[list.length-1].id;
+      return {html,next:list.map(p=>'Tell me about '+p.name).slice(0,2).concat(['Which project should I look at first?']),src:['projects'],topic:list[list.length-1].id};
+    }
+    // exposed for testing in the console: AskAyan.answer("your question")
+    const remember=r=>{ if(r&&r.topic){ ctx.topic=r.topic; if(PROJ.some(p=>p.id===r.topic)) ctx.proj=r.topic; if(ORGS[r.topic]) ctx.org=r.topic; } };
+    window.AskAyan={answer:q=>{ const r=understand(q); remember(r); return r; }};
+
+    /* ================= rendering ================= */
+    const STARTS=[['What have you built?','11 projects, data and security first','◈'],['Which project should I look at first?','The one that shows the most','✦'],['What did you do at IBM?','Data platforms internship','◎'],['Compare Floe and Upstream','Side by side','⇄'],['Which projects are about security?','Filtered from all 11','⌖'],['How can I reach you?','Email, LinkedIn, résumé','✉']];
+    const SECTION={about:'About',experience:'Experience',projects:'Projects',capabilities:'Skills',education:'Education',contact:'Contact'};
+    function linksHTML(links){ if(!links||!links.length) return ''; return '<div class="ak-links">'+links.map(l=>l.jump?'<button type="button" class="ghost" data-jump="'+esc(l.jump)+'">'+esc(l.label)+' ↓</button>':l.knicks?'<button type="button" data-knicks="1">'+esc(l.label)+'</button>':'<a href="'+esc(l.href)+'"'+(/^https?:/.test(l.href)?' target="_blank" rel="noopener"':'')+(l.ghost?' class="ghost"':'')+'>'+esc(l.label)+(/^mailto:/.test(l.href)?'':' ↗')+'</a>').join('')+'</div>'; }
+    function metaHTML(r){ const src=(r.src||[]).filter(s=>SECTION[s]); return '<div class="ak-meta">'+(src.length?'<span class="ak-src">source</span>'+src.map(s=>'<button type="button" data-jump="'+s+'">'+SECTION[s]+'</button>').join(''):'<span class="ak-src">from my notes</span>')+'<button type="button" class="ak-copy" data-copy="1" aria-label="Copy answer">copy</button></div>'; }
+    function add(html,cls){ const d=document.createElement('div'); d.className=cls; d.innerHTML=html; log.appendChild(d); return d; }
+    function nextChips(list){ if(!list||!list.length) return; add(list.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'</button>').join(''),'ak-next'); }
+    const scrollEnd=()=>{ log.scrollTop=log.scrollHeight; };
+    const clearChips=()=>log.querySelectorAll('.ak-next,.ak-start,.ak-hello').forEach(n=>n.remove());
+    function setStatus(s){ if(statusEl) statusEl.textContent=s; }
+    const IDLE='online · '+PROJ.length+' projects + résumé';
+
+    // types the answer out word by word; tags are inserted whole so the HTML stays valid
+    function stream(el,html,done){
+      if(reduce()){ el.innerHTML=html; done(); return; }
+      const parts=html.match(/<[^>]+>|[^<\s]+\s*|\s+/g)||[html];
+      let i=0, buf='', stopped=false; const per=Math.max(1,Math.ceil(parts.length/70));
+      const finish=()=>{ if(stopped) return; stopped=true; el.innerHTML=html; el.removeEventListener('click',finish); done(); };
+      el.addEventListener('click',finish);
+      (function tick(){ if(stopped) return; for(let k=0;k<per&&i<parts.length;k++){ buf+=parts[i++]; while(i<parts.length&&parts[i][0]==='<') buf+=parts[i++]; } el.innerHTML=buf+'<span class="ak-cursor" aria-hidden="true"></span>'; scrollEnd(); if(i<parts.length) setTimeout(tick,16); else finish(); })();
+    }
+
+    let busy=false, history=[], hIdx=-1;
     function ask(text){
       text=String(text||'').trim(); if(!text||busy) return;
-      clearChips();
+      hideSugg(); clearChips();
+      history.push(text); hIdx=history.length;
       add(esc(text),'ak-msg me'); input.value=''; scrollEnd();
-      const ty=add('<i></i><i></i><i></i>','ak-typing'); scrollEnd(); busy=true;
-      const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const r=understand(text);
+      if(r&&r.cmd==='clear'){ greet(); save(); return; }
+      busy=true; card.classList.add('thinking'); log.setAttribute('aria-busy','true');
+      const steps=['parsing question','matching '+T.length+' answers','composing reply'];
+      const th=add('<span class="ak-scan" aria-hidden="true"></span><span class="ak-steps">'+steps[0]+'</span>','ak-think'); scrollEnd();
+      let si=0; const iv=setInterval(()=>{ si=Math.min(steps.length-1,si+1); const s=th.querySelector('.ak-steps'); if(s) s.textContent=steps[si]; setStatus(steps[si]+'…'); },260);
+      setStatus(steps[0]+'…');
       setTimeout(()=>{
-        ty.remove(); busy=false;
-        const r=answer(text);
-        if(!r){ add(NO_MATCH+linksHTML([{label:'Email me',href:'mailto:'+EMAIL}]),'ak-msg bot'); nextChips(["What are you working on now?","What's next after graduation?","What are your skills?"]); scrollEnd(); return; }
-        if(r.onlyLinks){ add(r.html+linksHTML(r.t.links),'ak-msg bot'); scrollEnd(); return; }
-        if(r.more){ add(r.html+linksHTML(r.t.links),'ak-msg bot'); nextChips((r.t.next||[]).filter(x=>!/tell me more/i.test(x))); scrollEnd(); return; }
-        let html=r.t.a; if(r.second) html+=r.second.a;
-        add(html+linksHTML((r.t.links||[]).concat(r.second&&r.second.links||[])),'ak-msg bot');
-        last=r.second||r.t;
-        nextChips([...new Set((r.t.next||[]).concat(r.second&&r.second.next||[]))].slice(0,3));
-        scrollEnd();
-      }, reduce?0:420+Math.min(500,text.length*6));
+        clearInterval(iv); th.remove();
+        let html, links, next, meta='';
+        if(!r||r.miss){
+          const near=(r&&r.near)||[];
+          html=`<p>I don't have that one written down, so I won't guess. You can ask me directly at <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`+(near.length?'<p class="dim">Did you mean one of these?</p>':'<p class="dim">I can tell you about my experience, projects, skills, certifications, or what\'s next.</p>');
+          links=[L('Email me','mailto:'+EMAIL)]; next=near.length?near.map(t=>t.q):['What have you built?',"What's next after graduation?",'What are your skills?'];
+        } else {
+          html=(r.fixed&&r.fixed.length?'<p class="ak-fix">Reading that as: '+r.fixed.map(f=>'<s>'+esc(f[0])+'</s> '+esc(f[1])).join(', ')+'</p>':'')+r.html; links=r.links; next=r.next; meta=metaHTML(r);
+          remember(r);
+        }
+        const msg=add('','ak-msg bot');
+        stream(msg,html,()=>{
+          msg.insertAdjacentHTML('beforeend',linksHTML(links)+meta);
+          nextChips((next||[]).slice(0,3));
+          busy=false; card.classList.remove('thinking'); log.removeAttribute('aria-busy'); setStatus(IDLE); scrollEnd(); save();
+        });
+      }, reduce()?0:520+Math.min(420,text.length*5));
     }
     function greet(){
-      log.innerHTML=''; last=null;
-      add("<p>Hey, thanks for stopping by! 👋 Ask me anything about my work, projects or plans, or pick a question to start.</p>",'ak-msg bot');
-      const starts=[["What are you working on now?","Projects, data work first"],["Which project should I look at first?","The one that shows the most"],["What did you do at IBM?","Data platforms internship"],["What are your skills?","Security and data tools"],["What's next after graduation?","Starting February 2027"],["How can I reach you?","Email, LinkedIn, résumé"]];
-      add(starts.map(([q,s])=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'<span>'+esc(s)+'</span></button>').join(''),'ak-start');
+      log.innerHTML=''; ctx={topic:null,proj:null,org:null};
+      add('<div class="ak-kicker">AYAN KHAN · INTERACTIVE PROFILE</div><h3>Ask me anything.</h3><p>Experience, projects, skills, what\'s next. Answers come only from this site and my résumé, so nothing gets made up.</p>','ak-hello');
+      add(STARTS.map(([q,s,ic],i)=>'<button type="button" data-q="'+esc(q)+'"><i aria-hidden="true">'+ic+'</i><b>'+esc(q)+'</b><span>'+esc(s)+'</span><em aria-hidden="true">0'+(i+1)+'</em></button>').join(''),'ak-start');
+      setStatus(IDLE);
     }
+    function save(){ try{ sessionStorage.setItem('ak-v2',JSON.stringify({h:log.innerHTML,ctx,hist:history.slice(-20)})); }catch(e){} }
+    function restore(){ try{ const s=JSON.parse(sessionStorage.getItem('ak-v2')||'null'); if(s&&s.h){ log.innerHTML=s.h; ctx=s.ctx||ctx; history=s.hist||[]; hIdx=history.length; setStatus(IDLE); return true; } }catch(e){} return false; }
+
+    /* ================= suggestions as you type ================= */
+    const CANON=[...new Set(T.filter(t=>t.q&&!['hi','thanks','bye'].includes(t.id)).map(t=>t.q).concat(['Compare Floe and Upstream','Which projects use SQL?','Which projects are about security?','Which projects were team builds?','How many projects have you built?','When did you work at ADP?','Where is IBM?']))];
+    let sIdx=-1, sItems=[];
+    function showSugg(){
+      const v=input.value.trim(); if(v.length<2||v[0]==='/'){ hideSugg(); if(v==='/'){ sItems=['/projects','/resume','/contact','/clear']; renderSugg(); } return; }
+      const qn=norm(v), qt=toks(v);
+      sItems=CANON.map(c=>{ const cn=norm(c); let s=0; if(cn.includes(qn.trim())) s+=5; if(cn.trim().startsWith(qn.trim())) s+=3; const ct=toks(c); qt.forEach(w=>{ if(ct.some(x=>x.startsWith(w)||w.startsWith(x))) s+=1.5; }); return {c,s}; }).filter(x=>x.s>=1.5).sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.c);
+      if(!sItems.length){ hideSugg(); return; }
+      renderSugg();
+    }
+    function renderSugg(){ sIdx=-1; sugg.innerHTML=sItems.map((c,i)=>'<button type="button" role="option" id="akS'+i+'" data-s="'+esc(c)+'"><span aria-hidden="true">↳</span>'+esc(c)+'</button>').join('')+'<small>Tab to fill · Enter to ask</small>'; sugg.hidden=false; input.setAttribute('aria-expanded','true'); }
+    function hideSugg(){ sugg.hidden=true; sItems=[]; sIdx=-1; input.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant'); }
+    function moveSugg(d){ if(sugg.hidden||!sItems.length) return false; sIdx=(sIdx+d+sItems.length)%sItems.length; sugg.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===sIdx)); input.setAttribute('aria-activedescendant','akS'+sIdx); return true; }
+
+    /* ================= events ================= */
     log.addEventListener('click',e=>{
-      const b=e.target.closest('button');if(!b)return;
-      if(b.dataset.jump){const el=document.getElementById(b.dataset.jump);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return;}
-      if(b.dataset.knicks){const t=document.getElementById('knicksText');if(t){t.classList.remove('go');void t.offsetWidth;t.classList.add('go');}return;}
-      if(b.closest('.ak-next,.ak-start')) ask(b.dataset.q||b.textContent);
+      const b=e.target.closest('button'); if(!b) return;
+      if(b.dataset.jump){ closeOverlay(); const el=document.getElementById(b.dataset.jump); if(el) el.scrollIntoView({behavior:reduce()?'auto':'smooth'}); return; }
+      if(b.dataset.knicks){ const t=document.getElementById('knicksText'); if(t){ t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); } return; }
+      if(b.dataset.copy){ const m=b.closest('.ak-msg'); const txt=m?Array.from(m.childNodes).filter(n=>!(n.classList&&(n.classList.contains('ak-meta')||n.classList.contains('ak-links')))).map(n=>n.textContent).join('\n').trim():''; try{ navigator.clipboard.writeText(txt); b.textContent='copied'; setTimeout(()=>b.textContent='copy',1400); }catch(err){} return; }
+      if(b.dataset.q) ask(b.dataset.q);
     });
-    form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
-    document.getElementById('akClear').addEventListener('click',()=>{greet();input.focus();});
-    greet();
+    sugg.addEventListener('mousedown',e=>{ const b=e.target.closest('button'); if(!b) return; e.preventDefault(); ask(b.dataset.s); });
+    input.addEventListener('input',showSugg);
+    input.addEventListener('blur',()=>setTimeout(hideSugg,120));
+    input.addEventListener('keydown',e=>{
+      if(e.key==='ArrowDown'){ if(moveSugg(1)) e.preventDefault(); return; }
+      if(e.key==='ArrowUp'){ if(moveSugg(-1)){ e.preventDefault(); return; } if(!input.value&&history.length){ e.preventDefault(); hIdx=Math.max(0,hIdx-1); input.value=history[hIdx]||''; } return; }
+      if(e.key==='Tab'&&!sugg.hidden&&sItems.length){ e.preventDefault(); input.value=sItems[Math.max(0,sIdx)]; showSugg(); return; }
+      if(e.key==='Enter'&&!sugg.hidden&&sIdx>=0){ e.preventDefault(); ask(sItems[sIdx]); return; }
+      if(e.key==='Escape'){ if(!sugg.hidden){ hideSugg(); e.stopPropagation(); } }
+    });
+    form.addEventListener('submit',e=>{ e.preventDefault(); ask(input.value); });
+    document.getElementById('akClear').addEventListener('click',()=>{ greet(); save(); input.focus(); });
+
+    // rotating example questions in the empty input
+    const EX=['Ask about my work, projects, skills…','Try: compare Floe and Upstream','Try: which projects use SQL?','Try: when did you work at ADP?','Try: what did you do at IBM?','Type / for commands'];
+    let exI=0; setInterval(()=>{ if(document.activeElement!==input&&!input.value&&!reduce()){ exI=(exI+1)%EX.length; input.placeholder=EX[exI]; } },3600);
+
+    // voice input, where the browser supports it (the browser's own speech service does the listening)
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(SR&&micBtn){
+      micBtn.hidden=false; let rec=null;
+      micBtn.addEventListener('click',()=>{
+        if(rec){ rec.stop(); return; }
+        rec=new SR(); rec.lang='en-US'; rec.interimResults=true; rec.maxAlternatives=1;
+        micBtn.classList.add('on'); setStatus('listening…');
+        rec.onresult=ev=>{ let t=''; for(const r of ev.results) t+=r[0].transcript; input.value=t; };
+        rec.onerror=()=>{};
+        rec.onend=()=>{ micBtn.classList.remove('on'); setStatus(IDLE); rec=null; if(input.value.trim()) ask(input.value); };
+        rec.start();
+      });
+    }
+
+    // full-screen mode and the floating launcher: the same chat moves into an overlay and back
+    const expandBtn=document.getElementById('akExpand'), closeBtn=document.getElementById('akClose');
+    let open=false, lastFocus=null;
+    function openOverlay(){ if(open) return; open=true; lastFocus=document.activeElement; overlay.hidden=false; overlay.appendChild(card); card.classList.add('docked'); closeBtn.hidden=false; expandBtn.hidden=true; document.documentElement.classList.add('ak-lock'); requestAnimationFrame(()=>overlay.classList.add('on')); setTimeout(()=>input.focus(),60); scrollEnd(); }
+    function closeOverlay(){ if(!open) return; open=false; overlay.classList.remove('on'); slot.appendChild(card); card.classList.remove('docked'); closeBtn.hidden=true; expandBtn.hidden=false; overlay.hidden=true; document.documentElement.classList.remove('ak-lock'); if(lastFocus&&lastFocus.focus) lastFocus.focus(); scrollEnd(); }
+    expandBtn.addEventListener('click',openOverlay); closeBtn.addEventListener('click',closeOverlay);
+    overlay.addEventListener('mousedown',e=>{ if(e.target===overlay) closeOverlay(); });
+    if(launch) launch.addEventListener('click',openOverlay);
+    document.addEventListener('keydown',e=>{
+      const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
+      if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); open?closeOverlay():openOverlay(); return; }
+      if(e.key==='/'&&!typing){ e.preventDefault(); openOverlay(); return; }
+      if(e.key==='Escape'&&open){ closeOverlay(); }
+    });
+    // hide the launcher while the chat section itself is on screen
+    if(launch){ const early=()=>launch.classList.toggle('early',scrollY<520); early(); addEventListener('scroll',early,{passive:true}); }
+    if(launch&&'IntersectionObserver' in window){ new IntersectionObserver(es=>es.forEach(en=>launch.classList.toggle('away',en.isIntersecting)),{threshold:.2}).observe(slot); }
+
+    if(!restore()) greet();
   })();
 
   // Rotating multilingual greeting
