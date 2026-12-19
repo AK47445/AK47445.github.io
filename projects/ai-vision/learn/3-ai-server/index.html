@@ -72,9 +72,9 @@ The red warning is normal for a project like this. If macOS asks whether Python 
 home folder, and send it to the server:</p>
 <div class="shell"><div class="shell-label">Mac · second Terminal window</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>cd ~
 curl -X POST --data-binary &quot;@car.jpg&quot; -H &quot;Content-Type: image/jpeg&quot; http://192.168.1.23:8080/detect</code></pre></div>
-<div class="term" role="img" aria-label="Example terminal output: Terminal"><div class="term-bar"><i></i><i></i><i></i><span>Terminal</span></div><pre>{{"detections":[{{"box":[112.4,201.9,388.0,410.2],"confidence":0.91,"object":"car"}},
-{{"box":[431.0,180.6,470.3,305.8],"confidence":0.78,"object":"person"}}],
-"processing_ms":63.27}}</pre></div>
+<div class="term" role="img" aria-label="Example terminal output: Terminal"><div class="term-bar"><i></i><i></i><i></i><span>Terminal</span></div><pre>{"detections":[{"box":[112.4,201.9,388.0,410.2],"confidence":0.91,"object":"car"},
+{"box":[431.0,180.6,470.3,305.8],"confidence":0.78,"object":"person"}],
+"processing_ms":63.27}</pre></div>
 <p>That's exactly what <code>live_ai.py</code> gets back for every frame: a list of objects, each with a name, a confidence score and a box
 (<code>[left, top, right, bottom]</code> in pixels), plus the time it took. Your numbers will differ.</p>
 <div class="check-head"><h3>Checkpoint</h3><span data-count="l3"></span></div><ul class="check" data-key="l3"><li><label><input type="checkbox"><span>The carla-ai environment is created and active</span></label></li><li><label><input type="checkbox"><span>host= in ai_server.py is set to my Mac's address</span></label></li><li><label><input type="checkbox"><span>python ai_server.py shows "AI model loaded" and port 8080</span></label></li><li><label><input type="checkbox"><span>The curl test returns a list of detections</span></label></li></ul>
