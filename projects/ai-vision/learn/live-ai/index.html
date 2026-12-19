@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>live_ai.py: the main program · AI Vision</title>
+<meta name="description" content="live_ai.py explained in plain English: Runs the whole show on Windows: cameras, the AI requests, tracking, the dashboard and the main loop.">
+<meta property="og:title" content="live_ai.py: the main program · AI Vision">
+<meta property="og:description" content="live_ai.py explained in plain English: Runs the whole show on Windows: cameras, the AI requests, tracking, the dashboard and the main loop.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="/">ayan<span>.</span></a>
+    <span class="crumb"><a href="/#projects">Projects</a> / <a href="/projects/ai-vision/">AI Vision</a></span>
+    <nav class="top-nav" aria-label="AI Vision">
+      <a href="/projects/ai-vision/">Overview</a>
+      <a href="/projects/ai-vision/learn/" aria-current="page">Learn</a>
+      <a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code ↗</a>
+      <button class="theme" id="themeBtn" type="button" aria-label="Switch light or dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </nav>
+  </div>
+</header>
+<main id="main" class="learn">
+<aside class="side" aria-label="Guide contents"><details open><summary>Contents</summary>
+<h5>The guide</h5><ul><li><a href="/projects/ai-vision/learn/#start">Start here</a></li><li><a href="/projects/ai-vision/learn/#need">What you need</a></li><li><a href="/projects/ai-vision/learn/#pieces">How the pieces fit</a></li><li><a href="/projects/ai-vision/learn/#setup">Set up both computers</a></li><li><a href="/projects/ai-vision/learn/#run">Run it</a></li><li><a href="/projects/ai-vision/learn/#trouble">When something breaks</a></li><li><a href="/projects/ai-vision/learn/#python">Python you'll need</a></li><li><a href="/projects/ai-vision/learn/#libraries">The libraries</a></li><li><a href="/projects/ai-vision/learn/#test">Test it and improve it</a></li><li><a href="/projects/ai-vision/learn/#explain">Explain it in an interview</a></li></ul>
+<h5>The code, file by file</h5><ul><li><a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li><a href="/projects/ai-vision/learn/live-ai/" class="on" aria-current="page"><code>live_ai.py</code></a></li><li><a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a></li><li><a href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a></li><li><a href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></li><li><a href="/projects/ai-vision/learn/traffic-light/"><code>traffic_light.py</code></a></li><li><a href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></li></ul>
+<h5>More</h5><ul><li><a href="/projects/ai-vision/">Project overview</a></li><li><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">All code on GitHub ↗</a></li>
+<li><a href="/projects/ai-vision/code/ai-vision-6.0-source.zip" download>Download the code (.zip)</a></li></ul>
+</details></aside>
+<article class="doc prose">
+  <div class="kicker"><a href="/projects/ai-vision/learn/">Learn</a> / The main program</div>
+  <h1><code>live_ai.py</code></h1>
+  <p class="lede">This is the big one, almost 2,000 lines, and the file you actually run on Windows. It connects to CARLA, puts a car and two cameras in
+    the world, sends frames to the Mac, works out distances, keeps track of every object, asks the safety check what to do, and draws the
+    dashboard. The other five Windows files are helpers it calls.</p>
+  <div class="facts"><span>1,988 lines</span><span>Runs on Windows</span><span>The file you run</span>
+    <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py" target="_blank" rel="noopener">View on GitHub ↗</a><a href="/projects/ai-vision/code/live_ai.py" download>Download</a></div>
+  <div class="io"><div><h6>Goes in</h6><ul><li>Camera and depth images from CARLA</li><li>Detections from <a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li>The car's speed</li></ul></div><div><h6>Comes out</h6><ul><li>Brake and autopilot commands to CARLA</li><li>The live dashboard window</li><li>A session report when you quit</li></ul></div></div>
+
+  <section id="ideas"><h2>The ideas you need</h2>
+    <h3>Two cameras</h3>
+    <p>The car has a normal color camera (800×450, 10 frames a second) and a <b>depth camera</b> (400×225, 5 a second) mounted in the same spot. A
+    depth camera gives every pixel a distance instead of a color. YOLO finds a car in the color image; the depth image says how far away
+    that car is.</p>
+    <h3>Doing two things at once</h3>
+    <p>Asking the Mac takes time. If the program waited for every answer, the dashboard would freeze. So the AI requests run in a separate
+    <b>thread</b>, a second worker inside the same program. The two share data, so a <b>lock</b> makes sure they never read and write the same thing
+    at the same moment.</p>
+    <h3>Tracking: is that the same car as before?</h3>
+    <p>YOLO looks at each picture fresh. It doesn't know the car in this frame is the one from half a second ago. Tracking connects them, giving
+    each object an ID. Once you know it's the same car, you can see if it's getting closer and how fast.</p>
+    <h3>Time to collision</h3>
+    <p>If a car was 15&nbsp;m away and is now 13&nbsp;m away half a second later, it's closing at (15 − 13) ÷ 0.5 = <b>4&nbsp;m/s</b>. At 12&nbsp;m and 4&nbsp;m/s,
+    you'd hit it in 12 ÷ 4 = <b>3 seconds</b> if nothing changed. That number is what makes the braking decisions smarter than "is something close".</p>
+    </section>
+
+  <section id="walk"><h2>Walk through the code</h2>
+  <p class="muted">In order, top to bottom. Line numbers match the real file, so you can jump to them in your editor
+  (<kbd>Ctrl</kbd>+<kbd>G</kbd> in VS Code).</p>
+  <div class="part"><h3>Settings<span class="lines">1–67</span></h3><p>Imports, then one object for each helper file, then every setting in one place: the Mac's address (line 26, change it to
+        yours), camera sizes and frame rates, how sure YOLO must be, how old data can get before it's ignored, and the colors used on the
+        dashboard. <code>HAZARD_TYPES</code> is the list of things worth braking for: people and anything with wheels.</p>
+        <div class="note plain"><p>OpenCV colors are in <b>BGR</b> order, not RGB. That's why <code>RED = (60, 60, 255)</code> has the big number last.</p></div><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 1–67 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1-L67" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1"></span><span class="k">import</span> carla
+<span class="ln" data-n="2"></span><span class="k">import</span> cv2
+<span class="ln" data-n="3"></span><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="ln" data-n="4"></span><span class="k">import</span> requests
+<span class="ln" data-n="5"></span><span class="k">import</span> time
+<span class="ln" data-n="6"></span><span class="k">import</span> threading
+<span class="ln" data-n="7"></span><span class="k">import</span> math
+<span class="ln" data-n="8"></span>
+<span class="ln" data-n="9"></span><span class="k">from</span> safety_system <span class="k">import</span> SafetySystem
+<span class="ln" data-n="10"></span><span class="k">from</span> brake_controller <span class="k">import</span> BrakeController
+<span class="ln" data-n="11"></span><span class="k">from</span> lane_detection <span class="k">import</span> LaneDetector
+<span class="ln" data-n="12"></span><span class="k">from</span> traffic_light <span class="k">import</span> TrafficLightDetector
+<span class="ln" data-n="13"></span><span class="k">from</span> pedestrian_prediction <span class="k">import</span> PedestrianPredictor
+<span class="ln" data-n="14"></span>
+<span class="ln" data-n="16"></span><span class="c"># ==========================================</span>
+<span class="ln" data-n="17"></span><span class="c"># TESLA AI VISION 6.0</span>
+<span class="ln" data-n="18"></span><span class="c"># CARLA SIMULATION ONLY</span>
+<span class="ln" data-n="19"></span><span class="c"># ==========================================</span>
+<span class="ln" data-n="20"></span>
+<span class="ln" data-n="21"></span>safety = SafetySystem()
+<span class="ln" data-n="22"></span>lane_detector = LaneDetector()
+<span class="ln" data-n="23"></span>traffic_detector = TrafficLightDetector()
+<span class="ln" data-n="24"></span>pedestrian_predictor = PedestrianPredictor()
+<span class="ln" data-n="25"></span>
+<span class="ln" data-n="26"></span>AI_URL = <span class="s">&quot;http://172.16.214.78:8080/detect&quot;</span>
+<span class="ln" data-n="27"></span>
+<span class="ln" data-n="28"></span>CAMERA_WIDTH = <span class="n">800</span>
+<span class="ln" data-n="29"></span>CAMERA_HEIGHT = <span class="n">450</span>
+<span class="ln" data-n="30"></span>CAMERA_FPS = <span class="n">10</span>
+<span class="ln" data-n="31"></span>
+<span class="ln" data-n="32"></span>DEPTH_WIDTH = <span class="n">400</span>
+<span class="ln" data-n="33"></span>DEPTH_HEIGHT = <span class="n">225</span>
+<span class="ln" data-n="34"></span>DEPTH_FPS = <span class="n">5</span>
+<span class="ln" data-n="35"></span>
+<span class="ln" data-n="36"></span>AI_FPS = <span class="n">5</span>
+<span class="ln" data-n="37"></span>JPEG_QUALITY = <span class="n">80</span>
+<span class="ln" data-n="38"></span>CONFIDENCE_THRESHOLD = <span class="n">0.40</span>
+<span class="ln" data-n="39"></span>
+<span class="ln" data-n="40"></span>DEPTH_TOLERANCE = <span class="n">0.15</span>
+<span class="ln" data-n="41"></span>MAX_DETECTION_AGE = <span class="n">0.60</span>
+<span class="ln" data-n="42"></span>MAX_WALL_AGE = <span class="n">0.75</span>
+<span class="ln" data-n="43"></span>
+<span class="ln" data-n="44"></span>TRACK_TIMEOUT = <span class="n">1.5</span>
+<span class="ln" data-n="45"></span>MAX_TRACK_DISTANCE = <span class="n">100</span>
+<span class="ln" data-n="46"></span>
+<span class="ln" data-n="47"></span>CAMERA_DISTANCE = <span class="n">8.0</span>
+<span class="ln" data-n="48"></span>CAMERA_HEIGHT_OFFSET = <span class="n">4.0</span>
+<span class="ln" data-n="49"></span>CAMERA_SMOOTHNESS = <span class="n">12.0</span>
+<span class="ln" data-n="50"></span>
+<span class="ln" data-n="51"></span>WHITE = (<span class="n">245</span>, <span class="n">245</span>, <span class="n">245</span>)
+<span class="ln" data-n="52"></span>GREEN = (<span class="n">80</span>, <span class="n">220</span>, <span class="n">100</span>)
+<span class="ln" data-n="53"></span>RED = (<span class="n">60</span>, <span class="n">60</span>, <span class="n">255</span>)
+<span class="ln" data-n="54"></span>BLUE = (<span class="n">255</span>, <span class="n">160</span>, <span class="n">40</span>)
+<span class="ln" data-n="55"></span>YELLOW = (<span class="n">0</span>, <span class="n">220</span>, <span class="n">255</span>)
+<span class="ln" data-n="56"></span>ORANGE = (<span class="n">0</span>, <span class="n">140</span>, <span class="n">255</span>)
+<span class="ln" data-n="57"></span>GRAY = (<span class="n">170</span>, <span class="n">170</span>, <span class="n">170</span>)
+<span class="ln" data-n="58"></span>DARK = (<span class="n">22</span>, <span class="n">22</span>, <span class="n">22</span>)
+<span class="ln" data-n="59"></span>
+<span class="ln" data-n="60"></span>FONT = cv2.FONT_HERSHEY_SIMPLEX
+<span class="ln" data-n="61"></span>
+<span class="ln" data-n="62"></span>VEHICLE_TYPES = {
+<span class="ln" data-n="63"></span>    <span class="s">&quot;car&quot;</span>, <span class="s">&quot;truck&quot;</span>, <span class="s">&quot;bus&quot;</span>,
+<span class="ln" data-n="64"></span>    <span class="s">&quot;motorcycle&quot;</span>, <span class="s">&quot;bicycle&quot;</span>
+<span class="ln" data-n="65"></span>}
+<span class="ln" data-n="66"></span>
+<span class="ln" data-n="67"></span>HAZARD_TYPES = VEHICLE_TYPES | {<span class="s">&quot;person&quot;</span>}</code></pre></details></div><div class="part"><h3>Connecting to CARLA and spawning the car<span class="lines">70–92</span></h3><p>Connects to the simulator on port 2000, finds the Tesla Model 3 blueprint, and tries
+        each spawn point until one is free. If every spot is taken, it stops with "Unable to spawn Tesla."</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 70–92 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L70-L92" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="70"></span><span class="c"># ==========================================</span>
+<span class="ln" data-n="71"></span><span class="c"># CONNECT TO CARLA</span>
+<span class="ln" data-n="72"></span><span class="c"># ==========================================</span>
+<span class="ln" data-n="73"></span>
+<span class="ln" data-n="74"></span>client = carla.Client(<span class="s">&quot;localhost&quot;</span>, <span class="n">2000</span>)
+<span class="ln" data-n="75"></span>client.set_timeout(<span class="n">30.0</span>)
+<span class="ln" data-n="76"></span>
+<span class="ln" data-n="77"></span>world = client.get_world()
+<span class="ln" data-n="78"></span>blueprints = world.get_blueprint_library()
+<span class="ln" data-n="79"></span>
+<span class="ln" data-n="80"></span>vehicle_bp = blueprints.find(<span class="s">&quot;vehicle.tesla.model3&quot;</span>)
+<span class="ln" data-n="81"></span>
+<span class="ln" data-n="82"></span>vehicle = <span class="b">None</span>
+<span class="ln" data-n="83"></span>
+<span class="ln" data-n="84"></span><span class="k">for</span> point <span class="k">in</span> world.get_map().get_spawn_points():
+<span class="ln" data-n="85"></span>
+<span class="ln" data-n="86"></span>    vehicle = world.try_spawn_actor(vehicle_bp, point)
+<span class="ln" data-n="87"></span>
+<span class="ln" data-n="88"></span>    <span class="k">if</span> vehicle <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="89"></span>        <span class="k">break</span>
+<span class="ln" data-n="90"></span>
+<span class="ln" data-n="91"></span><span class="k">if</span> vehicle <span class="k">is</span> <span class="b">None</span>:
+<span class="ln" data-n="92"></span>    <span class="k">raise</span> RuntimeError(<span class="s">&quot;Unable to spawn Tesla.&quot;</span>)</code></pre></details></div><div class="part"><h3>Shared data<span class="lines">95–127</span></h3><p>Variables both threads use: the newest camera frame, recent depth images, the latest detections, whether the AI is
+        online, how long it took, and the tracked objects. <code>stop_event</code> is how the main program tells the AI thread to finish.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 95–127 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L95-L127" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="95"></span><span class="c"># ==========================================</span>
+<span class="ln" data-n="96"></span><span class="c"># SHARED DATA</span>
+<span class="ln" data-n="97"></span><span class="c"># ==========================================</span>
+<span class="ln" data-n="98"></span>
+<span class="ln" data-n="99"></span>rgb_camera = <span class="b">None</span>
+<span class="ln" data-n="100"></span>depth_camera = <span class="b">None</span>
+<span class="ln" data-n="101"></span>worker = <span class="b">None</span>
+<span class="ln" data-n="102"></span>brake_controller = <span class="b">None</span>
+<span class="ln" data-n="103"></span>
+<span class="ln" data-n="104"></span>stop_event = threading.Event()
+<span class="ln" data-n="105"></span>data_lock = threading.Lock()
+<span class="ln" data-n="106"></span>
+<span class="ln" data-n="107"></span>latest_rgb = <span class="b">None</span>
+<span class="ln" data-n="108"></span>latest_rgb_arrival = <span class="n">0.0</span>
+<span class="ln" data-n="109"></span>
+<span class="ln" data-n="110"></span>depth_history = []
+<span class="ln" data-n="111"></span>
+<span class="ln" data-n="112"></span>latest_detections = []
+<span class="ln" data-n="113"></span>latest_traffic_lights = []
+<span class="ln" data-n="114"></span>latest_depth_available = <span class="b">False</span>
+<span class="ln" data-n="115"></span>
+<span class="ln" data-n="116"></span>detection_timestamp = -<span class="n">1.0</span>
+<span class="ln" data-n="117"></span>detection_capture_time = <span class="n">0.0</span>
+<span class="ln" data-n="118"></span>
+<span class="ln" data-n="119"></span>last_ai_update = <span class="n">0.0</span>
+<span class="ln" data-n="120"></span>ai_latency = <span class="n">0.0</span>
+<span class="ln" data-n="121"></span>mac_processing = <span class="n">0.0</span>
+<span class="ln" data-n="122"></span>ai_online = <span class="b">False</span>
+<span class="ln" data-n="123"></span>
+<span class="ln" data-n="124"></span>speed_mph = <span class="n">0.0</span>
+<span class="ln" data-n="125"></span>
+<span class="ln" data-n="126"></span>tracks = {}
+<span class="ln" data-n="127"></span>next_track_id = <span class="n">1</span></code></pre></details></div><div class="part"><h3>Receiving camera frames <code>receive_rgb() · receive_depth() · convert_rgb()</code><span class="lines">134–161</span></h3><p>CARLA calls these functions every time a camera takes a picture. The color camera only keeps the newest
+        frame. The depth camera keeps the last 8, so there's one to match whichever color frame the AI used. <code>convert_rgb</code> turns CARLA's
+        raw bytes into an image and drops the fourth (transparency) channel.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 134–161 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L134-L161" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="134"></span><span class="k">def</span> <span class="f">receive_rgb</span>(image):
+<span class="ln" data-n="135"></span>
+<span class="ln" data-n="136"></span>    <span class="k">global</span> latest_rgb
+<span class="ln" data-n="137"></span>    <span class="k">global</span> latest_rgb_arrival
+<span class="ln" data-n="138"></span>
+<span class="ln" data-n="139"></span>    <span class="k">with</span> data_lock:
+<span class="ln" data-n="140"></span>        latest_rgb = image
+<span class="ln" data-n="141"></span>        latest_rgb_arrival = time.monotonic()
+<span class="ln" data-n="142"></span>
+<span class="ln" data-n="144"></span><span class="k">def</span> <span class="f">receive_depth</span>(image):
+<span class="ln" data-n="145"></span>
+<span class="ln" data-n="146"></span>    <span class="k">with</span> data_lock:
+<span class="ln" data-n="147"></span>
+<span class="ln" data-n="148"></span>        depth_history.append(image)
+<span class="ln" data-n="149"></span>
+<span class="ln" data-n="150"></span>        <span class="k">if</span> <span class="b">len</span>(depth_history) &gt; <span class="n">8</span>:
+<span class="ln" data-n="151"></span>            depth_history.pop(<span class="n">0</span>)
+<span class="ln" data-n="152"></span>
+<span class="ln" data-n="154"></span><span class="k">def</span> <span class="f">convert_rgb</span>(image):
+<span class="ln" data-n="155"></span>
+<span class="ln" data-n="156"></span>    array = np.frombuffer(
+<span class="ln" data-n="157"></span>        image.raw_data,
+<span class="ln" data-n="158"></span>        dtype=np.uint8
+<span class="ln" data-n="159"></span>    ).reshape(image.height, image.width, <span class="n">4</span>)
+<span class="ln" data-n="160"></span>
+<span class="ln" data-n="161"></span>    <span class="k">return</span> array[:, :, :<span class="n">3</span>].copy()</code></pre></details></div><div class="part"><h3>Turning depth into meters <code>decode_depth() · find_matching_depth() · estimate_distance()</code><span class="lines">168–249</span></h3><p>CARLA packs each pixel's distance into its red, green and blue values. <code>decode_depth</code> unpacks it with
+        <code>(R + G×256 + B×65536) ÷ 16777215 × 1000</code>, giving meters. <code>find_matching_depth</code> picks the depth image taken closest in time to
+        the color frame (within 0.15&nbsp;s).</p>
+        <p><code>estimate_distance</code> is the clever bit. It shrinks the YOLO box to fit the smaller depth image, looks only at the middle of the box
+        (30% to 70%), throws out impossible values, and takes the <b>median</b>. The middle avoids the road and sky around the edges; the median
+        ignores a few weird pixels.</p><details class="codebox"><summary><span>Lines 168–185</span><span class="cb-meta">lines 168–185 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L168-L185" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="168"></span><span class="k">def</span> <span class="f">decode_depth</span>(image):
+<span class="ln" data-n="169"></span>
+<span class="ln" data-n="170"></span>    array = np.frombuffer(
+<span class="ln" data-n="171"></span>        image.raw_data,
+<span class="ln" data-n="172"></span>        dtype=np.uint8
+<span class="ln" data-n="173"></span>    ).reshape(
+<span class="ln" data-n="174"></span>        image.height,
+<span class="ln" data-n="175"></span>        image.width,
+<span class="ln" data-n="176"></span>        <span class="n">4</span>
+<span class="ln" data-n="177"></span>    ).astype(np.float32)
+<span class="ln" data-n="178"></span>
+<span class="ln" data-n="179"></span>    blue = array[:, :, <span class="n">0</span>]
+<span class="ln" data-n="180"></span>    green = array[:, :, <span class="n">1</span>]
+<span class="ln" data-n="181"></span>    red = array[:, :, <span class="n">2</span>]
+<span class="ln" data-n="182"></span>
+<span class="ln" data-n="183"></span>    <span class="k">return</span> (
+<span class="ln" data-n="184"></span>        red + green * <span class="n">256.0</span> + blue * <span class="n">65536.0</span>
+<span class="ln" data-n="185"></span>    ) / <span class="n">16777215.0</span> * <span class="n">1000.0</span></code></pre></details><details class="codebox"><summary><span>Lines 188–208</span><span class="cb-meta">lines 188–208 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L188-L208" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="188"></span><span class="k">def</span> <span class="f">find_matching_depth</span>(rgb_image):
+<span class="ln" data-n="189"></span>
+<span class="ln" data-n="190"></span>    <span class="k">with</span> data_lock:
+<span class="ln" data-n="191"></span>        candidates = <span class="b">list</span>(depth_history)
+<span class="ln" data-n="192"></span>
+<span class="ln" data-n="193"></span>    <span class="k">if</span> <span class="k">not</span> candidates:
+<span class="ln" data-n="194"></span>        <span class="k">return</span> <span class="b">None</span>
+<span class="ln" data-n="195"></span>
+<span class="ln" data-n="196"></span>    closest = <span class="b">min</span>(
+<span class="ln" data-n="197"></span>        candidates,
+<span class="ln" data-n="198"></span>        key=<span class="k">lambda</span> image: <span class="b">abs</span>(
+<span class="ln" data-n="199"></span>            image.timestamp - rgb_image.timestamp
+<span class="ln" data-n="200"></span>        )
+<span class="ln" data-n="201"></span>    )
+<span class="ln" data-n="202"></span>
+<span class="ln" data-n="203"></span>    <span class="k">if</span> <span class="b">abs</span>(
+<span class="ln" data-n="204"></span>        closest.timestamp - rgb_image.timestamp
+<span class="ln" data-n="205"></span>    ) &gt; DEPTH_TOLERANCE:
+<span class="ln" data-n="206"></span>        <span class="k">return</span> <span class="b">None</span>
+<span class="ln" data-n="207"></span>
+<span class="ln" data-n="208"></span>    <span class="k">return</span> closest</code></pre></details><details class="codebox"><summary><span>Lines 211–249</span><span class="cb-meta">lines 211–249 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L211-L249" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="211"></span><span class="k">def</span> <span class="f">estimate_distance</span>(depth_map, box):
+<span class="ln" data-n="212"></span>
+<span class="ln" data-n="213"></span>    <span class="k">if</span> depth_map <span class="k">is</span> <span class="b">None</span>:
+<span class="ln" data-n="214"></span>        <span class="k">return</span> <span class="b">None</span>
+<span class="ln" data-n="215"></span>
+<span class="ln" data-n="216"></span>    x1, y1, x2, y2 = box
+<span class="ln" data-n="217"></span>
+<span class="ln" data-n="218"></span>    height, width = depth_map.shape
+<span class="ln" data-n="219"></span>
+<span class="ln" data-n="220"></span>    sx = width / CAMERA_WIDTH
+<span class="ln" data-n="221"></span>    sy = height / CAMERA_HEIGHT
+<span class="ln" data-n="222"></span>
+<span class="ln" data-n="223"></span>    bw = x2 - x1
+<span class="ln" data-n="224"></span>    bh = y2 - y1
+<span class="ln" data-n="225"></span>
+<span class="ln" data-n="226"></span>    left = <span class="b">int</span>((x1 + bw * <span class="n">0.30</span>) * sx)
+<span class="ln" data-n="227"></span>    right = <span class="b">int</span>((x1 + bw * <span class="n">0.70</span>) * sx)
+<span class="ln" data-n="228"></span>
+<span class="ln" data-n="229"></span>    top = <span class="b">int</span>((y1 + bh * <span class="n">0.30</span>) * sy)
+<span class="ln" data-n="230"></span>    bottom = <span class="b">int</span>((y1 + bh * <span class="n">0.70</span>) * sy)
+<span class="ln" data-n="231"></span>
+<span class="ln" data-n="232"></span>    left = <span class="b">max</span>(<span class="n">0</span>, <span class="b">min</span>(left, width - <span class="n">1</span>))
+<span class="ln" data-n="233"></span>    right = <span class="b">max</span>(left + <span class="n">1</span>, <span class="b">min</span>(right, width))
+<span class="ln" data-n="234"></span>
+<span class="ln" data-n="235"></span>    top = <span class="b">max</span>(<span class="n">0</span>, <span class="b">min</span>(top, height - <span class="n">1</span>))
+<span class="ln" data-n="236"></span>    bottom = <span class="b">max</span>(top + <span class="n">1</span>, <span class="b">min</span>(bottom, height))
+<span class="ln" data-n="237"></span>
+<span class="ln" data-n="238"></span>    region = depth_map[top:bottom, left:right]
+<span class="ln" data-n="239"></span>
+<span class="ln" data-n="240"></span>    valid = region[
+<span class="ln" data-n="241"></span>        np.isfinite(region)
+<span class="ln" data-n="242"></span>        &amp; (region &gt; <span class="n">0.1</span>)
+<span class="ln" data-n="243"></span>        &amp; (region &lt; <span class="n">999.0</span>)
+<span class="ln" data-n="244"></span>    ]
+<span class="ln" data-n="245"></span>
+<span class="ln" data-n="246"></span>    <span class="k">if</span> valid.size == <span class="n">0</span>:
+<span class="ln" data-n="247"></span>        <span class="k">return</span> <span class="b">None</span>
+<span class="ln" data-n="248"></span>
+<span class="ln" data-n="249"></span>    <span class="k">return</span> <span class="b">float</span>(np.median(valid))</code></pre></details></div><div class="part"><h3>Box math <code>get_center() · calculate_iou()</code><span class="lines">256–281</span></h3><p><code>get_center</code> finds the middle of a box. <code>calculate_iou</code> measures how much two boxes overlap: the shared area
+        divided by the total area. Identical boxes score 1, boxes that don't touch score 0. Tracking uses both.</p><details class="codebox"><summary><span>Lines 256–263</span><span class="cb-meta">lines 256–263 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L256-L263" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="256"></span><span class="k">def</span> <span class="f">get_center</span>(box):
+<span class="ln" data-n="257"></span>
+<span class="ln" data-n="258"></span>    x1, y1, x2, y2 = box
+<span class="ln" data-n="259"></span>
+<span class="ln" data-n="260"></span>    <span class="k">return</span> (
+<span class="ln" data-n="261"></span>        (x1 + x2) / <span class="n">2</span>,
+<span class="ln" data-n="262"></span>        (y1 + y2) / <span class="n">2</span>
+<span class="ln" data-n="263"></span>    )</code></pre></details><details class="codebox"><summary><span>Lines 266–281</span><span class="cb-meta">lines 266–281 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L266-L281" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="266"></span><span class="k">def</span> <span class="f">calculate_iou</span>(box_a, box_b):
+<span class="ln" data-n="267"></span>
+<span class="ln" data-n="268"></span>    ax1, ay1, ax2, ay2 = box_a
+<span class="ln" data-n="269"></span>    bx1, by1, bx2, by2 = box_b
+<span class="ln" data-n="270"></span>
+<span class="ln" data-n="271"></span>    intersection = (
+<span class="ln" data-n="272"></span>        <span class="b">max</span>(<span class="n">0</span>, <span class="b">min</span>(ax2, bx2) - <span class="b">max</span>(ax1, bx1))
+<span class="ln" data-n="273"></span>        * <span class="b">max</span>(<span class="n">0</span>, <span class="b">min</span>(ay2, by2) - <span class="b">max</span>(ay1, by1))
+<span class="ln" data-n="274"></span>    )
+<span class="ln" data-n="275"></span>
+<span class="ln" data-n="276"></span>    area_a = (ax2 - ax1) * (ay2 - ay1)
+<span class="ln" data-n="277"></span>    area_b = (bx2 - bx1) * (by2 - by1)
+<span class="ln" data-n="278"></span>
+<span class="ln" data-n="279"></span>    union = area_a + area_b - intersection
+<span class="ln" data-n="280"></span>
+<span class="ln" data-n="281"></span>    <span class="k">return</span> intersection / union <span class="k">if</span> union &gt; <span class="n">0</span> <span class="k">else</span> <span class="n">0.0</span></code></pre></details></div><div class="part"><h3>Tracking objects <code>update_tracks()</code><span class="lines">284–472</span></h3><p>The longest function in the file, in three steps:</p>
+        <ol><li><b>Match.</b> Forget objects not seen for 1.5&nbsp;s. Then for each new detection, look for an existing track of the same type nearby
+        (under 100 pixels, and overlapping if it's more than 50 away). Best matches are paired first, and each one is only used once.</li>
+        <li><b>Update.</b> Unmatched detections get a new ID. Matched ones update their distance and work out the closing speed. It only trusts the
+        speed if the time gap is between 0.05 and 1&nbsp;s, and blends it 75% old and 25% new so it doesn't jump around.</li>
+        <li><b>Label.</b> Each object gets a movement label (approaching, moving away, stable) and, if it's approaching faster than 0.8&nbsp;m/s and has
+        been seen at least 3 times, a time to collision.</li></ol><details class="codebox"><summary><span>Step 1: match</span><span class="cb-meta">lines 284–342 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L284-L342" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="284"></span><span class="k">def</span> <span class="f">update_tracks</span>(detections, timestamp):
+<span class="ln" data-n="285"></span>
+<span class="ln" data-n="286"></span>    <span class="k">global</span> next_track_id
+<span class="ln" data-n="287"></span>
+<span class="ln" data-n="288"></span>    expired = [
+<span class="ln" data-n="289"></span>        track_id
+<span class="ln" data-n="290"></span>        <span class="k">for</span> track_id, track <span class="k">in</span> tracks.items()
+<span class="ln" data-n="291"></span>        <span class="k">if</span> timestamp - track[<span class="s">&quot;last_seen&quot;</span>] &gt; TRACK_TIMEOUT
+<span class="ln" data-n="292"></span>    ]
+<span class="ln" data-n="293"></span>
+<span class="ln" data-n="294"></span>    <span class="k">for</span> track_id <span class="k">in</span> expired:
+<span class="ln" data-n="295"></span>        <span class="k">del</span> tracks[track_id]
+<span class="ln" data-n="296"></span>
+<span class="ln" data-n="297"></span>    candidates = []
+<span class="ln" data-n="298"></span>
+<span class="ln" data-n="299"></span>    <span class="k">for</span> index, detection <span class="k">in</span> <span class="b">enumerate</span>(detections):
+<span class="ln" data-n="300"></span>
+<span class="ln" data-n="301"></span>        center = get_center(detection[<span class="s">&quot;box&quot;</span>])
+<span class="ln" data-n="302"></span>
+<span class="ln" data-n="303"></span>        <span class="k">for</span> track_id, track <span class="k">in</span> tracks.items():
+<span class="ln" data-n="304"></span>
+<span class="ln" data-n="305"></span>            <span class="k">if</span> track[<span class="s">&quot;name&quot;</span>] != detection[<span class="s">&quot;name&quot;</span>]:
+<span class="ln" data-n="306"></span>                <span class="k">continue</span>
+<span class="ln" data-n="307"></span>
+<span class="ln" data-n="308"></span>            distance = math.hypot(
+<span class="ln" data-n="309"></span>                center[<span class="n">0</span>] - track[<span class="s">&quot;center&quot;</span>][<span class="n">0</span>],
+<span class="ln" data-n="310"></span>                center[<span class="n">1</span>] - track[<span class="s">&quot;center&quot;</span>][<span class="n">1</span>]
+<span class="ln" data-n="311"></span>            )
+<span class="ln" data-n="312"></span>
+<span class="ln" data-n="313"></span>            overlap = calculate_iou(
+<span class="ln" data-n="314"></span>                detection[<span class="s">&quot;box&quot;</span>],
+<span class="ln" data-n="315"></span>                track[<span class="s">&quot;box&quot;</span>]
+<span class="ln" data-n="316"></span>            )
+<span class="ln" data-n="317"></span>
+<span class="ln" data-n="318"></span>            <span class="k">if</span> distance &gt; MAX_TRACK_DISTANCE:
+<span class="ln" data-n="319"></span>                <span class="k">continue</span>
+<span class="ln" data-n="320"></span>
+<span class="ln" data-n="321"></span>            <span class="k">if</span> overlap &lt; <span class="n">0.05</span> <span class="k">and</span> distance &gt; <span class="n">50</span>:
+<span class="ln" data-n="322"></span>                <span class="k">continue</span>
+<span class="ln" data-n="323"></span>
+<span class="ln" data-n="324"></span>            score = (
+<span class="ln" data-n="325"></span>                distance / MAX_TRACK_DISTANCE
+<span class="ln" data-n="326"></span>                + <span class="n">1.0</span> - overlap
+<span class="ln" data-n="327"></span>            )
+<span class="ln" data-n="328"></span>
+<span class="ln" data-n="329"></span>            candidates.append((score, index, track_id))
+<span class="ln" data-n="330"></span>
+<span class="ln" data-n="331"></span>    candidates.sort()
+<span class="ln" data-n="332"></span>
+<span class="ln" data-n="333"></span>    assigned = {}
+<span class="ln" data-n="334"></span>    used_tracks = <span class="b">set</span>()
+<span class="ln" data-n="335"></span>
+<span class="ln" data-n="336"></span>    <span class="k">for</span> score, index, track_id <span class="k">in</span> candidates:
+<span class="ln" data-n="337"></span>
+<span class="ln" data-n="338"></span>        <span class="k">if</span> index <span class="k">in</span> assigned <span class="k">or</span> track_id <span class="k">in</span> used_tracks:
+<span class="ln" data-n="339"></span>            <span class="k">continue</span>
+<span class="ln" data-n="340"></span>
+<span class="ln" data-n="341"></span>        assigned[index] = track_id
+<span class="ln" data-n="342"></span>        used_tracks.add(track_id)</code></pre></details><details class="codebox"><summary><span>Step 2: update</span><span class="cb-meta">lines 344–429 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L344-L429" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="344"></span>output = []
+<span class="ln" data-n="345"></span>
+<span class="ln" data-n="346"></span><span class="k">for</span> index, detection <span class="k">in</span> <span class="b">enumerate</span>(detections):
+<span class="ln" data-n="347"></span>
+<span class="ln" data-n="348"></span>    center = get_center(detection[<span class="s">&quot;box&quot;</span>])
+<span class="ln" data-n="349"></span>
+<span class="ln" data-n="350"></span>    distance = detection[<span class="s">&quot;distance&quot;</span>]
+<span class="ln" data-n="351"></span>    depth_time = detection[<span class="s">&quot;depth_time&quot;</span>]
+<span class="ln" data-n="352"></span>
+<span class="ln" data-n="353"></span>    track_id = assigned.get(index)
+<span class="ln" data-n="354"></span>
+<span class="ln" data-n="355"></span>    <span class="k">if</span> track_id <span class="k">is</span> <span class="b">None</span>:
+<span class="ln" data-n="356"></span>
+<span class="ln" data-n="357"></span>        track_id = next_track_id
+<span class="ln" data-n="358"></span>        next_track_id += <span class="n">1</span>
+<span class="ln" data-n="359"></span>
+<span class="ln" data-n="360"></span>        tracks[track_id] = {
+<span class="ln" data-n="361"></span>            <span class="s">&quot;name&quot;</span>: detection[<span class="s">&quot;name&quot;</span>],
+<span class="ln" data-n="362"></span>            <span class="s">&quot;box&quot;</span>: detection[<span class="s">&quot;box&quot;</span>],
+<span class="ln" data-n="363"></span>            <span class="s">&quot;center&quot;</span>: center,
+<span class="ln" data-n="364"></span>            <span class="s">&quot;distance&quot;</span>: distance,
+<span class="ln" data-n="365"></span>            <span class="s">&quot;depth_time&quot;</span>: depth_time,
+<span class="ln" data-n="366"></span>            <span class="s">&quot;last_seen&quot;</span>: timestamp,
+<span class="ln" data-n="367"></span>            <span class="s">&quot;closing_speed&quot;</span>: <span class="b">None</span>,
+<span class="ln" data-n="368"></span>            <span class="s">&quot;history&quot;</span>: [center],
+<span class="ln" data-n="369"></span>            <span class="s">&quot;hits&quot;</span>: <span class="n">1</span>
+<span class="ln" data-n="370"></span>        }
+<span class="ln" data-n="371"></span>
+<span class="ln" data-n="372"></span>    <span class="k">else</span>:
+<span class="ln" data-n="373"></span>
+<span class="ln" data-n="374"></span>        track = tracks[track_id]
+<span class="ln" data-n="375"></span>
+<span class="ln" data-n="376"></span>        previous_distance = track[<span class="s">&quot;distance&quot;</span>]
+<span class="ln" data-n="377"></span>        previous_time = track[<span class="s">&quot;depth_time&quot;</span>]
+<span class="ln" data-n="378"></span>
+<span class="ln" data-n="379"></span>        <span class="k">if</span> (
+<span class="ln" data-n="380"></span>            distance <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>
+<span class="ln" data-n="381"></span>            <span class="k">and</span> depth_time <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>
+<span class="ln" data-n="382"></span>            <span class="k">and</span> previous_distance <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>
+<span class="ln" data-n="383"></span>            <span class="k">and</span> previous_time <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>
+<span class="ln" data-n="384"></span>        ):
+<span class="ln" data-n="385"></span>
+<span class="ln" data-n="386"></span>            dt = depth_time - previous_time
+<span class="ln" data-n="387"></span>
+<span class="ln" data-n="388"></span>            <span class="k">if</span> <span class="n">0.05</span> &lt;= dt &lt;= <span class="n">1.0</span>:
+<span class="ln" data-n="389"></span>
+<span class="ln" data-n="390"></span>                raw_speed = (
+<span class="ln" data-n="391"></span>                    previous_distance - distance
+<span class="ln" data-n="392"></span>                ) / dt
+<span class="ln" data-n="393"></span>
+<span class="ln" data-n="394"></span>                <span class="k">if</span> <span class="b">abs</span>(raw_speed) &lt;= <span class="n">50</span>:
+<span class="ln" data-n="395"></span>
+<span class="ln" data-n="396"></span>                    old_speed = track[<span class="s">&quot;closing_speed&quot;</span>]
+<span class="ln" data-n="397"></span>
+<span class="ln" data-n="398"></span>                    track[<span class="s">&quot;closing_speed&quot;</span>] = (
+<span class="ln" data-n="399"></span>                        raw_speed
+<span class="ln" data-n="400"></span>                        <span class="k">if</span> old_speed <span class="k">is</span> <span class="b">None</span>
+<span class="ln" data-n="401"></span>                        <span class="k">else</span> old_speed * <span class="n">0.75</span>
+<span class="ln" data-n="402"></span>                        + raw_speed * <span class="n">0.25</span>
+<span class="ln" data-n="403"></span>                    )
+<span class="ln" data-n="404"></span>
+<span class="ln" data-n="405"></span>                <span class="k">else</span>:
+<span class="ln" data-n="406"></span>                    track[<span class="s">&quot;closing_speed&quot;</span>] = <span class="b">None</span>
+<span class="ln" data-n="407"></span>
+<span class="ln" data-n="408"></span>            <span class="k">elif</span> dt &gt; <span class="n">1.0</span>:
+<span class="ln" data-n="409"></span>                track[<span class="s">&quot;closing_speed&quot;</span>] = <span class="b">None</span>
+<span class="ln" data-n="410"></span>
+<span class="ln" data-n="411"></span>        <span class="k">if</span> (
+<span class="ln" data-n="412"></span>            distance <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>
+<span class="ln" data-n="413"></span>            <span class="k">and</span> depth_time <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>
+<span class="ln" data-n="414"></span>            <span class="k">and</span> (
+<span class="ln" data-n="415"></span>                previous_time <span class="k">is</span> <span class="b">None</span>
+<span class="ln" data-n="416"></span>                <span class="k">or</span> depth_time &gt; previous_time
+<span class="ln" data-n="417"></span>            )
+<span class="ln" data-n="418"></span>        ):
+<span class="ln" data-n="419"></span>
+<span class="ln" data-n="420"></span>            track[<span class="s">&quot;distance&quot;</span>] = distance
+<span class="ln" data-n="421"></span>            track[<span class="s">&quot;depth_time&quot;</span>] = depth_time
+<span class="ln" data-n="422"></span>
+<span class="ln" data-n="423"></span>        track[<span class="s">&quot;box&quot;</span>] = detection[<span class="s">&quot;box&quot;</span>]
+<span class="ln" data-n="424"></span>        track[<span class="s">&quot;center&quot;</span>] = center
+<span class="ln" data-n="425"></span>        track[<span class="s">&quot;last_seen&quot;</span>] = timestamp
+<span class="ln" data-n="426"></span>        track[<span class="s">&quot;hits&quot;</span>] += <span class="n">1</span>
+<span class="ln" data-n="427"></span>
+<span class="ln" data-n="428"></span>        track[<span class="s">&quot;history&quot;</span>].append(center)
+<span class="ln" data-n="429"></span>        track[<span class="s">&quot;history&quot;</span>] = track[<span class="s">&quot;history&quot;</span>][-<span class="n">8</span>:]</code></pre></details><details class="codebox"><summary><span>Step 3: label</span><span class="cb-meta">lines 430–472 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L430-L472" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="430"></span>
+<span class="ln" data-n="431"></span>    track = tracks[track_id]
+<span class="ln" data-n="432"></span>
+<span class="ln" data-n="433"></span>    closing_speed = track[<span class="s">&quot;closing_speed&quot;</span>]
+<span class="ln" data-n="434"></span>
+<span class="ln" data-n="435"></span>    movement = <span class="s">&quot;MEASURING&quot;</span>
+<span class="ln" data-n="436"></span>
+<span class="ln" data-n="437"></span>    <span class="k">if</span> distance <span class="k">is</span> <span class="b">None</span>:
+<span class="ln" data-n="438"></span>
+<span class="ln" data-n="439"></span>        movement = <span class="s">&quot;NO DEPTH&quot;</span>
+<span class="ln" data-n="440"></span>        closing_speed = <span class="b">None</span>
+<span class="ln" data-n="441"></span>
+<span class="ln" data-n="442"></span>    <span class="k">elif</span> closing_speed <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="443"></span>
+<span class="ln" data-n="444"></span>        <span class="k">if</span> closing_speed &gt; <span class="n">0.8</span>:
+<span class="ln" data-n="445"></span>            movement = <span class="s">&quot;APPROACHING&quot;</span>
+<span class="ln" data-n="446"></span>
+<span class="ln" data-n="447"></span>        <span class="k">elif</span> closing_speed &lt; -<span class="n">0.8</span>:
+<span class="ln" data-n="448"></span>            movement = <span class="s">&quot;MOVING AWAY&quot;</span>
+<span class="ln" data-n="449"></span>
+<span class="ln" data-n="450"></span>        <span class="k">else</span>:
+<span class="ln" data-n="451"></span>            movement = <span class="s">&quot;RANGE STABLE&quot;</span>
+<span class="ln" data-n="452"></span>
+<span class="ln" data-n="453"></span>    ttc = <span class="b">None</span>
+<span class="ln" data-n="454"></span>
+<span class="ln" data-n="455"></span>    <span class="k">if</span> (
+<span class="ln" data-n="456"></span>        distance <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>
+<span class="ln" data-n="457"></span>        <span class="k">and</span> closing_speed <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>
+<span class="ln" data-n="458"></span>        <span class="k">and</span> closing_speed &gt; <span class="n">0.8</span>
+<span class="ln" data-n="459"></span>        <span class="k">and</span> track[<span class="s">&quot;hits&quot;</span>] &gt;= <span class="n">3</span>
+<span class="ln" data-n="460"></span>    ):
+<span class="ln" data-n="461"></span>
+<span class="ln" data-n="462"></span>        ttc = distance / closing_speed
+<span class="ln" data-n="463"></span>
+<span class="ln" data-n="464"></span>    detection[<span class="s">&quot;id&quot;</span>] = track_id
+<span class="ln" data-n="465"></span>    detection[<span class="s">&quot;movement&quot;</span>] = movement
+<span class="ln" data-n="466"></span>    detection[<span class="s">&quot;closing_speed&quot;</span>] = closing_speed
+<span class="ln" data-n="467"></span>    detection[<span class="s">&quot;ttc&quot;</span>] = ttc
+<span class="ln" data-n="468"></span>    detection[<span class="s">&quot;history&quot;</span>] = <span class="b">list</span>(track[<span class="s">&quot;history&quot;</span>])
+<span class="ln" data-n="469"></span>
+<span class="ln" data-n="470"></span>    output.append(detection)
+<span class="ln" data-n="471"></span>
+<span class="ln" data-n="472"></span><span class="k">return</span> output</code></pre></details></div><div class="part"><h3>Talking to the Mac <code>ai_worker()</code><span class="lines">479–660</span></h3><p>This runs in the background thread, in a loop. Each time around it:</p>
+        <ol><li>takes the newest color frame, skipping it if it already sent that one, and waits so it sends at most 5 a second;</li>
+        <li>compresses it to a JPEG (quality 80) and POSTs it to the Mac, giving up after 1.5&nbsp;s to connect or 2&nbsp;s to answer;</li>
+        <li>drops anything under 40% confidence, keeps boxes inside the picture, measures each one's distance, tracks them, and checks traffic light colors;</li>
+        <li>saves everything under the lock and marks the AI online.</li></ol>
+        <p>If the request fails, it marks the AI offline and clears the results, which makes the safety check cautious.</p><details class="codebox"><summary><span>Pick a frame and compress it</span><span class="cb-meta">lines 479–540 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L479-L540" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="479"></span><span class="k">def</span> <span class="f">ai_worker</span>():
+<span class="ln" data-n="480"></span>
+<span class="ln" data-n="481"></span>    <span class="k">global</span> latest_detections
+<span class="ln" data-n="482"></span>    <span class="k">global</span> latest_traffic_lights
+<span class="ln" data-n="483"></span>    <span class="k">global</span> latest_depth_available
+<span class="ln" data-n="484"></span>    <span class="k">global</span> detection_timestamp
+<span class="ln" data-n="485"></span>    <span class="k">global</span> detection_capture_time
+<span class="ln" data-n="486"></span>    <span class="k">global</span> last_ai_update
+<span class="ln" data-n="487"></span>    <span class="k">global</span> ai_latency
+<span class="ln" data-n="488"></span>    <span class="k">global</span> mac_processing
+<span class="ln" data-n="489"></span>    <span class="k">global</span> ai_online
+<span class="ln" data-n="490"></span>
+<span class="ln" data-n="491"></span>    session = requests.Session()
+<span class="ln" data-n="492"></span>
+<span class="ln" data-n="493"></span>    last_frame_id = -<span class="n">1</span>
+<span class="ln" data-n="494"></span>    next_request = <span class="n">0.0</span>
+<span class="ln" data-n="495"></span>
+<span class="ln" data-n="496"></span>    <span class="k">try</span>:
+<span class="ln" data-n="497"></span>
+<span class="ln" data-n="498"></span>        <span class="k">while</span> <span class="k">not</span> stop_event.is_set():
+<span class="ln" data-n="499"></span>
+<span class="ln" data-n="500"></span>            <span class="k">if</span> time.monotonic() &lt; next_request:
+<span class="ln" data-n="501"></span>
+<span class="ln" data-n="502"></span>                stop_event.wait(<span class="n">0.01</span>)
+<span class="ln" data-n="503"></span>                <span class="k">continue</span>
+<span class="ln" data-n="504"></span>
+<span class="ln" data-n="505"></span>            <span class="k">with</span> data_lock:
+<span class="ln" data-n="506"></span>
+<span class="ln" data-n="507"></span>                rgb_image = latest_rgb
+<span class="ln" data-n="508"></span>                capture_time = latest_rgb_arrival
+<span class="ln" data-n="509"></span>
+<span class="ln" data-n="510"></span>            <span class="k">if</span> rgb_image <span class="k">is</span> <span class="b">None</span>:
+<span class="ln" data-n="511"></span>
+<span class="ln" data-n="512"></span>                stop_event.wait(<span class="n">0.01</span>)
+<span class="ln" data-n="513"></span>                <span class="k">continue</span>
+<span class="ln" data-n="514"></span>
+<span class="ln" data-n="515"></span>            <span class="k">if</span> rgb_image.frame == last_frame_id:
+<span class="ln" data-n="516"></span>
+<span class="ln" data-n="517"></span>                stop_event.wait(<span class="n">0.01</span>)
+<span class="ln" data-n="518"></span>                <span class="k">continue</span>
+<span class="ln" data-n="519"></span>
+<span class="ln" data-n="520"></span>            last_frame_id = rgb_image.frame
+<span class="ln" data-n="521"></span>
+<span class="ln" data-n="522"></span>            next_request = (
+<span class="ln" data-n="523"></span>                time.monotonic() + <span class="n">1.0</span> / AI_FPS
+<span class="ln" data-n="524"></span>            )
+<span class="ln" data-n="525"></span>
+<span class="ln" data-n="526"></span>            frame = convert_rgb(rgb_image)
+<span class="ln" data-n="527"></span>
+<span class="ln" data-n="528"></span>            success, encoded = cv2.imencode(
+<span class="ln" data-n="529"></span>                <span class="s">&quot;.jpg&quot;</span>,
+<span class="ln" data-n="530"></span>                frame,
+<span class="ln" data-n="531"></span>                [
+<span class="ln" data-n="532"></span>                    cv2.IMWRITE_JPEG_QUALITY,
+<span class="ln" data-n="533"></span>                    JPEG_QUALITY
+<span class="ln" data-n="534"></span>                ]
+<span class="ln" data-n="535"></span>            )
+<span class="ln" data-n="536"></span>
+<span class="ln" data-n="537"></span>            <span class="k">if</span> <span class="k">not</span> success:
+<span class="ln" data-n="538"></span>                <span class="k">continue</span>
+<span class="ln" data-n="539"></span>
+<span class="ln" data-n="540"></span>            <span class="k">try</span>:</code></pre></details><details class="codebox"><summary><span>Send it and use the answer</span><span class="cb-meta">lines 541–637 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L541-L637" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="541"></span>
+<span class="ln" data-n="542"></span>start = time.perf_counter()
+<span class="ln" data-n="543"></span>
+<span class="ln" data-n="544"></span>response = session.post(
+<span class="ln" data-n="545"></span>    AI_URL,
+<span class="ln" data-n="546"></span>    data=encoded.tobytes(),
+<span class="ln" data-n="547"></span>    headers={
+<span class="ln" data-n="548"></span>        <span class="s">&quot;Content-Type&quot;</span>: <span class="s">&quot;image/jpeg&quot;</span>
+<span class="ln" data-n="549"></span>    },
+<span class="ln" data-n="550"></span>    timeout=(<span class="n">1.5</span>, <span class="n">2.0</span>)
+<span class="ln" data-n="551"></span>)
+<span class="ln" data-n="552"></span>
+<span class="ln" data-n="553"></span>response.raise_for_status()
+<span class="ln" data-n="554"></span>
+<span class="ln" data-n="555"></span>result = response.json()
+<span class="ln" data-n="556"></span>
+<span class="ln" data-n="557"></span>latency = (
+<span class="ln" data-n="558"></span>    time.perf_counter() - start
+<span class="ln" data-n="559"></span>) * <span class="n">1000</span>
+<span class="ln" data-n="560"></span>
+<span class="ln" data-n="561"></span>depth_image = find_matching_depth(rgb_image)
+<span class="ln" data-n="562"></span>
+<span class="ln" data-n="563"></span>depth_map = (
+<span class="ln" data-n="564"></span>    decode_depth(depth_image)
+<span class="ln" data-n="565"></span>    <span class="k">if</span> depth_image <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>
+<span class="ln" data-n="566"></span>    <span class="k">else</span> <span class="b">None</span>
+<span class="ln" data-n="567"></span>)
+<span class="ln" data-n="568"></span>
+<span class="ln" data-n="569"></span>detections = []
+<span class="ln" data-n="570"></span>
+<span class="ln" data-n="571"></span><span class="k">for</span> detection <span class="k">in</span> result[<span class="s">&quot;detections&quot;</span>]:
+<span class="ln" data-n="572"></span>
+<span class="ln" data-n="573"></span>    name = detection[<span class="s">&quot;object&quot;</span>]
+<span class="ln" data-n="574"></span>    confidence = <span class="b">float</span>(detection[<span class="s">&quot;confidence&quot;</span>])
+<span class="ln" data-n="575"></span>
+<span class="ln" data-n="576"></span>    <span class="k">if</span> confidence &lt; CONFIDENCE_THRESHOLD:
+<span class="ln" data-n="577"></span>        <span class="k">continue</span>
+<span class="ln" data-n="578"></span>
+<span class="ln" data-n="579"></span>    x1, y1, x2, y2 = map(
+<span class="ln" data-n="580"></span>        <span class="b">int</span>, detection[<span class="s">&quot;box&quot;</span>]
+<span class="ln" data-n="581"></span>    )
+<span class="ln" data-n="582"></span>
+<span class="ln" data-n="583"></span>    x1 = <span class="b">max</span>(<span class="n">0</span>, <span class="b">min</span>(x1, CAMERA_WIDTH - <span class="n">1</span>))
+<span class="ln" data-n="584"></span>    x2 = <span class="b">max</span>(<span class="n">0</span>, <span class="b">min</span>(x2, CAMERA_WIDTH - <span class="n">1</span>))
+<span class="ln" data-n="585"></span>
+<span class="ln" data-n="586"></span>    y1 = <span class="b">max</span>(<span class="n">0</span>, <span class="b">min</span>(y1, CAMERA_HEIGHT - <span class="n">1</span>))
+<span class="ln" data-n="587"></span>    y2 = <span class="b">max</span>(<span class="n">0</span>, <span class="b">min</span>(y2, CAMERA_HEIGHT - <span class="n">1</span>))
+<span class="ln" data-n="588"></span>
+<span class="ln" data-n="589"></span>    <span class="k">if</span> x2 &lt;= x1 <span class="k">or</span> y2 &lt;= y1:
+<span class="ln" data-n="590"></span>        <span class="k">continue</span>
+<span class="ln" data-n="591"></span>
+<span class="ln" data-n="592"></span>    box = (x1, y1, x2, y2)
+<span class="ln" data-n="593"></span>
+<span class="ln" data-n="594"></span>    detections.append({
+<span class="ln" data-n="595"></span>        <span class="s">&quot;name&quot;</span>: name,
+<span class="ln" data-n="596"></span>        <span class="s">&quot;confidence&quot;</span>: confidence,
+<span class="ln" data-n="597"></span>        <span class="s">&quot;box&quot;</span>: box,
+<span class="ln" data-n="598"></span>        <span class="s">&quot;distance&quot;</span>: estimate_distance(
+<span class="ln" data-n="599"></span>            depth_map, box
+<span class="ln" data-n="600"></span>        ),
+<span class="ln" data-n="601"></span>        <span class="s">&quot;depth_time&quot;</span>: (
+<span class="ln" data-n="602"></span>            depth_image.timestamp
+<span class="ln" data-n="603"></span>            <span class="k">if</span> depth_image <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>
+<span class="ln" data-n="604"></span>            <span class="k">else</span> <span class="b">None</span>
+<span class="ln" data-n="605"></span>        )
+<span class="ln" data-n="606"></span>    })
+<span class="ln" data-n="607"></span>
+<span class="ln" data-n="608"></span>detections = update_tracks(
+<span class="ln" data-n="609"></span>    detections,
+<span class="ln" data-n="610"></span>    rgb_image.timestamp
+<span class="ln" data-n="611"></span>)
+<span class="ln" data-n="612"></span>
+<span class="ln" data-n="613"></span>traffic_lights = traffic_detector.detect(
+<span class="ln" data-n="614"></span>    frame,
+<span class="ln" data-n="615"></span>    detections
+<span class="ln" data-n="616"></span>)
+<span class="ln" data-n="617"></span>
+<span class="ln" data-n="618"></span>processing = <span class="b">float</span>(result[<span class="s">&quot;processing_ms&quot;</span>])
+<span class="ln" data-n="619"></span>
+<span class="ln" data-n="620"></span><span class="k">with</span> data_lock:
+<span class="ln" data-n="621"></span>
+<span class="ln" data-n="622"></span>    latest_detections = detections
+<span class="ln" data-n="623"></span>    latest_traffic_lights = traffic_lights
+<span class="ln" data-n="624"></span>
+<span class="ln" data-n="625"></span>    latest_depth_available = (
+<span class="ln" data-n="626"></span>        depth_image <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>
+<span class="ln" data-n="627"></span>    )
+<span class="ln" data-n="628"></span>
+<span class="ln" data-n="629"></span>    detection_timestamp = rgb_image.timestamp
+<span class="ln" data-n="630"></span>    detection_capture_time = capture_time
+<span class="ln" data-n="631"></span>
+<span class="ln" data-n="632"></span>    last_ai_update = time.monotonic()
+<span class="ln" data-n="633"></span>
+<span class="ln" data-n="634"></span>    ai_latency = latency
+<span class="ln" data-n="635"></span>    mac_processing = processing
+<span class="ln" data-n="636"></span>
+<span class="ln" data-n="637"></span>    ai_online = <span class="b">True</span></code></pre></details><details class="codebox"><summary><span>When it fails</span><span class="cb-meta">lines 639–660 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L639-L660" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="639"></span>        <span class="k">except</span> (
+<span class="ln" data-n="640"></span>            requests.RequestException,
+<span class="ln" data-n="641"></span>            ValueError,
+<span class="ln" data-n="642"></span>            KeyError,
+<span class="ln" data-n="643"></span>            TypeError,
+<span class="ln" data-n="644"></span>            cv2.error
+<span class="ln" data-n="645"></span>        ) <span class="k">as</span> error:
+<span class="ln" data-n="646"></span>
+<span class="ln" data-n="647"></span>            <span class="b">print</span>(<span class="s">&quot;AI error:&quot;</span>, error)
+<span class="ln" data-n="648"></span>
+<span class="ln" data-n="649"></span>            <span class="k">with</span> data_lock:
+<span class="ln" data-n="650"></span>
+<span class="ln" data-n="651"></span>                ai_online = <span class="b">False</span>
+<span class="ln" data-n="652"></span>                latest_depth_available = <span class="b">False</span>
+<span class="ln" data-n="653"></span>                latest_detections = []
+<span class="ln" data-n="654"></span>                latest_traffic_lights = []
+<span class="ln" data-n="655"></span>
+<span class="ln" data-n="656"></span>            stop_event.wait(<span class="n">0.2</span>)
+<span class="ln" data-n="657"></span>
+<span class="ln" data-n="658"></span><span class="k">finally</span>:
+<span class="ln" data-n="659"></span>
+<span class="ln" data-n="660"></span>    session.close()</code></pre></details></div><div class="part"><h3>Keeping score <code>DrivingMetrics</code><span class="lines">667–745</span></h3><p>A small class that adds up the numbers for the final report: distance driven (speed × time), top and average speed,
+        how many fresh AI answers came in, average delay, and how often lanes were found.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 667–745 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L667-L745" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="667"></span><span class="k">class</span> <span class="f">DrivingMetrics</span>:
+<span class="ln" data-n="668"></span>
+<span class="ln" data-n="669"></span>    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>):
+<span class="ln" data-n="670"></span>
+<span class="ln" data-n="671"></span>        <span class="b">self</span>.start_time = time.monotonic()
+<span class="ln" data-n="672"></span>
+<span class="ln" data-n="673"></span>        <span class="b">self</span>.distance_m = <span class="n">0.0</span>
+<span class="ln" data-n="674"></span>        <span class="b">self</span>.maximum_speed = <span class="n">0.0</span>
+<span class="ln" data-n="675"></span>
+<span class="ln" data-n="676"></span>        <span class="b">self</span>.speed_integral = <span class="n">0.0</span>
+<span class="ln" data-n="677"></span>        <span class="b">self</span>.elapsed_sim = <span class="n">0.0</span>
+<span class="ln" data-n="678"></span>
+<span class="ln" data-n="679"></span>        <span class="b">self</span>.ai_observations = <span class="n">0</span>
+<span class="ln" data-n="680"></span>        <span class="b">self</span>.total_latency = <span class="n">0.0</span>
+<span class="ln" data-n="681"></span>
+<span class="ln" data-n="682"></span>        <span class="b">self</span>.lane_frames = <span class="n">0</span>
+<span class="ln" data-n="683"></span>        <span class="b">self</span>.total_frames = <span class="n">0</span>
+<span class="ln" data-n="684"></span>
+<span class="ln" data-n="685"></span>        <span class="b">self</span>.last_observation = <span class="b">None</span>
+<span class="ln" data-n="686"></span>
+<span class="ln" data-n="687"></span>    <span class="k">def</span> <span class="f">update_motion</span>(<span class="b">self</span>, speed, dt):
+<span class="ln" data-n="688"></span>
+<span class="ln" data-n="689"></span>        <span class="k">if</span> dt &lt;= <span class="n">0</span> <span class="k">or</span> dt &gt; <span class="n">1.0</span>:
+<span class="ln" data-n="690"></span>            <span class="k">return</span>
+<span class="ln" data-n="691"></span>
+<span class="ln" data-n="692"></span>        <span class="b">self</span>.distance_m += speed * <span class="n">0.44704</span> * dt
+<span class="ln" data-n="693"></span>
+<span class="ln" data-n="694"></span>        <span class="b">self</span>.maximum_speed = <span class="b">max</span>(
+<span class="ln" data-n="695"></span>            <span class="b">self</span>.maximum_speed, speed
+<span class="ln" data-n="696"></span>        )
+<span class="ln" data-n="697"></span>
+<span class="ln" data-n="698"></span>        <span class="b">self</span>.speed_integral += speed * dt
+<span class="ln" data-n="699"></span>        <span class="b">self</span>.elapsed_sim += dt
+<span class="ln" data-n="700"></span>
+<span class="ln" data-n="701"></span>    <span class="k">def</span> <span class="f">update_ai</span>(<span class="b">self</span>, timestamp, latency):
+<span class="ln" data-n="702"></span>
+<span class="ln" data-n="703"></span>        <span class="k">if</span> timestamp &lt; <span class="n">0</span>:
+<span class="ln" data-n="704"></span>            <span class="k">return</span>
+<span class="ln" data-n="705"></span>
+<span class="ln" data-n="706"></span>        <span class="k">if</span> timestamp == <span class="b">self</span>.last_observation:
+<span class="ln" data-n="707"></span>            <span class="k">return</span>
+<span class="ln" data-n="708"></span>
+<span class="ln" data-n="709"></span>        <span class="b">self</span>.last_observation = timestamp
+<span class="ln" data-n="710"></span>
+<span class="ln" data-n="711"></span>        <span class="b">self</span>.ai_observations += <span class="n">1</span>
+<span class="ln" data-n="712"></span>        <span class="b">self</span>.total_latency += latency
+<span class="ln" data-n="713"></span>
+<span class="ln" data-n="714"></span>    <span class="k">def</span> <span class="f">update_lanes</span>(<span class="b">self</span>, detected):
+<span class="ln" data-n="715"></span>
+<span class="ln" data-n="716"></span>        <span class="b">self</span>.total_frames += <span class="n">1</span>
+<span class="ln" data-n="717"></span>
+<span class="ln" data-n="718"></span>        <span class="k">if</span> detected:
+<span class="ln" data-n="719"></span>            <span class="b">self</span>.lane_frames += <span class="n">1</span>
+<span class="ln" data-n="720"></span>
+<span class="ln" data-n="721"></span>    <span class="k">def</span> <span class="f">get_status</span>(<span class="b">self</span>):
+<span class="ln" data-n="722"></span>
+<span class="ln" data-n="723"></span>        <span class="k">return</span> {
+<span class="ln" data-n="724"></span>            <span class="s">&quot;runtime&quot;</span>: (
+<span class="ln" data-n="725"></span>                time.monotonic() - <span class="b">self</span>.start_time
+<span class="ln" data-n="726"></span>            ),
+<span class="ln" data-n="727"></span>            <span class="s">&quot;distance_m&quot;</span>: <span class="b">self</span>.distance_m,
+<span class="ln" data-n="728"></span>            <span class="s">&quot;max_speed&quot;</span>: <span class="b">self</span>.maximum_speed,
+<span class="ln" data-n="729"></span>            <span class="s">&quot;average_speed&quot;</span>: (
+<span class="ln" data-n="730"></span>                <span class="b">self</span>.speed_integral / <span class="b">self</span>.elapsed_sim
+<span class="ln" data-n="731"></span>                <span class="k">if</span> <span class="b">self</span>.elapsed_sim &gt; <span class="n">0</span> <span class="k">else</span> <span class="n">0.0</span>
+<span class="ln" data-n="732"></span>            ),
+<span class="ln" data-n="733"></span>            <span class="s">&quot;average_latency&quot;</span>: (
+<span class="ln" data-n="734"></span>                <span class="b">self</span>.total_latency / <span class="b">self</span>.ai_observations
+<span class="ln" data-n="735"></span>                <span class="k">if</span> <span class="b">self</span>.ai_observations &gt; <span class="n">0</span> <span class="k">else</span> <span class="n">0.0</span>
+<span class="ln" data-n="736"></span>            ),
+<span class="ln" data-n="737"></span>            <span class="s">&quot;lane_rate&quot;</span>: (
+<span class="ln" data-n="738"></span>                <span class="b">self</span>.lane_frames / <span class="b">self</span>.total_frames * <span class="n">100</span>
+<span class="ln" data-n="739"></span>                <span class="k">if</span> <span class="b">self</span>.total_frames &gt; <span class="n">0</span> <span class="k">else</span> <span class="n">0.0</span>
+<span class="ln" data-n="740"></span>            ),
+<span class="ln" data-n="741"></span>            <span class="s">&quot;ai_observations&quot;</span>: <span class="b">self</span>.ai_observations
+<span class="ln" data-n="742"></span>        }
+<span class="ln" data-n="743"></span>
+<span class="ln" data-n="745"></span>metrics = DrivingMetrics()</code></pre></details></div><div class="part"><h3>Drawing the dashboard<span class="lines">752–1395</span></h3><p>Small helpers first: write text, and pick a color for a risk level (green, orange, red, yellow) or an object
+        type (red for people, blue for vehicles). <code>draw_detections</code> draws each box with a label showing its name and distance.
+        <code>draw_hud</code> builds the whole screen: lane overlay, boxes, a header bar, and a footer with speed, object counts, AI delay, safety status,
+        lanes, traffic lights, pedestrians, session totals and a status banner. It's long because every panel is drawn by hand.</p><details class="codebox"><summary><span>Helpers</span><span class="cb-meta">lines 752–790 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L752-L790" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="752"></span><span class="k">def</span> <span class="f">draw_text</span>(
+<span class="ln" data-n="753"></span>    frame, text, x, y,
+<span class="ln" data-n="754"></span>    color=WHITE, size=<span class="n">0.5</span>, thickness=<span class="n">1</span>
+<span class="ln" data-n="755"></span>):
+<span class="ln" data-n="756"></span>
+<span class="ln" data-n="757"></span>    cv2.putText(
+<span class="ln" data-n="758"></span>        frame,
+<span class="ln" data-n="759"></span>        <span class="b">str</span>(text),
+<span class="ln" data-n="760"></span>        (x, y),
+<span class="ln" data-n="761"></span>        FONT,
+<span class="ln" data-n="762"></span>        size,
+<span class="ln" data-n="763"></span>        color,
+<span class="ln" data-n="764"></span>        thickness,
+<span class="ln" data-n="765"></span>        cv2.LINE_AA
+<span class="ln" data-n="766"></span>    )
+<span class="ln" data-n="767"></span>
+<span class="ln" data-n="769"></span><span class="k">def</span> <span class="f">get_risk_color</span>(risk):
+<span class="ln" data-n="770"></span>
+<span class="ln" data-n="771"></span>    <span class="k">return</span> {
+<span class="ln" data-n="772"></span>        <span class="s">&quot;LOW&quot;</span>: GREEN,
+<span class="ln" data-n="773"></span>        <span class="s">&quot;ELEVATED&quot;</span>: ORANGE,
+<span class="ln" data-n="774"></span>        <span class="s">&quot;CRITICAL&quot;</span>: RED,
+<span class="ln" data-n="775"></span>        <span class="s">&quot;UNKNOWN&quot;</span>: YELLOW
+<span class="ln" data-n="776"></span>    }.get(risk, GRAY)
+<span class="ln" data-n="777"></span>
+<span class="ln" data-n="779"></span><span class="k">def</span> <span class="f">get_color</span>(name):
+<span class="ln" data-n="780"></span>
+<span class="ln" data-n="781"></span>    <span class="k">if</span> name == <span class="s">&quot;person&quot;</span>:
+<span class="ln" data-n="782"></span>        <span class="k">return</span> RED
+<span class="ln" data-n="783"></span>
+<span class="ln" data-n="784"></span>    <span class="k">if</span> name <span class="k">in</span> VEHICLE_TYPES:
+<span class="ln" data-n="785"></span>        <span class="k">return</span> BLUE
+<span class="ln" data-n="786"></span>
+<span class="ln" data-n="787"></span>    <span class="k">if</span> name <span class="k">in</span> {<span class="s">&quot;traffic light&quot;</span>, <span class="s">&quot;stop sign&quot;</span>}:
+<span class="ln" data-n="788"></span>        <span class="k">return</span> YELLOW
+<span class="ln" data-n="789"></span>
+<span class="ln" data-n="790"></span>    <span class="k">return</span> GREEN</code></pre></details><details class="codebox"><summary><span>draw_detections()</span><span class="cb-meta">lines 797–910 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L797-L910" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="797"></span><span class="k">def</span> <span class="f">draw_detections</span>(frame, detections):
+<span class="ln" data-n="798"></span>
+<span class="ln" data-n="799"></span>    people = <span class="n">0</span>
+<span class="ln" data-n="800"></span>    vehicles = <span class="n">0</span>
+<span class="ln" data-n="801"></span>    closest = <span class="b">None</span>
+<span class="ln" data-n="802"></span>    lowest_ttc = <span class="b">None</span>
+<span class="ln" data-n="803"></span>
+<span class="ln" data-n="804"></span>    <span class="k">for</span> detection <span class="k">in</span> detections:
+<span class="ln" data-n="805"></span>
+<span class="ln" data-n="806"></span>        name = detection[<span class="s">&quot;name&quot;</span>]
+<span class="ln" data-n="807"></span>        distance = detection[<span class="s">&quot;distance&quot;</span>]
+<span class="ln" data-n="808"></span>        confidence = detection[<span class="s">&quot;confidence&quot;</span>]
+<span class="ln" data-n="809"></span>
+<span class="ln" data-n="810"></span>        track_id = detection[<span class="s">&quot;id&quot;</span>]
+<span class="ln" data-n="811"></span>        movement = detection[<span class="s">&quot;movement&quot;</span>]
+<span class="ln" data-n="812"></span>        closing_speed = detection[<span class="s">&quot;closing_speed&quot;</span>]
+<span class="ln" data-n="813"></span>        ttc = detection[<span class="s">&quot;ttc&quot;</span>]
+<span class="ln" data-n="814"></span>
+<span class="ln" data-n="815"></span>        x1, y1, x2, y2 = detection[<span class="s">&quot;box&quot;</span>]
+<span class="ln" data-n="816"></span>
+<span class="ln" data-n="817"></span>        color = get_color(name)
+<span class="ln" data-n="818"></span>
+<span class="ln" data-n="819"></span>        <span class="k">if</span> name == <span class="s">&quot;person&quot;</span>:
+<span class="ln" data-n="820"></span>            people += <span class="n">1</span>
+<span class="ln" data-n="821"></span>
+<span class="ln" data-n="822"></span>        <span class="k">elif</span> name <span class="k">in</span> VEHICLE_TYPES:
+<span class="ln" data-n="823"></span>            vehicles += <span class="n">1</span>
+<span class="ln" data-n="824"></span>
+<span class="ln" data-n="825"></span>        <span class="k">if</span> distance <span class="k">is</span> <span class="k">not</span> <span class="b">None</span> <span class="k">and</span> name <span class="k">in</span> HAZARD_TYPES:
+<span class="ln" data-n="826"></span>
+<span class="ln" data-n="827"></span>            <span class="k">if</span> closest <span class="k">is</span> <span class="b">None</span> <span class="k">or</span> distance &lt; closest:
+<span class="ln" data-n="828"></span>                closest = distance
+<span class="ln" data-n="829"></span>
+<span class="ln" data-n="830"></span>            <span class="k">if</span> ttc <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="831"></span>
+<span class="ln" data-n="832"></span>                <span class="k">if</span> lowest_ttc <span class="k">is</span> <span class="b">None</span> <span class="k">or</span> ttc &lt; lowest_ttc:
+<span class="ln" data-n="833"></span>                    lowest_ttc = ttc
+<span class="ln" data-n="834"></span>
+<span class="ln" data-n="835"></span>            <span class="k">if</span> distance &lt; <span class="n">5</span>:
+<span class="ln" data-n="836"></span>                color = RED
+<span class="ln" data-n="837"></span>
+<span class="ln" data-n="838"></span>            <span class="k">elif</span> distance &lt; <span class="n">12</span>:
+<span class="ln" data-n="839"></span>                color = ORANGE
+<span class="ln" data-n="840"></span>
+<span class="ln" data-n="841"></span>        <span class="k">if</span> name == <span class="s">&quot;traffic light&quot;</span>:
+<span class="ln" data-n="842"></span>            <span class="k">continue</span>
+<span class="ln" data-n="843"></span>
+<span class="ln" data-n="844"></span>        label = (
+<span class="ln" data-n="845"></span>            <span class="s">f&quot;</span>{name.upper()}<span class="s"> #</span>{track_id:<span class="s">02d</span>}<span class="s"> </span><span class="s">&quot;</span>
+<span class="ln" data-n="846"></span>            <span class="s">f&quot;</span>{confidence * <span class="n">100</span>:<span class="s">.0f</span>}<span class="s">%</span><span class="s">&quot;</span>
+<span class="ln" data-n="847"></span>        )
+<span class="ln" data-n="848"></span>
+<span class="ln" data-n="849"></span>        <span class="k">if</span> distance <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="850"></span>            label += <span class="s">f&quot;</span><span class="s"> | </span>{distance:<span class="s">.1f</span>}<span class="s">m</span><span class="s">&quot;</span>
+<span class="ln" data-n="851"></span>
+<span class="ln" data-n="852"></span>        cv2.rectangle(
+<span class="ln" data-n="853"></span>            frame, (x1, y1), (x2, y2),
+<span class="ln" data-n="854"></span>            color, <span class="n">2</span>
+<span class="ln" data-n="855"></span>        )
+<span class="ln" data-n="856"></span>
+<span class="ln" data-n="857"></span>        text_size, _ = cv2.getTextSize(
+<span class="ln" data-n="858"></span>            label, FONT, <span class="n">0.40</span>, <span class="n">1</span>
+<span class="ln" data-n="859"></span>        )
+<span class="ln" data-n="860"></span>
+<span class="ln" data-n="861"></span>        label_x = <span class="b">max</span>(
+<span class="ln" data-n="862"></span>            <span class="n">0</span>,
+<span class="ln" data-n="863"></span>            <span class="b">min</span>(x1, CAMERA_WIDTH - text_size[<span class="n">0</span>] - <span class="n">10</span>)
+<span class="ln" data-n="864"></span>        )
+<span class="ln" data-n="865"></span>
+<span class="ln" data-n="866"></span>        label_y = <span class="b">max</span>(<span class="n">18</span>, y1)
+<span class="ln" data-n="867"></span>
+<span class="ln" data-n="868"></span>        cv2.rectangle(
+<span class="ln" data-n="869"></span>            frame,
+<span class="ln" data-n="870"></span>            (label_x, label_y - <span class="n">18</span>),
+<span class="ln" data-n="871"></span>            (label_x + text_size[<span class="n">0</span>] + <span class="n">8</span>, label_y),
+<span class="ln" data-n="872"></span>            color,
+<span class="ln" data-n="873"></span>            -<span class="n">1</span>
+<span class="ln" data-n="874"></span>        )
+<span class="ln" data-n="875"></span>
+<span class="ln" data-n="876"></span>        draw_text(
+<span class="ln" data-n="877"></span>            frame, label,
+<span class="ln" data-n="878"></span>            label_x + <span class="n">4</span>, label_y - <span class="n">4</span>,
+<span class="ln" data-n="879"></span>            DARK, <span class="n">0.40</span>
+<span class="ln" data-n="880"></span>        )
+<span class="ln" data-n="881"></span>
+<span class="ln" data-n="882"></span>        history = detection[<span class="s">&quot;history&quot;</span>]
+<span class="ln" data-n="883"></span>
+<span class="ln" data-n="884"></span>        <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="b">len</span>(history)):
+<span class="ln" data-n="885"></span>
+<span class="ln" data-n="886"></span>            p1 = <span class="b">tuple</span>(map(<span class="b">int</span>, history[i - <span class="n">1</span>]))
+<span class="ln" data-n="887"></span>            p2 = <span class="b">tuple</span>(map(<span class="b">int</span>, history[i]))
+<span class="ln" data-n="888"></span>
+<span class="ln" data-n="889"></span>            cv2.line(frame, p1, p2, color, <span class="n">1</span>)
+<span class="ln" data-n="890"></span>
+<span class="ln" data-n="891"></span>        <span class="k">if</span> name <span class="k">in</span> HAZARD_TYPES:
+<span class="ln" data-n="892"></span>
+<span class="ln" data-n="893"></span>            movement_label = movement
+<span class="ln" data-n="894"></span>
+<span class="ln" data-n="895"></span>            <span class="k">if</span> closing_speed <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="896"></span>
+<span class="ln" data-n="897"></span>                movement_label += (
+<span class="ln" data-n="898"></span>                    <span class="s">f&quot;</span><span class="s"> </span>{<span class="b">abs</span>(closing_speed):<span class="s">.1f</span>}<span class="s">m/s</span><span class="s">&quot;</span>
+<span class="ln" data-n="899"></span>                )
+<span class="ln" data-n="900"></span>
+<span class="ln" data-n="901"></span>            draw_text(
+<span class="ln" data-n="902"></span>                frame,
+<span class="ln" data-n="903"></span>                movement_label,
+<span class="ln" data-n="904"></span>                x1,
+<span class="ln" data-n="905"></span>                <span class="b">min</span>(y2 + <span class="n">15</span>, CAMERA_HEIGHT - <span class="n">5</span>),
+<span class="ln" data-n="906"></span>                color,
+<span class="ln" data-n="907"></span>                <span class="n">0.35</span>
+<span class="ln" data-n="908"></span>            )
+<span class="ln" data-n="909"></span>
+<span class="ln" data-n="910"></span>    <span class="k">return</span> people, vehicles, closest, lowest_ttc</code></pre></details><details class="codebox"><summary><span>draw_hud()</span><span class="cb-meta">lines 917–1395 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L917-L1395" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="917"></span><span class="k">def</span> <span class="f">draw_hud</span>(
+<span class="ln" data-n="918"></span>    frame,
+<span class="ln" data-n="919"></span>    detections,
+<span class="ln" data-n="920"></span>    online,
+<span class="ln" data-n="921"></span>    stale,
+<span class="ln" data-n="922"></span>    depth_available,
+<span class="ln" data-n="923"></span>    latency,
+<span class="ln" data-n="924"></span>    processing,
+<span class="ln" data-n="925"></span>    current_speed,
+<span class="ln" data-n="926"></span>    safety_result,
+<span class="ln" data-n="927"></span>    brake_status,
+<span class="ln" data-n="928"></span>    startup_ready,
+<span class="ln" data-n="929"></span>    lane_result,
+<span class="ln" data-n="930"></span>    traffic_lights,
+<span class="ln" data-n="931"></span>    pedestrian_predictions,
+<span class="ln" data-n="932"></span>    driving_metrics
+<span class="ln" data-n="933"></span>):
+<span class="ln" data-n="934"></span>
+<span class="ln" data-n="935"></span>    risk = safety_result[<span class="s">&quot;risk&quot;</span>]
+<span class="ln" data-n="936"></span>    risk_color = get_risk_color(risk)
+<span class="ln" data-n="937"></span>
+<span class="ln" data-n="938"></span>    aeb_state = brake_status[<span class="s">&quot;state&quot;</span>]
+<span class="ln" data-n="939"></span>
+<span class="ln" data-n="940"></span>    countdown = brake_status.get(<span class="s">&quot;countdown&quot;</span>, <span class="n">0.0</span>)
+<span class="ln" data-n="941"></span>    reason = brake_status.get(<span class="s">&quot;reason&quot;</span>, <span class="s">&quot;Autonomous driving&quot;</span>)
+<span class="ln" data-n="942"></span>
+<span class="ln" data-n="943"></span>    brake_strength = brake_status.get(
+<span class="ln" data-n="944"></span>        <span class="s">&quot;brake_strength&quot;</span>, <span class="n">0.0</span>
+<span class="ln" data-n="945"></span>    )
+<span class="ln" data-n="946"></span>
+<span class="ln" data-n="947"></span>    <span class="c"># LANE VISUALIZATION</span>
+<span class="ln" data-n="948"></span>
+<span class="ln" data-n="949"></span>    <span class="k">if</span> lane_result.get(<span class="s">&quot;detected&quot;</span>):
+<span class="ln" data-n="950"></span>
+<span class="ln" data-n="951"></span>        lane_detector.draw(frame, lane_result)
+<span class="ln" data-n="952"></span>
+<span class="ln" data-n="953"></span>    <span class="k">else</span>:
+<span class="ln" data-n="954"></span>
+<span class="ln" data-n="955"></span>        left = <span class="b">int</span>(CAMERA_WIDTH * <span class="n">0.35</span>)
+<span class="ln" data-n="956"></span>        right = <span class="b">int</span>(CAMERA_WIDTH * <span class="n">0.65</span>)
+<span class="ln" data-n="957"></span>
+<span class="ln" data-n="958"></span>        cv2.line(
+<span class="ln" data-n="959"></span>            frame, (left, <span class="n">65</span>),
+<span class="ln" data-n="960"></span>            (left, CAMERA_HEIGHT - <span class="n">5</span>),
+<span class="ln" data-n="961"></span>            risk_color, <span class="n">1</span>
+<span class="ln" data-n="962"></span>        )
+<span class="ln" data-n="963"></span>
+<span class="ln" data-n="964"></span>        cv2.line(
+<span class="ln" data-n="965"></span>            frame, (right, <span class="n">65</span>),
+<span class="ln" data-n="966"></span>            (right, CAMERA_HEIGHT - <span class="n">5</span>),
+<span class="ln" data-n="967"></span>            risk_color, <span class="n">1</span>
+<span class="ln" data-n="968"></span>        )
+<span class="ln" data-n="969"></span>
+<span class="ln" data-n="970"></span>        draw_text(
+<span class="ln" data-n="971"></span>            frame, <span class="s">&quot;FALLBACK CORRIDOR&quot;</span>,
+<span class="ln" data-n="972"></span>            left + <span class="n">5</span>, <span class="n">80</span>,
+<span class="ln" data-n="973"></span>            risk_color, <span class="n">0.35</span>
+<span class="ln" data-n="974"></span>        )
+<span class="ln" data-n="975"></span>
+<span class="ln" data-n="976"></span>    people, vehicles, closest, lowest_ttc = (
+<span class="ln" data-n="977"></span>        draw_detections(frame, detections)
+<span class="ln" data-n="978"></span>    )
+<span class="ln" data-n="979"></span>
+<span class="ln" data-n="980"></span>    traffic_detector.draw(frame, traffic_lights)
+<span class="ln" data-n="981"></span>
+<span class="ln" data-n="982"></span>    pedestrian_predictor.draw(
+<span class="ln" data-n="983"></span>        frame, pedestrian_predictions
+<span class="ln" data-n="984"></span>    )
+<span class="ln" data-n="985"></span>
+<span class="ln" data-n="986"></span>    header_height = <span class="n">85</span>
+<span class="ln" data-n="987"></span>    footer_height = <span class="n">290</span>
+<span class="ln" data-n="988"></span>
+<span class="ln" data-n="989"></span>    frame = cv2.copyMakeBorder(
+<span class="ln" data-n="990"></span>        frame,
+<span class="ln" data-n="991"></span>        header_height,
+<span class="ln" data-n="992"></span>        footer_height,
+<span class="ln" data-n="993"></span>        <span class="n">0</span>, <span class="n">0</span>,
+<span class="ln" data-n="994"></span>        cv2.BORDER_CONSTANT,
+<span class="ln" data-n="995"></span>        value=DARK
+<span class="ln" data-n="996"></span>    )
+<span class="ln" data-n="997"></span>
+<span class="ln" data-n="998"></span>    height, width = frame.shape[:<span class="n">2</span>]
+<span class="ln" data-n="999"></span>
+<span class="ln" data-n="1000"></span>    <span class="c"># HEADER</span>
+<span class="ln" data-n="1001"></span>
+<span class="ln" data-n="1002"></span>    draw_text(
+<span class="ln" data-n="1003"></span>        frame, <span class="s">&quot;TESLA | AI VISION 6.0&quot;</span>,
+<span class="ln" data-n="1004"></span>        <span class="n">15</span>, <span class="n">26</span>, WHITE, <span class="n">0.70</span>, <span class="n">2</span>
+<span class="ln" data-n="1005"></span>    )
+<span class="ln" data-n="1006"></span>
+<span class="ln" data-n="1007"></span>    draw_text(
+<span class="ln" data-n="1008"></span>        frame, <span class="s">&quot;AUTONOMOUS PERCEPTION &amp; SAFETY&quot;</span>,
+<span class="ln" data-n="1009"></span>        <span class="n">15</span>, <span class="n">47</span>, GREEN, <span class="n">0.43</span>
+<span class="ln" data-n="1010"></span>    )
+<span class="ln" data-n="1011"></span>
+<span class="ln" data-n="1012"></span>    draw_text(
+<span class="ln" data-n="1013"></span>        frame, <span class="s">f&quot;</span><span class="s">AEB: </span>{reason}<span class="s">&quot;</span>,
+<span class="ln" data-n="1014"></span>        <span class="n">15</span>, <span class="n">68</span>, ORANGE, <span class="n">0.40</span>
+<span class="ln" data-n="1015"></span>    )
+<span class="ln" data-n="1016"></span>
+<span class="ln" data-n="1017"></span>    status_color = GREEN <span class="k">if</span> online <span class="k">else</span> RED
+<span class="ln" data-n="1018"></span>
+<span class="ln" data-n="1019"></span>    cv2.circle(
+<span class="ln" data-n="1020"></span>        frame, (width - <span class="n">140</span>, <span class="n">23</span>),
+<span class="ln" data-n="1021"></span>        <span class="n">5</span>, status_color, -<span class="n">1</span>
+<span class="ln" data-n="1022"></span>    )
+<span class="ln" data-n="1023"></span>
+<span class="ln" data-n="1024"></span>    draw_text(
+<span class="ln" data-n="1025"></span>        frame,
+<span class="ln" data-n="1026"></span>        <span class="s">&quot;AI ONLINE&quot;</span> <span class="k">if</span> online <span class="k">else</span> <span class="s">&quot;AI OFFLINE&quot;</span>,
+<span class="ln" data-n="1027"></span>        width - <span class="n">127</span>, <span class="n">28</span>,
+<span class="ln" data-n="1028"></span>        status_color, <span class="n">0.45</span>, <span class="n">2</span>
+<span class="ln" data-n="1029"></span>    )
+<span class="ln" data-n="1030"></span>
+<span class="ln" data-n="1031"></span>    <span class="k">if</span> <span class="k">not</span> startup_ready:
+<span class="ln" data-n="1032"></span>
+<span class="ln" data-n="1033"></span>        aeb_text = <span class="s">&quot;INITIALIZING&quot;</span>
+<span class="ln" data-n="1034"></span>        aeb_color = YELLOW
+<span class="ln" data-n="1035"></span>
+<span class="ln" data-n="1036"></span>    <span class="k">elif</span> aeb_state == <span class="s">&quot;BRAKING&quot;</span>:
+<span class="ln" data-n="1037"></span>
+<span class="ln" data-n="1038"></span>        aeb_text = <span class="s">&quot;AEB BRAKING&quot;</span>
+<span class="ln" data-n="1039"></span>        aeb_color = RED
+<span class="ln" data-n="1040"></span>
+<span class="ln" data-n="1041"></span>    <span class="k">elif</span> aeb_state == <span class="s">&quot;HOLDING&quot;</span>:
+<span class="ln" data-n="1042"></span>
+<span class="ln" data-n="1043"></span>        aeb_text = <span class="s">&quot;AEB SAFETY HOLD&quot;</span>
+<span class="ln" data-n="1044"></span>        aeb_color = YELLOW
+<span class="ln" data-n="1045"></span>
+<span class="ln" data-n="1046"></span>    <span class="k">else</span>:
+<span class="ln" data-n="1047"></span>
+<span class="ln" data-n="1048"></span>        aeb_text = <span class="s">&quot;AEB AUTOMATIC&quot;</span>
+<span class="ln" data-n="1049"></span>        aeb_color = GREEN
+<span class="ln" data-n="1050"></span>
+<span class="ln" data-n="1051"></span>    draw_text(
+<span class="ln" data-n="1052"></span>        frame, aeb_text,
+<span class="ln" data-n="1053"></span>        width - <span class="n">185</span>, <span class="n">50</span>,
+<span class="ln" data-n="1054"></span>        aeb_color, <span class="n">0.45</span>, <span class="n">2</span>
+<span class="ln" data-n="1055"></span>    )
+<span class="ln" data-n="1056"></span>
+<span class="ln" data-n="1057"></span>    sensor_ready = online <span class="k">and</span> <span class="k">not</span> stale <span class="k">and</span> depth_available
+<span class="ln" data-n="1058"></span>
+<span class="ln" data-n="1059"></span>    draw_text(
+<span class="ln" data-n="1060"></span>        frame,
+<span class="ln" data-n="1061"></span>        <span class="s">&quot;SENSORS READY&quot;</span> <span class="k">if</span> sensor_ready <span class="k">else</span> <span class="s">&quot;SENSOR DELAY&quot;</span>,
+<span class="ln" data-n="1062"></span>        width - <span class="n">185</span>, <span class="n">70</span>,
+<span class="ln" data-n="1063"></span>        GREEN <span class="k">if</span> sensor_ready <span class="k">else</span> YELLOW,
+<span class="ln" data-n="1064"></span>        <span class="n">0.35</span>
+<span class="ln" data-n="1065"></span>    )
+<span class="ln" data-n="1066"></span>
+<span class="ln" data-n="1067"></span>    bottom = height - footer_height
+<span class="ln" data-n="1068"></span>
+<span class="ln" data-n="1069"></span>    <span class="c"># SPEED</span>
+<span class="ln" data-n="1070"></span>
+<span class="ln" data-n="1071"></span>    draw_text(
+<span class="ln" data-n="1072"></span>        frame, <span class="s">f&quot;</span>{current_speed:<span class="s">.0f</span>}<span class="s">&quot;</span>,
+<span class="ln" data-n="1073"></span>        <span class="n">18</span>, bottom + <span class="n">55</span>,
+<span class="ln" data-n="1074"></span>        WHITE, <span class="n">1.4</span>, <span class="n">3</span>
+<span class="ln" data-n="1075"></span>    )
+<span class="ln" data-n="1076"></span>
+<span class="ln" data-n="1077"></span>    draw_text(
+<span class="ln" data-n="1078"></span>        frame, <span class="s">&quot;MPH&quot;</span>,
+<span class="ln" data-n="1079"></span>        <span class="n">22</span>, bottom + <span class="n">80</span>,
+<span class="ln" data-n="1080"></span>        GRAY, <span class="n">0.45</span>
+<span class="ln" data-n="1081"></span>    )
+<span class="ln" data-n="1082"></span>
+<span class="ln" data-n="1083"></span>    <span class="c"># OBJECT COUNTS</span>
+<span class="ln" data-n="1084"></span>
+<span class="ln" data-n="1085"></span>    draw_text(frame, <span class="s">&quot;PEOPLE&quot;</span>, <span class="n">120</span>, bottom + <span class="n">22</span>, RED, <span class="n">0.40</span>)
+<span class="ln" data-n="1086"></span>    draw_text(frame, people, <span class="n">120</span>, bottom + <span class="n">52</span>, WHITE, <span class="n">0.9</span>, <span class="n">2</span>)
+<span class="ln" data-n="1087"></span>
+<span class="ln" data-n="1088"></span>    draw_text(frame, <span class="s">&quot;VEHICLES&quot;</span>, <span class="n">210</span>, bottom + <span class="n">22</span>, BLUE, <span class="n">0.40</span>)
+<span class="ln" data-n="1089"></span>    draw_text(frame, vehicles, <span class="n">210</span>, bottom + <span class="n">52</span>, WHITE, <span class="n">0.9</span>, <span class="n">2</span>)
+<span class="ln" data-n="1090"></span>
+<span class="ln" data-n="1091"></span>    draw_text(frame, <span class="s">&quot;TRACKED&quot;</span>, <span class="n">310</span>, bottom + <span class="n">22</span>, GREEN, <span class="n">0.40</span>)
+<span class="ln" data-n="1092"></span>
+<span class="ln" data-n="1093"></span>    draw_text(
+<span class="ln" data-n="1094"></span>        frame, <span class="b">len</span>(detections),
+<span class="ln" data-n="1095"></span>        <span class="n">310</span>, bottom + <span class="n">52</span>,
+<span class="ln" data-n="1096"></span>        WHITE, <span class="n">0.9</span>, <span class="n">2</span>
+<span class="ln" data-n="1097"></span>    )
+<span class="ln" data-n="1098"></span>
+<span class="ln" data-n="1099"></span>    draw_text(
+<span class="ln" data-n="1100"></span>        frame, <span class="s">&quot;NEAREST OBJECT&quot;</span>,
+<span class="ln" data-n="1101"></span>        <span class="n">405</span>, bottom + <span class="n">22</span>,
+<span class="ln" data-n="1102"></span>        GRAY, <span class="n">0.40</span>
+<span class="ln" data-n="1103"></span>    )
+<span class="ln" data-n="1104"></span>
+<span class="ln" data-n="1105"></span>    distance_text = (
+<span class="ln" data-n="1106"></span>        <span class="s">f&quot;</span>{closest:<span class="s">.1f</span>}<span class="s">m</span><span class="s">&quot;</span>
+<span class="ln" data-n="1107"></span>        <span class="k">if</span> closest <span class="k">is</span> <span class="k">not</span> <span class="b">None</span> <span class="k">else</span> <span class="s">&quot;--&quot;</span>
+<span class="ln" data-n="1108"></span>    )
+<span class="ln" data-n="1109"></span>
+<span class="ln" data-n="1110"></span>    draw_text(
+<span class="ln" data-n="1111"></span>        frame, distance_text,
+<span class="ln" data-n="1112"></span>        <span class="n">405</span>, bottom + <span class="n">52</span>,
+<span class="ln" data-n="1113"></span>        WHITE, <span class="n">0.75</span>, <span class="n">2</span>
+<span class="ln" data-n="1114"></span>    )
+<span class="ln" data-n="1115"></span>
+<span class="ln" data-n="1116"></span>    <span class="c"># AI PERFORMANCE</span>
+<span class="ln" data-n="1117"></span>
+<span class="ln" data-n="1118"></span>    draw_text(
+<span class="ln" data-n="1119"></span>        frame, <span class="s">f&quot;</span><span class="s">Latency: </span>{latency:<span class="s">.0f</span>}<span class="s"> ms</span><span class="s">&quot;</span>,
+<span class="ln" data-n="1120"></span>        <span class="n">590</span>, bottom + <span class="n">20</span>, WHITE, <span class="n">0.40</span>
+<span class="ln" data-n="1121"></span>    )
+<span class="ln" data-n="1122"></span>
+<span class="ln" data-n="1123"></span>    draw_text(
+<span class="ln" data-n="1124"></span>        frame, <span class="s">f&quot;</span><span class="s">Mac AI: </span>{processing:<span class="s">.0f</span>}<span class="s"> ms</span><span class="s">&quot;</span>,
+<span class="ln" data-n="1125"></span>        <span class="n">590</span>, bottom + <span class="n">40</span>, WHITE, <span class="n">0.40</span>
+<span class="ln" data-n="1126"></span>    )
+<span class="ln" data-n="1127"></span>
+<span class="ln" data-n="1128"></span>    ttc_text = (
+<span class="ln" data-n="1129"></span>        <span class="s">f&quot;</span>{lowest_ttc:<span class="s">.1f</span>}<span class="s">s</span><span class="s">&quot;</span>
+<span class="ln" data-n="1130"></span>        <span class="k">if</span> lowest_ttc <span class="k">is</span> <span class="k">not</span> <span class="b">None</span> <span class="k">else</span> <span class="s">&quot;--&quot;</span>
+<span class="ln" data-n="1131"></span>    )
+<span class="ln" data-n="1132"></span>
+<span class="ln" data-n="1133"></span>    draw_text(
+<span class="ln" data-n="1134"></span>        frame, <span class="s">f&quot;</span><span class="s">Range TTC: </span>{ttc_text}<span class="s">&quot;</span>,
+<span class="ln" data-n="1135"></span>        <span class="n">590</span>, bottom + <span class="n">60</span>, YELLOW, <span class="n">0.40</span>
+<span class="ln" data-n="1136"></span>    )
+<span class="ln" data-n="1137"></span>
+<span class="ln" data-n="1138"></span>    <span class="c"># SAFETY INFORMATION</span>
+<span class="ln" data-n="1139"></span>
+<span class="ln" data-n="1140"></span>    stopping = safety_result[<span class="s">&quot;stopping_distance&quot;</span>]
+<span class="ln" data-n="1141"></span>
+<span class="ln" data-n="1142"></span>    draw_text(
+<span class="ln" data-n="1143"></span>        frame, <span class="s">f&quot;</span><span class="s">STOPPING DIST: </span>{stopping:<span class="s">.1f</span>}<span class="s">m</span><span class="s">&quot;</span>,
+<span class="ln" data-n="1144"></span>        <span class="n">120</span>, bottom + <span class="n">78</span>, WHITE, <span class="n">0.43</span>
+<span class="ln" data-n="1145"></span>    )
+<span class="ln" data-n="1146"></span>
+<span class="ln" data-n="1147"></span>    draw_text(
+<span class="ln" data-n="1148"></span>        frame,
+<span class="ln" data-n="1149"></span>        <span class="s">f&quot;</span><span class="s">SAFETY EVENTS: </span>{safety_result[<span class="s">&#x27;events&#x27;</span>]}<span class="s">&quot;</span>,
+<span class="ln" data-n="1150"></span>        <span class="n">405</span>, bottom + <span class="n">78</span>, WHITE, <span class="n">0.43</span>
+<span class="ln" data-n="1151"></span>    )
+<span class="ln" data-n="1152"></span>
+<span class="ln" data-n="1153"></span>    draw_text(
+<span class="ln" data-n="1154"></span>        frame,
+<span class="ln" data-n="1155"></span>        <span class="s">f&quot;</span><span class="s">BRAKE EVENTS: </span>{brake_status[<span class="s">&#x27;events&#x27;</span>]}<span class="s">&quot;</span>,
+<span class="ln" data-n="1156"></span>        <span class="n">120</span>, bottom + <span class="n">100</span>, ORANGE, <span class="n">0.43</span>, <span class="n">2</span>
+<span class="ln" data-n="1157"></span>    )
+<span class="ln" data-n="1158"></span>
+<span class="ln" data-n="1159"></span>    draw_text(
+<span class="ln" data-n="1160"></span>        frame,
+<span class="ln" data-n="1161"></span>        <span class="s">f&quot;</span><span class="s">AUTO RESUMES: </span>{brake_status.get(<span class="s">&#x27;resume_events&#x27;</span>, <span class="n">0</span>)}<span class="s">&quot;</span>,
+<span class="ln" data-n="1162"></span>        <span class="n">405</span>, bottom + <span class="n">100</span>, GREEN, <span class="n">0.43</span>, <span class="n">2</span>
+<span class="ln" data-n="1163"></span>    )
+<span class="ln" data-n="1164"></span>
+<span class="ln" data-n="1165"></span>    draw_text(
+<span class="ln" data-n="1166"></span>        frame, <span class="s">f&quot;</span><span class="s">RISK: </span>{risk}<span class="s">&quot;</span>,
+<span class="ln" data-n="1167"></span>        <span class="n">590</span>, bottom + <span class="n">82</span>, risk_color, <span class="n">0.45</span>, <span class="n">2</span>
+<span class="ln" data-n="1168"></span>    )
+<span class="ln" data-n="1169"></span>
+<span class="ln" data-n="1170"></span>    draw_text(
+<span class="ln" data-n="1171"></span>        frame, <span class="s">f&quot;</span><span class="s">BRAKE: </span>{brake_strength * <span class="n">100</span>:<span class="s">.0f</span>}<span class="s">%</span><span class="s">&quot;</span>,
+<span class="ln" data-n="1172"></span>        <span class="n">120</span>, bottom + <span class="n">122</span>, ORANGE, <span class="n">0.43</span>
+<span class="ln" data-n="1173"></span>    )
+<span class="ln" data-n="1174"></span>
+<span class="ln" data-n="1175"></span>    draw_text(
+<span class="ln" data-n="1176"></span>        frame,
+<span class="ln" data-n="1177"></span>        <span class="s">f&quot;</span><span class="s">FULL STOPS: </span>{brake_status.get(<span class="s">&#x27;full_stops&#x27;</span>, <span class="n">0</span>)}<span class="s">&quot;</span>,
+<span class="ln" data-n="1178"></span>        <span class="n">405</span>, bottom + <span class="n">122</span>, WHITE, <span class="n">0.43</span>
+<span class="ln" data-n="1179"></span>    )
+<span class="ln" data-n="1180"></span>
+<span class="ln" data-n="1181"></span>    <span class="c"># LANE STATUS</span>
+<span class="ln" data-n="1182"></span>
+<span class="ln" data-n="1183"></span>    lane_found = lane_result.get(<span class="s">&quot;detected&quot;</span>, <span class="b">False</span>)
+<span class="ln" data-n="1184"></span>    lane_fresh = lane_result.get(<span class="s">&quot;fresh&quot;</span>, <span class="b">False</span>)
+<span class="ln" data-n="1185"></span>
+<span class="ln" data-n="1186"></span>    <span class="k">if</span> lane_found <span class="k">and</span> lane_fresh:
+<span class="ln" data-n="1187"></span>
+<span class="ln" data-n="1188"></span>        lane_status = <span class="s">&quot;DETECTED&quot;</span>
+<span class="ln" data-n="1189"></span>        lane_color = GREEN
+<span class="ln" data-n="1190"></span>
+<span class="ln" data-n="1191"></span>    <span class="k">elif</span> lane_found:
+<span class="ln" data-n="1192"></span>
+<span class="ln" data-n="1193"></span>        lane_status = <span class="s">&quot;ESTIMATED&quot;</span>
+<span class="ln" data-n="1194"></span>        lane_color = YELLOW
+<span class="ln" data-n="1195"></span>
+<span class="ln" data-n="1196"></span>    <span class="k">else</span>:
+<span class="ln" data-n="1197"></span>
+<span class="ln" data-n="1198"></span>        lane_status = <span class="s">&quot;SEARCHING&quot;</span>
+<span class="ln" data-n="1199"></span>        lane_color = YELLOW
+<span class="ln" data-n="1200"></span>
+<span class="ln" data-n="1201"></span>    draw_text(
+<span class="ln" data-n="1202"></span>        frame, <span class="s">f&quot;</span><span class="s">LANES: </span>{lane_status}<span class="s">&quot;</span>,
+<span class="ln" data-n="1203"></span>        <span class="n">20</span>, bottom + <span class="n">150</span>, lane_color, <span class="n">0.43</span>, <span class="n">2</span>
+<span class="ln" data-n="1204"></span>    )
+<span class="ln" data-n="1205"></span>
+<span class="ln" data-n="1206"></span>    offset = lane_result.get(<span class="s">&quot;offset_pixels&quot;</span>)
+<span class="ln" data-n="1207"></span>
+<span class="ln" data-n="1208"></span>    offset_text = (
+<span class="ln" data-n="1209"></span>        <span class="s">f&quot;</span>{offset:<span class="s">+.0f</span>}<span class="s">px</span><span class="s">&quot;</span>
+<span class="ln" data-n="1210"></span>        <span class="k">if</span> offset <span class="k">is</span> <span class="k">not</span> <span class="b">None</span> <span class="k">else</span> <span class="s">&quot;--&quot;</span>
+<span class="ln" data-n="1211"></span>    )
+<span class="ln" data-n="1212"></span>
+<span class="ln" data-n="1213"></span>    draw_text(
+<span class="ln" data-n="1214"></span>        frame, <span class="s">f&quot;</span><span class="s">LANE OFFSET: </span>{offset_text}<span class="s">&quot;</span>,
+<span class="ln" data-n="1215"></span>        <span class="n">245</span>, bottom + <span class="n">150</span>, WHITE, <span class="n">0.43</span>
+<span class="ln" data-n="1216"></span>    )
+<span class="ln" data-n="1217"></span>
+<span class="ln" data-n="1218"></span>    <span class="c"># TRAFFIC LIGHT STATUS</span>
+<span class="ln" data-n="1219"></span>
+<span class="ln" data-n="1220"></span>    light_states = {
+<span class="ln" data-n="1221"></span>        light[<span class="s">&quot;state&quot;</span>] <span class="k">for</span> light <span class="k">in</span> traffic_lights
+<span class="ln" data-n="1222"></span>    }
+<span class="ln" data-n="1223"></span>
+<span class="ln" data-n="1224"></span>    <span class="k">if</span> <span class="k">not</span> light_states:
+<span class="ln" data-n="1225"></span>
+<span class="ln" data-n="1226"></span>        light_state = <span class="s">&quot;NONE&quot;</span>
+<span class="ln" data-n="1227"></span>        light_color = GRAY
+<span class="ln" data-n="1228"></span>
+<span class="ln" data-n="1229"></span>    <span class="k">elif</span> <span class="b">len</span>(light_states) &gt; <span class="n">1</span>:
+<span class="ln" data-n="1230"></span>
+<span class="ln" data-n="1231"></span>        light_state = <span class="s">&quot;MULTIPLE&quot;</span>
+<span class="ln" data-n="1232"></span>        light_color = YELLOW
+<span class="ln" data-n="1233"></span>
+<span class="ln" data-n="1234"></span>    <span class="k">else</span>:
+<span class="ln" data-n="1235"></span>
+<span class="ln" data-n="1236"></span>        light_state = next(iter(light_states))
+<span class="ln" data-n="1237"></span>
+<span class="ln" data-n="1238"></span>        light_color = {
+<span class="ln" data-n="1239"></span>            <span class="s">&quot;RED&quot;</span>: RED,
+<span class="ln" data-n="1240"></span>            <span class="s">&quot;YELLOW&quot;</span>: YELLOW,
+<span class="ln" data-n="1241"></span>            <span class="s">&quot;GREEN&quot;</span>: GREEN,
+<span class="ln" data-n="1242"></span>            <span class="s">&quot;UNKNOWN&quot;</span>: GRAY
+<span class="ln" data-n="1243"></span>        }.get(light_state, GRAY)
+<span class="ln" data-n="1244"></span>
+<span class="ln" data-n="1245"></span>    draw_text(
+<span class="ln" data-n="1246"></span>        frame, <span class="s">f&quot;</span><span class="s">LIGHTS: </span>{light_state}<span class="s">&quot;</span>,
+<span class="ln" data-n="1247"></span>        <span class="n">510</span>, bottom + <span class="n">150</span>, light_color, <span class="n">0.43</span>, <span class="n">2</span>
+<span class="ln" data-n="1248"></span>    )
+<span class="ln" data-n="1249"></span>
+<span class="ln" data-n="1250"></span>    <span class="c"># PEDESTRIAN PREDICTION</span>
+<span class="ln" data-n="1251"></span>
+<span class="ln" data-n="1252"></span>    crossing_count = <span class="b">sum</span>(
+<span class="ln" data-n="1253"></span>        p[<span class="s">&quot;status&quot;</span>] == <span class="s">&quot;CROSSING RISK&quot;</span>
+<span class="ln" data-n="1254"></span>        <span class="k">for</span> p <span class="k">in</span> pedestrian_predictions
+<span class="ln" data-n="1255"></span>    )
+<span class="ln" data-n="1256"></span>
+<span class="ln" data-n="1257"></span>    in_path_count = <span class="b">sum</span>(
+<span class="ln" data-n="1258"></span>        p[<span class="s">&quot;status&quot;</span>] == <span class="s">&quot;IN DRIVING PATH&quot;</span>
+<span class="ln" data-n="1259"></span>        <span class="k">for</span> p <span class="k">in</span> pedestrian_predictions
+<span class="ln" data-n="1260"></span>    )
+<span class="ln" data-n="1261"></span>
+<span class="ln" data-n="1262"></span>    draw_text(
+<span class="ln" data-n="1263"></span>        frame, <span class="s">f&quot;</span><span class="s">CROSSING RISKS: </span>{crossing_count}<span class="s">&quot;</span>,
+<span class="ln" data-n="1264"></span>        <span class="n">20</span>, bottom + <span class="n">175</span>,
+<span class="ln" data-n="1265"></span>        RED <span class="k">if</span> crossing_count <span class="k">else</span> GREEN,
+<span class="ln" data-n="1266"></span>        <span class="n">0.43</span>
+<span class="ln" data-n="1267"></span>    )
+<span class="ln" data-n="1268"></span>
+<span class="ln" data-n="1269"></span>    draw_text(
+<span class="ln" data-n="1270"></span>        frame, <span class="s">f&quot;</span><span class="s">PEDESTRIANS IN PATH: </span>{in_path_count}<span class="s">&quot;</span>,
+<span class="ln" data-n="1271"></span>        <span class="n">245</span>, bottom + <span class="n">175</span>,
+<span class="ln" data-n="1272"></span>        ORANGE <span class="k">if</span> in_path_count <span class="k">else</span> GREEN,
+<span class="ln" data-n="1273"></span>        <span class="n">0.43</span>
+<span class="ln" data-n="1274"></span>    )
+<span class="ln" data-n="1275"></span>
+<span class="ln" data-n="1276"></span>    draw_text(
+<span class="ln" data-n="1277"></span>        frame,
+<span class="ln" data-n="1278"></span>        <span class="s">f&quot;</span><span class="s">EMERGENCY: </span>{brake_status.get(<span class="s">&#x27;emergency_events&#x27;</span>, <span class="n">0</span>)}<span class="s">&quot;</span>,
+<span class="ln" data-n="1279"></span>        <span class="n">510</span>, bottom + <span class="n">175</span>, ORANGE, <span class="n">0.43</span>
+<span class="ln" data-n="1280"></span>    )
+<span class="ln" data-n="1281"></span>
+<span class="ln" data-n="1282"></span>    <span class="c"># SESSION METRICS</span>
+<span class="ln" data-n="1283"></span>
+<span class="ln" data-n="1284"></span>    cv2.line(
+<span class="ln" data-n="1285"></span>        frame,
+<span class="ln" data-n="1286"></span>        (<span class="n">15</span>, bottom + <span class="n">188</span>),
+<span class="ln" data-n="1287"></span>        (width - <span class="n">15</span>, bottom + <span class="n">188</span>),
+<span class="ln" data-n="1288"></span>        GRAY, <span class="n">1</span>
+<span class="ln" data-n="1289"></span>    )
+<span class="ln" data-n="1290"></span>
+<span class="ln" data-n="1291"></span>    runtime = <span class="b">int</span>(driving_metrics[<span class="s">&quot;runtime&quot;</span>])
+<span class="ln" data-n="1292"></span>
+<span class="ln" data-n="1293"></span>    minutes, seconds = divmod(runtime, <span class="n">60</span>)
+<span class="ln" data-n="1294"></span>
+<span class="ln" data-n="1295"></span>    draw_text(
+<span class="ln" data-n="1296"></span>        frame, <span class="s">f&quot;</span><span class="s">SESSION: </span>{minutes:<span class="s">02d</span>}<span class="s">:</span>{seconds:<span class="s">02d</span>}<span class="s">&quot;</span>,
+<span class="ln" data-n="1297"></span>        <span class="n">20</span>, bottom + <span class="n">210</span>, WHITE, <span class="n">0.43</span>
+<span class="ln" data-n="1298"></span>    )
+<span class="ln" data-n="1299"></span>
+<span class="ln" data-n="1300"></span>    draw_text(
+<span class="ln" data-n="1301"></span>        frame,
+<span class="ln" data-n="1302"></span>        <span class="s">f&quot;</span><span class="s">DISTANCE: </span>{driving_metrics[<span class="s">&#x27;distance_m&#x27;</span>] / <span class="n">1000</span>:<span class="s">.2f</span>}<span class="s"> km</span><span class="s">&quot;</span>,
+<span class="ln" data-n="1303"></span>        <span class="n">245</span>, bottom + <span class="n">210</span>, WHITE, <span class="n">0.43</span>
+<span class="ln" data-n="1304"></span>    )
+<span class="ln" data-n="1305"></span>
+<span class="ln" data-n="1306"></span>    draw_text(
+<span class="ln" data-n="1307"></span>        frame,
+<span class="ln" data-n="1308"></span>        <span class="s">f&quot;</span><span class="s">MAX SPEED: </span>{driving_metrics[<span class="s">&#x27;max_speed&#x27;</span>]:<span class="s">.0f</span>}<span class="s"> MPH</span><span class="s">&quot;</span>,
+<span class="ln" data-n="1309"></span>        <span class="n">510</span>, bottom + <span class="n">210</span>, WHITE, <span class="n">0.43</span>
+<span class="ln" data-n="1310"></span>    )
+<span class="ln" data-n="1311"></span>
+<span class="ln" data-n="1312"></span>    draw_text(
+<span class="ln" data-n="1313"></span>        frame,
+<span class="ln" data-n="1314"></span>        <span class="s">f&quot;</span><span class="s">LANE DETECTION: </span>{driving_metrics[<span class="s">&#x27;lane_rate&#x27;</span>]:<span class="s">.0f</span>}<span class="s">%</span><span class="s">&quot;</span>,
+<span class="ln" data-n="1315"></span>        <span class="n">20</span>, bottom + <span class="n">233</span>, GREEN, <span class="n">0.40</span>
+<span class="ln" data-n="1316"></span>    )
+<span class="ln" data-n="1317"></span>
+<span class="ln" data-n="1318"></span>    draw_text(
+<span class="ln" data-n="1319"></span>        frame,
+<span class="ln" data-n="1320"></span>        <span class="s">f&quot;</span><span class="s">AVG LATENCY: </span>{driving_metrics[<span class="s">&#x27;average_latency&#x27;</span>]:<span class="s">.0f</span>}<span class="s"> ms</span><span class="s">&quot;</span>,
+<span class="ln" data-n="1321"></span>        <span class="n">245</span>, bottom + <span class="n">233</span>, WHITE, <span class="n">0.40</span>
+<span class="ln" data-n="1322"></span>    )
+<span class="ln" data-n="1323"></span>
+<span class="ln" data-n="1324"></span>    draw_text(
+<span class="ln" data-n="1325"></span>        frame, <span class="s">&quot;AUTOMATIC MODE | Q: EXIT&quot;</span>,
+<span class="ln" data-n="1326"></span>        <span class="n">510</span>, bottom + <span class="n">233</span>, GREEN, <span class="n">0.38</span>
+<span class="ln" data-n="1327"></span>    )
+<span class="ln" data-n="1328"></span>
+<span class="ln" data-n="1329"></span>    <span class="c"># STATUS BANNER</span>
+<span class="ln" data-n="1330"></span>
+<span class="ln" data-n="1331"></span>    banner_color = risk_color
+<span class="ln" data-n="1332"></span>
+<span class="ln" data-n="1333"></span>    <span class="k">if</span> <span class="k">not</span> startup_ready:
+<span class="ln" data-n="1334"></span>
+<span class="ln" data-n="1335"></span>        message = <span class="s">&quot;INITIALIZING | WAITING FOR SENSOR DATA&quot;</span>
+<span class="ln" data-n="1336"></span>        banner_color = YELLOW
+<span class="ln" data-n="1337"></span>
+<span class="ln" data-n="1338"></span>    <span class="k">elif</span> aeb_state == <span class="s">&quot;BRAKING&quot;</span>:
+<span class="ln" data-n="1339"></span>
+<span class="ln" data-n="1340"></span>        <span class="k">if</span> brake_status.get(<span class="s">&quot;emergency_latched&quot;</span>):
+<span class="ln" data-n="1341"></span>
+<span class="ln" data-n="1342"></span>            message = <span class="s">&quot;EMERGENCY BRAKING ACTIVE&quot;</span>
+<span class="ln" data-n="1343"></span>            banner_color = RED
+<span class="ln" data-n="1344"></span>
+<span class="ln" data-n="1345"></span>        <span class="k">elif</span> countdown &gt; <span class="n">0</span>:
+<span class="ln" data-n="1346"></span>
+<span class="ln" data-n="1347"></span>            message = <span class="s">f&quot;</span><span class="s">MOVING RECOVERY IN </span>{countdown:<span class="s">.1f</span>}<span class="s">s</span><span class="s">&quot;</span>
+<span class="ln" data-n="1348"></span>            banner_color = ORANGE
+<span class="ln" data-n="1349"></span>
+<span class="ln" data-n="1350"></span>        <span class="k">else</span>:
+<span class="ln" data-n="1351"></span>
+<span class="ln" data-n="1352"></span>            message = <span class="s">&quot;PROGRESSIVE BRAKING ACTIVE&quot;</span>
+<span class="ln" data-n="1353"></span>            banner_color = ORANGE
+<span class="ln" data-n="1354"></span>
+<span class="ln" data-n="1355"></span>    <span class="k">elif</span> aeb_state == <span class="s">&quot;HOLDING&quot;</span>:
+<span class="ln" data-n="1356"></span>
+<span class="ln" data-n="1357"></span>        <span class="k">if</span> countdown &gt; <span class="n">0</span>:
+<span class="ln" data-n="1358"></span>
+<span class="ln" data-n="1359"></span>            message = <span class="s">f&quot;</span><span class="s">AUTO RESUME IN </span>{countdown:<span class="s">.1f</span>}<span class="s">s</span><span class="s">&quot;</span>
+<span class="ln" data-n="1360"></span>            banner_color = GREEN
+<span class="ln" data-n="1361"></span>
+<span class="ln" data-n="1362"></span>        <span class="k">else</span>:
+<span class="ln" data-n="1363"></span>
+<span class="ln" data-n="1364"></span>            message = <span class="s">&quot;SAFETY HOLD | CHECKING PATH&quot;</span>
+<span class="ln" data-n="1365"></span>            banner_color = YELLOW
+<span class="ln" data-n="1366"></span>
+<span class="ln" data-n="1367"></span>    <span class="k">elif</span> <span class="k">not</span> sensor_ready:
+<span class="ln" data-n="1368"></span>
+<span class="ln" data-n="1369"></span>        message = <span class="s">&quot;SENSOR DATA DELAYED&quot;</span>
+<span class="ln" data-n="1370"></span>        banner_color = YELLOW
+<span class="ln" data-n="1371"></span>
+<span class="ln" data-n="1372"></span>    <span class="k">elif</span> risk == <span class="s">&quot;LOW&quot;</span>:
+<span class="ln" data-n="1373"></span>
+<span class="ln" data-n="1374"></span>        message = <span class="s">&quot;AUTOPILOT | NO DETECTED PATH HAZARD&quot;</span>
+<span class="ln" data-n="1375"></span>        banner_color = GREEN
+<span class="ln" data-n="1376"></span>
+<span class="ln" data-n="1377"></span>    <span class="k">else</span>:
+<span class="ln" data-n="1378"></span>
+<span class="ln" data-n="1379"></span>        message = safety_result[<span class="s">&quot;status&quot;</span>]
+<span class="ln" data-n="1380"></span>
+<span class="ln" data-n="1381"></span>    cv2.rectangle(
+<span class="ln" data-n="1382"></span>        frame,
+<span class="ln" data-n="1383"></span>        (<span class="n">0</span>, height - <span class="n">45</span>),
+<span class="ln" data-n="1384"></span>        (width, height),
+<span class="ln" data-n="1385"></span>        banner_color,
+<span class="ln" data-n="1386"></span>        -<span class="n">1</span>
+<span class="ln" data-n="1387"></span>    )
+<span class="ln" data-n="1388"></span>
+<span class="ln" data-n="1389"></span>    draw_text(
+<span class="ln" data-n="1390"></span>        frame, message,
+<span class="ln" data-n="1391"></span>        <span class="n">15</span>, height - <span class="n">16</span>,
+<span class="ln" data-n="1392"></span>        DARK, <span class="n">0.50</span>, <span class="n">2</span>
+<span class="ln" data-n="1393"></span>    )
+<span class="ln" data-n="1394"></span>
+<span class="ln" data-n="1395"></span>    <span class="k">return</span> frame</code></pre></details></div><div class="part"><h3>Starting up<span class="lines">1402–1569</span></h3><p>Everything after this is inside a <code>try</code> so cleanup always runs. It holds the car with the brake on, attaches both
+        cameras 1.5&nbsp;m forward and 2&nbsp;m up, starts the brake controller, places the chase camera you see behind the car, starts the AI thread, and opens
+        the dashboard window.</p><details class="codebox"><summary><span>Cameras and brakes</span><span class="cb-meta">lines 1402–1480 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1402-L1480" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1402"></span><span class="k">try</span>:
+<span class="ln" data-n="1403"></span>
+<span class="ln" data-n="1404"></span>    vehicle.set_autopilot(<span class="b">False</span>)
+<span class="ln" data-n="1405"></span>
+<span class="ln" data-n="1406"></span>    vehicle.apply_control(
+<span class="ln" data-n="1407"></span>        carla.VehicleControl(
+<span class="ln" data-n="1408"></span>            throttle=<span class="n">0.0</span>,
+<span class="ln" data-n="1409"></span>            brake=<span class="n">1.0</span>
+<span class="ln" data-n="1410"></span>        )
+<span class="ln" data-n="1411"></span>    )
+<span class="ln" data-n="1412"></span>
+<span class="ln" data-n="1413"></span>    sensor_transform = carla.Transform(
+<span class="ln" data-n="1414"></span>        carla.Location(x=<span class="n">1.5</span>, z=<span class="n">2.0</span>)
+<span class="ln" data-n="1415"></span>    )
+<span class="ln" data-n="1416"></span>
+<span class="ln" data-n="1417"></span>    <span class="c"># RGB CAMERA</span>
+<span class="ln" data-n="1418"></span>
+<span class="ln" data-n="1419"></span>    rgb_bp = blueprints.find(<span class="s">&quot;sensor.camera.rgb&quot;</span>)
+<span class="ln" data-n="1420"></span>
+<span class="ln" data-n="1421"></span>    rgb_bp.set_attribute(
+<span class="ln" data-n="1422"></span>        <span class="s">&quot;image_size_x&quot;</span>, <span class="b">str</span>(CAMERA_WIDTH)
+<span class="ln" data-n="1423"></span>    )
+<span class="ln" data-n="1424"></span>
+<span class="ln" data-n="1425"></span>    rgb_bp.set_attribute(
+<span class="ln" data-n="1426"></span>        <span class="s">&quot;image_size_y&quot;</span>, <span class="b">str</span>(CAMERA_HEIGHT)
+<span class="ln" data-n="1427"></span>    )
+<span class="ln" data-n="1428"></span>
+<span class="ln" data-n="1429"></span>    rgb_bp.set_attribute(<span class="s">&quot;fov&quot;</span>, <span class="s">&quot;90&quot;</span>)
+<span class="ln" data-n="1430"></span>
+<span class="ln" data-n="1431"></span>    rgb_bp.set_attribute(
+<span class="ln" data-n="1432"></span>        <span class="s">&quot;sensor_tick&quot;</span>, <span class="b">str</span>(<span class="n">1.0</span> / CAMERA_FPS)
+<span class="ln" data-n="1433"></span>    )
+<span class="ln" data-n="1434"></span>
+<span class="ln" data-n="1435"></span>    <span class="k">if</span> rgb_bp.has_attribute(<span class="s">&quot;motion_blur_intensity&quot;</span>):
+<span class="ln" data-n="1436"></span>
+<span class="ln" data-n="1437"></span>        rgb_bp.set_attribute(
+<span class="ln" data-n="1438"></span>            <span class="s">&quot;motion_blur_intensity&quot;</span>, <span class="s">&quot;0.0&quot;</span>
+<span class="ln" data-n="1439"></span>        )
+<span class="ln" data-n="1440"></span>
+<span class="ln" data-n="1441"></span>    <span class="c"># DEPTH CAMERA</span>
+<span class="ln" data-n="1442"></span>
+<span class="ln" data-n="1443"></span>    depth_bp = blueprints.find(<span class="s">&quot;sensor.camera.depth&quot;</span>)
+<span class="ln" data-n="1444"></span>
+<span class="ln" data-n="1445"></span>    depth_bp.set_attribute(
+<span class="ln" data-n="1446"></span>        <span class="s">&quot;image_size_x&quot;</span>, <span class="b">str</span>(DEPTH_WIDTH)
+<span class="ln" data-n="1447"></span>    )
+<span class="ln" data-n="1448"></span>
+<span class="ln" data-n="1449"></span>    depth_bp.set_attribute(
+<span class="ln" data-n="1450"></span>        <span class="s">&quot;image_size_y&quot;</span>, <span class="b">str</span>(DEPTH_HEIGHT)
+<span class="ln" data-n="1451"></span>    )
+<span class="ln" data-n="1452"></span>
+<span class="ln" data-n="1453"></span>    depth_bp.set_attribute(<span class="s">&quot;fov&quot;</span>, <span class="s">&quot;90&quot;</span>)
+<span class="ln" data-n="1454"></span>
+<span class="ln" data-n="1455"></span>    depth_bp.set_attribute(
+<span class="ln" data-n="1456"></span>        <span class="s">&quot;sensor_tick&quot;</span>, <span class="b">str</span>(<span class="n">1.0</span> / DEPTH_FPS)
+<span class="ln" data-n="1457"></span>    )
+<span class="ln" data-n="1458"></span>
+<span class="ln" data-n="1459"></span>    rgb_camera = world.spawn_actor(
+<span class="ln" data-n="1460"></span>        rgb_bp,
+<span class="ln" data-n="1461"></span>        sensor_transform,
+<span class="ln" data-n="1462"></span>        attach_to=vehicle
+<span class="ln" data-n="1463"></span>    )
+<span class="ln" data-n="1464"></span>
+<span class="ln" data-n="1465"></span>    depth_camera = world.spawn_actor(
+<span class="ln" data-n="1466"></span>        depth_bp,
+<span class="ln" data-n="1467"></span>        sensor_transform,
+<span class="ln" data-n="1468"></span>        attach_to=vehicle
+<span class="ln" data-n="1469"></span>    )
+<span class="ln" data-n="1470"></span>
+<span class="ln" data-n="1471"></span>    rgb_camera.listen(receive_rgb)
+<span class="ln" data-n="1472"></span>    depth_camera.listen(receive_depth)
+<span class="ln" data-n="1473"></span>
+<span class="ln" data-n="1474"></span>    <span class="c"># BRAKING CONTROLLER</span>
+<span class="ln" data-n="1475"></span>
+<span class="ln" data-n="1476"></span>    brake_controller = BrakeController(vehicle)
+<span class="ln" data-n="1477"></span>
+<span class="ln" data-n="1478"></span>    startup_ready = <span class="b">False</span>
+<span class="ln" data-n="1479"></span>    startup_clear_frames = <span class="n">0</span>
+<span class="ln" data-n="1480"></span>    startup_last_observation = <span class="b">None</span></code></pre></details><details class="codebox"><summary><span>Chase camera, AI thread and window</span><span class="cb-meta">lines 1482–1569 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1482-L1569" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1482"></span><span class="c"># THIRD PERSON CAMERA</span>
+<span class="ln" data-n="1483"></span>
+<span class="ln" data-n="1484"></span>spectator = world.get_spectator()
+<span class="ln" data-n="1485"></span>
+<span class="ln" data-n="1486"></span>transform = vehicle.get_transform()
+<span class="ln" data-n="1487"></span>forward = transform.get_forward_vector()
+<span class="ln" data-n="1488"></span>
+<span class="ln" data-n="1489"></span>camera_location = (
+<span class="ln" data-n="1490"></span>    transform.location
+<span class="ln" data-n="1491"></span>    - forward * CAMERA_DISTANCE
+<span class="ln" data-n="1492"></span>    + carla.Location(z=CAMERA_HEIGHT_OFFSET)
+<span class="ln" data-n="1493"></span>)
+<span class="ln" data-n="1494"></span>
+<span class="ln" data-n="1495"></span>camera_yaw = transform.rotation.yaw
+<span class="ln" data-n="1496"></span>
+<span class="ln" data-n="1497"></span><span class="c"># START AI</span>
+<span class="ln" data-n="1498"></span>
+<span class="ln" data-n="1499"></span>worker = threading.Thread(
+<span class="ln" data-n="1500"></span>    target=ai_worker,
+<span class="ln" data-n="1501"></span>    daemon=<span class="b">True</span>
+<span class="ln" data-n="1502"></span>)
+<span class="ln" data-n="1503"></span>
+<span class="ln" data-n="1504"></span>worker.start()
+<span class="ln" data-n="1505"></span>
+<span class="ln" data-n="1506"></span>window_name = <span class="s">&quot;Tesla AI Vision 6.0&quot;</span>
+<span class="ln" data-n="1507"></span>
+<span class="ln" data-n="1508"></span>cv2.namedWindow(
+<span class="ln" data-n="1509"></span>    window_name,
+<span class="ln" data-n="1510"></span>    cv2.WINDOW_NORMAL
+<span class="ln" data-n="1511"></span>)
+<span class="ln" data-n="1512"></span>
+<span class="ln" data-n="1513"></span>cv2.resizeWindow(
+<span class="ln" data-n="1514"></span>    window_name,
+<span class="ln" data-n="1515"></span>    CAMERA_WIDTH,
+<span class="ln" data-n="1516"></span>    CAMERA_HEIGHT + <span class="n">375</span>
+<span class="ln" data-n="1517"></span>)
+<span class="ln" data-n="1518"></span>
+<span class="ln" data-n="1519"></span><span class="b">print</span>(<span class="s">&quot;=&quot;</span> * <span class="n">45</span>)
+<span class="ln" data-n="1520"></span><span class="b">print</span>(<span class="s">&quot;TESLA AI VISION 6.0&quot;</span>)
+<span class="ln" data-n="1521"></span><span class="b">print</span>(<span class="s">&quot;=&quot;</span> * <span class="n">45</span>)
+<span class="ln" data-n="1522"></span><span class="b">print</span>(<span class="s">&quot;Object tracking: ENABLED&quot;</span>)
+<span class="ln" data-n="1523"></span><span class="b">print</span>(<span class="s">&quot;Depth sensing: ENABLED&quot;</span>)
+<span class="ln" data-n="1524"></span><span class="b">print</span>(<span class="s">&quot;Lane detection: ENABLED&quot;</span>)
+<span class="ln" data-n="1525"></span><span class="b">print</span>(<span class="s">&quot;Traffic light recognition: ENABLED&quot;</span>)
+<span class="ln" data-n="1526"></span><span class="b">print</span>(<span class="s">&quot;Pedestrian prediction: ENABLED&quot;</span>)
+<span class="ln" data-n="1527"></span><span class="b">print</span>(<span class="s">&quot;Intelligent braking: ENABLED&quot;</span>)
+<span class="ln" data-n="1528"></span><span class="b">print</span>(<span class="s">&quot;Automatic recovery: ENABLED&quot;</span>)
+<span class="ln" data-n="1529"></span><span class="b">print</span>(<span class="s">&quot;Performance dashboard: ENABLED&quot;</span>)
+<span class="ln" data-n="1530"></span><span class="b">print</span>(<span class="s">&quot;=&quot;</span> * <span class="n">45</span>)
+<span class="ln" data-n="1531"></span><span class="b">print</span>(<span class="s">&quot;Fully automatic mode.&quot;</span>)
+<span class="ln" data-n="1532"></span><span class="b">print</span>(<span class="s">&quot;Q = Exit simulation&quot;</span>)
+<span class="ln" data-n="1533"></span><span class="b">print</span>(<span class="s">&quot;=&quot;</span> * <span class="n">45</span>)
+<span class="ln" data-n="1534"></span>
+<span class="ln" data-n="1535"></span>last_rgb_id = -<span class="n">1</span>
+<span class="ln" data-n="1536"></span>cached_frame = <span class="b">None</span>
+<span class="ln" data-n="1537"></span>
+<span class="ln" data-n="1538"></span>last_sim_frame = -<span class="n">1</span>
+<span class="ln" data-n="1539"></span>last_sim_time = <span class="b">None</span>
+<span class="ln" data-n="1540"></span>
+<span class="ln" data-n="1541"></span>last_safety_key = <span class="b">None</span>
+<span class="ln" data-n="1542"></span>last_prediction_key = <span class="b">None</span>
+<span class="ln" data-n="1543"></span>
+<span class="ln" data-n="1544"></span>online = <span class="b">False</span>
+<span class="ln" data-n="1545"></span>stale = <span class="b">True</span>
+<span class="ln" data-n="1546"></span>depth_available = <span class="b">False</span>
+<span class="ln" data-n="1547"></span>
+<span class="ln" data-n="1548"></span>lane_result = {
+<span class="ln" data-n="1549"></span>    <span class="s">&quot;detected&quot;</span>: <span class="b">False</span>,
+<span class="ln" data-n="1550"></span>    <span class="s">&quot;fresh&quot;</span>: <span class="b">False</span>,
+<span class="ln" data-n="1551"></span>    <span class="s">&quot;left_lane&quot;</span>: <span class="b">None</span>,
+<span class="ln" data-n="1552"></span>    <span class="s">&quot;right_lane&quot;</span>: <span class="b">None</span>,
+<span class="ln" data-n="1553"></span>    <span class="s">&quot;offset_pixels&quot;</span>: <span class="b">None</span>
+<span class="ln" data-n="1554"></span>}
+<span class="ln" data-n="1555"></span>
+<span class="ln" data-n="1556"></span>pedestrian_predictions = []
+<span class="ln" data-n="1557"></span>
+<span class="ln" data-n="1558"></span>safety_result = {
+<span class="ln" data-n="1559"></span>    <span class="s">&quot;risk&quot;</span>: <span class="s">&quot;UNKNOWN&quot;</span>,
+<span class="ln" data-n="1560"></span>    <span class="s">&quot;status&quot;</span>: <span class="s">&quot;WAITING FOR SENSOR DATA&quot;</span>,
+<span class="ln" data-n="1561"></span>    <span class="s">&quot;stopping_distance&quot;</span>: <span class="n">1.5</span>,
+<span class="ln" data-n="1562"></span>    <span class="s">&quot;nearest_distance&quot;</span>: <span class="b">None</span>,
+<span class="ln" data-n="1563"></span>    <span class="s">&quot;brake_requested&quot;</span>: <span class="b">False</span>,
+<span class="ln" data-n="1564"></span>    <span class="s">&quot;brake_strength&quot;</span>: <span class="n">0.0</span>,
+<span class="ln" data-n="1565"></span>    <span class="s">&quot;events&quot;</span>: <span class="n">0</span>,
+<span class="ln" data-n="1566"></span>    <span class="s">&quot;reason&quot;</span>: <span class="s">&quot;Waiting for sensors&quot;</span>,
+<span class="ln" data-n="1567"></span>    <span class="s">&quot;observation_id&quot;</span>: <span class="b">None</span>
+<span class="ln" data-n="1568"></span>}
+<span class="ln" data-n="1569"></span></code></pre></details></div><div class="part"><h3>The main loop<span class="lines">1574–1881</span></h3><p>This repeats until you press <kbd>q</kbd>. Each time around:</p>
+        <ol><li><b>Read the world.</b> Get the car's speed (velocity × 2.23694 turns m/s into mph) and move the chase camera smoothly behind it.</li>
+        <li><b>Read the sensors</b> and run lane detection on each new frame.</li>
+        <li><b>Check freshness.</b> Is the AI online? Is the data recent? Is there depth? Then update pedestrian predictions and the metrics.</li>
+        <li><b>Ask the safety check</b>, but only when something actually changed.</li>
+        <li><b>Startup gate.</b> At first the car stays braked. After 5 good readings in a row (online, fresh, has depth, risk LOW) it switches on
+        autopilot. After that, the brake controller runs every time around.</li>
+        <li><b>Draw</b> the dashboard and check for <kbd>q</kbd>. A short sleep keeps it from using 100% CPU.</li></ol><details class="codebox"><summary><span>Speed and chase camera</span><span class="cb-meta">lines 1574–1654 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1574-L1654" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1574"></span><span class="k">while</span> <span class="k">not</span> stop_event.is_set():
+<span class="ln" data-n="1575"></span>
+<span class="ln" data-n="1576"></span>    snapshot = world.get_snapshot()
+<span class="ln" data-n="1577"></span>
+<span class="ln" data-n="1578"></span>    <span class="k">if</span> snapshot.frame != last_sim_frame:
+<span class="ln" data-n="1579"></span>
+<span class="ln" data-n="1580"></span>        last_sim_frame = snapshot.frame
+<span class="ln" data-n="1581"></span>
+<span class="ln" data-n="1582"></span>        vehicle_snapshot = snapshot.find(vehicle.id)
+<span class="ln" data-n="1583"></span>
+<span class="ln" data-n="1584"></span>        <span class="k">if</span> vehicle_snapshot <span class="k">is</span> <span class="b">None</span>:
+<span class="ln" data-n="1585"></span>
+<span class="ln" data-n="1586"></span>            <span class="b">print</span>(<span class="s">&quot;Vehicle unavailable.&quot;</span>)
+<span class="ln" data-n="1587"></span>            <span class="k">break</span>
+<span class="ln" data-n="1588"></span>
+<span class="ln" data-n="1589"></span>        transform = vehicle_snapshot.get_transform()
+<span class="ln" data-n="1590"></span>        forward = transform.get_forward_vector()
+<span class="ln" data-n="1591"></span>
+<span class="ln" data-n="1592"></span>        velocity = vehicle_snapshot.get_velocity()
+<span class="ln" data-n="1593"></span>
+<span class="ln" data-n="1594"></span>        speed_mph = math.sqrt(
+<span class="ln" data-n="1595"></span>            velocity.x ** <span class="n">2</span>
+<span class="ln" data-n="1596"></span>            + velocity.y ** <span class="n">2</span>
+<span class="ln" data-n="1597"></span>            + velocity.z ** <span class="n">2</span>
+<span class="ln" data-n="1598"></span>        ) * <span class="n">2.23694</span>
+<span class="ln" data-n="1599"></span>
+<span class="ln" data-n="1600"></span>        sim_time = snapshot.timestamp.elapsed_seconds
+<span class="ln" data-n="1601"></span>
+<span class="ln" data-n="1602"></span>        dt = (
+<span class="ln" data-n="1603"></span>            sim_time - last_sim_time
+<span class="ln" data-n="1604"></span>            <span class="k">if</span> last_sim_time <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>
+<span class="ln" data-n="1605"></span>            <span class="k">else</span> snapshot.timestamp.delta_seconds
+<span class="ln" data-n="1606"></span>        )
+<span class="ln" data-n="1607"></span>
+<span class="ln" data-n="1608"></span>        last_sim_time = sim_time
+<span class="ln" data-n="1609"></span>
+<span class="ln" data-n="1610"></span>        metrics.update_motion(speed_mph, dt)
+<span class="ln" data-n="1611"></span>
+<span class="ln" data-n="1612"></span>        target_location = (
+<span class="ln" data-n="1613"></span>            transform.location
+<span class="ln" data-n="1614"></span>            - forward * CAMERA_DISTANCE
+<span class="ln" data-n="1615"></span>            + carla.Location(z=CAMERA_HEIGHT_OFFSET)
+<span class="ln" data-n="1616"></span>        )
+<span class="ln" data-n="1617"></span>
+<span class="ln" data-n="1618"></span>        alpha = <span class="n">1.0</span> - math.exp(
+<span class="ln" data-n="1619"></span>            -CAMERA_SMOOTHNESS * <span class="b">max</span>(<span class="n">0.0</span>, dt)
+<span class="ln" data-n="1620"></span>        )
+<span class="ln" data-n="1621"></span>
+<span class="ln" data-n="1622"></span>        camera_location = carla.Location(
+<span class="ln" data-n="1623"></span>
+<span class="ln" data-n="1624"></span>            x=camera_location.x
+<span class="ln" data-n="1625"></span>            + (target_location.x - camera_location.x)
+<span class="ln" data-n="1626"></span>            * alpha,
+<span class="ln" data-n="1627"></span>
+<span class="ln" data-n="1628"></span>            y=camera_location.y
+<span class="ln" data-n="1629"></span>            + (target_location.y - camera_location.y)
+<span class="ln" data-n="1630"></span>            * alpha,
+<span class="ln" data-n="1631"></span>
+<span class="ln" data-n="1632"></span>            z=camera_location.z
+<span class="ln" data-n="1633"></span>            + (target_location.z - camera_location.z)
+<span class="ln" data-n="1634"></span>            * alpha
+<span class="ln" data-n="1635"></span>        )
+<span class="ln" data-n="1636"></span>
+<span class="ln" data-n="1637"></span>        yaw_difference = (
+<span class="ln" data-n="1638"></span>            transform.rotation.yaw
+<span class="ln" data-n="1639"></span>            - camera_yaw + <span class="n">180</span>
+<span class="ln" data-n="1640"></span>        ) % <span class="n">360</span> - <span class="n">180</span>
+<span class="ln" data-n="1641"></span>
+<span class="ln" data-n="1642"></span>        camera_yaw += yaw_difference * alpha
+<span class="ln" data-n="1643"></span>
+<span class="ln" data-n="1644"></span>        spectator.set_transform(
+<span class="ln" data-n="1645"></span>            carla.Transform(
+<span class="ln" data-n="1646"></span>                camera_location,
+<span class="ln" data-n="1647"></span>                carla.Rotation(
+<span class="ln" data-n="1648"></span>                    pitch=-<span class="n">15</span>,
+<span class="ln" data-n="1649"></span>                    yaw=camera_yaw,
+<span class="ln" data-n="1650"></span>                    roll=<span class="n">0</span>
+<span class="ln" data-n="1651"></span>                )
+<span class="ln" data-n="1652"></span>            )
+<span class="ln" data-n="1653"></span>        )
+<span class="ln" data-n="1654"></span></code></pre></details><details class="codebox"><summary><span>Sensors, lanes, freshness, pedestrians</span><span class="cb-meta">lines 1655–1769 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1655-L1769" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1655"></span><span class="c"># READ SENSOR DATA</span>
+<span class="ln" data-n="1656"></span>
+<span class="ln" data-n="1657"></span><span class="k">with</span> data_lock:
+<span class="ln" data-n="1658"></span>
+<span class="ln" data-n="1659"></span>    rgb_image = latest_rgb
+<span class="ln" data-n="1660"></span>    rgb_arrival = latest_rgb_arrival
+<span class="ln" data-n="1661"></span>
+<span class="ln" data-n="1662"></span>    detections = <span class="b">list</span>(latest_detections)
+<span class="ln" data-n="1663"></span>
+<span class="ln" data-n="1664"></span>    traffic_lights = <span class="b">list</span>(latest_traffic_lights)
+<span class="ln" data-n="1665"></span>
+<span class="ln" data-n="1666"></span>    depth_available = latest_depth_available
+<span class="ln" data-n="1667"></span>
+<span class="ln" data-n="1668"></span>    result_timestamp = detection_timestamp
+<span class="ln" data-n="1669"></span>    capture_time = detection_capture_time
+<span class="ln" data-n="1670"></span>
+<span class="ln" data-n="1671"></span>    latency = ai_latency
+<span class="ln" data-n="1672"></span>    processing = mac_processing
+<span class="ln" data-n="1673"></span>
+<span class="ln" data-n="1674"></span>    online = (
+<span class="ln" data-n="1675"></span>        ai_online
+<span class="ln" data-n="1676"></span>        <span class="k">and</span> time.monotonic() - last_ai_update &lt; <span class="n">2.0</span>
+<span class="ln" data-n="1677"></span>    )
+<span class="ln" data-n="1678"></span>
+<span class="ln" data-n="1679"></span>now = time.monotonic()
+<span class="ln" data-n="1680"></span>
+<span class="ln" data-n="1681"></span><span class="c"># LANE DETECTION</span>
+<span class="ln" data-n="1682"></span>
+<span class="ln" data-n="1683"></span><span class="k">if</span> rgb_image <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="1684"></span>
+<span class="ln" data-n="1685"></span>    <span class="k">if</span> rgb_image.frame != last_rgb_id:
+<span class="ln" data-n="1686"></span>
+<span class="ln" data-n="1687"></span>        last_rgb_id = rgb_image.frame
+<span class="ln" data-n="1688"></span>
+<span class="ln" data-n="1689"></span>        cached_frame = convert_rgb(rgb_image)
+<span class="ln" data-n="1690"></span>
+<span class="ln" data-n="1691"></span>        lane_result = lane_detector.detect(
+<span class="ln" data-n="1692"></span>            cached_frame
+<span class="ln" data-n="1693"></span>        )
+<span class="ln" data-n="1694"></span>
+<span class="ln" data-n="1695"></span>        metrics.update_lanes(
+<span class="ln" data-n="1696"></span>            lane_result.get(<span class="s">&quot;detected&quot;</span>, <span class="b">False</span>)
+<span class="ln" data-n="1697"></span>            <span class="k">and</span> lane_result.get(<span class="s">&quot;fresh&quot;</span>, <span class="b">False</span>)
+<span class="ln" data-n="1698"></span>        )
+<span class="ln" data-n="1699"></span>
+<span class="ln" data-n="1700"></span><span class="c"># SENSOR VALIDATION</span>
+<span class="ln" data-n="1701"></span>
+<span class="ln" data-n="1702"></span>stale = (
+<span class="ln" data-n="1703"></span>    rgb_image <span class="k">is</span> <span class="b">None</span>
+<span class="ln" data-n="1704"></span>    <span class="k">or</span> result_timestamp &lt; <span class="n">0</span>
+<span class="ln" data-n="1705"></span>    <span class="k">or</span> now - rgb_arrival &gt; <span class="n">1.0</span>
+<span class="ln" data-n="1706"></span>    <span class="k">or</span> now - capture_time &gt; MAX_WALL_AGE
+<span class="ln" data-n="1707"></span>)
+<span class="ln" data-n="1708"></span>
+<span class="ln" data-n="1709"></span><span class="k">if</span> rgb_image <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="1710"></span>
+<span class="ln" data-n="1711"></span>    stale = stale <span class="k">or</span> (
+<span class="ln" data-n="1712"></span>        <span class="b">abs</span>(rgb_image.timestamp - result_timestamp)
+<span class="ln" data-n="1713"></span>        &gt; MAX_DETECTION_AGE
+<span class="ln" data-n="1714"></span>    )
+<span class="ln" data-n="1715"></span>
+<span class="ln" data-n="1716"></span><span class="k">if</span> result_timestamp &gt;= <span class="n">0</span>:
+<span class="ln" data-n="1717"></span>
+<span class="ln" data-n="1718"></span>    stale = stale <span class="k">or</span> (
+<span class="ln" data-n="1719"></span>        snapshot.timestamp.elapsed_seconds
+<span class="ln" data-n="1720"></span>        - result_timestamp
+<span class="ln" data-n="1721"></span>        &gt; MAX_DETECTION_AGE
+<span class="ln" data-n="1722"></span>    )
+<span class="ln" data-n="1723"></span>
+<span class="ln" data-n="1724"></span><span class="k">if</span> stale <span class="k">or</span> <span class="k">not</span> online:
+<span class="ln" data-n="1725"></span>
+<span class="ln" data-n="1726"></span>    detections = []
+<span class="ln" data-n="1727"></span>    traffic_lights = []
+<span class="ln" data-n="1728"></span>    depth_available = <span class="b">False</span>
+<span class="ln" data-n="1729"></span>
+<span class="ln" data-n="1730"></span><span class="k">if</span> rgb_image <span class="k">is</span> <span class="b">None</span> <span class="k">or</span> now - rgb_arrival &gt; <span class="n">1.0</span>:
+<span class="ln" data-n="1731"></span>
+<span class="ln" data-n="1732"></span>    lane_result = {
+<span class="ln" data-n="1733"></span>        <span class="s">&quot;detected&quot;</span>: <span class="b">False</span>,
+<span class="ln" data-n="1734"></span>        <span class="s">&quot;fresh&quot;</span>: <span class="b">False</span>,
+<span class="ln" data-n="1735"></span>        <span class="s">&quot;left_lane&quot;</span>: <span class="b">None</span>,
+<span class="ln" data-n="1736"></span>        <span class="s">&quot;right_lane&quot;</span>: <span class="b">None</span>,
+<span class="ln" data-n="1737"></span>        <span class="s">&quot;offset_pixels&quot;</span>: <span class="b">None</span>
+<span class="ln" data-n="1738"></span>    }
+<span class="ln" data-n="1739"></span>
+<span class="ln" data-n="1740"></span><span class="c"># PEDESTRIAN PREDICTION</span>
+<span class="ln" data-n="1741"></span>
+<span class="ln" data-n="1742"></span>prediction_key = (
+<span class="ln" data-n="1743"></span>    result_timestamp,
+<span class="ln" data-n="1744"></span>    last_rgb_id,
+<span class="ln" data-n="1745"></span>    online,
+<span class="ln" data-n="1746"></span>    stale
+<span class="ln" data-n="1747"></span>)
+<span class="ln" data-n="1748"></span>
+<span class="ln" data-n="1749"></span><span class="k">if</span> prediction_key != last_prediction_key:
+<span class="ln" data-n="1750"></span>
+<span class="ln" data-n="1751"></span>    last_prediction_key = prediction_key
+<span class="ln" data-n="1752"></span>
+<span class="ln" data-n="1753"></span>    pedestrian_predictions = (
+<span class="ln" data-n="1754"></span>        pedestrian_predictor.predict(
+<span class="ln" data-n="1755"></span>            detections,
+<span class="ln" data-n="1756"></span>            CAMERA_WIDTH,
+<span class="ln" data-n="1757"></span>            lane_result
+<span class="ln" data-n="1758"></span>        )
+<span class="ln" data-n="1759"></span>    )
+<span class="ln" data-n="1760"></span>
+<span class="ln" data-n="1761"></span><span class="c"># PERFORMANCE METRICS</span>
+<span class="ln" data-n="1762"></span>
+<span class="ln" data-n="1763"></span><span class="k">if</span> online <span class="k">and</span> <span class="k">not</span> stale:
+<span class="ln" data-n="1764"></span>
+<span class="ln" data-n="1765"></span>    metrics.update_ai(
+<span class="ln" data-n="1766"></span>        result_timestamp,
+<span class="ln" data-n="1767"></span>        latency
+<span class="ln" data-n="1768"></span>    )
+<span class="ln" data-n="1769"></span></code></pre></details><details class="codebox"><summary><span>Safety check and startup gate</span><span class="cb-meta">lines 1770–1846 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1770-L1846" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1770"></span><span class="c"># SAFETY ASSESSMENT</span>
+<span class="ln" data-n="1771"></span>
+<span class="ln" data-n="1772"></span>safety_key = (
+<span class="ln" data-n="1773"></span>    result_timestamp,
+<span class="ln" data-n="1774"></span>    online,
+<span class="ln" data-n="1775"></span>    stale,
+<span class="ln" data-n="1776"></span>    depth_available,
+<span class="ln" data-n="1777"></span>    <span class="b">round</span>(speed_mph, <span class="n">1</span>)
+<span class="ln" data-n="1778"></span>)
+<span class="ln" data-n="1779"></span>
+<span class="ln" data-n="1780"></span><span class="k">if</span> safety_key != last_safety_key:
+<span class="ln" data-n="1781"></span>
+<span class="ln" data-n="1782"></span>    last_safety_key = safety_key
+<span class="ln" data-n="1783"></span>
+<span class="ln" data-n="1784"></span>    safety_result = safety.evaluate(
+<span class="ln" data-n="1785"></span>        detections,
+<span class="ln" data-n="1786"></span>        speed_mph,
+<span class="ln" data-n="1787"></span>        CAMERA_WIDTH,
+<span class="ln" data-n="1788"></span>        online,
+<span class="ln" data-n="1789"></span>        stale,
+<span class="ln" data-n="1790"></span>        observation_id=result_timestamp,
+<span class="ln" data-n="1791"></span>        depth_available=depth_available,
+<span class="ln" data-n="1792"></span>        lane_result=lane_result,
+<span class="ln" data-n="1793"></span>        pedestrian_predictions=pedestrian_predictions
+<span class="ln" data-n="1794"></span>    )
+<span class="ln" data-n="1795"></span>
+<span class="ln" data-n="1796"></span><span class="c"># AUTOMATIC STARTUP</span>
+<span class="ln" data-n="1797"></span>
+<span class="ln" data-n="1798"></span><span class="k">if</span> <span class="k">not</span> startup_ready:
+<span class="ln" data-n="1799"></span>
+<span class="ln" data-n="1800"></span>    vehicle.apply_control(
+<span class="ln" data-n="1801"></span>        carla.VehicleControl(
+<span class="ln" data-n="1802"></span>            throttle=<span class="n">0.0</span>,
+<span class="ln" data-n="1803"></span>            brake=<span class="n">1.0</span>
+<span class="ln" data-n="1804"></span>        )
+<span class="ln" data-n="1805"></span>    )
+<span class="ln" data-n="1806"></span>
+<span class="ln" data-n="1807"></span>    valid_startup = (
+<span class="ln" data-n="1808"></span>        online
+<span class="ln" data-n="1809"></span>        <span class="k">and</span> <span class="k">not</span> stale
+<span class="ln" data-n="1810"></span>        <span class="k">and</span> depth_available
+<span class="ln" data-n="1811"></span>        <span class="k">and</span> safety_result[<span class="s">&quot;risk&quot;</span>] == <span class="s">&quot;LOW&quot;</span>
+<span class="ln" data-n="1812"></span>        <span class="k">and</span> <span class="k">not</span> safety_result[<span class="s">&quot;brake_requested&quot;</span>]
+<span class="ln" data-n="1813"></span>    )
+<span class="ln" data-n="1814"></span>
+<span class="ln" data-n="1815"></span>    <span class="k">if</span> valid_startup:
+<span class="ln" data-n="1816"></span>
+<span class="ln" data-n="1817"></span>        <span class="k">if</span> result_timestamp != startup_last_observation:
+<span class="ln" data-n="1818"></span>
+<span class="ln" data-n="1819"></span>            startup_last_observation = result_timestamp
+<span class="ln" data-n="1820"></span>
+<span class="ln" data-n="1821"></span>            startup_clear_frames += <span class="n">1</span>
+<span class="ln" data-n="1822"></span>
+<span class="ln" data-n="1823"></span>    <span class="k">else</span>:
+<span class="ln" data-n="1824"></span>
+<span class="ln" data-n="1825"></span>        startup_clear_frames = <span class="n">0</span>
+<span class="ln" data-n="1826"></span>
+<span class="ln" data-n="1827"></span>    <span class="k">if</span> startup_clear_frames &gt;= <span class="n">5</span>:
+<span class="ln" data-n="1828"></span>
+<span class="ln" data-n="1829"></span>        vehicle.set_autopilot(<span class="b">True</span>)
+<span class="ln" data-n="1830"></span>
+<span class="ln" data-n="1831"></span>        startup_ready = <span class="b">True</span>
+<span class="ln" data-n="1832"></span>
+<span class="ln" data-n="1833"></span>        <span class="b">print</span>(
+<span class="ln" data-n="1834"></span>            <span class="s">&quot;[AI] Sensors ready. &quot;</span>
+<span class="ln" data-n="1835"></span>            <span class="s">&quot;Automatic driving started.&quot;</span>
+<span class="ln" data-n="1836"></span>        )
+<span class="ln" data-n="1837"></span>
+<span class="ln" data-n="1838"></span>    brake_status = brake_controller.get_status()
+<span class="ln" data-n="1839"></span>
+<span class="ln" data-n="1840"></span><span class="k">else</span>:
+<span class="ln" data-n="1841"></span>
+<span class="ln" data-n="1842"></span>    brake_status = brake_controller.update(
+<span class="ln" data-n="1843"></span>        safety_result,
+<span class="ln" data-n="1844"></span>        speed_mph
+<span class="ln" data-n="1845"></span>    )
+<span class="ln" data-n="1846"></span></code></pre></details><details class="codebox"><summary><span>Draw and exit</span><span class="cb-meta">lines 1847–1881 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1847-L1881" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1847"></span><span class="c"># DISPLAY DASHBOARD</span>
+<span class="ln" data-n="1848"></span>
+<span class="ln" data-n="1849"></span><span class="k">if</span> cached_frame <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="1850"></span>
+<span class="ln" data-n="1851"></span>    frame = cached_frame.copy()
+<span class="ln" data-n="1852"></span>
+<span class="ln" data-n="1853"></span>    frame = draw_hud(
+<span class="ln" data-n="1854"></span>        frame,
+<span class="ln" data-n="1855"></span>        detections,
+<span class="ln" data-n="1856"></span>        online,
+<span class="ln" data-n="1857"></span>        stale,
+<span class="ln" data-n="1858"></span>        depth_available,
+<span class="ln" data-n="1859"></span>        latency,
+<span class="ln" data-n="1860"></span>        processing,
+<span class="ln" data-n="1861"></span>        speed_mph,
+<span class="ln" data-n="1862"></span>        safety_result,
+<span class="ln" data-n="1863"></span>        brake_status,
+<span class="ln" data-n="1864"></span>        startup_ready,
+<span class="ln" data-n="1865"></span>        lane_result,
+<span class="ln" data-n="1866"></span>        traffic_lights,
+<span class="ln" data-n="1867"></span>        pedestrian_predictions,
+<span class="ln" data-n="1868"></span>        metrics.get_status()
+<span class="ln" data-n="1869"></span>    )
+<span class="ln" data-n="1870"></span>
+<span class="ln" data-n="1871"></span>    cv2.imshow(window_name, frame)
+<span class="ln" data-n="1872"></span>
+<span class="ln" data-n="1873"></span><span class="c"># EXIT ONLY</span>
+<span class="ln" data-n="1874"></span>
+<span class="ln" data-n="1875"></span>key = cv2.waitKey(<span class="n">1</span>) &amp; <span class="n">0xFF</span>
+<span class="ln" data-n="1876"></span>
+<span class="ln" data-n="1877"></span><span class="k">if</span> key == ord(<span class="s">&quot;q&quot;</span>):
+<span class="ln" data-n="1878"></span>    <span class="k">break</span>
+<span class="ln" data-n="1879"></span>
+<span class="ln" data-n="1880"></span>time.sleep(<span class="n">0.015</span>)
+<span class="ln" data-n="1881"></span></code></pre></details></div><div class="part"><h3>Cleaning up<span class="lines">1883–1988</span></h3><p>The <code>finally</code> block runs no matter how the program ends. It stops the AI thread, turns off autopilot, brakes,
+        removes the cameras and the car from CARLA, closes the window, and prints the final report. This is why you press <kbd>q</kbd> instead of
+        closing the window.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 1883–1988 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1883-L1988" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1883"></span><span class="k">except</span> KeyboardInterrupt:
+<span class="ln" data-n="1884"></span>
+<span class="ln" data-n="1885"></span>    <span class="b">print</span>(<span class="s">&quot;Stopping simulation...&quot;</span>)
+<span class="ln" data-n="1886"></span>
+<span class="ln" data-n="1888"></span><span class="k">finally</span>:
+<span class="ln" data-n="1889"></span>
+<span class="ln" data-n="1890"></span>    stop_event.<span class="b">set</span>()
+<span class="ln" data-n="1891"></span>
+<span class="ln" data-n="1892"></span>    <span class="k">if</span> vehicle <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="1893"></span>
+<span class="ln" data-n="1894"></span>        <span class="k">try</span>:
+<span class="ln" data-n="1895"></span>
+<span class="ln" data-n="1896"></span>            vehicle.set_autopilot(<span class="b">False</span>)
+<span class="ln" data-n="1897"></span>
+<span class="ln" data-n="1898"></span>            vehicle.apply_control(
+<span class="ln" data-n="1899"></span>                carla.VehicleControl(
+<span class="ln" data-n="1900"></span>                    throttle=<span class="n">0.0</span>,
+<span class="ln" data-n="1901"></span>                    brake=<span class="n">1.0</span>
+<span class="ln" data-n="1902"></span>                )
+<span class="ln" data-n="1903"></span>            )
+<span class="ln" data-n="1904"></span>
+<span class="ln" data-n="1905"></span>        <span class="k">except</span> RuntimeError:
+<span class="ln" data-n="1906"></span>            <span class="k">pass</span>
+<span class="ln" data-n="1907"></span>
+<span class="ln" data-n="1908"></span>    <span class="k">if</span> rgb_camera <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="1909"></span>
+<span class="ln" data-n="1910"></span>        <span class="k">try</span>:
+<span class="ln" data-n="1911"></span>
+<span class="ln" data-n="1912"></span>            rgb_camera.stop()
+<span class="ln" data-n="1913"></span>            rgb_camera.destroy()
+<span class="ln" data-n="1914"></span>
+<span class="ln" data-n="1915"></span>        <span class="k">except</span> RuntimeError:
+<span class="ln" data-n="1916"></span>            <span class="k">pass</span>
+<span class="ln" data-n="1917"></span>
+<span class="ln" data-n="1918"></span>    <span class="k">if</span> depth_camera <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="1919"></span>
+<span class="ln" data-n="1920"></span>        <span class="k">try</span>:
+<span class="ln" data-n="1921"></span>
+<span class="ln" data-n="1922"></span>            depth_camera.stop()
+<span class="ln" data-n="1923"></span>            depth_camera.destroy()
+<span class="ln" data-n="1924"></span>
+<span class="ln" data-n="1925"></span>        <span class="k">except</span> RuntimeError:
+<span class="ln" data-n="1926"></span>            <span class="k">pass</span>
+<span class="ln" data-n="1927"></span>
+<span class="ln" data-n="1928"></span>    <span class="k">if</span> worker <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="1929"></span>
+<span class="ln" data-n="1930"></span>        worker.join(timeout=<span class="n">5</span>)
+<span class="ln" data-n="1931"></span>
+<span class="ln" data-n="1932"></span>    <span class="k">if</span> vehicle <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="1933"></span>
+<span class="ln" data-n="1934"></span>        <span class="k">try</span>:
+<span class="ln" data-n="1935"></span>
+<span class="ln" data-n="1936"></span>            vehicle.destroy()
+<span class="ln" data-n="1937"></span>
+<span class="ln" data-n="1938"></span>        <span class="k">except</span> RuntimeError:
+<span class="ln" data-n="1939"></span>            <span class="k">pass</span>
+<span class="ln" data-n="1940"></span>
+<span class="ln" data-n="1941"></span>    cv2.destroyAllWindows()
+<span class="ln" data-n="1942"></span>
+<span class="ln" data-n="1943"></span>    final_metrics = metrics.get_status()
+<span class="ln" data-n="1944"></span>
+<span class="ln" data-n="1945"></span>    <span class="b">print</span>(<span class="s">&quot;=&quot;</span> * <span class="n">45</span>)
+<span class="ln" data-n="1946"></span>    <span class="b">print</span>(<span class="s">&quot;FINAL SESSION REPORT&quot;</span>)
+<span class="ln" data-n="1947"></span>    <span class="b">print</span>(<span class="s">&quot;=&quot;</span> * <span class="n">45</span>)
+<span class="ln" data-n="1948"></span>
+<span class="ln" data-n="1949"></span>    <span class="b">print</span>(
+<span class="ln" data-n="1950"></span>        <span class="s">f&quot;</span><span class="s">Distance: </span>{final_metrics[<span class="s">&#x27;distance_m&#x27;</span>]:<span class="s">.1f</span>}<span class="s"> meters</span><span class="s">&quot;</span>
+<span class="ln" data-n="1951"></span>    )
+<span class="ln" data-n="1952"></span>
+<span class="ln" data-n="1953"></span>    <span class="b">print</span>(
+<span class="ln" data-n="1954"></span>        <span class="s">f&quot;</span><span class="s">Maximum speed: </span>{final_metrics[<span class="s">&#x27;max_speed&#x27;</span>]:<span class="s">.1f</span>}<span class="s"> MPH</span><span class="s">&quot;</span>
+<span class="ln" data-n="1955"></span>    )
+<span class="ln" data-n="1956"></span>
+<span class="ln" data-n="1957"></span>    <span class="b">print</span>(
+<span class="ln" data-n="1958"></span>        <span class="s">f&quot;</span><span class="s">Average speed: </span>{final_metrics[<span class="s">&#x27;average_speed&#x27;</span>]:<span class="s">.1f</span>}<span class="s"> MPH</span><span class="s">&quot;</span>
+<span class="ln" data-n="1959"></span>    )
+<span class="ln" data-n="1960"></span>
+<span class="ln" data-n="1961"></span>    <span class="b">print</span>(
+<span class="ln" data-n="1962"></span>        <span class="s">f&quot;</span><span class="s">Average latency: </span>{final_metrics[<span class="s">&#x27;average_latency&#x27;</span>]:<span class="s">.1f</span>}<span class="s"> ms</span><span class="s">&quot;</span>
+<span class="ln" data-n="1963"></span>    )
+<span class="ln" data-n="1964"></span>
+<span class="ln" data-n="1965"></span>    <span class="b">print</span>(
+<span class="ln" data-n="1966"></span>        <span class="s">f&quot;</span><span class="s">AI observations: </span>{final_metrics[<span class="s">&#x27;ai_observations&#x27;</span>]}<span class="s">&quot;</span>
+<span class="ln" data-n="1967"></span>    )
+<span class="ln" data-n="1968"></span>
+<span class="ln" data-n="1969"></span>    <span class="b">print</span>(
+<span class="ln" data-n="1970"></span>        <span class="s">f&quot;</span><span class="s">Lane detection rate: </span>{final_metrics[<span class="s">&#x27;lane_rate&#x27;</span>]:<span class="s">.1f</span>}<span class="s">%</span><span class="s">&quot;</span>
+<span class="ln" data-n="1971"></span>    )
+<span class="ln" data-n="1972"></span>
+<span class="ln" data-n="1973"></span>    <span class="k">if</span> brake_controller <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
+<span class="ln" data-n="1974"></span>
+<span class="ln" data-n="1975"></span>        final_brakes = brake_controller.get_status()
+<span class="ln" data-n="1976"></span>
+<span class="ln" data-n="1977"></span>        <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Brake events: </span>{final_brakes[<span class="s">&#x27;events&#x27;</span>]}<span class="s">&quot;</span>)
+<span class="ln" data-n="1978"></span>
+<span class="ln" data-n="1979"></span>        <span class="b">print</span>(
+<span class="ln" data-n="1980"></span>            <span class="s">f&quot;</span><span class="s">Automatic resumes: </span>{final_brakes[<span class="s">&#x27;resume_events&#x27;</span>]}<span class="s">&quot;</span>
+<span class="ln" data-n="1981"></span>        )
+<span class="ln" data-n="1982"></span>
+<span class="ln" data-n="1983"></span>        <span class="b">print</span>(
+<span class="ln" data-n="1984"></span>            <span class="s">f&quot;</span><span class="s">Full stops: </span>{final_brakes.get(<span class="s">&#x27;full_stops&#x27;</span>, <span class="n">0</span>)}<span class="s">&quot;</span>
+<span class="ln" data-n="1985"></span>        )
+<span class="ln" data-n="1986"></span>
+<span class="ln" data-n="1987"></span>    <span class="b">print</span>(<span class="s">&quot;=&quot;</span> * <span class="n">45</span>)
+<span class="ln" data-n="1988"></span>    <span class="b">print</span>(<span class="s">&quot;Simulation cleaned up.&quot;</span>)</code></pre></details></div></section>
+
+  <section id="watch"><h2>Watch out for</h2><ul><li>"AI ONLINE" only means the Mac answered. Depth or timing can still be bad.</li>
+    <li>Tracking IDs can swap or disappear when objects cross or get hidden, so closing speeds are estimates.</li>
+    <li>Lane rate on the dashboard means "how often lanes were found", not how accurate they were.</li>
+    <li>The CSV logs keep adding to the same file across runs. Rename them if you want a clean test.</li></ul></section>
+  <section id="try"><h2>Try it yourself</h2><p>Change <code>AI_FPS = 5</code> (line 36) to <code>AI_FPS = 2</code> and run it again. The car gets fewer looks at the road. Watch how
+    much later it reacts, and compare brake counts in the final report. Then try <code>CONFIDENCE_THRESHOLD = 0.6</code> and see which objects stop showing up.</p></section>
+  <section id="check"><h2>Check yourself</h2><div class="qa"><details><summary>Why keep 8 depth images instead of just the newest?</summary><div>The AI answer is for an older color frame. Keeping a few depth images lets the program pick the one taken at the same moment.</div></details><details><summary>Why only look at the middle of a box for depth?</summary><div>Boxes usually include some road or sky around the object. The middle is more likely to be the object itself.</div></details><details><summary>Why does the car sit still for a moment at startup?</summary><div>It waits for 5 good, fresh readings in a row that say the road is clear before it turns on autopilot.</div></details><details><summary>What does the lock protect against?</summary><div>The AI thread and the main loop reading and writing the same variables at the same moment, which can give half-updated data.</div></details></div></section>
+  <div class="pager"><a href="/projects/ai-vision/learn/ai-server/"><span>Previous</span><b>← ai_server.py</b></a><a class="next" href="/projects/ai-vision/learn/safety-system/"><span>Next</span><b>safety_system.py →</b></a></div>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <span>AI Vision 6.0 · built by <a href="/">Ayan Khan</a> · simulation only</span>
+    <span><a href="/projects/ai-vision/">Overview</a> · <a href="/projects/ai-vision/learn/">Learn</a> · <a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Source</a></span>
+  </div>
+</footer>
+<script src="/projects/ai-vision/assets/av.js"></script>
+
+</body>
+</html>

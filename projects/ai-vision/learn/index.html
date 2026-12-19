@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learn: build a self-braking car in CARLA · AI Vision</title>
+<meta name="description" content="Step-by-step guide to AI Vision: what you need, setting up CARLA and a YOLO11 server, running it, fixing problems, and the Python behind it.">
+<meta property="og:title" content="Learn: build a self-braking car in CARLA · AI Vision">
+<meta property="og:description" content="Step-by-step guide to AI Vision: what you need, setting up CARLA and a YOLO11 server, running it, fixing problems, and the Python behind it.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="/">ayan<span>.</span></a>
+    <span class="crumb"><a href="/#projects">Projects</a> / <a href="/projects/ai-vision/">AI Vision</a></span>
+    <nav class="top-nav" aria-label="AI Vision">
+      <a href="/projects/ai-vision/">Overview</a>
+      <a href="/projects/ai-vision/learn/" aria-current="page">Learn</a>
+      <a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code ↗</a>
+      <button class="theme" id="themeBtn" type="button" aria-label="Switch light or dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </nav>
+  </div>
+</header>
+<main id="main" class="learn">
+<aside class="side" aria-label="Guide contents"><details open><summary>Contents</summary>
+<h5>The guide</h5><ul><li><a href="#start">Start here</a></li><li><a href="#need">What you need</a></li><li><a href="#pieces">How the pieces fit</a></li><li><a href="#setup">Set up both computers</a></li><li><a href="#run">Run it</a></li><li><a href="#trouble">When something breaks</a></li><li><a href="#python">Python you'll need</a></li><li><a href="#libraries">The libraries</a></li><li><a href="#test">Test it and improve it</a></li><li><a href="#explain">Explain it in an interview</a></li></ul>
+<h5>The code, file by file</h5><ul><li><a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li><a href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a></li><li><a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a></li><li><a href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a></li><li><a href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></li><li><a href="/projects/ai-vision/learn/traffic-light/"><code>traffic_light.py</code></a></li><li><a href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></li></ul>
+<h5>More</h5><ul><li><a href="/projects/ai-vision/">Project overview</a></li><li><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">All code on GitHub ↗</a></li>
+<li><a href="/projects/ai-vision/code/ai-vision-6.0-source.zip" download>Download the code (.zip)</a></li></ul>
+</details></aside>
+<article class="doc prose">
+  <div class="kicker">AI Vision · Learn</div>
+  <h1>Build a self-braking car in CARLA</h1>
+  <p class="lede">A plain-English guide to how AI Vision works and how to run it yourself. No self-driving background needed. If you can
+  read a little Python, you can follow this.</p>
+
+  <section id="start">
+    <h2>Start here</h2>
+    <p>By the end you'll have a car driving around a simulated city while your own code watches the road, measures how far away things are,
+    and stops the car when something gets in the way.</p>
+    <p>The best way to use this guide:</p>
+    <ol class="steps">
+      <li><b>Get it running first.</b> Follow <a href="#need">What you need</a>, <a href="#setup">Set up</a> and <a href="#run">Run it</a>.
+      Seeing it work makes the code much easier to understand.</li>
+      <li><b>Read the code one file at a time.</b> Open the file in your editor and the matching page here side by side. Start with
+      <a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a>, the shortest, then
+      <a href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a>.</li>
+      <li><b>Change one thing and watch what happens.</b> Each file page ends with a small experiment. Try them in a copy of the project,
+      not your working version.</li>
+    </ol>
+    <div class="note plain"><p><b>New to Python?</b> Skim <a href="#python">Python you'll need</a> first. It covers just the parts this project uses.</p></div>
+  </section>
+
+  <section id="need">
+    <h2>What you need</h2>
+    <h3>Computers</h3>
+    <ul>
+      <li><b>A Windows PC with a good graphics card</b> for CARLA. I used an RTX 4070 Ti. CARLA is heavy; an older or laptop GPU will run it
+      slowly at lower quality.</li>
+      <li><b>A second computer for the AI</b>. I used a MacBook with an M2 chip, which runs the model on its built-in GPU.</li>
+      <li><b>Both on the same Wi-Fi or network</b>, so they can talk to each other.</li>
+    </ul>
+    <div class="note plain"><p><b>Only have one computer?</b> You can run the AI server on the same Windows PC. Use <code>127.0.0.1</code> as the
+    address in both files (see <a href="#setup">Set up</a>). It will be slower, because the graphics card has to share the work.</p></div>
+    <h3>Software</h3>
+    <ul>
+      <li><b>CARLA</b>, the free driving simulator, from <a href="https://carla.org" target="_blank" rel="noopener">carla.org</a>.</li>
+      <li><b>Python 3</b> on both computers.</li>
+      <li><b>The project code</b>: <a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">view it on GitHub</a> or
+      <a href="/projects/ai-vision/code/ai-vision-6.0-source.zip" download>download the .zip</a>.</li>
+      <li>A code editor. I use VS Code.</li>
+    </ul>
+  </section>
+
+  <section id="pieces">
+    <h2>How the pieces fit</h2>
+    <p>Three programs run at the same time, each in its own terminal window:</p>
+    <ol class="steps">
+      <li><b>CARLA (Windows)</b> is the world: roads, other cars, physics and the car's cameras.</li>
+      <li><b>The AI server (Mac)</b> waits for pictures. For each one, it runs YOLO and sends back a list of objects with boxes around them.</li>
+      <li><b>The main program (Windows)</b> connects the two. It grabs camera frames, sends them to the Mac, measures distances, decides on
+      risk, brakes, and draws the dashboard.</li>
+    </ol>
+    <p>Here's the path one camera frame takes:</p>
+    <div class="note plain"><p>CARLA camera → compressed to JPEG → sent to the Mac → YOLO finds objects → list sent back → matched with the depth
+    camera to get distances → tracked over time → safety check → brakes → dashboard</p></div>
+    <h3>Who's actually driving?</h3>
+    <p>CARLA's autopilot. It steers, follows the route and handles normal traffic. This project is the safety layer on top: it watches and
+    can override autopilot to brake, then hand control back. It's a perception and braking project, not a full self-driving car.</p>
+    <h3>The seven files</h3>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>File</th><th>Runs on</th><th>Job</th></tr></thead><tbody><tr><td><a class="link" href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></td><td>Mac</td><td>A tiny web server on the Mac. A picture goes in, a list of objects comes out.</td></tr><tr><td><a class="link" href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a></td><td>Windows</td><td>Runs the whole show on Windows: cameras, the AI requests, tracking, the dashboard and the main loop.</td></tr><tr><td><a class="link" href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a></td><td>Windows</td><td>Works out how far the car needs to stop and how risky the nearest obstacle is.</td></tr><tr><td><a class="link" href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a></td><td>Windows</td><td>Takes over from autopilot, stops the car, waits until the road is clear, then hands control back.</td></tr><tr><td><a class="link" href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></td><td>Windows</td><td>Finds the painted lane lines with plain image processing and draws them on screen.</td></tr><tr><td><a class="link" href="/projects/ai-vision/learn/traffic-light/"><code>traffic_light.py</code></a></td><td>Windows</td><td>Looks inside each traffic light the AI found and decides if it is red, yellow or green.</td></tr><tr><td><a class="link" href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></td><td>Windows</td><td>Watches how each person moves across the picture and guesses where they are heading.</td></tr></tbody></table></div>
+  </section>
+
+  <section id="setup">
+    <h2>Set up both computers</h2>
+    <h3>1. On the Mac: the AI server</h3>
+    <p>Make a folder for the project, put <code>ai_server.py</code> in it, and create a separate Python environment so these packages don't clash
+    with other projects. I used conda:</p>
+    <div class="shell"><div class="shell-label">Mac · Terminal</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>cd ~/AutonomousDrivingAI
+conda create -n carla-ai python=3.11
+conda activate carla-ai
+pip install flask ultralytics torch opencv-python numpy</code></pre></div>
+    <p>The first time the server starts, Ultralytics downloads the <code>yolo11n.pt</code> model file automatically.</p>
+    <h3>2. On Windows: CARLA and the main program</h3>
+    <p>Unzip CARLA somewhere, then put the other six <code>.py</code> files together in one project folder. Make a virtual environment and
+    install the packages. Install the <code>carla</code> package version that matches your CARLA download, or it won't connect, and check which Python versions that CARLA release supports before you make the environment.</p>
+    <div class="shell"><div class="shell-label">Windows · PowerShell</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>cd C:\path\to\your\project
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install carla opencv-python numpy requests</code></pre></div>
+    <h3>3. Point the two computers at each other</h3>
+    <p>This is the step people miss. Both files have my home network address written in them. You need to change it to yours.</p>
+    <ol class="steps">
+      <li><b>Find the Mac's address.</b> On the Mac, run <code>ipconfig getifaddr en0</code>. You'll get something like <code>192.168.1.23</code>.</li>
+      <li><b>Edit <code>ai_server.py</code></b>, near the bottom: set <code>host="192.168.1.23"</code> (your address).</li>
+      <li><b>Edit <code>live_ai.py</code></b>, line 26: set <code>AI_URL = "http://192.168.1.23:8080/detect"</code>.</li>
+    </ol>
+    <div class="note"><p><b>Keep it on your home network.</b> The server has no password, so anyone who can reach that address can send it
+    pictures. Don't open it to the internet.</p></div>
+  </section>
+
+  <section id="run">
+    <h2>Run it</h2>
+    <p>Open a separate window for each of these, and start them in this order.</p>
+    <h3>Terminal 1 · Windows · CARLA</h3>
+    <div class="shell"><div class="shell-label">Windows · PowerShell</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>cd C:\path\to\CARLA
+.\CarlaUE4.exe -quality-level=Epic -windowed -ResX=1280 -ResY=720</code></pre></div>
+    <p>Wait until the city has fully loaded. I also turn off motion blur and cap it at 30 FPS by adding
+    <code>-ExecCmds="r.MotionBlurQuality 0,r.DefaultFeature.MotionBlur 0,t.MaxFPS 30"</code>.</p>
+    <h3>Terminal 2 · Mac · AI server</h3>
+    <div class="shell"><div class="shell-label">Mac · Terminal</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>cd ~/AutonomousDrivingAI
+conda activate carla-ai
+python ai_server.py</code></pre></div>
+    <p>You should see <code>AI model loaded</code>, <code>Processing device: mps</code> (or <code>cpu</code>), and Flask listening on port 8080.
+    Leave this window open.</p>
+    <h3>Terminal 3 · Windows · the main program</h3>
+    <div class="shell"><div class="shell-label">Windows · PowerShell</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>cd C:\path\to\your\project
+.\venv\Scripts\Activate.ps1
+python live_ai.py</code></pre></div>
+    <p>A dashboard window opens. The car stays braked until the AI has given five good readings in a row, then prints
+    <code>[AI] Sensors ready. Automatic driving started.</code> and drives off. The other five files are loaded automatically.</p>
+    <h3>Optional · Terminal 4 · add traffic</h3>
+    <div class="shell"><div class="shell-label">Windows · PowerShell</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>cd C:\path\to\your\project
+.\venv\Scripts\Activate.ps1
+python C:\path\to\CARLA\PythonAPI\examples\generate_traffic.py -n 10 -w 30 --asynch</code></pre></div>
+    <p>Adds about 10 cars and 30 people walking around. Get it working without traffic first.</p>
+    <h3>Stopping everything</h3>
+    <ol class="steps">
+      <li><b>Stop traffic</b> with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+      <li><b>Click the dashboard and press <kbd>q</kbd></b>. Wait for the final report. This step cleans up the car and cameras in CARLA.</li>
+      <li><b>Stop the Mac server</b> with <kbd>Control</kbd>+<kbd>C</kbd>.</li>
+      <li><b>Close CARLA last.</b></li>
+    </ol>
+    <p>To restart just your code, leave CARLA and the Mac running and run <code>python live_ai.py</code> again. If you force-quit instead of pressing
+    <kbd>q</kbd>, old cars and cameras can be left in the world; restart CARLA to clear them.</p>
+  </section>
+
+  <section id="trouble">
+    <h2>When something breaks</h2>
+    <h3>Check the Windows PC can reach the Mac</h3>
+    <div class="shell"><div class="shell-label">Windows · PowerShell (use your Mac's address)</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>Invoke-RestMethod http://192.168.1.23:8080/health
+Test-NetConnection 192.168.1.23 -Port 8080</code></pre></div>
+    <p>The first should say <code>status = AI server ready</code>. That only proves the server is up, not that detection or depth are working.
+    If your Mac's address changed (it can after a restart), update both files again.</p>
+    <h3>The car keeps stopping for no reason</h3>
+    <p>This is on purpose. If the AI goes quiet, the readings get old, or the depth camera has no data, the safety check says
+    <code>UNKNOWN</code>. After one full second of <code>UNKNOWN</code>, the brakes treat it as a sensor failure and stop the car, even if the road
+    is empty. "AI ONLINE" on the dashboard doesn't guarantee fresh depth. Run without traffic first and watch the dashboard and the CSV logs.</p>
+    <h3>How old is too old?</h3>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Check</th><th>Limit</th></tr></thead><tbody>
+      <tr><td>Camera frame age</td><td class="num">1 s</td></tr>
+      <tr><td>AI result age (real time)</td><td class="num">0.75 s</td></tr>
+      <tr><td>AI result age (sim time)</td><td class="num">0.60 s</td></tr>
+      <tr><td>Depth image must match within</td><td class="num">0.15 s</td></tr>
+      <tr><td>Last good AI answer</td><td class="num">under 2 s</td></tr>
+      <tr><td>Network timeouts (connect / read)</td><td class="num">1.5 s / 2 s</td></tr>
+    </tbody></table></div>
+    <h3>Other errors</h3>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>You see</th><th>Try this</th></tr></thead><tbody>
+      <tr><td><code>ModuleNotFoundError</code></td><td>You're in the wrong environment. Activate it again, then <code>pip show</code> the package.</td></tr>
+      <tr><td>Connection refused</td><td>CARLA hasn't finished loading (port 2000), or the Mac server isn't running (port 8080).</td></tr>
+      <tr><td>Unable to spawn Tesla</td><td>Every spawn point is taken. Restart CARLA or use less traffic.</td></tr>
+      <tr><td>Slow, choppy frames</td><td>Stop the traffic script and check GPU use on Windows and processing time on the Mac.</td></tr>
+    </tbody></table></div>
+    <div class="note"><p><b>Don't switch off the safety stop</b> just to make timeouts go away. Fix why the data is late.</p></div>
+  </section>
+
+  <section id="python">
+    <h2>Python you'll need</h2>
+    <p>You don't need to be an expert. These are the pieces the project uses over and over.</p>
+    <h3>Values</h3>
+    <p><code>speed_mph = 0.0</code> is a decimal number. <code>ai_online = False</code> is true or false. <code>AI_URL</code> is text. <code>None</code> means
+    "nothing yet". A <b>list</b> <code>[1, 2, 3]</code> keeps things in order, a <b>dictionary</b> <code>{"risk": "LOW"}</code> looks things up by name,
+    and a <b>set</b> holds things without duplicates.</p>
+    <h3>Functions and classes</h3>
+    <p><code>def</code> makes a function you can reuse. A <b>class</b> bundles data with the functions that use it. <code>__init__</code> sets up a new
+    object, and <code>self</code> means "this object". So <code>safety = SafetySystem()</code> makes one, and <code>safety.evaluate(...)</code> asks it
+    to do its job.</p>
+    <h3>Decisions and loops</h3>
+    <p><code>if</code> / <code>elif</code> / <code>else</code> choose what to do. <code>for</code> goes through items; <code>while</code> repeats until something
+    changes. <code>continue</code> skips to the next round, <code>break</code> leaves the loop, <code>return</code> hands back a result.</p>
+    <h3>Imports and errors</h3>
+    <p><code>import cv2</code> loads a library. <code>from safety_system import SafetySystem</code> loads a class from your own file.
+    <code>try</code> / <code>except</code> catches errors, and <code>finally</code> always runs, which is where the cleanup goes. Indentation decides what
+    belongs inside what.</p>
+    <h3>Try it</h3>
+    <p>Put this in a new file (not the project) and run it:</p>
+    <pre class="code plain"><code>speed = <span class="n">20</span>
+
+<span class="k">if</span> speed &gt; <span class="n">10</span>:
+    <span class="b">print</span>(<span class="s">&quot;Moving&quot;</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">&quot;Slow&quot;</span>)
+
+result = {<span class="s">&quot;risk&quot;</span>: <span class="s">&quot;LOW&quot;</span>, <span class="s">&quot;speed&quot;</span>: speed}
+<span class="b">print</span>(result[<span class="s">&quot;risk&quot;</span>])</code></pre>
+    <p>It prints <code>Moving</code>, then <code>LOW</code>. That pattern, check a number and return a dictionary, is basically what the safety check does.</p>
+  </section>
+
+  <section id="libraries">
+    <h2>The libraries</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Library</th><th>What it does here</th></tr></thead><tbody>
+      <tr><td><code>carla</code></td><td>Connects to the simulator, spawns the car and cameras, sends steering and brake commands.</td></tr>
+      <tr><td><code>cv2</code> (OpenCV)</td><td>Opens and compresses images, draws boxes and text, finds colors and edges, shows the dashboard window.</td></tr>
+      <tr><td><code>numpy</code></td><td>Holds images as grids of numbers and does math on all the pixels at once.</td></tr>
+      <tr><td><code>flask</code></td><td>Turns <code>ai_server.py</code> into a small web server with two addresses: <code>/health</code> and <code>/detect</code>.</td></tr>
+      <tr><td><code>requests</code></td><td>Sends each JPEG from Windows to the Mac.</td></tr>
+      <tr><td><code>torch</code> + <code>ultralytics</code></td><td>Load YOLO and run it on the Mac's GPU (or CPU).</td></tr>
+      <tr><td><code>threading</code></td><td>Lets the AI requests run in the background so the dashboard doesn't freeze while it waits.</td></tr>
+      <tr><td><code>time</code>, <code>math</code>, <code>csv</code>, <code>os</code></td><td>Timers, square roots, writing the log files, checking if a file exists.</td></tr>
+    </tbody></table></div>
+    <h3>Why the AI runs on a separate computer</h3>
+    <p>The graphics card on Windows is busy drawing the simulator. Moving the AI to the Mac's GPU splits the work. The cost is a short delay
+    for the picture to travel over the network, and the extra work of keeping the two in sync.</p>
+    <h3>What "inference" means</h3>
+    <p>Running a trained model on a new picture to get an answer. YOLO already learned what cars and people look like before I downloaded it.
+    It doesn't learn anything new while the car drives. "Nano" is the smallest, fastest version.</p>
+  </section>
+
+  <section id="test">
+    <h2>Test it and improve it</h2>
+    <h3>A simple test plan</h3>
+    <ol class="steps">
+      <li><b>Baseline.</b> Run the three terminals with no traffic. Record the startup and two minutes of driving.</li>
+      <li><b>Add traffic.</b> Run it again with the traffic script. Compare delay, brake counts and how often lanes are found.</li>
+      <li><b>Pull the plug.</b> Stop the Mac server while it's driving. The car should stop safely. Start the server again and check it recovers.</li>
+      <li><b>Write down what happened</b>, not what you expected to happen.</li>
+    </ol>
+    <h3>What I'd do next</h3>
+    <ul>
+      <li>Time each step separately (camera age, depth match, network delay) to find what's actually slow.</li>
+      <li>Compare distances and lane lines to CARLA's ground truth to measure real accuracy.</li>
+      <li>Set up repeatable test scenes and count false alarms and missed hazards.</li>
+      <li>Feed the lane and pedestrian results into the braking decision. Right now they're only drawn.</li>
+    </ul>
+  </section>
+
+  <section id="explain">
+    <h2>Explain it in an interview</h2>
+    <h3>"Tell me about the project."</h3>
+    <p class="note plain">I built a self-braking car prototype in the CARLA simulator, split across two computers. Windows runs the simulator and the
+    safety logic, and a Mac runs a pretrained YOLO11 model. I wrote the object tracking, the depth matching, the risk rules, the braking and
+    recovery logic, and a live dashboard.</p>
+    <h3>"Why two computers?"</h3>
+    <p class="note plain">To split the graphics work from the AI work, and to learn how to send images and results between machines. The tradeoff is
+    network delay and keeping the sensors in sync.</p>
+    <h3>"Did you train the model?"</h3>
+    <p class="note plain">No. I used pretrained YOLO11n weights. My part is the software around it and the safety logic. CARLA's autopilot does the
+    normal driving, and it's simulation only.</p>
+    <h3>Check yourself</h3>
+    <div class="qa"><details><summary>Why three terminals?</summary><div>CARLA, the AI server and the main program are three separate programs that all keep running at the same time.</div></details><details><summary>What does a confidence of 0.4 mean?</summary><div>It's the minimum score the model needs before an object counts. It doesn't mean the model is right 40% of the time.</div></details><details><summary>Something is 10 m away and getting closer at 2 m/s. How long until impact?</summary><div>10 ÷ 2 = 5 seconds, if nothing changes speed.</div></details><details><summary>Why can the car stop even when the dashboard says AI ONLINE?</summary><div>Online only means the Mac answered. The depth data or the timestamps can still be bad, and that alone makes the safety check say UNKNOWN.</div></details><details><summary>Do the green lane lines steer the car?</summary><div>No. CARLA's autopilot steers. The lane lines are only drawn on the dashboard.</div></details><details><summary>What happens after an emergency stop?</summary><div>The car has to come to a full stop, then see a clear road for a while before autopilot gets control back.</div></details><details><summary>Why use the median depth instead of the average?</summary><div>One weird pixel can drag an average way off. The median ignores a few extremes, though background pixels can still fool it.</div></details></div>
+    <div class="pager"><a class="next" href="/projects/ai-vision/learn/ai-server/"><span>Next: the code</span><b>ai_server.py →</b></a></div>
+  </section>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <span>AI Vision 6.0 · built by <a href="/">Ayan Khan</a> · simulation only</span>
+    <span><a href="/projects/ai-vision/">Overview</a> · <a href="/projects/ai-vision/learn/">Learn</a> · <a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Source</a></span>
+  </div>
+</footer>
+<script src="/projects/ai-vision/assets/av.js"></script>
+
+</body>
+</html>
