@@ -2,7 +2,7 @@
 
 The source for my personal site, **[ayank.org](https://ayank.org)**, and every project that runs on it.
 
-I'm Ayan Khan, finishing a B.S. in Cyber Security and Analytics at Penn State (December 2026). I start at IBM in Dallas as a Data Platforms Consultant in February 2027. Most of what's in this repo is data work: tools for cleaning data, explaining queries, and building pipelines. All of it runs right in the browser.
+I'm Ayan Khan, and I graduated from Penn State in December 2026 with a B.S. in Cyber Security and Analytics. I start at IBM in Dallas as a Data Platforms Consultant in February 2027. Most of what's in this repo is data work: tools for cleaning data, explaining queries, and building pipelines. All of it runs right in the browser.
 
 ## Projects
 
