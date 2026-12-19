@@ -7,6 +7,11 @@
 <meta name="description" content="Claude is a good partner for a project like this: it can explain code, read your error messages, and help you plan changes. Here&#x27;s how to get useful answers instead of confident guesses.">
 <meta property="og:title" content="Build it with Claude · AI Vision course">
 <meta property="og:description" content="Claude is a good partner for a project like this: it can explain code, read your error messages, and help you plan changes. Here&#x27;s how to get useful answers instead of confident guesses.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
@@ -28,12 +33,12 @@
   </div>
 </header>
 <main id="main" class="learn">
-<aside class="side" aria-label="Course contents"><details open><summary>Course contents</summary>
+<aside class="side" aria-label="Course contents"><div class="search" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the course  ( / )" aria-label="Search the course" autocomplete="off"><ul hidden></ul></div><details open><summary>Course contents</summary>
 <h5><a href="/projects/ai-vision/learn/" style="padding:0;border:0;color:inherit">Roadmap</a></h5>
 <div class="prog" style="margin:0 0 12px 12px"><div class="prog-bar"><i></i></div><span class="prog-t" style="font-size:12px"></span></div>
 <h5>Lessons</h5><ul><li><a class="lesson-link" data-lesson="1" href="/projects/ai-vision/learn/1-tools/"><span class="tick"></span><span>1. Get your tools</span></a></li><li><a class="lesson-link" data-lesson="2" href="/projects/ai-vision/learn/2-carla/"><span class="tick"></span><span>2. Install CARLA</span></a></li><li><a class="lesson-link" data-lesson="3" href="/projects/ai-vision/learn/3-ai-server/"><span class="tick"></span><span>3. Start the AI server</span></a></li><li><a class="lesson-link" data-lesson="4" href="/projects/ai-vision/learn/4-connect/"><span class="tick"></span><span>4. Connect the two computers</span></a></li><li><a class="lesson-link" data-lesson="5" href="/projects/ai-vision/learn/5-first-drive/"><span class="tick"></span><span>5. Your first drive</span></a></li><li><a class="lesson-link" data-lesson="6" href="/projects/ai-vision/learn/6-how-it-thinks/"><span class="tick"></span><span>6. How the car thinks</span></a></li><li><a class="lesson-link" data-lesson="7" href="/projects/ai-vision/learn/7-read-the-code/"><span class="tick"></span><span>7. Read the code</span></a></li><li><a class="lesson-link" data-lesson="8" href="/projects/ai-vision/learn/8-make-it-yours/"><span class="tick"></span><span>8. Make it yours</span></a></li></ul>
 <h5>Code walkthroughs</h5><ul><li><a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li><a href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a></li><li><a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a></li><li><a href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a></li><li><a href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></li><li><a href="/projects/ai-vision/learn/traffic-light/"><code>traffic_light.py</code></a></li><li><a href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></li></ul>
-<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/" class=on aria-current=page>Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
+<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/" class=on aria-current=page>Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/glossary/">Glossary</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
 <h5>More</h5><ul><li><a href="/projects/ai-vision/">Project overview</a></li><li><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code on GitHub ↗</a></li></ul>
 </details></aside>
 <article class="doc prose">
@@ -41,7 +46,7 @@
   <h1>Build it with Claude</h1>
   <p class="lede">Claude is a good partner for a project like this: it can explain code, read your error messages, and help you plan changes. Here's how to get useful answers instead of confident guesses.</p>
   
-<h2>Where it helps most</h2>
+<h2 id="where-it-helps-most">Where it helps most</h2>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>When you're…</th><th>Ask Claude to…</th></tr></thead><tbody>
 <tr><td>Setting up</td><td>Walk you through installing something on <i>your</i> operating system, one step at a time.</td></tr>
 <tr><td>Stuck on an error</td><td>Explain what the error means and what to check first.</td></tr>
@@ -51,13 +56,13 @@
 <tr><td>Getting ready to talk about it</td><td>Play an interviewer and ask follow-up questions about your project.</td></tr>
 </tbody></table></div>
 
-<h2>Two ways to use it</h2>
+<h2 id="two-ways-to-use-it">Two ways to use it</h2>
 <ul>
   <li><b>The Claude app</b> (claude.ai on the web, or the desktop and phone apps). Paste errors, attach a <code>.py</code> file, ask questions. Best for learning and debugging.</li>
   <li><b>Claude Code</b>, for working inside your project folder from the terminal. It can read the files and run commands, and you approve the changes it wants to make. Useful once you're comfortable and want help with bigger edits.</li>
 </ul>
 
-<h2>Give it the full picture</h2>
+<h2 id="give-it-the-full-picture">Give it the full picture</h2>
 <p>Most bad answers come from missing information. Compare:</p>
 <div class="vs">
   <div class="bad"><h6>Vague</h6><p>"my carla code doesnt work help"</p></div>
@@ -71,7 +76,7 @@
   <li><b>What you expected.</b> "The car should drive off" tells it what "working" means.</li>
 </ol>
 
-<h2>Prompts you can copy</h2>
+<h2 id="prompts-you-can-copy">Prompts you can copy</h2>
 <p>Fill in the <span class="mono" style="color:var(--accent)">[brackets]</span>, and attach the file you're asking about.</p>
 <div class="prompt"><div class="prompt-head"><b>Explain a part of the code</b><button class="copy" type="button">Copy</button></div><pre>Here&#x27;s live_ai.py from my CARLA project. Explain the function update_tracks() (lines 284–472) in plain English, like I know basic Python but not computer vision. Use a small example with two cars.</pre></div>
 <div class="prompt"><div class="prompt-head"><b>Fix an error</b><button class="copy" type="button">Copy</button></div><pre>I&#x27;m on <em>[Windows 11 / macOS]</em> with Python <em>[version]</em>. I ran <em>[command]</em> and got this error:
@@ -88,7 +93,7 @@ Could this make the car unsafe or stuck? What edge cases should I test?</pre></d
 <div class="prompt"><div class="prompt-head"><b>Learn a concept</b><button class="copy" type="button">Copy</button></div><pre>Teach me how HSV color masks work for detecting red, yellow and green traffic lights, with a tiny OpenCV example I can run. Then give me 3 quiz questions.</pre></div>
 <div class="prompt"><div class="prompt-head"><b>Interview practice</b><button class="copy" type="button">Copy</button></div><pre>You&#x27;re interviewing me for a data/AI internship. My project: a self-braking car in CARLA, with YOLO11 on a Mac over HTTP, depth-based distance, object tracking and a braking state machine. Ask me one question at a time, push back on vague answers, and tell me how to improve each answer.</pre></div>
 
-<h2>A real example</h2>
+<h2 id="a-real-example">A real example</h2>
 <p>This one came up while the course was being put together, and it will trip up anyone installing the packages today. Here's roughly how that conversation goes:</p>
 <div class="chat">
   <div class="msg me"><span class="who">You</span>Windows 11, Python 3.12, fresh install. <code>live_ai.py</code> crashes in <code>lane_detection.py</code> line 95: <code>TypeError: cannot unpack non-iterable numpy.int32 object</code>. pip says opencv-python 5.1.</div>
@@ -97,7 +102,7 @@ Could this make the car unsafe or stuck? What edge cases should I test?</pre></d
 </div>
 <p>Notice what made that work: the operating system, versions, the exact line, the full error, and a follow-up to understand it, not just patch it.</p>
 
-<h2>Rules I'd follow</h2>
+<h2 id="rules-i-d-follow">Rules I'd follow</h2>
 <ul>
   <li><b>You're the driver.</b> Read every change before you run it. If you can't explain it, ask Claude to explain it first.</li>
   <li><b>One small change at a time</b>, then test. Big rewrites make it hard to tell what broke.</li>
@@ -116,6 +121,7 @@ Could this make the car unsafe or stuck? What edge cases should I test?</pre></d
   </div>
 </footer>
 <script src="/projects/ai-vision/assets/av.js"></script>
+<script src="/projects/ai-vision/assets/glossary.js" defer></script>
 <script src="/projects/ai-vision/assets/course.js"></script>
 </body>
 </html>

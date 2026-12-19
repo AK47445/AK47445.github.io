@@ -180,7 +180,7 @@ hr.rule{border:0;border-top:1px solid var(--line);margin:56px 0}
 .note.plain{border-left-color:var(--faint);background:var(--bg2)}
 .note p:last-child{margin:0}
 .note b:first-child{font-weight:600}
-.io{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:11px;overflow:hidden;margin:16px 0 8px;background:var(--card)}
+.io{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:11px;margin:16px 0 8px;background:var(--card)}
 .io>div{padding:14px 18px}
 .io>div+div{border-left:1px solid var(--line)}
 @media (max-width:620px){.io{grid-template-columns:1fr}.io>div+div{border-left:0;border-top:1px solid var(--line)}}
@@ -484,3 +484,76 @@ html[data-theme="light"] .chat .me code{background:rgba(255,255,255,.18)}
 
 .doc>h2,.doc .prose>h2{margin-top:38px}
 .doc>section>h2:first-child{margin-top:0}
+
+/* overview hero with picture */
+.hero2{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;padding:56px 0 30px}
+@media (max-width:900px){.hero2{grid-template-columns:1fr;gap:26px;padding-top:40px}}
+.hero2 .pic{position:relative}
+.hero2 .pic img{width:100%;border-radius:12px;border:1px solid var(--line);display:block;box-shadow:0 20px 50px -25px rgba(0,0,0,.6)}
+.hero2 .pic .hand{position:absolute;left:-6px;bottom:-30px;font-family:'Caveat',cursive;font-size:21px;color:var(--accent);transform:rotate(-2deg)}
+@media (max-width:900px){.hero2 .pic .hand{position:static;display:block;margin-top:6px}}
+.facts-line{display:flex;flex-wrap:wrap;gap:10px 28px;margin:34px 0 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts-line div{font-size:14px;color:var(--muted)}
+.facts-line b{display:block;font-size:22px;color:var(--text);font-weight:650;letter-spacing:-.01em}
+
+/* live simulation */
+.sim{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;margin-top:18px}
+.sim-grid{display:grid;grid-template-columns:1.15fr 1fr}
+@media (max-width:860px){.sim-grid{grid-template-columns:1fr}}
+.sim canvas{width:100%;display:block;background:#121513}
+.sim-side{padding:18px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+@media (max-width:860px){.sim-side{border-left:0;border-top:1px solid var(--line)}}
+.sim-side select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.sim-side label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:5px}
+.sim-side label strong{font-family:var(--mono);font-weight:500;font-size:13px;color:var(--text)}
+.sim-side input[type=range]{width:100%;accent-color:var(--accent)}
+.sim-tip{font-size:14px;color:var(--muted);margin:0;line-height:1.5}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap}
+.sim-btns button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:550;cursor:pointer}
+.sim-btns button:hover{border-color:var(--muted)}
+.sim-btns #simGo{background:var(--text);color:var(--bg);border-color:var(--text);min-width:104px}
+.sim-btns #simAction{border-color:var(--accent);color:var(--accent)}
+.sim-state{display:flex;gap:6px;align-items:center;font-family:var(--mono);font-size:12px;flex-wrap:wrap}
+.sim-state span{border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:var(--muted);transition:all .15s}
+.sim-state span.on{border-color:var(--accent);color:var(--text);background:var(--accent-soft)}
+.sim-state i{color:var(--faint);font-style:normal}
+.sim-read{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--line)}
+@media (max-width:860px){.sim-read{grid-template-columns:repeat(4,1fr)}}
+.sim-read div{padding:10px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:-1px}
+.sim-read span{display:block;font-size:11.5px;color:var(--muted)}
+.sim-read strong{font-family:var(--mono);font-weight:500;font-size:16px}
+.sim-log{list-style:none;margin:0;padding:10px 18px 12px;border-top:1px solid var(--line);background:var(--bg2);font-size:13.5px;min-height:96px}
+.sim-log li{padding:2px 0}
+.sim-log b{font-family:var(--mono);font-weight:500;font-size:12.5px}
+.sim-view{position:relative;min-height:400px;background:#121513}
+.sim-view canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero2 .pic img{height:auto}
+.codebox{position:relative}
+.codebox .code-copy{display:none;position:absolute;right:10px;top:50px;z-index:2}
+.codebox[open] .code-copy{display:block}
+/* glossary tooltips */
+.gterm{border-bottom:1.5px dotted var(--faint);cursor:help;position:relative}
+.gterm:hover,.gterm:focus{border-bottom-color:var(--accent);outline:none}
+.gterm .tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:280px;background:var(--text);color:var(--bg);font-size:13.5px;line-height:1.45;font-weight:400;padding:9px 12px;border-radius:9px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:30;text-align:left;white-space:normal;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
+.gterm .tip b{display:block;font-weight:650;margin-bottom:2px}
+.gterm:hover .tip,.gterm:focus .tip{opacity:1}
+.gterm .tip.left{left:0;transform:none}.gterm .tip.right{left:auto;right:0;transform:none}
+.gloss dt{font-weight:650;margin-top:16px;scroll-margin-top:80px}
+.gloss dd{margin:2px 0 0;color:var(--muted)}
+.gloss dd a{color:var(--muted)}
+/* search */
+.search{position:relative;margin:0 0 18px}
+.search input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 12px 9px 34px;font-size:14.5px}
+.search input:focus{outline:none;border-color:var(--muted)}
+.search svg{position:absolute;left:11px;top:11px;color:var(--faint)}
+.search ul{list-style:none;position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:380px;overflow:auto;z-index:40;box-shadow:0 18px 40px -20px rgba(0,0,0,.6);margin:0;padding:4px}
+.search ul[hidden]{display:none}
+.search li a{display:block;padding:8px 10px;border-radius:7px;text-decoration:none;color:var(--text);border:0}
+.search li a:hover,.search li a.sel{background:var(--bg2)}
+.search li small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
+.search li .pg{color:var(--faint);font-size:11.5px}
+.search mark{background:var(--accent-soft);color:inherit;border-radius:2px}
+.side .search{margin:0 0 16px}
+.hub-search{max-width:520px;margin-top:20px}
+
+.hero2 h1{margin-bottom:16px}

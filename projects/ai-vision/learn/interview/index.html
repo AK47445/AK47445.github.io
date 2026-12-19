@@ -7,6 +7,11 @@
 <meta name="description" content="How to explain AI Vision clearly and honestly, plus questions to practice with.">
 <meta property="og:title" content="Interview prep · AI Vision course">
 <meta property="og:description" content="How to explain AI Vision clearly and honestly, plus questions to practice with.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
@@ -28,12 +33,12 @@
   </div>
 </header>
 <main id="main" class="learn">
-<aside class="side" aria-label="Course contents"><details open><summary>Course contents</summary>
+<aside class="side" aria-label="Course contents"><div class="search" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the course  ( / )" aria-label="Search the course" autocomplete="off"><ul hidden></ul></div><details open><summary>Course contents</summary>
 <h5><a href="/projects/ai-vision/learn/" style="padding:0;border:0;color:inherit">Roadmap</a></h5>
 <div class="prog" style="margin:0 0 12px 12px"><div class="prog-bar"><i></i></div><span class="prog-t" style="font-size:12px"></span></div>
 <h5>Lessons</h5><ul><li><a class="lesson-link" data-lesson="1" href="/projects/ai-vision/learn/1-tools/"><span class="tick"></span><span>1. Get your tools</span></a></li><li><a class="lesson-link" data-lesson="2" href="/projects/ai-vision/learn/2-carla/"><span class="tick"></span><span>2. Install CARLA</span></a></li><li><a class="lesson-link" data-lesson="3" href="/projects/ai-vision/learn/3-ai-server/"><span class="tick"></span><span>3. Start the AI server</span></a></li><li><a class="lesson-link" data-lesson="4" href="/projects/ai-vision/learn/4-connect/"><span class="tick"></span><span>4. Connect the two computers</span></a></li><li><a class="lesson-link" data-lesson="5" href="/projects/ai-vision/learn/5-first-drive/"><span class="tick"></span><span>5. Your first drive</span></a></li><li><a class="lesson-link" data-lesson="6" href="/projects/ai-vision/learn/6-how-it-thinks/"><span class="tick"></span><span>6. How the car thinks</span></a></li><li><a class="lesson-link" data-lesson="7" href="/projects/ai-vision/learn/7-read-the-code/"><span class="tick"></span><span>7. Read the code</span></a></li><li><a class="lesson-link" data-lesson="8" href="/projects/ai-vision/learn/8-make-it-yours/"><span class="tick"></span><span>8. Make it yours</span></a></li></ul>
 <h5>Code walkthroughs</h5><ul><li><a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li><a href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a></li><li><a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a></li><li><a href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a></li><li><a href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></li><li><a href="/projects/ai-vision/learn/traffic-light/"><code>traffic_light.py</code></a></li><li><a href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></li></ul>
-<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/" class=on aria-current=page>Interview prep</a></li></ul>
+<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/glossary/">Glossary</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/" class=on aria-current=page>Interview prep</a></li></ul>
 <h5>More</h5><ul><li><a href="/projects/ai-vision/">Project overview</a></li><li><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code on GitHub ↗</a></li></ul>
 </details></aside>
 <article class="doc prose">
@@ -41,16 +46,16 @@
   <h1>Interview prep</h1>
   <p class="lede">How to explain AI Vision clearly and honestly, plus questions to practice with.</p>
   
-<h2>"Tell me about the project."</h2>
+<h2 id="tell-me-about-the-project">"Tell me about the project."</h2>
 <p class="note plain">I built a self-braking car prototype in the CARLA simulator, split across two computers. Windows runs the simulator and the safety logic, and a
 Mac runs a pretrained YOLO11 model. I wrote the object tracking, the depth matching, the risk rules, the braking and recovery logic, and a live dashboard.</p>
-<h2>"Why two computers?"</h2>
+<h2 id="why-two-computers">"Why two computers?"</h2>
 <p class="note plain">To split the graphics work from the AI work, and to learn how to send images and results between machines. The tradeoff is network delay and keeping the sensors in sync.</p>
-<h2>"Did you train the model?"</h2>
+<h2 id="did-you-train-the-model">"Did you train the model?"</h2>
 <p class="note plain">No. I used pretrained YOLO11n weights. My part is the software around it and the safety logic. CARLA's autopilot does the normal driving, and it's simulation only.</p>
-<h2>"What would you improve?"</h2>
+<h2 id="what-would-you-improve">"What would you improve?"</h2>
 <p class="note plain">Measure accuracy against CARLA's ground truth, build repeatable test scenes to count false alarms and misses, and feed the lane and pedestrian results into the braking decision.</p>
-<h2>Practice</h2>
+<h2 id="practice">Practice</h2>
 <div class="qa"><details><summary>Why three terminals?</summary><div>CARLA, the AI server and the main program are three separate programs that keep running at the same time.</div></details><details><summary>What does a confidence of 0.4 mean?</summary><div>The minimum score before an object counts. It doesn't mean the model is right 40% of the time.</div></details><details><summary>10 m away, closing at 2 m/s. Time to collision?</summary><div>5 seconds, if nothing changes speed.</div></details><details><summary>Why can the car stop when the dashboard says AI ONLINE?</summary><div>Online only means the Mac answered. Depth or timing can still be bad, which makes the safety check say UNKNOWN.</div></details><details><summary>Do the lane lines steer the car?</summary><div>No. Autopilot steers. The lanes are only drawn.</div></details><details><summary>What happens after an emergency stop?</summary><div>The car must fully stop, then see clear road for 3 seconds (and 5 fresh readings) before autopilot takes over.</div></details><details><summary>Why median depth instead of average?</summary><div>A few road or sky pixels can drag an average far off. The median of the middle of the box mostly ignores them.</div></details><details><summary>What's the weakest part of the system?</summary><div>Distance comes from CARLA's perfect depth camera, which a real car wouldn't have, and the "in my lane" check is a fixed strip of the image.</div></details></div>
   <div class="pager"><a href="/projects/ai-vision/learn/"><span>Back to</span><b>← Roadmap</b></a></div>
 </article>
@@ -62,6 +67,7 @@ Mac runs a pretrained YOLO11 model. I wrote the object tracking, the depth match
   </div>
 </footer>
 <script src="/projects/ai-vision/assets/av.js"></script>
+<script src="/projects/ai-vision/assets/glossary.js" defer></script>
 <script src="/projects/ai-vision/assets/course.js"></script>
 </body>
 </html>

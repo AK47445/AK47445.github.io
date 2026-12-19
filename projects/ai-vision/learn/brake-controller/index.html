@@ -7,6 +7,11 @@
 <meta name="description" content="brake_controller.py explained in plain English: Takes over from autopilot, stops the car, waits until the road is clear, then hands control back.">
 <meta property="og:title" content="brake_controller.py: the brakes · AI Vision">
 <meta property="og:description" content="brake_controller.py explained in plain English: Takes over from autopilot, stops the car, waits until the road is clear, then hands control back.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
@@ -28,12 +33,12 @@
   </div>
 </header>
 <main id="main" class="learn">
-<aside class="side" aria-label="Course contents"><details open><summary>Course contents</summary>
+<aside class="side" aria-label="Course contents"><div class="search" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the course  ( / )" aria-label="Search the course" autocomplete="off"><ul hidden></ul></div><details open><summary>Course contents</summary>
 <h5><a href="/projects/ai-vision/learn/" style="padding:0;border:0;color:inherit">Roadmap</a></h5>
 <div class="prog" style="margin:0 0 12px 12px"><div class="prog-bar"><i></i></div><span class="prog-t" style="font-size:12px"></span></div>
 <h5>Lessons</h5><ul><li><a class="lesson-link" data-lesson="1" href="/projects/ai-vision/learn/1-tools/"><span class="tick"></span><span>1. Get your tools</span></a></li><li><a class="lesson-link" data-lesson="2" href="/projects/ai-vision/learn/2-carla/"><span class="tick"></span><span>2. Install CARLA</span></a></li><li><a class="lesson-link" data-lesson="3" href="/projects/ai-vision/learn/3-ai-server/"><span class="tick"></span><span>3. Start the AI server</span></a></li><li><a class="lesson-link" data-lesson="4" href="/projects/ai-vision/learn/4-connect/"><span class="tick"></span><span>4. Connect the two computers</span></a></li><li><a class="lesson-link" data-lesson="5" href="/projects/ai-vision/learn/5-first-drive/"><span class="tick"></span><span>5. Your first drive</span></a></li><li><a class="lesson-link" data-lesson="6" href="/projects/ai-vision/learn/6-how-it-thinks/"><span class="tick"></span><span>6. How the car thinks</span></a></li><li><a class="lesson-link" data-lesson="7" href="/projects/ai-vision/learn/7-read-the-code/"><span class="tick"></span><span>7. Read the code</span></a></li><li><a class="lesson-link" data-lesson="8" href="/projects/ai-vision/learn/8-make-it-yours/"><span class="tick"></span><span>8. Make it yours</span></a></li></ul>
 <h5>Code walkthroughs</h5><ul><li><a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li><a href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a></li><li><a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a></li><li><a href="/projects/ai-vision/learn/brake-controller/" class=on aria-current=page><code>brake_controller.py</code></a></li><li><a href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></li><li><a href="/projects/ai-vision/learn/traffic-light/"><code>traffic_light.py</code></a></li><li><a href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></li></ul>
-<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
+<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/glossary/">Glossary</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
 <h5>More</h5><ul><li><a href="/projects/ai-vision/">Project overview</a></li><li><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code on GitHub ↗</a></li></ul>
 </details></aside>
 <article class="doc prose">
@@ -45,28 +50,28 @@
     <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py" target="_blank" rel="noopener">View on GitHub ↗</a><a href="/projects/ai-vision/code/brake_controller.py" download>Download</a></div>
   <div class="io"><div><h6>Goes in</h6><ul><li>The safety check's result (risk, brake request, strength)</li><li>The car's speed</li></ul></div><div><h6>Comes out</h6><ul><li>Brake and throttle commands to the car</li><li>Autopilot on or off</li><li>A row in <code>braking_events_v60.csv</code> for every change</li></ul></div></div>
 
-  <section id="ideas"><h2>The ideas you need</h2>
+  <section id="ideas"><h2 id="the-ideas-you-need">The ideas you need</h2>
     <figure class="shot"><img src="/projects/ai-vision/learn/img/dashboard-braking.jpg" alt="Dashboard during braking" loading="lazy"><figcaption>What braking looks like on the dashboard: state BRAKING, 75% brake, orange banner. (Rendered from the real drawing code with example numbers.)</figcaption></figure>
-    <h3>A state machine</h3>
+    <h3 id="a-state-machine">A state machine</h3>
     <p>The controller is always in exactly one of three states, and only certain things move it between them:</p>
     <ol class="steps"><li><b>AUTOPILOT</b>: normal driving. CARLA is in control.</li>
     <li><b>BRAKING</b>: autopilot off, no throttle, brakes on at the requested strength.</li>
     <li><b>HOLDING</b>: under 0.5&nbsp;mph, so it holds full brake while it waits for a clear road.</li></ol>
     <p>When recovery conditions are met, it goes back to AUTOPILOT.</p>
-    <h3>Emergency vs. gentle braking</h3>
+    <h3 id="emergency-vs-gentle-braking">Emergency vs. gentle braking</h3>
     <p>A critical request, a brake strength of 75% or more, or a whole second of UNKNOWN sensors starts an <b>emergency</b> stop. Once that starts,
     it must finish: the car comes to a full stop. Lighter braking (30%, easing down to 15%) can let go early if the road clears while still moving.</p>
-    <h3>When is it safe to go?</h3>
+    <h3 id="when-is-it-safe-to-go">When is it safe to go?</h3>
     <ul><li><b>Still rolling:</b> risk LOW, no brake request, 5 fresh clear readings, and 1 second of clear road, and it wasn't an emergency.</li>
     <li><b>After a full stop:</b> 3 seconds of clear road, 5 fresh clear readings, and at least 1.5 seconds since braking started.</li></ul>
     <p>Anything uncertain resets the clear timer back to zero.</p>
     </section>
 
-  <section id="walk"><h2>Walk through the code</h2>
+  <section id="walk"><h2 id="walk-through-the-code">Walk through the code</h2>
   <p class="muted">In order, top to bottom. Line numbers match the real file, so you can jump to them in your editor
   (<kbd>Ctrl</kbd>+<kbd>G</kbd> in VS Code).</p>
-  <div class="part"><h3>Settings <code>__init__()</code><span class="lines">11–64</span></h3><p>Starts in AUTOPILOT with counters at zero. The timing rules live here: hold at least 1.5&nbsp;s, need 3&nbsp;s clear after a stop or
-        1&nbsp;s clear while moving, and treat 1&nbsp;s of UNKNOWN as a sensor failure. It also creates the CSV log.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 11–64 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L11-L64" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="11"></span><span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, vehicle):
+  <div class="part"><h3 id="settings-init-11-64">Settings <code>__init__()</code><span class="lines">11–64</span></h3><p>Starts in AUTOPILOT with counters at zero. The timing rules live here: hold at least 1.5&nbsp;s, need 3&nbsp;s clear after a stop or
+        1&nbsp;s clear while moving, and treat 1&nbsp;s of UNKNOWN as a sensor failure. It also creates the CSV log.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 11–64 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L11-L64" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="11"></span><span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, vehicle):
 <span class="ln" data-n="12"></span>
 <span class="ln" data-n="13"></span>    <span class="b">self</span>.vehicle = vehicle
 <span class="ln" data-n="14"></span>
@@ -119,8 +124,8 @@
 <span class="ln" data-n="61"></span>
 <span class="ln" data-n="62"></span>    <span class="b">print</span>(<span class="s">&quot;[AEB] Intelligent braking enabled.&quot;</span>)
 <span class="ln" data-n="63"></span>    <span class="b">print</span>(<span class="s">&quot;[AEB] Automatic recovery enabled.&quot;</span>)
-<span class="ln" data-n="64"></span>    <span class="b">print</span>(<span class="s">&quot;[AEB] Progressive braking enabled.&quot;</span>)</code></pre></details></div><div class="part"><h3>Applying the brake <code>enable() · apply_brake()</code><span class="lines">66–86</span></h3><p>Turns autopilot off and sends zero throttle with a brake value clamped between 0 and 1. It keeps the steering
-        autopilot was using, instead of straightening the wheel mid-turn.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 66–86 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L66-L86" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="66"></span><span class="k">def</span> <span class="f">enable</span>(<span class="b">self</span>):
+<span class="ln" data-n="64"></span>    <span class="b">print</span>(<span class="s">&quot;[AEB] Progressive braking enabled.&quot;</span>)</code></pre></details></div><div class="part"><h3 id="applying-the-brake-enable-apply-brake-66-86">Applying the brake <code>enable() · apply_brake()</code><span class="lines">66–86</span></h3><p>Turns autopilot off and sends zero throttle with a brake value clamped between 0 and 1. It keeps the steering
+        autopilot was using, instead of straightening the wheel mid-turn.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 66–86 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L66-L86" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="66"></span><span class="k">def</span> <span class="f">enable</span>(<span class="b">self</span>):
 <span class="ln" data-n="67"></span>
 <span class="ln" data-n="68"></span>    <span class="b">self</span>.enabled = <span class="b">True</span>
 <span class="ln" data-n="69"></span>
@@ -140,8 +145,8 @@
 <span class="ln" data-n="83"></span>            brake=<span class="b">self</span>.brake_strength,
 <span class="ln" data-n="84"></span>            hand_brake=<span class="b">False</span>
 <span class="ln" data-n="85"></span>        )
-<span class="ln" data-n="86"></span>    )</code></pre></details></div><div class="part"><h3>Counting clear readings <code>reset_clear() · check_clear()</code><span class="lines">88–123</span></h3><p><code>reset_clear</code> starts the count over. <code>check_clear</code> adds one for each <i>new</i> clear observation and
-        returns how long the road has been clear.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 88–123 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L88-L123" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="88"></span><span class="c"># RESET CLEAR PATH TIMER</span>
+<span class="ln" data-n="86"></span>    )</code></pre></details></div><div class="part"><h3 id="counting-clear-readings-reset-clear-check-clear-88-123">Counting clear readings <code>reset_clear() · check_clear()</code><span class="lines">88–123</span></h3><p><code>reset_clear</code> starts the count over. <code>check_clear</code> adds one for each <i>new</i> clear observation and
+        returns how long the road has been clear.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 88–123 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L88-L123" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="88"></span><span class="c"># RESET CLEAR PATH TIMER</span>
 <span class="ln" data-n="89"></span>
 <span class="ln" data-n="90"></span><span class="k">def</span> <span class="f">reset_clear</span>(<span class="b">self</span>):
 <span class="ln" data-n="91"></span>
@@ -176,8 +181,8 @@
 <span class="ln" data-n="120"></span>        elapsed &gt;= duration
 <span class="ln" data-n="121"></span>        <span class="k">and</span> <span class="b">self</span>.clear_frames &gt;= minimum_frames
 <span class="ln" data-n="122"></span>        <span class="k">and</span> new_frame
-<span class="ln" data-n="123"></span>    )</code></pre></details></div><div class="part"><h3>Sensor failure <code>update()</code><span class="lines">125–191</span></h3><p>The start of the main <code>update</code> function. If the safety check has said UNKNOWN for a full second, the car can't see,
-        so it starts braking at 75% and latches an emergency.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 125–191 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L125-L191" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="125"></span><span class="c"># MAIN BRAKING CONTROLLER</span>
+<span class="ln" data-n="123"></span>    )</code></pre></details></div><div class="part"><h3 id="sensor-failure-update-125-191">Sensor failure <code>update()</code><span class="lines">125–191</span></h3><p>The start of the main <code>update</code> function. If the safety check has said UNKNOWN for a full second, the car can't see,
+        so it starts braking at 75% and latches an emergency.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 125–191 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L125-L191" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="125"></span><span class="c"># MAIN BRAKING CONTROLLER</span>
 <span class="ln" data-n="126"></span>
 <span class="ln" data-n="127"></span><span class="k">def</span> <span class="f">update</span>(<span class="b">self</span>, safety_result, speed_mph):
 <span class="ln" data-n="128"></span>
@@ -243,8 +248,8 @@
 <span class="ln" data-n="188"></span>        risk == <span class="s">&quot;LOW&quot;</span>
 <span class="ln" data-n="189"></span>        <span class="k">and</span> <span class="k">not</span> requested
 <span class="ln" data-n="190"></span>        <span class="k">and</span> <span class="k">not</span> sensor_failure
-<span class="ln" data-n="191"></span>    )</code></pre></details></div><div class="part"><h3>Normal driving <code>update()</code><span class="lines">193–252</span></h3><p>In AUTOPILOT, it watches for a brake request. When one comes in, it decides if it's an emergency or gentle stop, logs it,
-        and switches to BRAKING.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 193–252 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L193-L252" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="193"></span><span class="c"># NORMAL AUTOPILOT</span>
+<span class="ln" data-n="191"></span>    )</code></pre></details></div><div class="part"><h3 id="normal-driving-update-193-252">Normal driving <code>update()</code><span class="lines">193–252</span></h3><p>In AUTOPILOT, it watches for a brake request. When one comes in, it decides if it's an emergency or gentle stop, logs it,
+        and switches to BRAKING.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 193–252 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L193-L252" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="193"></span><span class="c"># NORMAL AUTOPILOT</span>
 <span class="ln" data-n="194"></span>
 <span class="ln" data-n="195"></span><span class="k">if</span> <span class="b">self</span>.state == <span class="s">&quot;AUTOPILOT&quot;</span>:
 <span class="ln" data-n="196"></span>
@@ -303,9 +308,9 @@
 <span class="ln" data-n="249"></span>        <span class="b">print</span>(
 <span class="ln" data-n="250"></span>            <span class="s">&quot;[AEB] Braking:&quot;</span>,
 <span class="ln" data-n="251"></span>            <span class="b">self</span>.reason
-<span class="ln" data-n="252"></span>        )</code></pre></details></div><div class="part"><h3>While braking <code>update()</code><span class="lines">254–365</span></h3><p>A light brake can be upgraded to an emergency if things get worse. An emergency keeps braking until the car stops. A gentle
+<span class="ln" data-n="252"></span>        )</code></pre></details></div><div class="part"><h3 id="while-braking-update-254-365">While braking <code>update()</code><span class="lines">254–365</span></h3><p>A light brake can be upgraded to an emergency if things get worse. An emergency keeps braking until the car stops. A gentle
         brake keeps at least 30%, and if the road clears for a second while still moving, it hands back to autopilot. Uncertainty resets the
-        timer. Under 0.5&nbsp;mph it counts a full stop and moves to HOLDING.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 254–365 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L254-L365" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="254"></span><span class="c"># INTELLIGENT BRAKING</span>
+        timer. Under 0.5&nbsp;mph it counts a full stop and moves to HOLDING.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 254–365 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L254-L365" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="254"></span><span class="c"># INTELLIGENT BRAKING</span>
 <span class="ln" data-n="255"></span>
 <span class="ln" data-n="256"></span><span class="k">elif</span> <span class="b">self</span>.state == <span class="s">&quot;BRAKING&quot;</span>:
 <span class="ln" data-n="257"></span>
@@ -416,7 +421,7 @@
 <span class="ln" data-n="362"></span>            speed_mph
 <span class="ln" data-n="363"></span>        )
 <span class="ln" data-n="364"></span>
-<span class="ln" data-n="365"></span>        <span class="b">print</span>(<span class="s">&quot;[AEB] Vehicle stopped.&quot;</span>)</code></pre></details></div><div class="part"><h3>Holding still <code>update()</code><span class="lines">367–407</span></h3><p>Full brake, a countdown on the dashboard, and the 3-second clear check. If anything appears, the timer starts over.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 367–407 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L367-L407" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="367"></span><span class="c"># AUTOMATIC SAFETY HOLD</span>
+<span class="ln" data-n="365"></span>        <span class="b">print</span>(<span class="s">&quot;[AEB] Vehicle stopped.&quot;</span>)</code></pre></details></div><div class="part"><h3 id="holding-still-update-367-407">Holding still <code>update()</code><span class="lines">367–407</span></h3><p>Full brake, a countdown on the dashboard, and the 3-second clear check. If anything appears, the timer starts over.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 367–407 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L367-L407" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="367"></span><span class="c"># AUTOMATIC SAFETY HOLD</span>
 <span class="ln" data-n="368"></span>
 <span class="ln" data-n="369"></span><span class="k">elif</span> <span class="b">self</span>.state == <span class="s">&quot;HOLDING&quot;</span>:
 <span class="ln" data-n="370"></span>
@@ -456,8 +461,8 @@
 <span class="ln" data-n="404"></span>            <span class="s">&quot;Waiting for clear path&quot;</span>
 <span class="ln" data-n="405"></span>        )
 <span class="ln" data-n="406"></span>
-<span class="ln" data-n="407"></span><span class="k">return</span> <span class="b">self</span>.get_status()</code></pre></details></div><div class="part"><h3>Giving control back <code>resume()</code><span class="lines">409–501</span></h3><p>Checks the recovery rules one last time (risk LOW, no brake request, 5 clear readings, long enough clear, and no emergency if it's
-        still rolling). Only then does it turn autopilot back on, count a resume and log it as a moving recovery or a resume after a stop.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 409–501 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L409-L501" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="409"></span><span class="c"># AUTOMATIC RECOVERY</span>
+<span class="ln" data-n="407"></span><span class="k">return</span> <span class="b">self</span>.get_status()</code></pre></details></div><div class="part"><h3 id="giving-control-back-resume-409-501">Giving control back <code>resume()</code><span class="lines">409–501</span></h3><p>Checks the recovery rules one last time (risk LOW, no brake request, 5 clear readings, long enough clear, and no emergency if it's
+        still rolling). Only then does it turn autopilot back on, count a resume and log it as a moving recovery or a resume after a stop.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 409–501 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L409-L501" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="409"></span><span class="c"># AUTOMATIC RECOVERY</span>
 <span class="ln" data-n="410"></span>
 <span class="ln" data-n="411"></span><span class="k">def</span> <span class="f">resume</span>(
 <span class="ln" data-n="412"></span>    <span class="b">self</span>,
@@ -549,8 +554,8 @@
 <span class="ln" data-n="498"></span>
 <span class="ln" data-n="499"></span>    <span class="b">print</span>(<span class="s">&quot;[AEB]&quot;</span>, <span class="b">self</span>.reason)
 <span class="ln" data-n="500"></span>
-<span class="ln" data-n="501"></span>    <span class="k">return</span> <span class="b">True</span></code></pre></details></div><div class="part"><h3>Dashboard info and logging <code>get_status() · log_event()</code><span class="lines">503–544</span></h3><p><code>get_status</code> packages the state and counters for the dashboard. <code>log_event</code> writes one CSV row
-        with the time, event, speed, risk, distance, strength and reason.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 503–544 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L503-L544" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="503"></span><span class="c"># DASHBOARD INFORMATION</span>
+<span class="ln" data-n="501"></span>    <span class="k">return</span> <span class="b">True</span></code></pre></details></div><div class="part"><h3 id="dashboard-info-and-logging-get-status-log-event-503-544">Dashboard info and logging <code>get_status() · log_event()</code><span class="lines">503–544</span></h3><p><code>get_status</code> packages the state and counters for the dashboard. <code>log_event</code> writes one CSV row
+        with the time, event, speed, risk, distance, strength and reason.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 503–544 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/brake_controller.py#L503-L544" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="503"></span><span class="c"># DASHBOARD INFORMATION</span>
 <span class="ln" data-n="504"></span>
 <span class="ln" data-n="505"></span><span class="k">def</span> <span class="f">get_status</span>(<span class="b">self</span>):
 <span class="ln" data-n="506"></span>
@@ -593,13 +598,13 @@
 <span class="ln" data-n="543"></span>            <span class="b">self</span>.reason
 <span class="ln" data-n="544"></span>        ])</code></pre></details></div></section>
 
-  <section id="watch"><h2>Watch out for</h2><ul><li>This isn't a real vehicle controller. The brake values and timings are reasonable guesses, not tuned for a real car.</li>
+  <section id="watch"><h2 id="watch-out-for">Watch out for</h2><ul><li>This isn't a real vehicle controller. The brake values and timings are reasonable guesses, not tuned for a real car.</li>
     <li>It doesn't steer around anything. It only brakes and keeps autopilot's last steering.</li>
     <li>"Brake commands" counts the start of each braking event, not every frame the brake is pressed.</li></ul></section>
-  <section id="try"><h2>Try it yourself</h2><p>In a copy, change <code>self.clear_duration = 3.0</code> to <code>1.0</code>. Run it with traffic, then open
+  <section id="try"><h2 id="try-it-yourself">Try it yourself</h2><p>In a copy, change <code>self.clear_duration = 3.0</code> to <code>1.0</code>. Run it with traffic, then open
     <code>braking_events_v60.csv</code>. The car should drive off sooner after stops. Is that better, or does it start, see the same hazard, and stop
     again? Watching that back-and-forth is why the 3-second wait exists.</p></section>
-  <section id="check"><h2>Check yourself</h2><div class="qa"><details><summary>Why can't an emergency stop be cancelled halfway?</summary><div>If something was close enough to trigger it, letting go early could put the car right back in danger. It's safer to finish stopping and then check.</div></details><details><summary>What resets the clear timer?</summary><div>Any uncertain or unsafe reading: a hazard, UNKNOWN sensors, or a brake request.</div></details><details><summary>Why keep autopilot's steering while braking?</summary><div>If the car is in a curve, snapping the wheel straight would steer it out of the lane.</div></details></div></section>
+  <section id="check"><h2 id="check-yourself">Check yourself</h2><div class="qa"><details><summary>Why can't an emergency stop be cancelled halfway?</summary><div>If something was close enough to trigger it, letting go early could put the car right back in danger. It's safer to finish stopping and then check.</div></details><details><summary>What resets the clear timer?</summary><div>Any uncertain or unsafe reading: a hazard, UNKNOWN sensors, or a brake request.</div></details><details><summary>Why keep autopilot's steering while braking?</summary><div>If the car is in a curve, snapping the wheel straight would steer it out of the lane.</div></details></div></section>
   <div class="pager"><a href="/projects/ai-vision/learn/safety-system/"><span>Previous</span><b>← safety_system.py</b></a><a class="next" href="/projects/ai-vision/learn/lane-detection/"><span>Next</span><b>lane_detection.py →</b></a></div>
 </article>
 </main>
@@ -610,6 +615,7 @@
   </div>
 </footer>
 <script src="/projects/ai-vision/assets/av.js"></script>
+<script src="/projects/ai-vision/assets/glossary.js" defer></script>
 <script src="/projects/ai-vision/assets/course.js"></script>
 </body>
 </html>

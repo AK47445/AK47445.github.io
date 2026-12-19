@@ -7,6 +7,11 @@
 <meta name="description" content="ai_server.py explained in plain English: A tiny web server on the Mac. A picture goes in, a list of objects comes out.">
 <meta property="og:title" content="ai_server.py: the ai server · AI Vision">
 <meta property="og:description" content="ai_server.py explained in plain English: A tiny web server on the Mac. A picture goes in, a list of objects comes out.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
@@ -28,12 +33,12 @@
   </div>
 </header>
 <main id="main" class="learn">
-<aside class="side" aria-label="Course contents"><details open><summary>Course contents</summary>
+<aside class="side" aria-label="Course contents"><div class="search" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the course  ( / )" aria-label="Search the course" autocomplete="off"><ul hidden></ul></div><details open><summary>Course contents</summary>
 <h5><a href="/projects/ai-vision/learn/" style="padding:0;border:0;color:inherit">Roadmap</a></h5>
 <div class="prog" style="margin:0 0 12px 12px"><div class="prog-bar"><i></i></div><span class="prog-t" style="font-size:12px"></span></div>
 <h5>Lessons</h5><ul><li><a class="lesson-link" data-lesson="1" href="/projects/ai-vision/learn/1-tools/"><span class="tick"></span><span>1. Get your tools</span></a></li><li><a class="lesson-link" data-lesson="2" href="/projects/ai-vision/learn/2-carla/"><span class="tick"></span><span>2. Install CARLA</span></a></li><li><a class="lesson-link" data-lesson="3" href="/projects/ai-vision/learn/3-ai-server/"><span class="tick"></span><span>3. Start the AI server</span></a></li><li><a class="lesson-link" data-lesson="4" href="/projects/ai-vision/learn/4-connect/"><span class="tick"></span><span>4. Connect the two computers</span></a></li><li><a class="lesson-link" data-lesson="5" href="/projects/ai-vision/learn/5-first-drive/"><span class="tick"></span><span>5. Your first drive</span></a></li><li><a class="lesson-link" data-lesson="6" href="/projects/ai-vision/learn/6-how-it-thinks/"><span class="tick"></span><span>6. How the car thinks</span></a></li><li><a class="lesson-link" data-lesson="7" href="/projects/ai-vision/learn/7-read-the-code/"><span class="tick"></span><span>7. Read the code</span></a></li><li><a class="lesson-link" data-lesson="8" href="/projects/ai-vision/learn/8-make-it-yours/"><span class="tick"></span><span>8. Make it yours</span></a></li></ul>
 <h5>Code walkthroughs</h5><ul><li><a href="/projects/ai-vision/learn/ai-server/" class=on aria-current=page><code>ai_server.py</code></a></li><li><a href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a></li><li><a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a></li><li><a href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a></li><li><a href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></li><li><a href="/projects/ai-vision/learn/traffic-light/"><code>traffic_light.py</code></a></li><li><a href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></li></ul>
-<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
+<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/glossary/">Glossary</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
 <h5>More</h5><ul><li><a href="/projects/ai-vision/">Project overview</a></li><li><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code on GitHub ↗</a></li></ul>
 </details></aside>
 <article class="doc prose">
@@ -45,27 +50,27 @@
     <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py" target="_blank" rel="noopener">View on GitHub ↗</a><a href="/projects/ai-vision/code/ai_server.py" download>Download</a></div>
   <div class="io"><div><h6>Goes in</h6><p>One JPEG camera frame, sent from <a href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a> on Windows.</p></div><div><h6>Comes out</h6><p>A list of objects, each with a name (<code>"car"</code>, <code>"person"</code>), a confidence score and a box, plus how many milliseconds it took.</p></div></div>
 
-  <section id="ideas"><h2>The ideas you need</h2>
-    <h3>What YOLO actually does</h3>
+  <section id="ideas"><h2 id="the-ideas-you-need">The ideas you need</h2>
+    <h3 id="what-yolo-actually-does">What YOLO actually does</h3>
     <p>YOLO looks at a picture once and draws a box around every object it recognizes, with a label and a confidence score from 0 to 1. It
     already knows about 80 everyday things (cars, people, bikes, traffic lights, stop signs) because it was trained on a huge photo dataset
     before I downloaded it. It doesn't learn anything new from the simulator. Running a trained model like this is called
     <b>inference</b>.</p>
-    <h3>A box is just four numbers</h3>
+    <h3 id="a-box-is-just-four-numbers">A box is just four numbers</h3>
     <p>Every box is <code>[x1, y1, x2, y2]</code>: the top-left corner and the bottom-right corner, in pixels. <code>[100, 50, 180, 200]</code> means a box
     that starts 100 pixels from the left and 50 from the top, and ends at 180 across and 200 down.</p>
     <figure class="shot"><img src="/projects/ai-vision/learn/img/server-requests.png" alt="Real ai_server.py log with the first request" loading="lazy"><figcaption>My server starting up and answering its first frame. The first one is slow (1,887 ms) while the model warms up.</figcaption></figure>
-    <h3>Why a web server?</h3>
+    <h3 id="why-a-web-server">Why a web server?</h3>
     <p>The two computers need a common language. HTTP, the same thing your browser uses, is the easiest. Flask turns a Python function into
     an address you can send things to. This file makes two: <code>/health</code> to check it's alive, and <code>/detect</code> to do the work.</p>
     </section>
 
-  <section id="walk"><h2>Walk through the code</h2>
+  <section id="walk"><h2 id="walk-through-the-code">Walk through the code</h2>
   <p class="muted">In order, top to bottom. Line numbers match the real file, so you can jump to them in your editor
   (<kbd>Ctrl</kbd>+<kbd>G</kbd> in VS Code).</p>
-  <div class="part"><h3>Setting up<span class="lines">5–21</span></h3><p>Load the libraries, create the Flask app, and pick where the model runs. <code>"mps"</code> is Apple's GPU, which is much
+  <div class="part"><h3 id="setting-up5-21">Setting up<span class="lines">5–21</span></h3><p>Load the libraries, create the Flask app, and pick where the model runs. <code>"mps"</code> is Apple's GPU, which is much
         faster; if it isn't available it falls back to the regular CPU. The model is loaded <b>once</b> when the server starts, not for every
-        picture, because loading takes a few seconds.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 5–21 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py#L5-L21" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="5"></span><span class="k">from</span> flask <span class="k">import</span> Flask, request, jsonify
+        picture, because loading takes a few seconds.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 5–21 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py#L5-L21" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="5"></span><span class="k">from</span> flask <span class="k">import</span> Flask, request, jsonify
 <span class="ln" data-n="6"></span><span class="k">from</span> ultralytics <span class="k">import</span> YOLO
 <span class="ln" data-n="7"></span><span class="k">import</span> cv2
 <span class="ln" data-n="8"></span><span class="k">import</span> numpy <span class="k">as</span> np
@@ -81,11 +86,11 @@
 <span class="ln" data-n="18"></span>model = YOLO(<span class="s">&quot;yolo11n.pt&quot;</span>)
 <span class="ln" data-n="19"></span>
 <span class="ln" data-n="20"></span><span class="b">print</span>(<span class="s">&quot;AI model loaded&quot;</span>)
-<span class="ln" data-n="21"></span><span class="b">print</span>(<span class="s">&quot;Processing device:&quot;</span>, device)</code></pre></details></div><div class="part"><h3>The health check <code>health()</code><span class="lines">23–25</span></h3><p>Visit <code>http://your-mac:8080/health</code> and you get <code>{"status": "AI server ready"}</code> back. It's only a
-        "yes, I'm running" signal. It doesn't test the model.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 23–25 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py#L23-L25" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="23"></span>@app.route(<span class="s">&quot;/health&quot;</span>, methods=[<span class="s">&quot;GET&quot;</span>])
+<span class="ln" data-n="21"></span><span class="b">print</span>(<span class="s">&quot;Processing device:&quot;</span>, device)</code></pre></details></div><div class="part"><h3 id="the-health-check-health-23-25">The health check <code>health()</code><span class="lines">23–25</span></h3><p>Visit <code>http://your-mac:8080/health</code> and you get <code>{"status": "AI server ready"}</code> back. It's only a
+        "yes, I'm running" signal. It doesn't test the model.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 23–25 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py#L23-L25" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="23"></span>@app.route(<span class="s">&quot;/health&quot;</span>, methods=[<span class="s">&quot;GET&quot;</span>])
 <span class="ln" data-n="24"></span><span class="k">def</span> <span class="f">health</span>():
-<span class="ln" data-n="25"></span>    <span class="k">return</span> jsonify({<span class="s">&quot;status&quot;</span>: <span class="s">&quot;AI server ready&quot;</span>})</code></pre></details></div><div class="part"><h3>Receiving a picture <code>detect()</code><span class="lines">27–42</span></h3><p>This is the function that runs every time Windows sends a frame. It starts a stopwatch, then turns the raw bytes
-        of the JPEG back into an image OpenCV can use. If the bytes aren't a real picture, it answers with an error (HTTP 400) instead of crashing.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 27–42 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py#L27-L42" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="27"></span>@app.route(<span class="s">&quot;/detect&quot;</span>, methods=[<span class="s">&quot;POST&quot;</span>])
+<span class="ln" data-n="25"></span>    <span class="k">return</span> jsonify({<span class="s">&quot;status&quot;</span>: <span class="s">&quot;AI server ready&quot;</span>})</code></pre></details></div><div class="part"><h3 id="receiving-a-picture-detect-27-42">Receiving a picture <code>detect()</code><span class="lines">27–42</span></h3><p>This is the function that runs every time Windows sends a frame. It starts a stopwatch, then turns the raw bytes
+        of the JPEG back into an image OpenCV can use. If the bytes aren't a real picture, it answers with an error (HTTP 400) instead of crashing.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 27–42 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py#L27-L42" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="27"></span>@app.route(<span class="s">&quot;/detect&quot;</span>, methods=[<span class="s">&quot;POST&quot;</span>])
 <span class="ln" data-n="28"></span><span class="k">def</span> <span class="f">detect</span>():
 <span class="ln" data-n="29"></span>
 <span class="ln" data-n="30"></span>    start = time.perf_counter()
@@ -100,9 +105,9 @@
 <span class="ln" data-n="39"></span>    )
 <span class="ln" data-n="40"></span>
 <span class="ln" data-n="41"></span>    <span class="k">if</span> frame <span class="k">is</span> <span class="b">None</span>:
-<span class="ln" data-n="42"></span>        <span class="k">return</span> jsonify({<span class="s">&quot;error&quot;</span>: <span class="s">&quot;Invalid image&quot;</span>}), <span class="n">400</span></code></pre></details></div><div class="part"><h3>Running YOLO <code>detect()</code><span class="lines">44–64</span></h3><p>One line does the actual AI work: <code>model.predict(...)</code>. <code>conf=0.4</code> tells it to ignore anything it's less than
+<span class="ln" data-n="42"></span>        <span class="k">return</span> jsonify({<span class="s">&quot;error&quot;</span>: <span class="s">&quot;Invalid image&quot;</span>}), <span class="n">400</span></code></pre></details></div><div class="part"><h3 id="running-yolo-detect-44-64">Running YOLO <code>detect()</code><span class="lines">44–64</span></h3><p>One line does the actual AI work: <code>model.predict(...)</code>. <code>conf=0.4</code> tells it to ignore anything it's less than
         40% sure about. Then it loops over every box and turns each one into a simple dictionary: the object's name, the confidence rounded to two
-        decimals, and the four corner numbers.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 44–64 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py#L44-L64" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="44"></span><span class="c"># Run AI object detection</span>
+        decimals, and the four corner numbers.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 44–64 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py#L44-L64" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="44"></span><span class="c"># Run AI object detection</span>
 <span class="ln" data-n="45"></span>results = model.predict(
 <span class="ln" data-n="46"></span>    frame,
 <span class="ln" data-n="47"></span>    device=device,
@@ -122,8 +127,8 @@
 <span class="ln" data-n="61"></span>        <span class="s">&quot;object&quot;</span>: model.names[class_id],
 <span class="ln" data-n="62"></span>        <span class="s">&quot;confidence&quot;</span>: <span class="b">round</span>(confidence, <span class="n">2</span>),
 <span class="ln" data-n="63"></span>        <span class="s">&quot;box&quot;</span>: box.xyxy[<span class="n">0</span>].tolist()
-<span class="ln" data-n="64"></span>    })</code></pre></details></div><div class="part"><h3>Sending the answer back <code>detect()</code><span class="lines">66–74</span></h3><p>It stops the stopwatch, prints what it found (that's the scrolling log in the video on the overview page),
-        and returns everything as JSON. The time only covers work on the Mac, not the trip over the network.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 66–74 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py#L66-L74" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="66"></span>elapsed = (time.perf_counter() - start) * <span class="n">1000</span>
+<span class="ln" data-n="64"></span>    })</code></pre></details></div><div class="part"><h3 id="sending-the-answer-back-detect-66-74">Sending the answer back <code>detect()</code><span class="lines">66–74</span></h3><p>It stops the stopwatch, prints what it found (that's the scrolling log in the video on the overview page),
+        and returns everything as JSON. The time only covers work on the Mac, not the trip over the network.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 66–74 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py#L66-L74" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="66"></span>elapsed = (time.perf_counter() - start) * <span class="n">1000</span>
 <span class="ln" data-n="67"></span>
 <span class="ln" data-n="68"></span><span class="b">print</span>(<span class="s">&quot;Detected:&quot;</span>, detections)
 <span class="ln" data-n="69"></span><span class="b">print</span>(<span class="s">f&quot;</span><span class="s">Processing time: </span>{elapsed:<span class="s">.2f</span>}<span class="s"> ms</span><span class="s">&quot;</span>)
@@ -131,9 +136,9 @@
 <span class="ln" data-n="71"></span><span class="k">return</span> jsonify({
 <span class="ln" data-n="72"></span>    <span class="s">&quot;detections&quot;</span>: detections,
 <span class="ln" data-n="73"></span>    <span class="s">&quot;processing_ms&quot;</span>: <span class="b">round</span>(elapsed, <span class="n">2</span>)
-<span class="ln" data-n="74"></span>})</code></pre></details></div><div class="part"><h3>Starting the server<span class="lines">76–82</span></h3><p><code>if __name__ == "__main__"</code> means "only run this when the file is started directly". <code>host</code> is the
+<span class="ln" data-n="74"></span>})</code></pre></details></div><div class="part"><h3 id="starting-the-server76-82">Starting the server<span class="lines">76–82</span></h3><p><code>if __name__ == "__main__"</code> means "only run this when the file is started directly". <code>host</code> is the
         Mac's address on my network, so you'll change it to yours. <code>threaded=False</code> means it handles one picture at a time, which is
-        simpler and fine at five pictures a second.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 76–82 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py#L76-L82" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="76"></span><span class="k">if</span> __name__ == <span class="s">&quot;__main__&quot;</span>:
+        simpler and fine at five pictures a second.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 76–82 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/ai_server.py#L76-L82" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="76"></span><span class="k">if</span> __name__ == <span class="s">&quot;__main__&quot;</span>:
 <span class="ln" data-n="77"></span>    app.run(
 <span class="ln" data-n="78"></span>        host=<span class="s">&quot;172.16.214.78&quot;</span>,
 <span class="ln" data-n="79"></span>        port=<span class="n">8080</span>,
@@ -141,12 +146,12 @@
 <span class="ln" data-n="81"></span>        threaded=<span class="b">False</span>
 <span class="ln" data-n="82"></span>    )</code></pre></details></div></section>
 
-  <section id="watch"><h2>Watch out for</h2><ul><li>This is Flask's development server. It's fine at home, not for the open internet. It also has no password.</li>
+  <section id="watch"><h2 id="watch-out-for">Watch out for</h2><ul><li>This is Flask's development server. It's fine at home, not for the open internet. It also has no password.</li>
     <li>A confidence of 0.4 isn't "40% accurate". It's just the cutoff for what gets reported.</li></ul></section>
-  <section id="try"><h2>Try it yourself</h2><p>Test the server without CARLA at all. Save any photo with a car in it as <code>car.jpg</code>, start the server, and run this from the
+  <section id="try"><h2 id="try-it-yourself">Try it yourself</h2><p>Test the server without CARLA at all. Save any photo with a car in it as <code>car.jpg</code>, start the server, and run this from the
     same folder on Windows (use your Mac's address):</p><div class="shell"><div class="shell-label">Windows · PowerShell</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>curl.exe -X POST --data-binary &quot;@car.jpg&quot; -H &quot;Content-Type: image/jpeg&quot; http://192.168.1.23:8080/detect</code></pre></div><p>You'll get the JSON list back. Now change <code>conf=0.4</code> to <code>conf=0.15</code>, restart, and send the same photo. You'll see more
     objects, and some of them will be wrong. That's the tradeoff the threshold controls.</p></section>
-  <section id="check"><h2>Check yourself</h2><div class="qa"><details><summary>What would happen if the model were loaded inside detect()?</summary><div>It would reload for every single picture and take seconds each time, so the car would be working with very old information.</div></details><details><summary>Why check if frame is None?</summary><div>If the bytes that arrive aren't a valid image, OpenCV returns None. Without the check, the next line would crash the server.</div></details><details><summary>Does processing_ms include the network trip?</summary><div>No. It only measures decoding and running the model on the Mac. live_ai.py measures the full round trip separately.</div></details></div></section>
+  <section id="check"><h2 id="check-yourself">Check yourself</h2><div class="qa"><details><summary>What would happen if the model were loaded inside detect()?</summary><div>It would reload for every single picture and take seconds each time, so the car would be working with very old information.</div></details><details><summary>Why check if frame is None?</summary><div>If the bytes that arrive aren't a valid image, OpenCV returns None. Without the check, the next line would crash the server.</div></details><details><summary>Does processing_ms include the network trip?</summary><div>No. It only measures decoding and running the model on the Mac. live_ai.py measures the full round trip separately.</div></details></div></section>
   <div class="pager"><a href="/projects/ai-vision/learn/7-read-the-code/"><span>Back to</span><b>← Lesson 7: Read the code</b></a><a class="next" href="/projects/ai-vision/learn/live-ai/"><span>Next</span><b>live_ai.py →</b></a></div>
 </article>
 </main>
@@ -157,6 +162,7 @@
   </div>
 </footer>
 <script src="/projects/ai-vision/assets/av.js"></script>
+<script src="/projects/ai-vision/assets/glossary.js" defer></script>
 <script src="/projects/ai-vision/assets/course.js"></script>
 </body>
 </html>

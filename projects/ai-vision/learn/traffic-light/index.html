@@ -7,6 +7,11 @@
 <meta name="description" content="traffic_light.py explained in plain English: Looks inside each traffic light the AI found and decides if it is red, yellow or green.">
 <meta property="og:title" content="traffic_light.py: traffic lights · AI Vision">
 <meta property="og:description" content="traffic_light.py explained in plain English: Looks inside each traffic light the AI found and decides if it is red, yellow or green.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
@@ -28,12 +33,12 @@
   </div>
 </header>
 <main id="main" class="learn">
-<aside class="side" aria-label="Course contents"><details open><summary>Course contents</summary>
+<aside class="side" aria-label="Course contents"><div class="search" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the course  ( / )" aria-label="Search the course" autocomplete="off"><ul hidden></ul></div><details open><summary>Course contents</summary>
 <h5><a href="/projects/ai-vision/learn/" style="padding:0;border:0;color:inherit">Roadmap</a></h5>
 <div class="prog" style="margin:0 0 12px 12px"><div class="prog-bar"><i></i></div><span class="prog-t" style="font-size:12px"></span></div>
 <h5>Lessons</h5><ul><li><a class="lesson-link" data-lesson="1" href="/projects/ai-vision/learn/1-tools/"><span class="tick"></span><span>1. Get your tools</span></a></li><li><a class="lesson-link" data-lesson="2" href="/projects/ai-vision/learn/2-carla/"><span class="tick"></span><span>2. Install CARLA</span></a></li><li><a class="lesson-link" data-lesson="3" href="/projects/ai-vision/learn/3-ai-server/"><span class="tick"></span><span>3. Start the AI server</span></a></li><li><a class="lesson-link" data-lesson="4" href="/projects/ai-vision/learn/4-connect/"><span class="tick"></span><span>4. Connect the two computers</span></a></li><li><a class="lesson-link" data-lesson="5" href="/projects/ai-vision/learn/5-first-drive/"><span class="tick"></span><span>5. Your first drive</span></a></li><li><a class="lesson-link" data-lesson="6" href="/projects/ai-vision/learn/6-how-it-thinks/"><span class="tick"></span><span>6. How the car thinks</span></a></li><li><a class="lesson-link" data-lesson="7" href="/projects/ai-vision/learn/7-read-the-code/"><span class="tick"></span><span>7. Read the code</span></a></li><li><a class="lesson-link" data-lesson="8" href="/projects/ai-vision/learn/8-make-it-yours/"><span class="tick"></span><span>8. Make it yours</span></a></li></ul>
 <h5>Code walkthroughs</h5><ul><li><a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li><a href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a></li><li><a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a></li><li><a href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a></li><li><a href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></li><li><a href="/projects/ai-vision/learn/traffic-light/" class=on aria-current=page><code>traffic_light.py</code></a></li><li><a href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></li></ul>
-<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
+<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/glossary/">Glossary</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
 <h5>More</h5><ul><li><a href="/projects/ai-vision/">Project overview</a></li><li><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code on GitHub ↗</a></li></ul>
 </details></aside>
 <article class="doc prose">
@@ -45,31 +50,31 @@
     <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/traffic_light.py" target="_blank" rel="noopener">View on GitHub ↗</a><a href="/projects/ai-vision/code/traffic_light.py" download>Download</a></div>
   <div class="io"><div><h6>Goes in</h6><p>The color frame and the traffic light boxes YOLO found (with their distances).</p></div><div><h6>Comes out</h6><p>For each light: RED, YELLOW, GREEN or UNKNOWN, plus a color to draw it with.</p></div></div>
 
-  <section id="ideas"><h2>The ideas you need</h2>
-    <h3>Crop, then count</h3>
+  <section id="ideas"><h2 id="the-ideas-you-need">The ideas you need</h2>
+    <h3 id="crop-then-count">Crop, then count</h3>
     <p>It doesn't search the whole picture for lights. YOLO already found them. This just zooms into each box, which is much faster and avoids
     confusing red cars with red lights.</p>
-    <h3>Why red needs two ranges</h3>
+    <h3 id="why-red-needs-two-ranges">Why red needs two ranges</h3>
     <p>In HSV, hue is a circle from 0 to 180. Red sits right where the circle wraps around, so it shows up near 0 <i>and</i> near 180. The code checks
     both ends and adds them together. Yellow and green each need only one range.</p>
-    <h3>Picking a winner</h3>
+    <h3 id="picking-a-winner">Picking a winner</h3>
     <figure class="shot"><img src="/projects/ai-vision/learn/img/traffic-lights.png" alt="Four traffic lights classified as red, yellow, green and unknown" loading="lazy"><figcaption>Real results from <code>classify_color()</code> on test images. The last one has two colors glowing, so it's UNKNOWN.</figcaption></figure>
     <p>The top color must have at least 3 pixels or 1% of the crop (whichever is bigger), and be at least 1.5 times the second-place color. A small
     or tied result means UNKNOWN. Being honest about "I can't tell" is better than a wrong answer.</p>
     </section>
 
-  <section id="walk"><h2>Walk through the code</h2>
+  <section id="walk"><h2 id="walk-through-the-code">Walk through the code</h2>
   <p class="muted">In order, top to bottom. Line numbers match the real file, so you can jump to them in your editor
   (<kbd>Ctrl</kbd>+<kbd>G</kbd> in VS Code).</p>
-  <div class="part"><h3>Setting up <code>__init__()</code><span class="lines">7–14</span></h3><p>Stores the drawing colors for each state.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 7–14 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/traffic_light.py#L7-L14" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="7"></span><span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>):
+  <div class="part"><h3 id="setting-up-init-7-14">Setting up <code>__init__()</code><span class="lines">7–14</span></h3><p>Stores the drawing colors for each state.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 7–14 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/traffic_light.py#L7-L14" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="7"></span><span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>):
 <span class="ln" data-n="8"></span>
 <span class="ln" data-n="9"></span>    <span class="b">self</span>.colors = {
 <span class="ln" data-n="10"></span>        <span class="s">&quot;RED&quot;</span>: (<span class="n">0</span>, <span class="n">0</span>, <span class="n">255</span>),
 <span class="ln" data-n="11"></span>        <span class="s">&quot;YELLOW&quot;</span>: (<span class="n">0</span>, <span class="n">255</span>, <span class="n">255</span>),
 <span class="ln" data-n="12"></span>        <span class="s">&quot;GREEN&quot;</span>: (<span class="n">0</span>, <span class="n">255</span>, <span class="n">0</span>),
 <span class="ln" data-n="13"></span>        <span class="s">&quot;UNKNOWN&quot;</span>: (<span class="n">180</span>, <span class="n">180</span>, <span class="n">180</span>)
-<span class="ln" data-n="14"></span>    }</code></pre></details></div><div class="part"><h3>Going through the lights <code>detect()</code><span class="lines">16–52</span></h3><p>For every detection named "traffic light", crop its box from the frame, classify the color, and collect the
-        result with its ID, box and distance.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 16–52 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/traffic_light.py#L16-L52" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="16"></span><span class="k">def</span> <span class="f">detect</span>(<span class="b">self</span>, frame, detections):
+<span class="ln" data-n="14"></span>    }</code></pre></details></div><div class="part"><h3 id="going-through-the-lights-detect-16-52">Going through the lights <code>detect()</code><span class="lines">16–52</span></h3><p>For every detection named "traffic light", crop its box from the frame, classify the color, and collect the
+        result with its ID, box and distance.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 16–52 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/traffic_light.py#L16-L52" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="16"></span><span class="k">def</span> <span class="f">detect</span>(<span class="b">self</span>, frame, detections):
 <span class="ln" data-n="17"></span>
 <span class="ln" data-n="18"></span>    results = []
 <span class="ln" data-n="19"></span>
@@ -105,8 +110,8 @@
 <span class="ln" data-n="49"></span>            <span class="s">&quot;color&quot;</span>: <span class="b">self</span>.colors[state]
 <span class="ln" data-n="50"></span>        })
 <span class="ln" data-n="51"></span>
-<span class="ln" data-n="52"></span>    <span class="k">return</span> results</code></pre></details></div><div class="part"><h3>Counting colors <code>classify_color()</code><span class="lines">54–139</span></h3><p>Convert the crop to HSV, build a mask for each color (two for red), count the matching pixels with
-        <code>countNonZero</code>, then apply the winner rules.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 54–139 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/traffic_light.py#L54-L139" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="54"></span><span class="k">def</span> <span class="f">classify_color</span>(<span class="b">self</span>, crop):
+<span class="ln" data-n="52"></span>    <span class="k">return</span> results</code></pre></details></div><div class="part"><h3 id="counting-colors-classify-color-54-139">Counting colors <code>classify_color()</code><span class="lines">54–139</span></h3><p>Convert the crop to HSV, build a mask for each color (two for red), count the matching pixels with
+        <code>countNonZero</code>, then apply the winner rules.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 54–139 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/traffic_light.py#L54-L139" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="54"></span><span class="k">def</span> <span class="f">classify_color</span>(<span class="b">self</span>, crop):
 <span class="ln" data-n="55"></span>
 <span class="ln" data-n="56"></span>    <span class="k">if</span> crop.size == <span class="n">0</span>:
 <span class="ln" data-n="57"></span>
@@ -191,7 +196,7 @@
 <span class="ln" data-n="136"></span>
 <span class="ln" data-n="137"></span>        <span class="k">return</span> <span class="s">&quot;UNKNOWN&quot;</span>
 <span class="ln" data-n="138"></span>
-<span class="ln" data-n="139"></span>    <span class="k">return</span> state</code></pre></details></div><div class="part"><h3>Drawing <code>draw()</code><span class="lines">141–178</span></h3><p>A box and a label like <code>LIGHT: RED | 23.4m</code> on the dashboard.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 141–178 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/traffic_light.py#L141-L178" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="141"></span><span class="k">def</span> <span class="f">draw</span>(<span class="b">self</span>, frame, results):
+<span class="ln" data-n="139"></span>    <span class="k">return</span> state</code></pre></details></div><div class="part"><h3 id="drawing-draw-141-178">Drawing <code>draw()</code><span class="lines">141–178</span></h3><p>A box and a label like <code>LIGHT: RED | 23.4m</code> on the dashboard.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 141–178 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/traffic_light.py#L141-L178" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="141"></span><span class="k">def</span> <span class="f">draw</span>(<span class="b">self</span>, frame, results):
 <span class="ln" data-n="142"></span>
 <span class="ln" data-n="143"></span>    <span class="k">for</span> light <span class="k">in</span> results:
 <span class="ln" data-n="144"></span>
@@ -230,12 +235,12 @@
 <span class="ln" data-n="177"></span>
 <span class="ln" data-n="178"></span>    <span class="k">return</span> frame</code></pre></details></div></section>
 
-  <section id="watch"><h2>Watch out for</h2><ul><li>It doesn't know which light is for your lane. If several are visible, it shows all of them.</li>
+  <section id="watch"><h2 id="watch-out-for">Watch out for</h2><ul><li>It doesn't know which light is for your lane. If several are visible, it shows all of them.</li>
     <li>It doesn't control braking. CARLA's autopilot obeys the lights.</li>
     <li>Far-away lights are only a few pixels, so they often come out UNKNOWN.</li></ul></section>
-  <section id="try"><h2>Try it yourself</h2><p>Change the 1.5 "winner must beat second place" ratio to 1.1. More lights get a color, but watch for wrong ones, like a light
+  <section id="try"><h2 id="try-it-yourself">Try it yourself</h2><p>Change the 1.5 "winner must beat second place" ratio to 1.1. More lights get a color, but watch for wrong ones, like a light
     in sunset glare called red when it's yellow. Then try 2.5 and count how many turn UNKNOWN.</p></section>
-  <section id="check"><h2>Check yourself</h2><div class="qa"><details><summary>Why does red need two masks?</summary><div>Hue wraps around like a circle, and red sits on both sides of the wrap point (near 0 and near 180).</div></details><details><summary>Why not search the whole image for red circles?</summary><div>YOLO already found the lights. Looking only inside those boxes is faster and avoids red cars and signs.</div></details><details><summary>When does it say UNKNOWN?</summary><div>When too few pixels match, or the top two colors are too close to call.</div></details></div></section>
+  <section id="check"><h2 id="check-yourself">Check yourself</h2><div class="qa"><details><summary>Why does red need two masks?</summary><div>Hue wraps around like a circle, and red sits on both sides of the wrap point (near 0 and near 180).</div></details><details><summary>Why not search the whole image for red circles?</summary><div>YOLO already found the lights. Looking only inside those boxes is faster and avoids red cars and signs.</div></details><details><summary>When does it say UNKNOWN?</summary><div>When too few pixels match, or the top two colors are too close to call.</div></details></div></section>
   <div class="pager"><a href="/projects/ai-vision/learn/lane-detection/"><span>Previous</span><b>← lane_detection.py</b></a><a class="next" href="/projects/ai-vision/learn/pedestrian-prediction/"><span>Next</span><b>pedestrian_prediction.py →</b></a></div>
 </article>
 </main>
@@ -246,6 +251,7 @@
   </div>
 </footer>
 <script src="/projects/ai-vision/assets/av.js"></script>
+<script src="/projects/ai-vision/assets/glossary.js" defer></script>
 <script src="/projects/ai-vision/assets/course.js"></script>
 </body>
 </html>

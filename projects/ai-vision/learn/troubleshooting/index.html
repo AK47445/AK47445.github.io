@@ -7,6 +7,11 @@
 <meta name="description" content="Find your problem below. Most issues are a version mismatch, a wrong address, or a program started in the wrong order.">
 <meta property="og:title" content="Troubleshooting · AI Vision course">
 <meta property="og:description" content="Find your problem below. Most issues are a version mismatch, a wrong address, or a program started in the wrong order.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
@@ -28,12 +33,12 @@
   </div>
 </header>
 <main id="main" class="learn">
-<aside class="side" aria-label="Course contents"><details open><summary>Course contents</summary>
+<aside class="side" aria-label="Course contents"><div class="search" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the course  ( / )" aria-label="Search the course" autocomplete="off"><ul hidden></ul></div><details open><summary>Course contents</summary>
 <h5><a href="/projects/ai-vision/learn/" style="padding:0;border:0;color:inherit">Roadmap</a></h5>
 <div class="prog" style="margin:0 0 12px 12px"><div class="prog-bar"><i></i></div><span class="prog-t" style="font-size:12px"></span></div>
 <h5>Lessons</h5><ul><li><a class="lesson-link" data-lesson="1" href="/projects/ai-vision/learn/1-tools/"><span class="tick"></span><span>1. Get your tools</span></a></li><li><a class="lesson-link" data-lesson="2" href="/projects/ai-vision/learn/2-carla/"><span class="tick"></span><span>2. Install CARLA</span></a></li><li><a class="lesson-link" data-lesson="3" href="/projects/ai-vision/learn/3-ai-server/"><span class="tick"></span><span>3. Start the AI server</span></a></li><li><a class="lesson-link" data-lesson="4" href="/projects/ai-vision/learn/4-connect/"><span class="tick"></span><span>4. Connect the two computers</span></a></li><li><a class="lesson-link" data-lesson="5" href="/projects/ai-vision/learn/5-first-drive/"><span class="tick"></span><span>5. Your first drive</span></a></li><li><a class="lesson-link" data-lesson="6" href="/projects/ai-vision/learn/6-how-it-thinks/"><span class="tick"></span><span>6. How the car thinks</span></a></li><li><a class="lesson-link" data-lesson="7" href="/projects/ai-vision/learn/7-read-the-code/"><span class="tick"></span><span>7. Read the code</span></a></li><li><a class="lesson-link" data-lesson="8" href="/projects/ai-vision/learn/8-make-it-yours/"><span class="tick"></span><span>8. Make it yours</span></a></li></ul>
 <h5>Code walkthroughs</h5><ul><li><a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li><a href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a></li><li><a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a></li><li><a href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a></li><li><a href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></li><li><a href="/projects/ai-vision/learn/traffic-light/"><code>traffic_light.py</code></a></li><li><a href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></li></ul>
-<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/" class=on aria-current=page>Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
+<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/glossary/">Glossary</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/" class=on aria-current=page>Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
 <h5>More</h5><ul><li><a href="/projects/ai-vision/">Project overview</a></li><li><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code on GitHub ↗</a></li></ul>
 </details></aside>
 <article class="doc prose">
@@ -41,7 +46,7 @@
   <h1>Troubleshooting</h1>
   <p class="lede">Find your problem below. Most issues are a version mismatch, a wrong address, or a program started in the wrong order.</p>
   
-<h2>Error messages</h2>
+<h2 id="error-messages">Error messages</h2>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>You see</th><th>Try this</th></tr></thead><tbody>
 <tr><td><code>ModuleNotFoundError</code></td><td>Your environment isn't active. Run <code>.\venv\Scripts\Activate.ps1</code> (Windows) or <code>conda activate carla-ai</code> (Mac) and try again.</td></tr>
 <tr><td><code>cannot unpack non-iterable numpy.int32 object</code></td><td>OpenCV 5 is installed. Run <code>pip install "opencv-python&lt;5"</code>.</td></tr>
@@ -52,17 +57,17 @@
 <tr><td><code>python</code> is not recognized</td><td>Python isn't on PATH. Reinstall it and tick "Add python.exe to PATH".</td></tr>
 <tr><td>Slow, choppy frames</td><td>Use <code>-quality-level=Low</code>, stop the traffic script, and check GPU use.</td></tr>
 </tbody></table></div>
-<h2>The car keeps stopping for no reason</h2>
+<h2 id="the-car-keeps-stopping-for-no-reason">The car keeps stopping for no reason</h2>
 <p>This is on purpose. If the AI goes quiet, the data gets old, or there's no depth image, the safety check says <code>UNKNOWN</code>. After one full
 second of <code>UNKNOWN</code>, the brakes treat it as a sensor failure and stop the car, even on an empty road. "AI ONLINE" only means the Mac answered.</p>
-<h3>How old is too old?</h3>
+<h3 id="how-old-is-too-old">How old is too old?</h3>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Check</th><th>Limit</th></tr></thead><tbody>
 <tr><td>Camera frame age</td><td class="num">1 s</td></tr><tr><td>AI result age (real time)</td><td class="num">0.75 s</td></tr>
 <tr><td>AI result age (sim time)</td><td class="num">0.60 s</td></tr><tr><td>Depth must match within</td><td class="num">0.15 s</td></tr>
 <tr><td>Last good AI answer</td><td class="num">under 2 s</td></tr><tr><td>Network timeouts (connect / read)</td><td class="num">1.5 s / 2 s</td></tr>
 </tbody></table></div>
 <div class="note"><p><b>Don't switch off the safety stop</b> to make timeouts go away. Fix why the data is late: a slow network, a slow Mac, or CARLA struggling.</p></div>
-<h2>Useful commands</h2>
+<h2 id="useful-commands">Useful commands</h2>
 <div class="tabs" data-os><div class="tab-btns" role="tablist"><button type="button" role="tab">Windows</button><button type="button" role="tab">Mac</button></div><div class="tab-panel" role="tabpanel"><div class="shell"><div class="shell-label">PowerShell</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>Get-ChildItem
 python -m pip show carla opencv-python numpy requests
 Get-Content .\braking_events_v60.csv -Tail 10</code></pre></div></div><div class="tab-panel" role="tabpanel"><div class="shell"><div class="shell-label">Terminal</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>conda env list
@@ -78,6 +83,7 @@ ipconfig getifaddr en0</code></pre></div></div></div>
   </div>
 </footer>
 <script src="/projects/ai-vision/assets/av.js"></script>
+<script src="/projects/ai-vision/assets/glossary.js" defer></script>
 <script src="/projects/ai-vision/assets/course.js"></script>
 </body>
 </html>

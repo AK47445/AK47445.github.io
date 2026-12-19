@@ -7,6 +7,11 @@
 <meta name="description" content="You don&#x27;t need to be an expert. These are the pieces this project uses over and over.">
 <meta property="og:title" content="Python crash course · AI Vision course">
 <meta property="og:description" content="You don&#x27;t need to be an expert. These are the pieces this project uses over and over.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
@@ -28,12 +33,12 @@
   </div>
 </header>
 <main id="main" class="learn">
-<aside class="side" aria-label="Course contents"><details open><summary>Course contents</summary>
+<aside class="side" aria-label="Course contents"><div class="search" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the course  ( / )" aria-label="Search the course" autocomplete="off"><ul hidden></ul></div><details open><summary>Course contents</summary>
 <h5><a href="/projects/ai-vision/learn/" style="padding:0;border:0;color:inherit">Roadmap</a></h5>
 <div class="prog" style="margin:0 0 12px 12px"><div class="prog-bar"><i></i></div><span class="prog-t" style="font-size:12px"></span></div>
 <h5>Lessons</h5><ul><li><a class="lesson-link" data-lesson="1" href="/projects/ai-vision/learn/1-tools/"><span class="tick"></span><span>1. Get your tools</span></a></li><li><a class="lesson-link" data-lesson="2" href="/projects/ai-vision/learn/2-carla/"><span class="tick"></span><span>2. Install CARLA</span></a></li><li><a class="lesson-link" data-lesson="3" href="/projects/ai-vision/learn/3-ai-server/"><span class="tick"></span><span>3. Start the AI server</span></a></li><li><a class="lesson-link" data-lesson="4" href="/projects/ai-vision/learn/4-connect/"><span class="tick"></span><span>4. Connect the two computers</span></a></li><li><a class="lesson-link" data-lesson="5" href="/projects/ai-vision/learn/5-first-drive/"><span class="tick"></span><span>5. Your first drive</span></a></li><li><a class="lesson-link" data-lesson="6" href="/projects/ai-vision/learn/6-how-it-thinks/"><span class="tick"></span><span>6. How the car thinks</span></a></li><li><a class="lesson-link" data-lesson="7" href="/projects/ai-vision/learn/7-read-the-code/"><span class="tick"></span><span>7. Read the code</span></a></li><li><a class="lesson-link" data-lesson="8" href="/projects/ai-vision/learn/8-make-it-yours/"><span class="tick"></span><span>8. Make it yours</span></a></li></ul>
 <h5>Code walkthroughs</h5><ul><li><a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li><a href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a></li><li><a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a></li><li><a href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a></li><li><a href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></li><li><a href="/projects/ai-vision/learn/traffic-light/"><code>traffic_light.py</code></a></li><li><a href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></li></ul>
-<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/" class=on aria-current=page>Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
+<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/glossary/">Glossary</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/" class=on aria-current=page>Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
 <h5>More</h5><ul><li><a href="/projects/ai-vision/">Project overview</a></li><li><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code on GitHub ↗</a></li></ul>
 </details></aside>
 <article class="doc prose">
@@ -41,19 +46,19 @@
   <h1>Python crash course</h1>
   <p class="lede">You don't need to be an expert. These are the pieces this project uses over and over.</p>
   
-<h2>Values</h2>
+<h2 id="values">Values</h2>
 <p><code>speed_mph = 0.0</code> is a decimal number. <code>ai_online = False</code> is true/false. <code>AI_URL</code> is text. <code>None</code> means "nothing yet".
 A <b>list</b> <code>[1, 2, 3]</code> keeps things in order, a <b>dictionary</b> <code>{"risk": "LOW"}</code> looks things up by name, a <b>set</b> holds things without duplicates.</p>
-<h2>Functions and classes</h2>
+<h2 id="functions-and-classes">Functions and classes</h2>
 <p><code>def</code> makes a reusable function. A <b>class</b> bundles data with the functions that use it. <code>__init__</code> sets up a new object; <code>self</code>
 means "this object". So <code>safety = SafetySystem()</code> makes one, and <code>safety.evaluate(...)</code> asks it to do its job.</p>
-<h2>Decisions and loops</h2>
+<h2 id="decisions-and-loops">Decisions and loops</h2>
 <p><code>if</code> / <code>elif</code> / <code>else</code> choose. <code>for</code> goes through items; <code>while</code> repeats until something changes. <code>continue</code> skips to the
 next round, <code>break</code> leaves the loop, <code>return</code> hands back a result.</p>
-<h2>Imports and errors</h2>
+<h2 id="imports-and-errors">Imports and errors</h2>
 <p><code>import cv2</code> loads a library. <code>from safety_system import SafetySystem</code> loads a class from your own file. <code>try</code> / <code>except</code> catches errors;
 <code>finally</code> always runs, which is where cleanup goes. Indentation decides what belongs inside what.</p>
-<h2>Try it</h2>
+<h2 id="try-it">Try it</h2>
 <p>Save this as a new file and run it with <code>python try_it.py</code>:</p>
 <pre class="code plain"><code><span class="k">def</span> <span class="f">stopping_distance</span>(speed_mph):
     speed = speed_mph * <span class="n">0.44704</span>          <span class="c"># mph to meters per second</span>
@@ -67,7 +72,7 @@ next round, <code>break</code> leaves the loop, <code>return</code> hands back a
 20 mph -&gt; 14.0 m OK
 30 mph -&gt; 26.2 m CRITICAL</pre></div>
 <p>That's a tiny version of what <code>safety_system.py</code> does. Want more? The official <a class="link" href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">Python tutorial</a> is excellent.</p>
-<h2>Quick quiz</h2><div class="quiz"><div class="q" data-a="1"><p>What does self mean inside a class?</p><div class="opts"><button type="button" class="opt">The Python program</button><button type="button" class="opt">This particular object</button><button type="button" class="opt">The file name</button></div><p class="why">self lets a method read and change its own object's data, like self.reaction_time.</p></div><div class="q" data-a="0"><p>Where should cleanup code go so it always runs?</p><div class="opts"><button type="button" class="opt">In finally</button><button type="button" class="opt">At the top of the file</button><button type="button" class="opt">In an if</button></div><p class="why">finally runs whether the try block finished, failed or was interrupted.</p></div><div class="q" data-a="1"><p>result = {"risk": "LOW"}. How do you get "LOW"?</p><div class="opts"><button type="button" class="opt">result.risk</button><button type="button" class="opt">result["risk"]</button><button type="button" class="opt">result(risk)</button></div><p class="why">Dictionaries are read with square brackets and the key.</p></div><p class="quiz-score">Pick an answer to see if you're right.</p></div>
+<h2 id="quick-quiz">Quick quiz</h2><div class="quiz"><div class="q" data-a="1"><p>What does self mean inside a class?</p><div class="opts"><button type="button" class="opt">The Python program</button><button type="button" class="opt">This particular object</button><button type="button" class="opt">The file name</button></div><p class="why">self lets a method read and change its own object's data, like self.reaction_time.</p></div><div class="q" data-a="0"><p>Where should cleanup code go so it always runs?</p><div class="opts"><button type="button" class="opt">In finally</button><button type="button" class="opt">At the top of the file</button><button type="button" class="opt">In an if</button></div><p class="why">finally runs whether the try block finished, failed or was interrupted.</p></div><div class="q" data-a="1"><p>result = {"risk": "LOW"}. How do you get "LOW"?</p><div class="opts"><button type="button" class="opt">result.risk</button><button type="button" class="opt">result["risk"]</button><button type="button" class="opt">result(risk)</button></div><p class="why">Dictionaries are read with square brackets and the key.</p></div><p class="quiz-score">Pick an answer to see if you're right.</p></div>
   <div class="pager"><a href="/projects/ai-vision/learn/"><span>Back to</span><b>← Roadmap</b></a></div>
 </article>
 </main>
@@ -78,6 +83,7 @@ next round, <code>break</code> leaves the loop, <code>return</code> hands back a
   </div>
 </footer>
 <script src="/projects/ai-vision/assets/av.js"></script>
+<script src="/projects/ai-vision/assets/glossary.js" defer></script>
 <script src="/projects/ai-vision/assets/course.js"></script>
 </body>
 </html>

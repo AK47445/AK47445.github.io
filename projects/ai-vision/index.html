@@ -7,6 +7,11 @@
 <meta name="description" content="A self-braking car in the CARLA simulator: YOLO11 on a Mac finds objects, a Windows PC measures distance and brakes. Demo, braking lab and a plain-English guide to the code.">
 <meta property="og:title" content="AI Vision · Ayan Khan">
 <meta property="og:description" content="A self-braking car in the CARLA simulator: YOLO11 on a Mac finds objects, a Windows PC measures distance and brakes. Demo, braking lab and a plain-English guide to the code.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ayank.org/projects/ai-vision/learn/img/og-ai-vision.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ayank.org/projects/ai-vision/learn/img/og-ai-vision.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
@@ -29,16 +34,26 @@
 </header>
 <main id="main">
 <div class="wrap">
-  <div class="hero">
-    <div class="meta"><span>Personal project</span><span>2026</span><span>Version 6.0</span><span>Python</span></div>
-    <h1>AI Vision</h1>
-    <p class="lede">A car in the <strong>CARLA driving simulator</strong> that watches the road through a camera, spots cars and people with
-    <strong>YOLO11</strong>, works out how far away they are, and <strong>hits the brakes on its own</strong> when something gets too close.</p>
-    <div class="btns">
-      <a class="btn primary" href="/projects/ai-vision/learn/">Take the free course →</a>
-      <a class="btn" href="#footage">Watch the demo</a>
-      <a class="btn" href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Source code ↗</a>
+  <div class="hero2">
+    <div>
+      <div class="meta"><span>Personal project</span><span>2026</span><span>Version 6.0</span><span>Python</span></div>
+      <h1>AI Vision</h1>
+      <p class="lede">A car in the <strong>CARLA driving simulator</strong> that watches the road through a camera, spots cars and people with
+      <strong>YOLO11</strong>, works out how far away they are, and <strong>hits the brakes on its own</strong> when something gets too close.</p>
+      <div class="btns">
+        <a class="btn primary" href="/projects/ai-vision/learn/">Take the free course →</a>
+        <a class="btn" href="#simulation">Drive it yourself</a>
+        <a class="btn" href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Source code ↗</a>
+      </div>
     </div>
+    <div class="pic">
+      <img src="/projects/ai-vision/learn/img/dashboard-hero.jpg" alt="The AI Vision dashboard braking for a car 9.1 meters ahead" width="800" height="600">
+      <span class="hand">braking for a car 9 m ahead ↑</span>
+    </div>
+  </div>
+  <div class="facts-line">
+    <div><b>2</b>computers</div><div><b>~5/s</b>frames sent to the AI</div><div><b>45–90 ms</b>per detection</div>
+    <div><b>82</b>logged brake events</div><div><b>7</b>Python files</div>
   </div>
 
   <section id="footage" aria-label="Driving demo">
@@ -51,7 +66,7 @@
   </section>
 
   <section class="sec narrow prose" id="how">
-    <h2>How it works</h2>
+    <h2 id="how-it-works">How it works</h2>
     <p>I split the work across two computers I already had. My Windows PC (RTX 4070 Ti) runs the simulator, because CARLA needs a strong
     graphics card. My MacBook (M2) runs the object detector. About five times a second, the PC sends a camera frame to the Mac over my home
     network, and the Mac answers with a list of what it found.</p>
@@ -67,13 +82,8 @@
     <li><span class="where">Windows</span><b>Brake</b><p>Stop, wait for a clear road, give control back.</p></li>
   </ol>
 
-  <section class="sec narrow" style="padding-top:34px">
-    <figure class="shot"><img src="/projects/ai-vision/learn/img/dashboard-braking.jpg" alt="The AI Vision dashboard while braking for a car ahead" loading="lazy">
-    <figcaption><b>The dashboard, mid-brake.</b> The car ahead is 9.1 m away, inside the stopping distance, so it brakes at 75%. Drawn by the project's own dashboard code on a test road.</figcaption></figure>
-  </section>
-
   <section class="sec" id="built">
-    <h2>What I wrote vs. what I used</h2>
+    <h2 id="what-i-wrote-vs-what-i-used">What I wrote vs. what I used</h2>
     <p class="muted narrow">I didn't train a neural network for this. The detector is a pretrained model; the work is everything around it.</p>
     <div class="cols">
       <div>
@@ -103,42 +113,43 @@
 
   <section class="sec" id="simulation">
     <div class="narrow prose">
-      <h2>Try the braking math</h2>
-      <p>This uses the same numbers as <a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a>: half a second to react,
-      braking at 5&nbsp;m/s², plus a 1.5&nbsp;m buffer. Move the sliders and watch when the car decides to brake.</p>
+      <h2 id="drive-it-yourself">Drive it yourself</h2>
+      <p>A top-down version of the real thing. It uses the same rules as <a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a>
+      and <a href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a>: 5 AI looks per second, the stopping-distance
+      formula, two sightings before trusting an obstacle, and the wait-for-a-clear-road rules. Pick a situation and press Start.</p>
     </div>
-    <div class="lab">
-      <div class="lab-grid">
-        <canvas id="roadCanvas" aria-label="Top-down drawing of the car, the obstacle and the stopping distance"></canvas>
-        <div class="lab-side">
-          <div class="ctrl"><label for="speed">Car speed <strong id="speedLabel">25 mph</strong></label><input type="range" id="speed" min="0" max="60" value="25"></div>
-          <div class="ctrl"><label for="distance">Distance to obstacle <strong id="distanceLabel">20 m</strong></label><input type="range" id="distance" min="1" max="100" value="20"></div>
-          <div class="ctrl-row">
-            <div class="ctrl"><label for="object">Obstacle</label><select id="object"><option value="car">Car</option><option value="person">Person</option><option value="bicycle">Bicycle</option></select></div>
-            <div class="ctrl"><label for="closing">It is…</label><select id="closing"><option value="stationary">Stopped</option><option value="moving">Moving at half my speed</option><option value="equal">Moving at my speed</option></select></div>
-          </div>
-          <div class="presets" aria-label="Examples">
-            <button type="button" onclick="scenario(25,65,'car','moving')">Normal driving</button>
-            <button type="button" onclick="scenario(20,12,'person','stationary')">Person ahead</button>
-            <button type="button" onclick="scenario(35,3,'car','stationary')">Emergency</button>
-            <button type="button" onclick="scenario(15,25,'bicycle','moving')">Cyclist</button>
-          </div>
+    <div class="sim" id="sim">
+      <div class="sim-grid">
+        <div class="sim-view"><canvas aria-label="Top-down view of the car, the road and the obstacle"></canvas></div>
+        <div class="sim-side">
+          <div><label for="simScenario">Situation</label>
+            <select id="simScenario"><option value="stopped">Broken-down car ahead</option><option value="person">Person crossing</option>
+            <option value="slow">Slow car ahead</option><option value="dropout">The AI goes offline</option></select></div>
+          <p class="sim-tip" id="simTip"></p>
+          <div><label for="simSpeed">Your speed <strong id="simSpeedOut">25 mph</strong></label><input type="range" id="simSpeed" min="10" max="50" value="25"></div>
+          <div><label for="simDist">Starting distance <strong id="simDistOut">40 m</strong></label><input type="range" id="simDist" min="20" max="80" value="40"></div>
+          <div class="sim-btns"><button type="button" id="simGo">▶ Start</button><button type="button" id="simReset">Reset</button><button type="button" id="simAction" hidden></button></div>
+          <div class="sim-state" aria-label="Brake controller state"><span data-st="AUTOPILOT">AUTOPILOT</span><i>→</i><span data-st="BRAKING">BRAKING</span><i>→</i><span data-st="HOLDING">HOLDING</span></div>
         </div>
       </div>
-      <div class="readout">
-        <div><span>Stopping distance</span><strong id="stoppingOutput">–</strong></div>
-        <div><span>Time to impact</span><strong id="ttcOutput">–</strong></div>
-        <div><span>Risk</span><strong id="riskOutput">–</strong></div>
-        <div><span>Brake</span><strong id="brakeOutput">–</strong></div>
+      <div class="sim-read">
+        <div><span>Time</span><strong data-s="time">0.0 s</strong></div>
+        <div><span>Speed</span><strong data-s="speed">–</strong></div>
+        <div><span>Gap</span><strong data-s="dist">–</strong></div>
+        <div><span>Stop distance</span><strong data-s="stop">–</strong></div>
+        <div><span>Impact in</span><strong data-s="ttc">–</strong></div>
+        <div><span>Risk</span><strong data-s="risk">–</strong></div>
+        <div><span>Brake</span><strong data-s="brake">–</strong></div>
       </div>
-      <p class="lab-why" id="reasonOutput"></p>
+      <ul class="sim-log" id="simLog" aria-live="polite"></ul>
     </div>
-    <p class="small muted" style="margin-top:10px">A simplified version: it assumes the camera and depth readings are good and the obstacle is right in front of the car. It doesn't run CARLA or YOLO in your browser.</p>
+    <p class="small muted" style="margin-top:10px">Simplified: the AI here never misses or mislabels anything, and braking power is an estimate. The real system
+    gets its readings from YOLO and CARLA's depth camera, which is where most of the difficulty lives.</p>
   </section>
 
   <section class="sec" id="results">
     <div class="narrow prose">
-      <h2>What the logs say</h2>
+      <h2 id="what-the-logs-say">What the logs say</h2>
       <p>Every time the brakes do something, the program writes a row to a CSV file. These are the totals from my test runs.</p>
     </div>
     <div class="tbl-wrap narrow"><table class="tbl">
@@ -166,11 +177,11 @@
   </section>
 
   <section class="sec" id="learn">
-    <div class="sec-head"><h2>Build your own</h2><a class="link" href="/projects/ai-vision/learn/">See the full roadmap →</a></div>
+    <div class="sec-head"><h2 id="build-your-own">Build your own</h2><a class="link" href="/projects/ai-vision/learn/">See the full roadmap →</a></div>
     <p class="muted narrow">I turned this into a free 8-lesson course: download links, setup steps for both computers, hands-on demos of how the
     car thinks, quizzes, and a plain-English walkthrough of every file. If you know a little Python, you can build it.</p>
     <div class="btns" style="margin:16px 0 8px"><a class="btn primary" href="/projects/ai-vision/learn/">Start the course →</a><a class="btn" href="/projects/ai-vision/learn/6-how-it-thinks/">Try the interactive demos</a></div>
-    <h3 style="margin-top:30px">Code walkthroughs</h3>
+    <h3 style="margin-top:30px" id="code-walkthroughs">Code walkthroughs</h3>
     <div class="chapters"><a class="chap" href="/projects/ai-vision/learn/ai-server/"><span class="n">84 lines</span>
 <span class="fn">ai_server.py</span><b>The AI server</b><p>A tiny web server on the Mac. A picture goes in, a list of objects comes out.</p></a>
 <a class="chap" href="/projects/ai-vision/learn/live-ai/"><span class="n">1,988 lines</span>
@@ -188,7 +199,7 @@
   </section>
 
   <section class="sec narrow prose" id="limits">
-    <h2>What it can't do</h2>
+    <h2 id="what-it-can-t-do">What it can't do</h2>
     <ul>
       <li>It only runs in a simulator. It was never on a real car and it isn't road-safe.</li>
       <li>It doesn't steer. CARLA's autopilot drives; my code only decides when to brake.</li>
@@ -206,60 +217,7 @@
   </div>
 </footer>
 <script src="/projects/ai-vision/assets/av.js"></script>
-<script>
-(function(){
-  var $ = function(id){return document.getElementById(id)};
-  var speed=$('speed'), dist=$('distance'), obj=$('object'), mot=$('closing');
-  window.scenario=function(s,d,o,c){speed.value=s;dist.value=d;obj.value=o;mot.value=c;update()};
-  var canvas=$('roadCanvas'), ctx=canvas.getContext('2d');
-  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
-  function update(){
-    var mph=+speed.value, d=+dist.value, o=obj.value;
-    var ms=mph*0.44704;
-    // same numbers as safety_system.py: 0.5 s reaction, 5 m/s² braking, 1.5 m buffer
-    var stop=ms*0.5 + ms*ms/(2*5.0) + 1.5;
-    var closing = mot.value==='moving' ? ms*0.5 : mot.value==='equal' ? 0 : ms;
-    var ttc = closing>0 ? d/closing : Infinity;
-    var risk='LOW', brake=0, why='Nothing close enough to worry about. Autopilot keeps driving.';
-    if (d<=2.5 || (ttc<=1.0 && d<=stop+3)) {risk='CRITICAL';brake=1;why='Too close, or about to hit within a second. Full brake.';}
-    else if (d<=stop) {risk='CRITICAL';brake=0.75;why='The obstacle is inside the stopping distance, so the car brakes hard (75%).';}
-    else if (d<=stop+3) {risk='ELEVATED';if(closing>0.8&&mph>3)brake=0.30;why= brake ? 'Just outside the stopping distance and getting closer: a light 30% brake.' : 'Just outside the stopping distance but not getting closer, so it only watches.';}
-    $('speedLabel').textContent=mph+' mph'; $('distanceLabel').textContent=d+' m';
-    $('stoppingOutput').textContent=stop.toFixed(1)+' m';
-    $('ttcOutput').textContent=isFinite(ttc)?ttc.toFixed(1)+' s':'never';
-    var r=$('riskOutput'); r.textContent=risk; r.className='risk-'+risk.toLowerCase();
-    $('brakeOutput').textContent=Math.round(brake*100)+'%';
-    $('reasonOutput').textContent=why;
-    draw(d,o,risk,stop);
-  }
-  function draw(d,o,risk,stop){
-    var ratio=window.devicePixelRatio||1, w=canvas.clientWidth, h=canvas.clientHeight; if(!w||!h)return;
-    canvas.width=w*ratio; canvas.height=h*ratio; ctx.setTransform(ratio,0,0,ratio,0,0);
-    ctx.fillStyle='#101113'; ctx.fillRect(0,0,w,h);
-    var cx=w/2, rw=Math.min(w*0.6,300), L=cx-rw/2, R=cx+rw/2;
-    ctx.fillStyle='#1d1f23'; ctx.fillRect(L,0,rw,h);
-    ctx.strokeStyle='#6d7176'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(L,0); ctx.lineTo(L,h); ctx.moveTo(R,0); ctx.lineTo(R,h); ctx.stroke();
-    ctx.setLineDash([18,16]); ctx.strokeStyle='#4d5157'; ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,h); ctx.stroke(); ctx.setLineDash([]);
-    var carY=h-74, scale=(h-140)/100, hy=Math.max(40,carY-46-d*scale), zone=Math.min(stop*scale,carY-20);
-    var col = risk==='CRITICAL' ? '#FF6B5E' : risk==='ELEVATED' ? '#F4C76B' : '#5FD38F';
-    ctx.globalAlpha=.14; ctx.fillStyle=col; ctx.fillRect(cx-40,carY-zone,80,zone); ctx.globalAlpha=1;
-    ctx.setLineDash([4,4]); ctx.strokeStyle=col; ctx.beginPath(); ctx.moveTo(cx-40,carY-zone); ctx.lineTo(cx+40,carY-zone); ctx.stroke(); ctx.setLineDash([]);
-    ctx.font='11px JetBrains Mono, monospace'; ctx.fillStyle='#8b8e93'; ctx.textAlign='left';
-    ctx.textAlign='right'; ctx.fillText('stop line', cx-46, Math.max(14,carY-zone+4)); ctx.textAlign='left';
-    ctx.fillStyle='#e9e8e4'; ctx.fillRect(cx-22,carY-22,44,72);
-    ctx.fillStyle='#30343a'; ctx.fillRect(cx-17,carY-11,34,19); ctx.fillRect(cx-17,carY+27,34,11);
-    ctx.fillStyle='#FF6B5E'; ctx.fillRect(cx-19,carY+44,11,4); ctx.fillRect(cx+8,carY+44,11,4);
-    ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=2;
-    if(o==='person'){ctx.beginPath();ctx.arc(cx,hy-14,7,0,7);ctx.fill();ctx.fillRect(cx-6,hy-5,12,22);}
-    else if(o==='bicycle'){ctx.beginPath();ctx.arc(cx-12,hy,9,0,7);ctx.moveTo(cx+21,hy);ctx.arc(cx+12,hy,9,0,7);ctx.stroke();ctx.fillRect(cx-12,hy-3,24,6);}
-    else{ctx.fillStyle='#646b74';ctx.fillRect(cx-22,hy-22,44,54);ctx.fillStyle='#30343a';ctx.fillRect(cx-16,hy-13,32,15);}
-    ctx.strokeStyle=col; ctx.strokeRect(cx-31,hy-30,62,68);
-    ctx.font='12px JetBrains Mono, monospace'; ctx.fillStyle=col; ctx.textAlign='center';
-    ctx.fillText((o==='car'?'car':o==='person'?'person':'bicycle')+'  '+d+' m',cx,hy-38);
-  }
-  [speed,dist,obj,mot].forEach(function(e){e.addEventListener('input',update)});
-  addEventListener('resize',update); update();
-})();
-</script>
+<script src="/projects/ai-vision/assets/glossary.js" defer></script>
+<script src="/projects/ai-vision/assets/sim.js"></script>
 </body>
 </html>

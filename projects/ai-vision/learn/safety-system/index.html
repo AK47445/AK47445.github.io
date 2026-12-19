@@ -7,6 +7,11 @@
 <meta name="description" content="safety_system.py explained in plain English: Works out how far the car needs to stop and how risky the nearest obstacle is.">
 <meta property="og:title" content="safety_system.py: the safety check · AI Vision">
 <meta property="og:description" content="safety_system.py explained in plain English: Works out how far the car needs to stop and how risky the nearest obstacle is.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
@@ -28,12 +33,12 @@
   </div>
 </header>
 <main id="main" class="learn">
-<aside class="side" aria-label="Course contents"><details open><summary>Course contents</summary>
+<aside class="side" aria-label="Course contents"><div class="search" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the course  ( / )" aria-label="Search the course" autocomplete="off"><ul hidden></ul></div><details open><summary>Course contents</summary>
 <h5><a href="/projects/ai-vision/learn/" style="padding:0;border:0;color:inherit">Roadmap</a></h5>
 <div class="prog" style="margin:0 0 12px 12px"><div class="prog-bar"><i></i></div><span class="prog-t" style="font-size:12px"></span></div>
 <h5>Lessons</h5><ul><li><a class="lesson-link" data-lesson="1" href="/projects/ai-vision/learn/1-tools/"><span class="tick"></span><span>1. Get your tools</span></a></li><li><a class="lesson-link" data-lesson="2" href="/projects/ai-vision/learn/2-carla/"><span class="tick"></span><span>2. Install CARLA</span></a></li><li><a class="lesson-link" data-lesson="3" href="/projects/ai-vision/learn/3-ai-server/"><span class="tick"></span><span>3. Start the AI server</span></a></li><li><a class="lesson-link" data-lesson="4" href="/projects/ai-vision/learn/4-connect/"><span class="tick"></span><span>4. Connect the two computers</span></a></li><li><a class="lesson-link" data-lesson="5" href="/projects/ai-vision/learn/5-first-drive/"><span class="tick"></span><span>5. Your first drive</span></a></li><li><a class="lesson-link" data-lesson="6" href="/projects/ai-vision/learn/6-how-it-thinks/"><span class="tick"></span><span>6. How the car thinks</span></a></li><li><a class="lesson-link" data-lesson="7" href="/projects/ai-vision/learn/7-read-the-code/"><span class="tick"></span><span>7. Read the code</span></a></li><li><a class="lesson-link" data-lesson="8" href="/projects/ai-vision/learn/8-make-it-yours/"><span class="tick"></span><span>8. Make it yours</span></a></li></ul>
 <h5>Code walkthroughs</h5><ul><li><a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li><a href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a></li><li><a href="/projects/ai-vision/learn/safety-system/" class=on aria-current=page><code>safety_system.py</code></a></li><li><a href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a></li><li><a href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></li><li><a href="/projects/ai-vision/learn/traffic-light/"><code>traffic_light.py</code></a></li><li><a href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></li></ul>
-<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
+<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/glossary/">Glossary</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
 <h5>More</h5><ul><li><a href="/projects/ai-vision/">Project overview</a></li><li><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code on GitHub ↗</a></li></ul>
 </details></aside>
 <article class="doc prose">
@@ -46,8 +51,8 @@
     <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py" target="_blank" rel="noopener">View on GitHub ↗</a><a href="/projects/ai-vision/code/safety_system.py" download>Download</a></div>
   <div class="io"><div><h6>Goes in</h6><ul><li>Tracked detections with distance and time to collision</li><li>The car's speed</li><li>Whether the AI is online, the data is fresh, and depth exists</li></ul></div><div><h6>Comes out</h6><ul><li>A risk level: LOW, ELEVATED, CRITICAL or UNKNOWN</li><li>Whether to brake, and how hard (0 to 1)</li><li>A reason, for the dashboard and the log</li></ul></div></div>
 
-  <section id="ideas"><h2>The ideas you need</h2>
-    <h3>Stopping distance</h3>
+  <section id="ideas"><h2 id="the-ideas-you-need">The ideas you need</h2>
+    <h3 id="stopping-distance">Stopping distance</h3>
     <p>How far the car travels before it can stop. It's two pieces plus a cushion:</p>
     <ul><li><b>Reaction distance</b>: how far you go before braking starts. Speed × 0.5&nbsp;s.</li>
     <li><b>Braking distance</b>: how far you go while braking. Speed² ÷ (2 × 5&nbsp;m/s²).</li>
@@ -58,11 +63,11 @@
     <tr><td>40 mph</td><td class="num">8.9 m</td><td class="num">32.0 m</td><td class="num">42.4 m</td></tr></tbody></table></div>
     <p>Notice braking distance grows with speed <i>squared</i>: double the speed and it takes four times as far to brake. These numbers are
     reasonable guesses, not measured from CARLA's physics.</p>
-    <h3>Is it actually in my way?</h3>
+    <h3 id="is-it-actually-in-my-way">Is it actually in my way?</h3>
     <p>A car in the next lane isn't a problem. The code only counts objects in a strip down the middle of the picture: a person counts if any part of
     them is between 30% and 70% across; a vehicle counts if its center is between 35% and 65%. It also wants to see the same object twice before
     trusting it, so one bad frame can't slam the brakes.</p>
-    <h3>The four risk levels</h3>
+    <h3 id="the-four-risk-levels">The four risk levels</h3>
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Level</th><th>When</th></tr></thead><tbody>
     <tr><td><span class="risk-low">LOW</span></td><td>Nothing in the path close enough to matter.</td></tr>
     <tr><td><span class="risk-elevated">ELEVATED</span></td><td>Something within the stopping distance, or up to 3&nbsp;m past it.</td></tr>
@@ -71,11 +76,11 @@
     <p>You can try these rules in the <a href="/projects/ai-vision/#simulation">braking lab</a> on the overview page.</p>
     </section>
 
-  <section id="walk"><h2>Walk through the code</h2>
+  <section id="walk"><h2 id="walk-through-the-code">Walk through the code</h2>
   <p class="muted">In order, top to bottom. Line numbers match the real file, so you can jump to them in your editor
   (<kbd>Ctrl</kbd>+<kbd>G</kbd> in VS Code).</p>
-  <div class="part"><h3>Settings and the log file <code>__init__()</code><span class="lines">10–40</span></h3><p>The three numbers behind stopping distance (0.5&nbsp;s, 5&nbsp;m/s², 1.5&nbsp;m), a place to remember confirmed objects,
-        and the CSV log. If the log doesn't exist yet, it's created with column names.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 10–40 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py#L10-L40" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="10"></span><span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>):
+  <div class="part"><h3 id="settings-and-the-log-file-init-10-40">Settings and the log file <code>__init__()</code><span class="lines">10–40</span></h3><p>The three numbers behind stopping distance (0.5&nbsp;s, 5&nbsp;m/s², 1.5&nbsp;m), a place to remember confirmed objects,
+        and the CSV log. If the log doesn't exist yet, it's created with column names.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 10–40 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py#L10-L40" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="10"></span><span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>):
 <span class="ln" data-n="11"></span>
 <span class="ln" data-n="12"></span>    <span class="b">self</span>.events = <span class="n">0</span>
 <span class="ln" data-n="13"></span>    <span class="b">self</span>.previous_risk = <span class="s">&quot;UNKNOWN&quot;</span>
@@ -105,7 +110,7 @@
 <span class="ln" data-n="37"></span>                <span class="s">&quot;Risk&quot;</span>,
 <span class="ln" data-n="38"></span>                <span class="s">&quot;Brake_Strength&quot;</span>,
 <span class="ln" data-n="39"></span>                <span class="s">&quot;Reason&quot;</span>
-<span class="ln" data-n="40"></span>            ])</code></pre></details></div><div class="part"><h3>Stopping distance <code>stopping_distance()</code><span class="lines">42–61</span></h3><p>The formula from above, in code. mph × 0.44704 converts to meters per second first.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 42–61 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py#L42-L61" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="42"></span><span class="c"># CALCULATE STOPPING DISTANCE</span>
+<span class="ln" data-n="40"></span>            ])</code></pre></details></div><div class="part"><h3 id="stopping-distance-stopping-distance-42-61">Stopping distance <code>stopping_distance()</code><span class="lines">42–61</span></h3><p>The formula from above, in code. mph × 0.44704 converts to meters per second first.</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 42–61 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py#L42-L61" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="42"></span><span class="c"># CALCULATE STOPPING DISTANCE</span>
 <span class="ln" data-n="43"></span>
 <span class="ln" data-n="44"></span><span class="k">def</span> <span class="f">stopping_distance</span>(<span class="b">self</span>, speed_mph):
 <span class="ln" data-n="45"></span>
@@ -124,8 +129,8 @@
 <span class="ln" data-n="58"></span>        reaction_distance
 <span class="ln" data-n="59"></span>        + braking_distance
 <span class="ln" data-n="60"></span>        + <span class="b">self</span>.safety_buffer
-<span class="ln" data-n="61"></span>    )</code></pre></details></div><div class="part"><h3>First: can we even see? <code>evaluate()</code><span class="lines">63–143</span></h3><p>Before looking at objects, it checks the sensors. If the AI is offline, the data is stale, or there's no depth image, the answer is
-        UNKNOWN straight away and it forgets any half-confirmed objects. It also notes whether this is a new AI answer or one it has already seen.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 63–143 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py#L63-L143" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="63"></span><span class="c"># EVALUATE DRIVING SAFETY</span>
+<span class="ln" data-n="61"></span>    )</code></pre></details></div><div class="part"><h3 id="first-can-we-even-see-evaluate-63-143">First: can we even see? <code>evaluate()</code><span class="lines">63–143</span></h3><p>Before looking at objects, it checks the sensors. If the AI is offline, the data is stale, or there's no depth image, the answer is
+        UNKNOWN straight away and it forgets any half-confirmed objects. It also notes whether this is a new AI answer or one it has already seen.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 63–143 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py#L63-L143" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="63"></span><span class="c"># EVALUATE DRIVING SAFETY</span>
 <span class="ln" data-n="64"></span>
 <span class="ln" data-n="65"></span><span class="k">def</span> <span class="f">evaluate</span>(
 <span class="ln" data-n="66"></span>    <span class="b">self</span>,
@@ -205,8 +210,8 @@
 <span class="ln" data-n="140"></span>
 <span class="ln" data-n="141"></span>    missing_depth = <span class="b">False</span>
 <span class="ln" data-n="142"></span>
-<span class="ln" data-n="143"></span>    seen_ids = <span class="b">set</span>()</code></pre></details></div><div class="part"><h3>Finding hazards in the path <code>evaluate()</code><span class="lines">145–222</span></h3><p>Goes through every detection. It skips things that aren't hazards (like traffic lights), checks the
-        object is in the middle strip, and counts how many separate times each tracked object has been seen. Old confirmations are thrown away.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 145–222 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py#L145-L222" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="145"></span><span class="c"># ANALYZE DETECTED OBJECTS</span>
+<span class="ln" data-n="143"></span>    seen_ids = <span class="b">set</span>()</code></pre></details></div><div class="part"><h3 id="finding-hazards-in-the-path-evaluate-145-222">Finding hazards in the path <code>evaluate()</code><span class="lines">145–222</span></h3><p>Goes through every detection. It skips things that aren't hazards (like traffic lights), checks the
+        object is in the middle strip, and counts how many separate times each tracked object has been seen. Old confirmations are thrown away.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 145–222 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py#L145-L222" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="145"></span><span class="c"># ANALYZE DETECTED OBJECTS</span>
 <span class="ln" data-n="146"></span>
 <span class="ln" data-n="147"></span><span class="k">for</span> detection <span class="k">in</span> detections:
 <span class="ln" data-n="148"></span>
@@ -283,11 +288,11 @@
 <span class="ln" data-n="219"></span>        <span class="k">for</span> track_id, count
 <span class="ln" data-n="220"></span>        <span class="k">in</span> <span class="b">self</span>.confirmations.items()
 <span class="ln" data-n="221"></span>        <span class="k">if</span> track_id <span class="k">in</span> seen_ids
-<span class="ln" data-n="222"></span>    }</code></pre></details></div><div class="part"><h3>Deciding how hard to brake <code>evaluate()</code><span class="lines">224–318</span></h3><p>Picks the nearest valid hazard and compares it to the stopping distance:</p>
+<span class="ln" data-n="222"></span>    }</code></pre></details></div><div class="part"><h3 id="deciding-how-hard-to-brake-evaluate-224-318">Deciding how hard to brake <code>evaluate()</code><span class="lines">224–318</span></h3><p>Picks the nearest valid hazard and compares it to the stopping distance:</p>
         <ul><li><b>Emergency (100%)</b>: closer than 2.5&nbsp;m, or impact within 1 second.</li>
         <li><b>Strong (75%)</b>: a confirmed hazard inside the stopping distance.</li>
         <li><b>Light (30%)</b>: confirmed, approaching, within 3&nbsp;m past the stopping distance, and the car is going over 3&nbsp;mph.</li></ul>
-        <p>ELEVATED doesn't always mean braking. Sometimes it only watches.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 224–318 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py#L224-L318" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="224"></span><span class="c"># HAZARD ASSESSMENT</span>
+        <p>ELEVATED doesn't always mean braking. Sometimes it only watches.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 224–318 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py#L224-L318" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="224"></span><span class="c"># HAZARD ASSESSMENT</span>
 <span class="ln" data-n="225"></span>
 <span class="ln" data-n="226"></span><span class="k">if</span> nearest <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
 <span class="ln" data-n="227"></span>
@@ -381,8 +386,8 @@
 <span class="ln" data-n="315"></span>
 <span class="ln" data-n="316"></span>    <span class="k">if</span> result[<span class="s">&quot;risk&quot;</span>] != <span class="s">&quot;LOW&quot;</span>:
 <span class="ln" data-n="317"></span>
-<span class="ln" data-n="318"></span>        result[<span class="s">&quot;status&quot;</span>] = result[<span class="s">&quot;reason&quot;</span>]</code></pre></details></div><div class="part"><h3>Missing depth, and logging <code>evaluate() · log_event()</code><span class="lines">320–387</span></h3><p>If there's a hazard in the path whose distance couldn't be measured, the answer becomes UNKNOWN unless it's already critical.
-        When the risk changes <i>into</i> CRITICAL, it writes a row to <code>safety_events_v60.csv</code>.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 320–387 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py#L320-L387" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="320"></span>    <span class="c"># HANDLE MISSING DEPTH INFORMATION</span>
+<span class="ln" data-n="318"></span>        result[<span class="s">&quot;status&quot;</span>] = result[<span class="s">&quot;reason&quot;</span>]</code></pre></details></div><div class="part"><h3 id="missing-depth-and-logging-evaluate-log-event-320-387">Missing depth, and logging <code>evaluate() · log_event()</code><span class="lines">320–387</span></h3><p>If there's a hazard in the path whose distance couldn't be measured, the answer becomes UNKNOWN unless it's already critical.
+        When the risk changes <i>into</i> CRITICAL, it writes a row to <code>safety_events_v60.csv</code>.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 320–387 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/safety_system.py#L320-L387" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="320"></span>    <span class="c"># HANDLE MISSING DEPTH INFORMATION</span>
 <span class="ln" data-n="321"></span>
 <span class="ln" data-n="322"></span>    <span class="k">if</span> (
 <span class="ln" data-n="323"></span>        missing_depth
@@ -451,14 +456,14 @@
 <span class="ln" data-n="386"></span>            result[<span class="s">&quot;reason&quot;</span>]
 <span class="ln" data-n="387"></span>        ])</code></pre></details></div></section>
 
-  <section id="watch"><h2>Watch out for</h2><ul><li><code>evaluate()</code> accepts lane and pedestrian results, but doesn't use them yet. The fixed middle strip is what actually decides
+  <section id="watch"><h2 id="watch-out-for">Watch out for</h2><ul><li><code>evaluate()</code> accepts lane and pedestrian results, but doesn't use them yet. The fixed middle strip is what actually decides
     if something is in the way.</li>
     <li>Traffic light colors don't feed into braking either. CARLA's autopilot handles lights.</li>
     <li>The log counts changes into CRITICAL, not every brake.</li></ul></section>
-  <section id="try"><h2>Try it yourself</h2><p>Work out the stopping distance at 50&nbsp;mph by hand, then check it in the braking lab. Next, in a copy of the project, change
+  <section id="try"><h2 id="try-it-yourself">Try it yourself</h2><p>Work out the stopping distance at 50&nbsp;mph by hand, then check it in the braking lab. Next, in a copy of the project, change
     <code>self.reaction_time = 0.5</code> to <code>1.0</code> (a distracted driver). How much farther is the stopping distance at 30&nbsp;mph? Run it and watch
     the car brake earlier.</p></section>
-  <section id="check"><h2>Check yourself</h2><div class="qa"><details><summary>At 20 mph, what's the stopping distance?</summary><div>About 14 m: 4.5 m reacting + 8 m braking + 1.5 m buffer.</div></details><details><summary>Why wait to see an object twice?</summary><div>One bad frame (a shadow, a mistaken box) shouldn't trigger hard braking. Two separate sightings are more trustworthy.</div></details><details><summary>Why is UNKNOWN treated as dangerous?</summary><div>If the car can't see, it can't know the road is clear. Assuming it's fine would be the riskier mistake.</div></details></div></section>
+  <section id="check"><h2 id="check-yourself">Check yourself</h2><div class="qa"><details><summary>At 20 mph, what's the stopping distance?</summary><div>About 14 m: 4.5 m reacting + 8 m braking + 1.5 m buffer.</div></details><details><summary>Why wait to see an object twice?</summary><div>One bad frame (a shadow, a mistaken box) shouldn't trigger hard braking. Two separate sightings are more trustworthy.</div></details><details><summary>Why is UNKNOWN treated as dangerous?</summary><div>If the car can't see, it can't know the road is clear. Assuming it's fine would be the riskier mistake.</div></details></div></section>
   <div class="pager"><a href="/projects/ai-vision/learn/live-ai/"><span>Previous</span><b>← live_ai.py</b></a><a class="next" href="/projects/ai-vision/learn/brake-controller/"><span>Next</span><b>brake_controller.py →</b></a></div>
 </article>
 </main>
@@ -469,6 +474,7 @@
   </div>
 </footer>
 <script src="/projects/ai-vision/assets/av.js"></script>
+<script src="/projects/ai-vision/assets/glossary.js" defer></script>
 <script src="/projects/ai-vision/assets/course.js"></script>
 </body>
 </html>

@@ -7,6 +7,11 @@
 <meta name="description" content="live_ai.py explained in plain English: Runs the whole show on Windows: cameras, the AI requests, tracking, the dashboard and the main loop.">
 <meta property="og:title" content="live_ai.py: the main program · AI Vision">
 <meta property="og:description" content="live_ai.py explained in plain English: Runs the whole show on Windows: cameras, the AI requests, tracking, the dashboard and the main loop.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ayank.org/projects/ai-vision/learn/img/og-course.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
@@ -28,12 +33,12 @@
   </div>
 </header>
 <main id="main" class="learn">
-<aside class="side" aria-label="Course contents"><details open><summary>Course contents</summary>
+<aside class="side" aria-label="Course contents"><div class="search" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search the course  ( / )" aria-label="Search the course" autocomplete="off"><ul hidden></ul></div><details open><summary>Course contents</summary>
 <h5><a href="/projects/ai-vision/learn/" style="padding:0;border:0;color:inherit">Roadmap</a></h5>
 <div class="prog" style="margin:0 0 12px 12px"><div class="prog-bar"><i></i></div><span class="prog-t" style="font-size:12px"></span></div>
 <h5>Lessons</h5><ul><li><a class="lesson-link" data-lesson="1" href="/projects/ai-vision/learn/1-tools/"><span class="tick"></span><span>1. Get your tools</span></a></li><li><a class="lesson-link" data-lesson="2" href="/projects/ai-vision/learn/2-carla/"><span class="tick"></span><span>2. Install CARLA</span></a></li><li><a class="lesson-link" data-lesson="3" href="/projects/ai-vision/learn/3-ai-server/"><span class="tick"></span><span>3. Start the AI server</span></a></li><li><a class="lesson-link" data-lesson="4" href="/projects/ai-vision/learn/4-connect/"><span class="tick"></span><span>4. Connect the two computers</span></a></li><li><a class="lesson-link" data-lesson="5" href="/projects/ai-vision/learn/5-first-drive/"><span class="tick"></span><span>5. Your first drive</span></a></li><li><a class="lesson-link" data-lesson="6" href="/projects/ai-vision/learn/6-how-it-thinks/"><span class="tick"></span><span>6. How the car thinks</span></a></li><li><a class="lesson-link" data-lesson="7" href="/projects/ai-vision/learn/7-read-the-code/"><span class="tick"></span><span>7. Read the code</span></a></li><li><a class="lesson-link" data-lesson="8" href="/projects/ai-vision/learn/8-make-it-yours/"><span class="tick"></span><span>8. Make it yours</span></a></li></ul>
 <h5>Code walkthroughs</h5><ul><li><a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li><a href="/projects/ai-vision/learn/live-ai/" class=on aria-current=page><code>live_ai.py</code></a></li><li><a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a></li><li><a href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a></li><li><a href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></li><li><a href="/projects/ai-vision/learn/traffic-light/"><code>traffic_light.py</code></a></li><li><a href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></li></ul>
-<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
+<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/claude/">Build it with Claude</a></li><li><a href="/projects/ai-vision/learn/glossary/">Glossary</a></li><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
 <h5>More</h5><ul><li><a href="/projects/ai-vision/">Project overview</a></li><li><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code on GitHub ↗</a></li></ul>
 </details></aside>
 <article class="doc prose">
@@ -46,30 +51,30 @@
     <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py" target="_blank" rel="noopener">View on GitHub ↗</a><a href="/projects/ai-vision/code/live_ai.py" download>Download</a></div>
   <div class="io"><div><h6>Goes in</h6><ul><li>Camera and depth images from CARLA</li><li>Detections from <a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li>The car's speed</li></ul></div><div><h6>Comes out</h6><ul><li>Brake and autopilot commands to CARLA</li><li>The live dashboard window</li><li>A session report when you quit</li></ul></div></div>
 
-  <section id="ideas"><h2>The ideas you need</h2>
-    <h3>Two cameras</h3>
+  <section id="ideas"><h2 id="the-ideas-you-need">The ideas you need</h2>
+    <h3 id="two-cameras">Two cameras</h3>
     <p>The car has a normal color camera (800×450, 10 frames a second) and a <b>depth camera</b> (400×225, 5 a second) mounted in the same spot. A
     depth camera gives every pixel a distance instead of a color. YOLO finds a car in the color image; the depth image says how far away
     that car is.</p>
-    <h3>Doing two things at once</h3>
+    <h3 id="doing-two-things-at-once">Doing two things at once</h3>
     <p>Asking the Mac takes time. If the program waited for every answer, the dashboard would freeze. So the AI requests run in a separate
     <b>thread</b>, a second worker inside the same program. The two share data, so a <b>lock</b> makes sure they never read and write the same thing
     at the same moment.</p>
-    <h3>Tracking: is that the same car as before?</h3>
+    <h3 id="tracking-is-that-the-same-car-as-before">Tracking: is that the same car as before?</h3>
     <p>YOLO looks at each picture fresh. It doesn't know the car in this frame is the one from half a second ago. Tracking connects them, giving
     each object an ID. Once you know it's the same car, you can see if it's getting closer and how fast.</p>
-    <h3>Time to collision</h3>
+    <h3 id="time-to-collision">Time to collision</h3>
     <p>If a car was 15&nbsp;m away and is now 13&nbsp;m away half a second later, it's closing at (15 − 13) ÷ 0.5 = <b>4&nbsp;m/s</b>. At 12&nbsp;m and 4&nbsp;m/s,
     you'd hit it in 12 ÷ 4 = <b>3 seconds</b> if nothing changed. That number is what makes the braking decisions smarter than "is something close".</p>
     </section>
 
-  <section id="walk"><h2>Walk through the code</h2>
+  <section id="walk"><h2 id="walk-through-the-code">Walk through the code</h2>
   <p class="muted">In order, top to bottom. Line numbers match the real file, so you can jump to them in your editor
   (<kbd>Ctrl</kbd>+<kbd>G</kbd> in VS Code).</p>
-  <div class="part"><h3>Settings<span class="lines">1–67</span></h3><p>Imports, then one object for each helper file, then every setting in one place: the Mac's address (line 26, change it to
+  <div class="part"><h3 id="settings1-67">Settings<span class="lines">1–67</span></h3><p>Imports, then one object for each helper file, then every setting in one place: the Mac's address (line 26, change it to
         yours), camera sizes and frame rates, how sure YOLO must be, how old data can get before it's ignored, and the colors used on the
         dashboard. <code>HAZARD_TYPES</code> is the list of things worth braking for: people and anything with wheels.</p>
-        <div class="note plain"><p>OpenCV colors are in <b>BGR</b> order, not RGB. That's why <code>RED = (60, 60, 255)</code> has the big number last.</p></div><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 1–67 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1-L67" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1"></span><span class="k">import</span> carla
+        <div class="note plain"><p>OpenCV colors are in <b>BGR</b> order, not RGB. That's why <code>RED = (60, 60, 255)</code> has the big number last.</p></div><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 1–67 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1-L67" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="1"></span><span class="k">import</span> carla
 <span class="ln" data-n="2"></span><span class="k">import</span> cv2
 <span class="ln" data-n="3"></span><span class="k">import</span> numpy <span class="k">as</span> np
 <span class="ln" data-n="4"></span><span class="k">import</span> requests
@@ -134,8 +139,8 @@
 <span class="ln" data-n="64"></span>    <span class="s">&quot;motorcycle&quot;</span>, <span class="s">&quot;bicycle&quot;</span>
 <span class="ln" data-n="65"></span>}
 <span class="ln" data-n="66"></span>
-<span class="ln" data-n="67"></span>HAZARD_TYPES = VEHICLE_TYPES | {<span class="s">&quot;person&quot;</span>}</code></pre></details></div><div class="part"><h3>Connecting to CARLA and spawning the car<span class="lines">70–92</span></h3><p>Connects to the simulator on port 2000, finds the Tesla Model 3 blueprint, and tries
-        each spawn point until one is free. If every spot is taken, it stops with "Unable to spawn Tesla."</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 70–92 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L70-L92" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="70"></span><span class="c"># ==========================================</span>
+<span class="ln" data-n="67"></span>HAZARD_TYPES = VEHICLE_TYPES | {<span class="s">&quot;person&quot;</span>}</code></pre></details></div><div class="part"><h3 id="connecting-to-carla-and-spawning-the-car70-92">Connecting to CARLA and spawning the car<span class="lines">70–92</span></h3><p>Connects to the simulator on port 2000, finds the Tesla Model 3 blueprint, and tries
+        each spawn point until one is free. If every spot is taken, it stops with "Unable to spawn Tesla."</p><details class="codebox" open><summary><span>Show the code</span><span class="cb-meta">lines 70–92 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L70-L92" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="70"></span><span class="c"># ==========================================</span>
 <span class="ln" data-n="71"></span><span class="c"># CONNECT TO CARLA</span>
 <span class="ln" data-n="72"></span><span class="c"># ==========================================</span>
 <span class="ln" data-n="73"></span>
@@ -157,8 +162,8 @@
 <span class="ln" data-n="89"></span>        <span class="k">break</span>
 <span class="ln" data-n="90"></span>
 <span class="ln" data-n="91"></span><span class="k">if</span> vehicle <span class="k">is</span> <span class="b">None</span>:
-<span class="ln" data-n="92"></span>    <span class="k">raise</span> RuntimeError(<span class="s">&quot;Unable to spawn Tesla.&quot;</span>)</code></pre></details></div><div class="part"><h3>Shared data<span class="lines">95–127</span></h3><p>Variables both threads use: the newest camera frame, recent depth images, the latest detections, whether the AI is
-        online, how long it took, and the tracked objects. <code>stop_event</code> is how the main program tells the AI thread to finish.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 95–127 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L95-L127" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="95"></span><span class="c"># ==========================================</span>
+<span class="ln" data-n="92"></span>    <span class="k">raise</span> RuntimeError(<span class="s">&quot;Unable to spawn Tesla.&quot;</span>)</code></pre></details></div><div class="part"><h3 id="shared-data95-127">Shared data<span class="lines">95–127</span></h3><p>Variables both threads use: the newest camera frame, recent depth images, the latest detections, whether the AI is
+        online, how long it took, and the tracked objects. <code>stop_event</code> is how the main program tells the AI thread to finish.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 95–127 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L95-L127" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="95"></span><span class="c"># ==========================================</span>
 <span class="ln" data-n="96"></span><span class="c"># SHARED DATA</span>
 <span class="ln" data-n="97"></span><span class="c"># ==========================================</span>
 <span class="ln" data-n="98"></span>
@@ -190,9 +195,9 @@
 <span class="ln" data-n="124"></span>speed_mph = <span class="n">0.0</span>
 <span class="ln" data-n="125"></span>
 <span class="ln" data-n="126"></span>tracks = {}
-<span class="ln" data-n="127"></span>next_track_id = <span class="n">1</span></code></pre></details></div><div class="part"><h3>Receiving camera frames <code>receive_rgb() · receive_depth() · convert_rgb()</code><span class="lines">134–161</span></h3><p>CARLA calls these functions every time a camera takes a picture. The color camera only keeps the newest
+<span class="ln" data-n="127"></span>next_track_id = <span class="n">1</span></code></pre></details></div><div class="part"><h3 id="receiving-camera-frames-receive-rgb-receive-depth-convert-rg">Receiving camera frames <code>receive_rgb() · receive_depth() · convert_rgb()</code><span class="lines">134–161</span></h3><p>CARLA calls these functions every time a camera takes a picture. The color camera only keeps the newest
         frame. The depth camera keeps the last 8, so there's one to match whichever color frame the AI used. <code>convert_rgb</code> turns CARLA's
-        raw bytes into an image and drops the fourth (transparency) channel.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 134–161 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L134-L161" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="134"></span><span class="k">def</span> <span class="f">receive_rgb</span>(image):
+        raw bytes into an image and drops the fourth (transparency) channel.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 134–161 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L134-L161" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="134"></span><span class="k">def</span> <span class="f">receive_rgb</span>(image):
 <span class="ln" data-n="135"></span>
 <span class="ln" data-n="136"></span>    <span class="k">global</span> latest_rgb
 <span class="ln" data-n="137"></span>    <span class="k">global</span> latest_rgb_arrival
@@ -217,12 +222,12 @@
 <span class="ln" data-n="158"></span>        dtype=np.uint8
 <span class="ln" data-n="159"></span>    ).reshape(image.height, image.width, <span class="n">4</span>)
 <span class="ln" data-n="160"></span>
-<span class="ln" data-n="161"></span>    <span class="k">return</span> array[:, :, :<span class="n">3</span>].copy()</code></pre></details></div><div class="part"><h3>Turning depth into meters <code>decode_depth() · find_matching_depth() · estimate_distance()</code><span class="lines">168–249</span></h3><p>CARLA packs each pixel's distance into its red, green and blue values. <code>decode_depth</code> unpacks it with
+<span class="ln" data-n="161"></span>    <span class="k">return</span> array[:, :, :<span class="n">3</span>].copy()</code></pre></details></div><div class="part"><h3 id="turning-depth-into-meters-decode-depth-find-matching-depth-e">Turning depth into meters <code>decode_depth() · find_matching_depth() · estimate_distance()</code><span class="lines">168–249</span></h3><p>CARLA packs each pixel's distance into its red, green and blue values. <code>decode_depth</code> unpacks it with
         <code>(R + G×256 + B×65536) ÷ 16777215 × 1000</code>, giving meters. <code>find_matching_depth</code> picks the depth image taken closest in time to
         the color frame (within 0.15&nbsp;s).</p>
         <p><code>estimate_distance</code> is the clever bit. It shrinks the YOLO box to fit the smaller depth image, looks only at the middle of the box
         (30% to 70%), throws out impossible values, and takes the <b>median</b>. The middle avoids the road and sky around the edges; the median
-        ignores a few weird pixels.</p><details class="codebox"><summary><span>Lines 168–185</span><span class="cb-meta">lines 168–185 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L168-L185" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="168"></span><span class="k">def</span> <span class="f">decode_depth</span>(image):
+        ignores a few weird pixels.</p><details class="codebox"><summary><span>Lines 168–185</span><span class="cb-meta">lines 168–185 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L168-L185" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="168"></span><span class="k">def</span> <span class="f">decode_depth</span>(image):
 <span class="ln" data-n="169"></span>
 <span class="ln" data-n="170"></span>    array = np.frombuffer(
 <span class="ln" data-n="171"></span>        image.raw_data,
@@ -239,7 +244,7 @@
 <span class="ln" data-n="182"></span>
 <span class="ln" data-n="183"></span>    <span class="k">return</span> (
 <span class="ln" data-n="184"></span>        red + green * <span class="n">256.0</span> + blue * <span class="n">65536.0</span>
-<span class="ln" data-n="185"></span>    ) / <span class="n">16777215.0</span> * <span class="n">1000.0</span></code></pre></details><details class="codebox"><summary><span>Lines 188–208</span><span class="cb-meta">lines 188–208 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L188-L208" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="188"></span><span class="k">def</span> <span class="f">find_matching_depth</span>(rgb_image):
+<span class="ln" data-n="185"></span>    ) / <span class="n">16777215.0</span> * <span class="n">1000.0</span></code></pre></details><details class="codebox"><summary><span>Lines 188–208</span><span class="cb-meta">lines 188–208 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L188-L208" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="188"></span><span class="k">def</span> <span class="f">find_matching_depth</span>(rgb_image):
 <span class="ln" data-n="189"></span>
 <span class="ln" data-n="190"></span>    <span class="k">with</span> data_lock:
 <span class="ln" data-n="191"></span>        candidates = <span class="b">list</span>(depth_history)
@@ -259,7 +264,7 @@
 <span class="ln" data-n="205"></span>    ) &gt; DEPTH_TOLERANCE:
 <span class="ln" data-n="206"></span>        <span class="k">return</span> <span class="b">None</span>
 <span class="ln" data-n="207"></span>
-<span class="ln" data-n="208"></span>    <span class="k">return</span> closest</code></pre></details><details class="codebox"><summary><span>Lines 211–249</span><span class="cb-meta">lines 211–249 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L211-L249" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="211"></span><span class="k">def</span> <span class="f">estimate_distance</span>(depth_map, box):
+<span class="ln" data-n="208"></span>    <span class="k">return</span> closest</code></pre></details><details class="codebox"><summary><span>Lines 211–249</span><span class="cb-meta">lines 211–249 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L211-L249" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="211"></span><span class="k">def</span> <span class="f">estimate_distance</span>(depth_map, box):
 <span class="ln" data-n="212"></span>
 <span class="ln" data-n="213"></span>    <span class="k">if</span> depth_map <span class="k">is</span> <span class="b">None</span>:
 <span class="ln" data-n="214"></span>        <span class="k">return</span> <span class="b">None</span>
@@ -297,15 +302,15 @@
 <span class="ln" data-n="246"></span>    <span class="k">if</span> valid.size == <span class="n">0</span>:
 <span class="ln" data-n="247"></span>        <span class="k">return</span> <span class="b">None</span>
 <span class="ln" data-n="248"></span>
-<span class="ln" data-n="249"></span>    <span class="k">return</span> <span class="b">float</span>(np.median(valid))</code></pre></details></div><div class="part"><h3>Box math <code>get_center() · calculate_iou()</code><span class="lines">256–281</span></h3><p><code>get_center</code> finds the middle of a box. <code>calculate_iou</code> measures how much two boxes overlap: the shared area
-        divided by the total area. Identical boxes score 1, boxes that don't touch score 0. Tracking uses both.</p><details class="codebox"><summary><span>Lines 256–263</span><span class="cb-meta">lines 256–263 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L256-L263" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="256"></span><span class="k">def</span> <span class="f">get_center</span>(box):
+<span class="ln" data-n="249"></span>    <span class="k">return</span> <span class="b">float</span>(np.median(valid))</code></pre></details></div><div class="part"><h3 id="box-math-get-center-calculate-iou-256-281">Box math <code>get_center() · calculate_iou()</code><span class="lines">256–281</span></h3><p><code>get_center</code> finds the middle of a box. <code>calculate_iou</code> measures how much two boxes overlap: the shared area
+        divided by the total area. Identical boxes score 1, boxes that don't touch score 0. Tracking uses both.</p><details class="codebox"><summary><span>Lines 256–263</span><span class="cb-meta">lines 256–263 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L256-L263" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="256"></span><span class="k">def</span> <span class="f">get_center</span>(box):
 <span class="ln" data-n="257"></span>
 <span class="ln" data-n="258"></span>    x1, y1, x2, y2 = box
 <span class="ln" data-n="259"></span>
 <span class="ln" data-n="260"></span>    <span class="k">return</span> (
 <span class="ln" data-n="261"></span>        (x1 + x2) / <span class="n">2</span>,
 <span class="ln" data-n="262"></span>        (y1 + y2) / <span class="n">2</span>
-<span class="ln" data-n="263"></span>    )</code></pre></details><details class="codebox"><summary><span>Lines 266–281</span><span class="cb-meta">lines 266–281 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L266-L281" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="266"></span><span class="k">def</span> <span class="f">calculate_iou</span>(box_a, box_b):
+<span class="ln" data-n="263"></span>    )</code></pre></details><details class="codebox"><summary><span>Lines 266–281</span><span class="cb-meta">lines 266–281 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L266-L281" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="266"></span><span class="k">def</span> <span class="f">calculate_iou</span>(box_a, box_b):
 <span class="ln" data-n="267"></span>
 <span class="ln" data-n="268"></span>    ax1, ay1, ax2, ay2 = box_a
 <span class="ln" data-n="269"></span>    bx1, by1, bx2, by2 = box_b
@@ -320,13 +325,13 @@
 <span class="ln" data-n="278"></span>
 <span class="ln" data-n="279"></span>    union = area_a + area_b - intersection
 <span class="ln" data-n="280"></span>
-<span class="ln" data-n="281"></span>    <span class="k">return</span> intersection / union <span class="k">if</span> union &gt; <span class="n">0</span> <span class="k">else</span> <span class="n">0.0</span></code></pre></details></div><div class="part"><h3>Tracking objects <code>update_tracks()</code><span class="lines">284–472</span></h3><p>The longest function in the file, in three steps:</p>
+<span class="ln" data-n="281"></span>    <span class="k">return</span> intersection / union <span class="k">if</span> union &gt; <span class="n">0</span> <span class="k">else</span> <span class="n">0.0</span></code></pre></details></div><div class="part"><h3 id="tracking-objects-update-tracks-284-472">Tracking objects <code>update_tracks()</code><span class="lines">284–472</span></h3><p>The longest function in the file, in three steps:</p>
         <ol><li><b>Match.</b> Forget objects not seen for 1.5&nbsp;s. Then for each new detection, look for an existing track of the same type nearby
         (under 100 pixels, and overlapping if it's more than 50 away). Best matches are paired first, and each one is only used once.</li>
         <li><b>Update.</b> Unmatched detections get a new ID. Matched ones update their distance and work out the closing speed. It only trusts the
         speed if the time gap is between 0.05 and 1&nbsp;s, and blends it 75% old and 25% new so it doesn't jump around.</li>
         <li><b>Label.</b> Each object gets a movement label (approaching, moving away, stable) and, if it's approaching faster than 0.8&nbsp;m/s and has
-        been seen at least 3 times, a time to collision.</li></ol><details class="codebox"><summary><span>Step 1: match</span><span class="cb-meta">lines 284–342 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L284-L342" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="284"></span><span class="k">def</span> <span class="f">update_tracks</span>(detections, timestamp):
+        been seen at least 3 times, a time to collision.</li></ol><details class="codebox"><summary><span>Step 1: match</span><span class="cb-meta">lines 284–342 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L284-L342" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="284"></span><span class="k">def</span> <span class="f">update_tracks</span>(detections, timestamp):
 <span class="ln" data-n="285"></span>
 <span class="ln" data-n="286"></span>    <span class="k">global</span> next_track_id
 <span class="ln" data-n="287"></span>
@@ -384,7 +389,7 @@
 <span class="ln" data-n="339"></span>            <span class="k">continue</span>
 <span class="ln" data-n="340"></span>
 <span class="ln" data-n="341"></span>        assigned[index] = track_id
-<span class="ln" data-n="342"></span>        used_tracks.add(track_id)</code></pre></details><details class="codebox"><summary><span>Step 2: update</span><span class="cb-meta">lines 344–429 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L344-L429" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="344"></span>output = []
+<span class="ln" data-n="342"></span>        used_tracks.add(track_id)</code></pre></details><details class="codebox"><summary><span>Step 2: update</span><span class="cb-meta">lines 344–429 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L344-L429" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="344"></span>output = []
 <span class="ln" data-n="345"></span>
 <span class="ln" data-n="346"></span><span class="k">for</span> index, detection <span class="k">in</span> <span class="b">enumerate</span>(detections):
 <span class="ln" data-n="347"></span>
@@ -469,7 +474,7 @@
 <span class="ln" data-n="426"></span>        track[<span class="s">&quot;hits&quot;</span>] += <span class="n">1</span>
 <span class="ln" data-n="427"></span>
 <span class="ln" data-n="428"></span>        track[<span class="s">&quot;history&quot;</span>].append(center)
-<span class="ln" data-n="429"></span>        track[<span class="s">&quot;history&quot;</span>] = track[<span class="s">&quot;history&quot;</span>][-<span class="n">8</span>:]</code></pre></details><details class="codebox"><summary><span>Step 3: label</span><span class="cb-meta">lines 430–472 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L430-L472" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="430"></span>
+<span class="ln" data-n="429"></span>        track[<span class="s">&quot;history&quot;</span>] = track[<span class="s">&quot;history&quot;</span>][-<span class="n">8</span>:]</code></pre></details><details class="codebox"><summary><span>Step 3: label</span><span class="cb-meta">lines 430–472 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L430-L472" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="430"></span>
 <span class="ln" data-n="431"></span>    track = tracks[track_id]
 <span class="ln" data-n="432"></span>
 <span class="ln" data-n="433"></span>    closing_speed = track[<span class="s">&quot;closing_speed&quot;</span>]
@@ -511,12 +516,12 @@
 <span class="ln" data-n="469"></span>
 <span class="ln" data-n="470"></span>    output.append(detection)
 <span class="ln" data-n="471"></span>
-<span class="ln" data-n="472"></span><span class="k">return</span> output</code></pre></details></div><div class="part"><h3>Talking to the Mac <code>ai_worker()</code><span class="lines">479–660</span></h3><p>This runs in the background thread, in a loop. Each time around it:</p>
+<span class="ln" data-n="472"></span><span class="k">return</span> output</code></pre></details></div><div class="part"><h3 id="talking-to-the-mac-ai-worker-479-660">Talking to the Mac <code>ai_worker()</code><span class="lines">479–660</span></h3><p>This runs in the background thread, in a loop. Each time around it:</p>
         <ol><li>takes the newest color frame, skipping it if it already sent that one, and waits so it sends at most 5 a second;</li>
         <li>compresses it to a JPEG (quality 80) and POSTs it to the Mac, giving up after 1.5&nbsp;s to connect or 2&nbsp;s to answer;</li>
         <li>drops anything under 40% confidence, keeps boxes inside the picture, measures each one's distance, tracks them, and checks traffic light colors;</li>
         <li>saves everything under the lock and marks the AI online.</li></ol>
-        <p>If the request fails, it marks the AI offline and clears the results, which makes the safety check cautious.</p><details class="codebox"><summary><span>Pick a frame and compress it</span><span class="cb-meta">lines 479–540 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L479-L540" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="479"></span><span class="k">def</span> <span class="f">ai_worker</span>():
+        <p>If the request fails, it marks the AI offline and clears the results, which makes the safety check cautious.</p><details class="codebox"><summary><span>Pick a frame and compress it</span><span class="cb-meta">lines 479–540 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L479-L540" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="479"></span><span class="k">def</span> <span class="f">ai_worker</span>():
 <span class="ln" data-n="480"></span>
 <span class="ln" data-n="481"></span>    <span class="k">global</span> latest_detections
 <span class="ln" data-n="482"></span>    <span class="k">global</span> latest_traffic_lights
@@ -577,7 +582,7 @@
 <span class="ln" data-n="537"></span>            <span class="k">if</span> <span class="k">not</span> success:
 <span class="ln" data-n="538"></span>                <span class="k">continue</span>
 <span class="ln" data-n="539"></span>
-<span class="ln" data-n="540"></span>            <span class="k">try</span>:</code></pre></details><details class="codebox"><summary><span>Send it and use the answer</span><span class="cb-meta">lines 541–637 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L541-L637" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="541"></span>
+<span class="ln" data-n="540"></span>            <span class="k">try</span>:</code></pre></details><details class="codebox"><summary><span>Send it and use the answer</span><span class="cb-meta">lines 541–637 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L541-L637" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="541"></span>
 <span class="ln" data-n="542"></span>start = time.perf_counter()
 <span class="ln" data-n="543"></span>
 <span class="ln" data-n="544"></span>response = session.post(
@@ -673,7 +678,7 @@
 <span class="ln" data-n="634"></span>    ai_latency = latency
 <span class="ln" data-n="635"></span>    mac_processing = processing
 <span class="ln" data-n="636"></span>
-<span class="ln" data-n="637"></span>    ai_online = <span class="b">True</span></code></pre></details><details class="codebox"><summary><span>When it fails</span><span class="cb-meta">lines 639–660 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L639-L660" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="639"></span>        <span class="k">except</span> (
+<span class="ln" data-n="637"></span>    ai_online = <span class="b">True</span></code></pre></details><details class="codebox"><summary><span>When it fails</span><span class="cb-meta">lines 639–660 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L639-L660" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="639"></span>        <span class="k">except</span> (
 <span class="ln" data-n="640"></span>            requests.RequestException,
 <span class="ln" data-n="641"></span>            ValueError,
 <span class="ln" data-n="642"></span>            KeyError,
@@ -694,8 +699,8 @@
 <span class="ln" data-n="657"></span>
 <span class="ln" data-n="658"></span><span class="k">finally</span>:
 <span class="ln" data-n="659"></span>
-<span class="ln" data-n="660"></span>    session.close()</code></pre></details></div><div class="part"><h3>Keeping score <code>DrivingMetrics</code><span class="lines">667–745</span></h3><p>A small class that adds up the numbers for the final report: distance driven (speed × time), top and average speed,
-        how many fresh AI answers came in, average delay, and how often lanes were found.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 667–745 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L667-L745" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="667"></span><span class="k">class</span> <span class="f">DrivingMetrics</span>:
+<span class="ln" data-n="660"></span>    session.close()</code></pre></details></div><div class="part"><h3 id="keeping-score-drivingmetrics667-745">Keeping score <code>DrivingMetrics</code><span class="lines">667–745</span></h3><p>A small class that adds up the numbers for the final report: distance driven (speed × time), top and average speed,
+        how many fresh AI answers came in, average delay, and how often lanes were found.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 667–745 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L667-L745" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="667"></span><span class="k">class</span> <span class="f">DrivingMetrics</span>:
 <span class="ln" data-n="668"></span>
 <span class="ln" data-n="669"></span>    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>):
 <span class="ln" data-n="670"></span>
@@ -772,11 +777,11 @@
 <span class="ln" data-n="741"></span>            <span class="s">&quot;ai_observations&quot;</span>: <span class="b">self</span>.ai_observations
 <span class="ln" data-n="742"></span>        }
 <span class="ln" data-n="743"></span>
-<span class="ln" data-n="745"></span>metrics = DrivingMetrics()</code></pre></details></div><div class="part"><h3>Drawing the dashboard<span class="lines">752–1395</span></h3><p>Small helpers first: write text, and pick a color for a risk level (green, orange, red, yellow) or an object
+<span class="ln" data-n="745"></span>metrics = DrivingMetrics()</code></pre></details></div><div class="part"><h3 id="drawing-the-dashboard752-1395">Drawing the dashboard<span class="lines">752–1395</span></h3><p>Small helpers first: write text, and pick a color for a risk level (green, orange, red, yellow) or an object
         type (red for people, blue for vehicles). <code>draw_detections</code> draws each box with a label showing its name and distance.
         <code>draw_hud</code> builds the whole screen: lane overlay, boxes, a header bar, and a footer with speed, object counts, AI delay, safety status,
         lanes, traffic lights, pedestrians, session totals and a status banner. It's long because every panel is drawn by hand.</p>
-        <figure class="shot"><img src="/projects/ai-vision/learn/img/dashboard.jpg" alt="The dashboard drawn by draw_hud" loading="lazy"><figcaption>What <code>draw_hud()</code> draws, rendered from this code on a test road with example numbers.</figcaption></figure><details class="codebox"><summary><span>Helpers</span><span class="cb-meta">lines 752–790 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L752-L790" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="752"></span><span class="k">def</span> <span class="f">draw_text</span>(
+        <figure class="shot"><img src="/projects/ai-vision/learn/img/dashboard.jpg" alt="The dashboard drawn by draw_hud" loading="lazy"><figcaption>What <code>draw_hud()</code> draws, rendered from this code on a test road with example numbers.</figcaption></figure><details class="codebox"><summary><span>Helpers</span><span class="cb-meta">lines 752–790 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L752-L790" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="752"></span><span class="k">def</span> <span class="f">draw_text</span>(
 <span class="ln" data-n="753"></span>    frame, text, x, y,
 <span class="ln" data-n="754"></span>    color=WHITE, size=<span class="n">0.5</span>, thickness=<span class="n">1</span>
 <span class="ln" data-n="755"></span>):
@@ -812,7 +817,7 @@
 <span class="ln" data-n="787"></span>    <span class="k">if</span> name <span class="k">in</span> {<span class="s">&quot;traffic light&quot;</span>, <span class="s">&quot;stop sign&quot;</span>}:
 <span class="ln" data-n="788"></span>        <span class="k">return</span> YELLOW
 <span class="ln" data-n="789"></span>
-<span class="ln" data-n="790"></span>    <span class="k">return</span> GREEN</code></pre></details><details class="codebox"><summary><span>draw_detections()</span><span class="cb-meta">lines 797–910 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L797-L910" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="797"></span><span class="k">def</span> <span class="f">draw_detections</span>(frame, detections):
+<span class="ln" data-n="790"></span>    <span class="k">return</span> GREEN</code></pre></details><details class="codebox"><summary><span>draw_detections()</span><span class="cb-meta">lines 797–910 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L797-L910" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="797"></span><span class="k">def</span> <span class="f">draw_detections</span>(frame, detections):
 <span class="ln" data-n="798"></span>
 <span class="ln" data-n="799"></span>    people = <span class="n">0</span>
 <span class="ln" data-n="800"></span>    vehicles = <span class="n">0</span>
@@ -925,7 +930,7 @@
 <span class="ln" data-n="907"></span>                <span class="n">0.35</span>
 <span class="ln" data-n="908"></span>            )
 <span class="ln" data-n="909"></span>
-<span class="ln" data-n="910"></span>    <span class="k">return</span> people, vehicles, closest, lowest_ttc</code></pre></details><details class="codebox"><summary><span>draw_hud()</span><span class="cb-meta">lines 917–1395 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L917-L1395" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="917"></span><span class="k">def</span> <span class="f">draw_hud</span>(
+<span class="ln" data-n="910"></span>    <span class="k">return</span> people, vehicles, closest, lowest_ttc</code></pre></details><details class="codebox"><summary><span>draw_hud()</span><span class="cb-meta">lines 917–1395 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L917-L1395" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="917"></span><span class="k">def</span> <span class="f">draw_hud</span>(
 <span class="ln" data-n="918"></span>    frame,
 <span class="ln" data-n="919"></span>    detections,
 <span class="ln" data-n="920"></span>    online,
@@ -1403,9 +1408,9 @@
 <span class="ln" data-n="1392"></span>        DARK, <span class="n">0.50</span>, <span class="n">2</span>
 <span class="ln" data-n="1393"></span>    )
 <span class="ln" data-n="1394"></span>
-<span class="ln" data-n="1395"></span>    <span class="k">return</span> frame</code></pre></details></div><div class="part"><h3>Starting up<span class="lines">1402–1569</span></h3><p>Everything after this is inside a <code>try</code> so cleanup always runs. It holds the car with the brake on, attaches both
+<span class="ln" data-n="1395"></span>    <span class="k">return</span> frame</code></pre></details></div><div class="part"><h3 id="starting-up1402-1569">Starting up<span class="lines">1402–1569</span></h3><p>Everything after this is inside a <code>try</code> so cleanup always runs. It holds the car with the brake on, attaches both
         cameras 1.5&nbsp;m forward and 2&nbsp;m up, starts the brake controller, places the chase camera you see behind the car, starts the AI thread, and opens
-        the dashboard window.</p><details class="codebox"><summary><span>Cameras and brakes</span><span class="cb-meta">lines 1402–1480 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1402-L1480" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1402"></span><span class="k">try</span>:
+        the dashboard window.</p><details class="codebox"><summary><span>Cameras and brakes</span><span class="cb-meta">lines 1402–1480 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1402-L1480" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="1402"></span><span class="k">try</span>:
 <span class="ln" data-n="1403"></span>
 <span class="ln" data-n="1404"></span>    vehicle.set_autopilot(<span class="b">False</span>)
 <span class="ln" data-n="1405"></span>
@@ -1483,7 +1488,7 @@
 <span class="ln" data-n="1477"></span>
 <span class="ln" data-n="1478"></span>    startup_ready = <span class="b">False</span>
 <span class="ln" data-n="1479"></span>    startup_clear_frames = <span class="n">0</span>
-<span class="ln" data-n="1480"></span>    startup_last_observation = <span class="b">None</span></code></pre></details><details class="codebox"><summary><span>Chase camera, AI thread and window</span><span class="cb-meta">lines 1482–1569 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1482-L1569" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1482"></span><span class="c"># THIRD PERSON CAMERA</span>
+<span class="ln" data-n="1480"></span>    startup_last_observation = <span class="b">None</span></code></pre></details><details class="codebox"><summary><span>Chase camera, AI thread and window</span><span class="cb-meta">lines 1482–1569 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1482-L1569" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="1482"></span><span class="c"># THIRD PERSON CAMERA</span>
 <span class="ln" data-n="1483"></span>
 <span class="ln" data-n="1484"></span>spectator = world.get_spectator()
 <span class="ln" data-n="1485"></span>
@@ -1570,14 +1575,14 @@
 <span class="ln" data-n="1566"></span>    <span class="s">&quot;reason&quot;</span>: <span class="s">&quot;Waiting for sensors&quot;</span>,
 <span class="ln" data-n="1567"></span>    <span class="s">&quot;observation_id&quot;</span>: <span class="b">None</span>
 <span class="ln" data-n="1568"></span>}
-<span class="ln" data-n="1569"></span></code></pre></details></div><div class="part"><h3>The main loop<span class="lines">1574–1881</span></h3><p>This repeats until you press <kbd>q</kbd>. Each time around:</p>
+<span class="ln" data-n="1569"></span></code></pre></details></div><div class="part"><h3 id="the-main-loop1574-1881">The main loop<span class="lines">1574–1881</span></h3><p>This repeats until you press <kbd>q</kbd>. Each time around:</p>
         <ol><li><b>Read the world.</b> Get the car's speed (velocity × 2.23694 turns m/s into mph) and move the chase camera smoothly behind it.</li>
         <li><b>Read the sensors</b> and run lane detection on each new frame.</li>
         <li><b>Check freshness.</b> Is the AI online? Is the data recent? Is there depth? Then update pedestrian predictions and the metrics.</li>
         <li><b>Ask the safety check</b>, but only when something actually changed.</li>
         <li><b>Startup gate.</b> At first the car stays braked. After 5 good readings in a row (online, fresh, has depth, risk LOW) it switches on
         autopilot. After that, the brake controller runs every time around.</li>
-        <li><b>Draw</b> the dashboard and check for <kbd>q</kbd>. A short sleep keeps it from using 100% CPU.</li></ol><details class="codebox"><summary><span>Speed and chase camera</span><span class="cb-meta">lines 1574–1654 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1574-L1654" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1574"></span><span class="k">while</span> <span class="k">not</span> stop_event.is_set():
+        <li><b>Draw</b> the dashboard and check for <kbd>q</kbd>. A short sleep keeps it from using 100% CPU.</li></ol><details class="codebox"><summary><span>Speed and chase camera</span><span class="cb-meta">lines 1574–1654 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1574-L1654" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="1574"></span><span class="k">while</span> <span class="k">not</span> stop_event.is_set():
 <span class="ln" data-n="1575"></span>
 <span class="ln" data-n="1576"></span>    snapshot = world.get_snapshot()
 <span class="ln" data-n="1577"></span>
@@ -1657,7 +1662,7 @@
 <span class="ln" data-n="1651"></span>                )
 <span class="ln" data-n="1652"></span>            )
 <span class="ln" data-n="1653"></span>        )
-<span class="ln" data-n="1654"></span></code></pre></details><details class="codebox"><summary><span>Sensors, lanes, freshness, pedestrians</span><span class="cb-meta">lines 1655–1769 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1655-L1769" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1655"></span><span class="c"># READ SENSOR DATA</span>
+<span class="ln" data-n="1654"></span></code></pre></details><details class="codebox"><summary><span>Sensors, lanes, freshness, pedestrians</span><span class="cb-meta">lines 1655–1769 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1655-L1769" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="1655"></span><span class="c"># READ SENSOR DATA</span>
 <span class="ln" data-n="1656"></span>
 <span class="ln" data-n="1657"></span><span class="k">with</span> data_lock:
 <span class="ln" data-n="1658"></span>
@@ -1771,7 +1776,7 @@
 <span class="ln" data-n="1766"></span>        result_timestamp,
 <span class="ln" data-n="1767"></span>        latency
 <span class="ln" data-n="1768"></span>    )
-<span class="ln" data-n="1769"></span></code></pre></details><details class="codebox"><summary><span>Safety check and startup gate</span><span class="cb-meta">lines 1770–1846 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1770-L1846" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1770"></span><span class="c"># SAFETY ASSESSMENT</span>
+<span class="ln" data-n="1769"></span></code></pre></details><details class="codebox"><summary><span>Safety check and startup gate</span><span class="cb-meta">lines 1770–1846 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1770-L1846" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="1770"></span><span class="c"># SAFETY ASSESSMENT</span>
 <span class="ln" data-n="1771"></span>
 <span class="ln" data-n="1772"></span>safety_key = (
 <span class="ln" data-n="1773"></span>    result_timestamp,
@@ -1847,7 +1852,7 @@
 <span class="ln" data-n="1843"></span>        safety_result,
 <span class="ln" data-n="1844"></span>        speed_mph
 <span class="ln" data-n="1845"></span>    )
-<span class="ln" data-n="1846"></span></code></pre></details><details class="codebox"><summary><span>Draw and exit</span><span class="cb-meta">lines 1847–1881 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1847-L1881" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1847"></span><span class="c"># DISPLAY DASHBOARD</span>
+<span class="ln" data-n="1846"></span></code></pre></details><details class="codebox"><summary><span>Draw and exit</span><span class="cb-meta">lines 1847–1881 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1847-L1881" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="1847"></span><span class="c"># DISPLAY DASHBOARD</span>
 <span class="ln" data-n="1848"></span>
 <span class="ln" data-n="1849"></span><span class="k">if</span> cached_frame <span class="k">is</span> <span class="k">not</span> <span class="b">None</span>:
 <span class="ln" data-n="1850"></span>
@@ -1881,9 +1886,9 @@
 <span class="ln" data-n="1878"></span>    <span class="k">break</span>
 <span class="ln" data-n="1879"></span>
 <span class="ln" data-n="1880"></span>time.sleep(<span class="n">0.015</span>)
-<span class="ln" data-n="1881"></span></code></pre></details></div><div class="part"><h3>Cleaning up<span class="lines">1883–1988</span></h3><p>The <code>finally</code> block runs no matter how the program ends. It stops the AI thread, turns off autopilot, brakes,
+<span class="ln" data-n="1881"></span></code></pre></details></div><div class="part"><h3 id="cleaning-up1883-1988">Cleaning up<span class="lines">1883–1988</span></h3><p>The <code>finally</code> block runs no matter how the program ends. It stops the AI thread, turns off autopilot, brakes,
         removes the cameras and the car from CARLA, closes the window, and prints the final report. This is why you press <kbd>q</kbd> instead of
-        closing the window.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 1883–1988 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1883-L1988" target="_blank" rel="noopener">GitHub ↗</a></span></summary><pre class="code"><code><span class="ln" data-n="1883"></span><span class="k">except</span> KeyboardInterrupt:
+        closing the window.</p><details class="codebox"><summary><span>Show the code</span><span class="cb-meta">lines 1883–1988 · <a href="https://github.com/AK47445/AK47445.github.io/blob/main/projects/ai-vision/code/live_ai.py#L1883-L1988" target="_blank" rel="noopener">GitHub ↗</a></span></summary><button class="copy code-copy" type="button">Copy</button><pre class="code"><code><span class="ln" data-n="1883"></span><span class="k">except</span> KeyboardInterrupt:
 <span class="ln" data-n="1884"></span>
 <span class="ln" data-n="1885"></span>    <span class="b">print</span>(<span class="s">&quot;Stopping simulation...&quot;</span>)
 <span class="ln" data-n="1886"></span>
@@ -1989,13 +1994,13 @@
 <span class="ln" data-n="1987"></span>    <span class="b">print</span>(<span class="s">&quot;=&quot;</span> * <span class="n">45</span>)
 <span class="ln" data-n="1988"></span>    <span class="b">print</span>(<span class="s">&quot;Simulation cleaned up.&quot;</span>)</code></pre></details></div></section>
 
-  <section id="watch"><h2>Watch out for</h2><ul><li>"AI ONLINE" only means the Mac answered. Depth or timing can still be bad.</li>
+  <section id="watch"><h2 id="watch-out-for">Watch out for</h2><ul><li>"AI ONLINE" only means the Mac answered. Depth or timing can still be bad.</li>
     <li>Tracking IDs can swap or disappear when objects cross or get hidden, so closing speeds are estimates.</li>
     <li>Lane rate on the dashboard means "how often lanes were found", not how accurate they were.</li>
     <li>The CSV logs keep adding to the same file across runs. Rename them if you want a clean test.</li></ul></section>
-  <section id="try"><h2>Try it yourself</h2><p>Change <code>AI_FPS = 5</code> (line 36) to <code>AI_FPS = 2</code> and run it again. The car gets fewer looks at the road. Watch how
+  <section id="try"><h2 id="try-it-yourself">Try it yourself</h2><p>Change <code>AI_FPS = 5</code> (line 36) to <code>AI_FPS = 2</code> and run it again. The car gets fewer looks at the road. Watch how
     much later it reacts, and compare brake counts in the final report. Then try <code>CONFIDENCE_THRESHOLD = 0.6</code> and see which objects stop showing up.</p></section>
-  <section id="check"><h2>Check yourself</h2><div class="qa"><details><summary>Why keep 8 depth images instead of just the newest?</summary><div>The AI answer is for an older color frame. Keeping a few depth images lets the program pick the one taken at the same moment.</div></details><details><summary>Why only look at the middle of a box for depth?</summary><div>Boxes usually include some road or sky around the object. The middle is more likely to be the object itself.</div></details><details><summary>Why does the car sit still for a moment at startup?</summary><div>It waits for 5 good, fresh readings in a row that say the road is clear before it turns on autopilot.</div></details><details><summary>What does the lock protect against?</summary><div>The AI thread and the main loop reading and writing the same variables at the same moment, which can give half-updated data.</div></details></div></section>
+  <section id="check"><h2 id="check-yourself">Check yourself</h2><div class="qa"><details><summary>Why keep 8 depth images instead of just the newest?</summary><div>The AI answer is for an older color frame. Keeping a few depth images lets the program pick the one taken at the same moment.</div></details><details><summary>Why only look at the middle of a box for depth?</summary><div>Boxes usually include some road or sky around the object. The middle is more likely to be the object itself.</div></details><details><summary>Why does the car sit still for a moment at startup?</summary><div>It waits for 5 good, fresh readings in a row that say the road is clear before it turns on autopilot.</div></details><details><summary>What does the lock protect against?</summary><div>The AI thread and the main loop reading and writing the same variables at the same moment, which can give half-updated data.</div></details></div></section>
   <div class="pager"><a href="/projects/ai-vision/learn/ai-server/"><span>Previous</span><b>← ai_server.py</b></a><a class="next" href="/projects/ai-vision/learn/safety-system/"><span>Next</span><b>safety_system.py →</b></a></div>
 </article>
 </main>
@@ -2006,6 +2011,7 @@
   </div>
 </footer>
 <script src="/projects/ai-vision/assets/av.js"></script>
+<script src="/projects/ai-vision/assets/glossary.js" defer></script>
 <script src="/projects/ai-vision/assets/course.js"></script>
 </body>
 </html>
