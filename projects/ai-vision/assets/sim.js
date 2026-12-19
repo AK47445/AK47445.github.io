@@ -208,6 +208,6 @@
     });
   });
   addEventListener('resize', function () { render(); });
-  window.AVSim = { get: function () { return S; }, start: start, pause: pause, step: step, reset: reset };
+  window.AVSim = { get: function () { return S; }, start: start, pause: pause, step: step, reset: reset, draw: function () { render(); readouts(); } };
   reset();
 })();

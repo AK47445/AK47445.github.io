@@ -103,7 +103,9 @@ overlapping if they're more than 50 pixels apart. Overlap is measured as <b>IoU<
 obstacle? Try the <a class="link" href="/projects/ai-vision/#simulation">braking lab</a>.</p>
 
 <h2 id="5-the-brakes-are-a-state-machine">5. The brakes are a state machine</h2>
-<p>The brake controller is always in one of three states. Click the buttons to make things happen and watch the rules.</p>
+<p>The brake controller is always in one of three states. Here it is handling a broken-down car (which then gets towed away) and a person crossing:</p>
+<figure class="vid"><div class="vid-head"><b>Watch it brake</b><span>Watch it brake: a stopped car and a person crossing · 23 s · no sound</span></div><video controls playsinline preload="none" poster="/projects/ai-vision/learn/video/braking-sim.jpg" aria-label="Video: Watch it brake: a stopped car and a person crossing"><source src="/projects/ai-vision/learn/video/braking-sim.mp4" type="video/mp4"></video></figure>
+<p>Now you try. Click the buttons to make things happen and watch the rules.</p>
 <div class="widget" id="brakeW">
   <div class="widget-head"><b>Brake controller</b><span>Simplified, same rules</span></div>
   <div class="widget-body">
@@ -116,6 +118,7 @@ obstacle? Try the <a class="link" href="/projects/ai-vision/#simulation">braking
 
 <h2 id="6-seeing-lane-lines-step-by-step">6. Seeing lane lines, step by step</h2>
 <p>No AI here, just image processing. I drew a simple test road and ran the project's real <code>lane_detection.py</code> on it. These are the actual steps:</p>
+<figure class="vid"><div class="vid-head"><b>Watch the five steps</b><span>How lane detection works · 18 s · no sound</span></div><video controls playsinline preload="none" poster="/projects/ai-vision/learn/video/lanes.jpg" aria-label="Video: How lane detection works"><source src="/projects/ai-vision/learn/video/lanes.mp4" type="video/mp4"></video></figure>
 <div class="fig-row">
   <figure><img src="/projects/ai-vision/learn/img/lane-0-input.jpg" alt="A simple drawn road with a yellow and a white lane line" loading="lazy"><figcaption><b>1. Input.</b> A test road I drew.</figcaption></figure>
   <figure><img src="/projects/ai-vision/learn/img/lane-1-mask.jpg" alt="Only the white and yellow paint remains" loading="lazy"><figcaption><b>2. Paint only.</b> Keep white and yellow pixels (HSV color).</figcaption></figure>
