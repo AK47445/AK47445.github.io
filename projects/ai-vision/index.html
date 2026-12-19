@@ -8,7 +8,7 @@
 <meta property="og:title" content="AI Vision · Ayan Khan">
 <meta property="og:description" content="A self-braking car in the CARLA simulator: YOLO11 on a Mac finds objects, a Windows PC measures distance and brakes. Demo, braking lab and a plain-English guide to the code.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 
@@ -66,6 +66,11 @@
     <li><span class="where">Windows</span><b>Decide</b><p>Compare that to how far the car needs to stop.</p></li>
     <li><span class="where">Windows</span><b>Brake</b><p>Stop, wait for a clear road, give control back.</p></li>
   </ol>
+
+  <section class="sec narrow" style="padding-top:34px">
+    <figure class="shot"><img src="/projects/ai-vision/learn/img/dashboard-braking.jpg" alt="The AI Vision dashboard while braking for a car ahead" loading="lazy">
+    <figcaption><b>The dashboard, mid-brake.</b> The car ahead is 9.1 m away, inside the stopping distance, so it brakes at 75%. Drawn by the project's own dashboard code on a test road.</figcaption></figure>
+  </section>
 
   <section class="sec" id="built">
     <h2>What I wrote vs. what I used</h2>

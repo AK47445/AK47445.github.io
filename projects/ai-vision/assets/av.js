@@ -12,7 +12,7 @@
 
   document.querySelectorAll('.copy').forEach(function (b) {
     b.addEventListener('click', function () {
-      var t = b.parentNode.querySelector('pre').innerText;
+      var host = b.closest('.shell,.prompt,.ask'); var t = (host.querySelector('pre') || host.querySelector('[data-copy]')).innerText;
       var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {});
     });
