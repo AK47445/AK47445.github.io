@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2: Install CARLA · AI Vision course</title>
+<meta name="description" content="Download the simulator, open it for the first time, and talk to it from Python. Part of a free step-by-step course on building a self-braking car in CARLA.">
+<meta property="og:title" content="Lesson 2: Install CARLA · AI Vision course">
+<meta property="og:description" content="Download the simulator, open it for the first time, and talk to it from Python. Part of a free step-by-step course on building a self-braking car in CARLA.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/projects/ai-vision/assets/av.css">
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="/">ayan<span>.</span></a>
+    <span class="crumb"><a href="/#projects">Projects</a> / <a href="/projects/ai-vision/">AI Vision</a></span>
+    <nav class="top-nav" aria-label="AI Vision">
+      <a href="/projects/ai-vision/">Overview</a>
+      <a href="/projects/ai-vision/learn/" aria-current="page">Learn</a>
+      <a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code ↗</a>
+      <button class="theme" id="themeBtn" type="button" aria-label="Switch light or dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </nav>
+  </div>
+</header>
+<main id="main" class="learn">
+<aside class="side" aria-label="Course contents"><details open><summary>Course contents</summary>
+<h5><a href="/projects/ai-vision/learn/" style="padding:0;border:0;color:inherit">Roadmap</a></h5>
+<div class="prog" style="margin:0 0 12px 12px"><div class="prog-bar"><i></i></div><span class="prog-t" style="font-size:12px"></span></div>
+<h5>Lessons</h5><ul><li><a class="lesson-link" data-lesson="1" href="/projects/ai-vision/learn/1-tools/"><span class="tick"></span><span>1. Get your tools</span></a></li><li><a class="lesson-link on" data-lesson="2" href="/projects/ai-vision/learn/2-carla/" aria-current=page><span class="tick"></span><span>2. Install CARLA</span></a></li><li><a class="lesson-link" data-lesson="3" href="/projects/ai-vision/learn/3-ai-server/"><span class="tick"></span><span>3. Start the AI server</span></a></li><li><a class="lesson-link" data-lesson="4" href="/projects/ai-vision/learn/4-connect/"><span class="tick"></span><span>4. Connect the two computers</span></a></li><li><a class="lesson-link" data-lesson="5" href="/projects/ai-vision/learn/5-first-drive/"><span class="tick"></span><span>5. Your first drive</span></a></li><li><a class="lesson-link" data-lesson="6" href="/projects/ai-vision/learn/6-how-it-thinks/"><span class="tick"></span><span>6. How the car thinks</span></a></li><li><a class="lesson-link" data-lesson="7" href="/projects/ai-vision/learn/7-read-the-code/"><span class="tick"></span><span>7. Read the code</span></a></li><li><a class="lesson-link" data-lesson="8" href="/projects/ai-vision/learn/8-make-it-yours/"><span class="tick"></span><span>8. Make it yours</span></a></li></ul>
+<h5>Code walkthroughs</h5><ul><li><a href="/projects/ai-vision/learn/ai-server/"><code>ai_server.py</code></a></li><li><a href="/projects/ai-vision/learn/live-ai/"><code>live_ai.py</code></a></li><li><a href="/projects/ai-vision/learn/safety-system/"><code>safety_system.py</code></a></li><li><a href="/projects/ai-vision/learn/brake-controller/"><code>brake_controller.py</code></a></li><li><a href="/projects/ai-vision/learn/lane-detection/"><code>lane_detection.py</code></a></li><li><a href="/projects/ai-vision/learn/traffic-light/"><code>traffic_light.py</code></a></li><li><a href="/projects/ai-vision/learn/pedestrian-prediction/"><code>pedestrian_prediction.py</code></a></li></ul>
+<h5>Reference</h5><ul><li><a href="/projects/ai-vision/learn/troubleshooting/">Troubleshooting</a></li><li><a href="/projects/ai-vision/learn/python-basics/">Python crash course</a></li><li><a href="/projects/ai-vision/learn/interview/">Interview prep</a></li></ul>
+<h5>More</h5><ul><li><a href="/projects/ai-vision/">Project overview</a></li><li><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Code on GitHub ↗</a></li></ul>
+</details></aside>
+<article class="doc prose">
+  <div class="kicker"><a href="/projects/ai-vision/learn/">Roadmap</a> / Lesson 2</div>
+  <div class="lesson-meta"><span>Lesson 2 of 8</span><span class="pill">Set up</span><span>⏱ 45 min</span></div>
+  <h1>Install CARLA</h1>
+  <p class="lede">Download the simulator, open it for the first time, and talk to it from Python.</p>
+  
+<div class="goal"><div><h6>You'll come away with</h6><ul><li>CARLA 0.9.16 unzipped and running</li><li>A Python environment that can talk to it</li><li>A tiny script that proves the connection works</li></ul></div><div><h6>Before you start</h6><ul><li><a class="link" href="/projects/ai-vision/learn/1-tools/">Lesson 1</a> done</li><li>About 20 GB free on the PC</li><li>A good internet connection (the download is large)</li></ul></div></div>
+<h2>1. Download CARLA</h2>
+<p>This project uses the <b>0.9.x</b> version of CARLA (the one built on Unreal Engine 4). The newest in that line is <b>0.9.16</b>. Get the
+Windows <code>.zip</code> from the release page.</p>
+<div class="dl"><a href="https://github.com/carla-simulator/carla/releases/tag/0.9.16/" target=_blank rel=noopener><span class="os">Windows</span><b>CARLA 0.9.16</b><span class="what">Scroll to "Assets" and download the Windows package. It's several gigabytes, so give it time.</span><span class="go">GitHub release page ↗</span></a><a href="https://carla.readthedocs.io/en/latest/getting_started/" target=_blank rel=noopener><span class="os">Reading</span><b>CARLA quick start</b><span class="what">The official install notes, if you get stuck or want the details.</span><span class="go">carla.readthedocs.io ↗</span></a></div>
+<div class="note plain"><p><b>Don't grab CARLA 0.10 or 1.0.</b> Those are the newer Unreal Engine 5 versions. They work differently, and this project's code
+was written for 0.9.x.</p></div>
+<h2>2. Unzip and open it</h2>
+<ol class="steps">
+  <li><b>Unzip to a short path</b> like <code>C:\CARLA</code>. Right-click the zip → Extract All. This takes a few minutes.</li>
+  <li><b>Find <code>CarlaUE4.exe</code></b>. In some versions it's inside a <code>WindowsNoEditor</code> folder.</li>
+  <li><b>Double-click it.</b> If Windows SmartScreen warns you, click <b>More info → Run anyway</b>. If Windows Firewall asks, allow it on private networks.</li>
+  <li><b>Wait.</b> The first launch can take a minute or two while it loads the city.</li>
+</ol>
+<p>You'll get a window looking down at a city. Fly around with the mouse and <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. That's the
+"spectator" camera. Nothing is driving yet.</p>
+<div class="note plain"><p><b>Too slow?</b> Start it from PowerShell in the CARLA folder with lower quality:
+<code>.\CarlaUE4.exe -quality-level=Low -windowed -ResX=1280 -ResY=720</code></p></div>
+<h2>3. Make a Python environment for the project</h2>
+<p>A virtual environment is a private box of packages for one project. Open PowerShell in your project folder (in File Explorer, click the
+address bar, type <code>powershell</code>, press Enter) and run:</p>
+<div class="shell"><div class="shell-label">Windows · PowerShell</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>cd C:\AIVision
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install carla==0.9.16 requests numpy &quot;opencv-python&lt;5&quot;</code></pre></div>
+<div class="note"><p><b>Two version traps:</b></p>
+<ul><li><code>carla==0.9.16</code> must match your simulator. Plain <code>pip install carla</code> now gives you the 1.0 client, which can't talk to a 0.9.16 simulator.</li>
+<li><code>opencv-python&lt;5</code> keeps OpenCV on version 4. OpenCV 5 changed the format of its line-finding results, and <code>lane_detection.py</code> crashes with
+<code>cannot unpack non-iterable numpy.int32 object</code>.</li></ul></div>
+<p>If <code>Activate.ps1</code> is blocked with a "running scripts is disabled" error, run this once, then try again:</p>
+<div class="shell"><div class="shell-label">Windows · PowerShell</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></pre></div>
+<p>When the environment is active, your prompt starts with <code>(venv)</code>. You'll activate it every time you open a new window for this project.</p>
+<h2>4. Say hello to CARLA</h2>
+<p>With CARLA open, make a new file called <code>check_carla.py</code> in your project folder:</p>
+<pre class="code plain"><code><span class="k">import</span> carla
+
+client = carla.Client(<span class="s">&quot;localhost&quot;</span>, <span class="n">2000</span>)
+client.set_timeout(<span class="n">10.0</span>)
+
+world = client.get_world()
+<span class="b">print</span>(<span class="s">&quot;Connected! Map:&quot;</span>, world.get_map().name)
+<span class="b">print</span>(<span class="s">&quot;Cars you can spawn:&quot;</span>, <span class="b">len</span>(world.get_blueprint_library().filter(<span class="s">&quot;vehicle.*&quot;</span>)))</code></pre>
+<div class="shell"><div class="shell-label">Windows · PowerShell (venv active)</div><button class="copy" type="button" aria-label="Copy commands">Copy</button><pre><code>python check_carla.py</code></pre></div>
+<div class="term" role="img" aria-label="Example terminal output: Windows PowerShell"><div class="term-bar"><i></i><i></i><i></i><span>Windows PowerShell</span></div><pre>(venv) PS C:\AIVision&gt; python check_carla.py
+<span class="ok">Connected! Map: Carla/Maps/Town10HD_Opt</span>
+<span class="ok">Cars you can spawn: 3x</span></pre></div>
+<p>The map name and count can be different; what matters is <b>Connected!</b>. If you get a timeout, CARLA isn't fully loaded yet or the
+versions don't match.</p>
+<div class="check-head"><h3>Checkpoint</h3><span data-count="l2"></span></div><ul class="check" data-key="l2"><li><label><input type="checkbox"><span>CARLA 0.9.16 is unzipped to a short path</span></label></li><li><label><input type="checkbox"><span>CarlaUE4.exe opens and I can fly around the city</span></label></li><li><label><input type="checkbox"><span>My venv is created and shows (venv) when active</span></label></li><li><label><input type="checkbox"><span>carla==0.9.16, requests, numpy and opencv-python<5 are installed</span></label></li><li><label><input type="checkbox"><span>check_carla.py prints "Connected!"</span></label></li></ul>
+<h2>Quick quiz</h2><div class="quiz"><div class="q" data-a="1"><p>You run pip install carla and get version 1.0. What happens?</p><div class="opts"><button type="button" class="opt">It works fine</button><button type="button" class="opt">It can't connect to the 0.9.16 simulator</button><button type="button" class="opt">CARLA updates itself to 1.0</button></div><p class="why">The client and simulator versions have to match. Always pin it: carla==0.9.16.</p></div><div class="q" data-a="0"><p>What does "localhost", 2000 mean in the hello script?</p><div class="opts"><button type="button" class="opt">CARLA on this same computer, port 2000</button><button type="button" class="opt">The Mac's address</button><button type="button" class="opt">A website</button></div><p class="why">localhost means "this computer". CARLA listens on port 2000 by default.</p></div><div class="q" data-a="1"><p>Why pin opencv-python below 5?</p><div class="opts"><button type="button" class="opt">Version 5 is slower</button><button type="button" class="opt">Version 5 changed a result format and lane_detection.py crashes</button><button type="button" class="opt">Version 5 doesn't support Windows</button></div><p class="why">OpenCV 5 returns line results in a new shape. The project was written for OpenCV 4.</p></div><p class="quiz-score">Pick an answer to see if you're right.</p></div>
+  <div class="complete" data-id="2"><p>Finished this lesson? Mark it done to update your roadmap.</p><button type="button">Mark lesson complete</button></div>
+  <div class="pager"><a href="/projects/ai-vision/learn/1-tools/"><span>Previous</span><b>← 1. Get your tools</b></a><a class="next" href="/projects/ai-vision/learn/3-ai-server/"><span>Next</span><b>3. Start the AI server →</b></a></div>
+</article>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <span>AI Vision 6.0 · built by <a href="/">Ayan Khan</a> · simulation only</span>
+    <span><a href="/projects/ai-vision/">Overview</a> · <a href="/projects/ai-vision/learn/">Learn</a> · <a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Source</a></span>
+  </div>
+</footer>
+<script src="/projects/ai-vision/assets/av.js"></script>
+<script src="/projects/ai-vision/assets/course.js"></script>
+</body>
+</html>

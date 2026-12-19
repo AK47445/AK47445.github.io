@@ -2,11 +2,11 @@
 flask
 torch
 ultralytics
-opencv-python
+opencv-python<5   # OpenCV 5 changed the line-detection output format
 numpy
 
 # Windows (simulation client)
-carla        # use the Python API version that matches your CARLA simulator
+carla==0.9.16   # must match your CARLA simulator; plain `carla` installs 1.0, which can't talk to 0.9.x
 requests
-opencv-python
+opencv-python<5
 numpy

@@ -38,10 +38,10 @@ stopping distance  = reaction + braking + 1.5 m buffer
 
 ## Running it
 
-1. **Mac:** `pip install flask torch ultralytics opencv-python numpy`. Set `host=` at the bottom of `ai_server.py` to your Mac's local IP address, then run `python ai_server.py` (port 8080).
-2. **Windows:** start the CARLA simulator, then `pip install carla requests opencv-python numpy`. Set `AI_URL` at the top of `live_ai.py` to `http://<your-mac-ip>:8080/detect` and run `python live_ai.py`. Press `q` to quit.
+1. **Mac:** `pip install flask torch ultralytics "opencv-python<5" numpy`. Set `host=` at the bottom of `ai_server.py` to your Mac's local IP address, then run `python ai_server.py` (port 8080).
+2. **Windows:** start the CARLA simulator, then `pip install carla==0.9.16 requests "opencv-python<5" numpy` (match the `carla` version to your simulator). Set `AI_URL` at the top of `live_ai.py` to `http://<your-mac-ip>:8080/detect` and run `python live_ai.py`. Press `q` to quit.
 
-Both machines need to be on the same network. The braking and safety logs are written as CSV files next to the scripts.
+Both machines need to be on the same network. A step-by-step course is at [ayank.org/projects/ai-vision/learn](https://ayank.org/projects/ai-vision/learn/). The braking and safety logs are written as CSV files next to the scripts.
 
 ## Limits
 
