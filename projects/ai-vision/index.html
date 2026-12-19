@@ -639,6 +639,7 @@ footer {
     border: 1px solid var(--border);
     background: #000;
 }
+.video-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background:#000; }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .video figcaption { color: var(--muted); margin-top: 14px; font-size: 15px; line-height: 1.6; }
 .video figcaption strong { display: block; color: var(--text); font-size: 17px; margin-bottom: 2px; }
@@ -1214,23 +1215,27 @@ stopping_distance = (
         <figure class="video">
             <div class="video-frame">
                 <iframe src="https://www.youtube-nocookie.com/embed/369wRSzhzSo?rel=0&amp;modestbranding=1"
-                    title="AI Vision: the inference server during a drive"
+                    title="AI Vision: full driving demo in CARLA"
                     loading="lazy" allowfullscreen
                     allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"></iframe>
             </div>
             <figcaption>
-                <strong>The AI server during a drive</strong>
-                What the Mac is doing while the car drives: frames arriving over the network,
-                YOLO11 detections and the latency of each request.
+                <strong>Full driving demo</strong>
+                The car driving itself in CARLA while the system detects objects, estimates distance and brakes.
             </figcaption>
         </figure>
 
-        <div class="video-placeholder small">
-            <div>
-                <h3>Full driving demo</h3>
-                <p>The 4-minute CARLA run with braking events is being added next.</p>
+        <figure class="video">
+            <div class="video-frame">
+                <video src="media/ai-server.mp4" poster="media/ai-server-poster.jpg"
+                    controls muted playsinline preload="none"></video>
             </div>
-        </div>
+            <figcaption>
+                <strong>What the Mac is doing during the drive</strong>
+                The inference server receiving frames from the Windows PC, returning YOLO11 detections
+                (traffic lights, plants, hydrants) and logging how long each one took, usually 45 to 90 ms.
+            </figcaption>
+        </figure>
     </section>
 
     <section id="engineering">
