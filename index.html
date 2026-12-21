@@ -1317,6 +1317,9 @@ html.v3 .xd-links{margin-top:12px}
 html.v3 .xdrop{position:relative;z-index:2;margin-top:22px}
 html.v3 .xd-logos .xd-ccso{font-size:9.5px;letter-spacing:.02em}
 html.v3 .xd-logos .xd-l{flex:none}
+html.v3 #engagements .xdrop{margin:4px 18px 14px 74px}
+@media(max-width:600px){html.v3 #engagements .xdrop{margin-left:0}}
+@media(max-width:600px){html.v3 #engagements .xdrop{margin-right:0}html.v3 .xd-logos .xd-l{width:30px;height:30px;border-radius:9px}html.v3 .xd-logos .xd-ccso{font-size:7.5px}html.v3 .xdrop summary{gap:12px;padding:12px 14px}}
 </style>
 </head>
 <body>
@@ -1476,37 +1479,21 @@ html.v3 .xd-logos .xd-l{flex:none}
           <p>I helped run an intro coding course. That meant office hours, small-group sessions, a lot of debugging other people's code, and grading with feedback people can actually use.</p>
         </div>
       </article>
-      <article class="job">
-        <div class="eng-logo psu job-logo"><img src="assets/logos/psu.png" alt="Penn State logo" loading="lazy"></div>
-        <div class="job-main">
-          <div class="job-top"><h3>Smeal College of Business</h3><span class="job-when">Jan – Dec 2026</span></div>
-          <div class="job-role">Consultant Training Program <span>· State College, PA</span></div>
-          <p>A consulting program at Smeal. Workshops and case studies on breaking down problems, working in a team, and talking to clients.</p>
-        </div>
-      </article>
-      <article class="job">
-        <div class="eng-logo adp job-logo"><img src="assets/logos/adp.png" alt="ADP logo" loading="lazy"></div>
-        <div class="job-main">
-          <div class="job-top"><h3>ADP</h3><span class="job-when">Jun – Aug 2025</span></div>
-          <div class="job-role">Client Outbound Intern <span>· Allentown, PA</span></div>
-          <p>Prospect research, cold outreach, and email and CRM campaigns alongside the sales team. It taught me how to explain things to people who will never read a technical report.</p>
-        </div>
-      </article>
-      <article class="job">
-        <div class="eng-logo auntim job-logo" aria-hidden="true"><span>AU</span></div>
-        <div class="job-main">
-          <div class="job-top"><h3>Auntim LLC</h3><span class="job-when">Mar – Jun 2025</span></div>
-          <div class="job-role">Cybersecurity Intern <span>· Allentown, PA</span></div>
-          <p>Helped the security team keep the network locked down and keep an eye on new threats. I also built Power BI and Tableau dashboards, with plenty of SQL and Excel behind them, so the team could track KPIs and see where work was getting stuck.</p>
-        </div>
-      </article>
       <details class="xdrop">
         <summary>
-          <span class="xd-logos" aria-hidden="true"><span class="xd-l xd-ccso">CCSO</span><span class="xd-l"><img src="assets/logos/oss.png" alt=""></span></span>
-          <span class="xd-txt"><b>Clubs &amp; honors</b><small>CCSO · Order of the Sword &amp; Shield</small></span>
+          <span class="xd-logos" aria-hidden="true"><span class="xd-l"><img src="assets/logos/psu.png" alt=""></span><span class="xd-l xd-ccso">CCSO</span><span class="xd-l"><img src="assets/logos/oss.png" alt=""></span></span>
+          <span class="xd-txt"><b>More at Penn State</b><small>Consultant Training Program · CCSO · Order of the Sword &amp; Shield</small></span>
           <span class="xd-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
         </summary>
         <div class="xd-body">
+          <article class="xjob is-work">
+            <div class="job-logo xd-l" aria-hidden="true"><img src="assets/logos/psu.png" alt=""></div>
+            <div class="job-main">
+              <div class="job-top"><h3>Smeal College of Business</h3><span class="job-when">Jan – Dec 2026</span></div>
+              <div class="job-role">Consultant Training Program <span>· State College, PA</span></div>
+              <p>A consulting program at Smeal. Workshops and case studies on breaking down problems, working in a team, and talking to clients.</p>
+            </div>
+          </article>
           <article class="xjob">
             <div class="job-logo xd-l xd-ccso" aria-hidden="true">CCSO</div>
             <div class="job-main">
@@ -1527,6 +1514,22 @@ html.v3 .xd-logos .xd-l{flex:none}
           </article>
         </div>
       </details>
+      <article class="job">
+        <div class="eng-logo adp job-logo"><img src="assets/logos/adp.png" alt="ADP logo" loading="lazy"></div>
+        <div class="job-main">
+          <div class="job-top"><h3>ADP</h3><span class="job-when">Jun – Aug 2025</span></div>
+          <div class="job-role">Client Outbound Intern <span>· Allentown, PA</span></div>
+          <p>Prospect research, cold outreach, and email and CRM campaigns alongside the sales team. It taught me how to explain things to people who will never read a technical report.</p>
+        </div>
+      </article>
+      <article class="job">
+        <div class="eng-logo auntim job-logo" aria-hidden="true"><span>AU</span></div>
+        <div class="job-main">
+          <div class="job-top"><h3>Auntim LLC</h3><span class="job-when">Mar – Jun 2025</span></div>
+          <div class="job-role">Cybersecurity Intern <span>· Allentown, PA</span></div>
+          <p>Helped the security team keep the network locked down and keep an eye on new threats. I also built Power BI and Tableau dashboards, with plenty of SQL and Excel behind them, so the team could track KPIs and see where work was getting stuck.</p>
+        </div>
+      </article>
   </div>
 </section>
 
@@ -2124,7 +2127,7 @@ html.v3 .xd-logos .xd-l{flex:none}
     }
     const JOBS={ibm:['IBM'],adp:['ADP'],auntim:['Auntim LLC'],la:['Penn State University'],ctp:['Smeal College of Business'],exp:null,next:['IBM']};
     function jobRows(filter,onlyNext){
-      return Array.from(document.querySelectorAll('#engagements .job')).filter(j=>{ const h=j.querySelector('h3'); const n=h?h.firstChild.textContent.trim():''; if(onlyNext) return j.classList.contains('job-next'); return !filter||filter.includes(n); }).map(j=>{
+      return Array.from(document.querySelectorAll('#engagements .job, #engagements .xjob.is-work')).filter(j=>{ const h=j.querySelector('h3'); const n=h?h.firstChild.textContent.trim():''; if(onlyNext) return j.classList.contains('job-next'); return !filter||filter.includes(n); }).map(j=>{
         const logo=j.querySelector('.job-logo'), h=j.querySelector('h3'), role=j.querySelector('.job-role'), when=j.querySelector('.job-when');
         return '<div class="ak-job">'+(logo?logo.outerHTML.replace(' loading="lazy"',''):'')+'<div class="ak-job-main"><div class="ak-job-top"><b>'+esc(h.firstChild.textContent.trim())+'</b><span>'+esc(when?when.textContent.trim():'')+'</span></div><div class="ak-job-role">'+(role?role.innerHTML:'')+'</div></div></div>';
       }).join('');
