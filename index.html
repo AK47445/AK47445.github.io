@@ -9,11 +9,11 @@
 <meta property="og:url" content="https://ayank.org/">
 <meta property="og:title" content="Ayan Khan">
 <meta property="og:description" content="Penn State graduate in Cyber Security and Analytics. Joining IBM in Dallas, February 2027. 12 projects you can try.">
-<meta property="og:image" content="https://ayank.org/og-image.png">
+<meta property="og:image" content="https://ayank.org/og-image.png?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Ayan Khan, with a headshot and the line: Cyber Security and Analytics at Penn State, joining IBM in Dallas.">
+<meta property="og:image:alt" content="Ayan Khan at Penn State graduation. Penn State Cyber Security and Analytics graduate, joining IBM in Dallas in February 2027.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://ayank.org/og-image.png">
+<meta name="twitter:image" content="https://ayank.org/og-image.png?v=2">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1265,6 +1265,28 @@ html.v3 .b-play .hero-play::before{display:none}
 html.v3 .b-play .hoop-score span{display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 html.v3 .b-play .hoop-score b{margin:0;min-width:34px;text-align:center;padding:4px 8px;border-radius:7px;background:#121212;color:#FF8A3D;font:700 16px ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.04em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 html.v3 .b-play #hoopCanvas{border-radius:14px}
+html.v3 .feat-tag{display:none}
+html.v3 .proj-grid.is-featured .feat-tag{display:inline-flex;align-self:flex-start;margin-top:16px;font:600 11.5px 'Instrument Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--red);background:var(--red-soft);padding:4px 9px;border-radius:999px}
+html.v3 .proj-grid.is-featured .feat-tag+.pcard-title{margin-top:10px}
+@media(min-width:641px){
+html.v3 .proj-grid.is-featured .feat-main{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:8px}
+html.v3 .proj-grid.is-featured .feat-main .proj-art{grid-column:1;grid-row:1/5;aspect-ratio:16/10;border-bottom:0;border-right:1px solid var(--line)}
+html.v3 .proj-grid.is-featured .feat-main>:not(.proj-art){grid-column:2;padding-left:30px;padding-right:32px}
+html.v3 .proj-grid.is-featured .feat-main .feat-tag{margin-top:34px}
+html.v3 .proj-grid.is-featured .feat-main .pcard-title{font-size:32px}
+html.v3 .proj-grid.is-featured .feat-main .pcard-desc{font-size:17px;margin-top:10px}
+html.v3 .proj-grid.is-featured .feat-main .pcard-meta{align-self:end;padding-bottom:28px}
+}
+@media(min-width:641px) and (max-width:1060px){
+html.v3 .proj-grid.is-featured .feat-main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+html.v3 .proj-grid.is-featured .feat-main .pcard-title{font-size:26px}
+html.v3 .proj-grid.is-featured .feat-main .pcard-desc{font-size:15.5px}
+html.v3 .proj-grid.is-featured .feat-main>:not(.proj-art){padding-left:22px;padding-right:22px}
+html.v3 .proj-grid.is-featured .feat-main .feat-tag{margin-top:22px}
+}
+html.v3 .proj-grid.is-featured .pcard>.feat-tag{padding:4px 9px;margin-left:20px;justify-self:start}
+@media(min-width:641px){html.v3 .proj-grid.is-featured .feat-main>.feat-tag{padding:4px 9px;margin-left:30px}}
+@media(min-width:641px) and (max-width:1060px){html.v3 .proj-grid.is-featured .feat-main>.feat-tag{margin-left:22px}}
 </style>
 </head>
 <body>
@@ -1313,7 +1335,7 @@ html.v3 .b-play #hoopCanvas{border-radius:14px}
     <div class="b-intro tile">
       <p class="hero-hello"><span id="hero-greeting" dir="auto">Hello</span></p>
       <h1 class="hero-big"><span>Ayan</span><span>Khan</span></h1>
-      <p class="hero-intro">I just graduated from Penn State with a B.S. in Cyber Security and Analytics. I interned at IBM helping client teams like Bloomberg get their data ready for AI, and I'm going back to Dallas in February 2027 as a Data Platforms Consultant. Before that I worked on network security at Auntim and outbound sales at ADP. I like the moment a security finding turns into a decision someone actually makes.</p>
+      <p class="hero-intro">I just graduated from Penn State in Cyber Security and Analytics. This summer I helped IBM client teams get their data ready for AI, and in February 2027 I'm going back to Dallas as a Data Platforms Consultant.</p>
       <div class="hero-cta">
         <a class="cta primary" href="#engagements">View experience</a>
         <a class="cta ghost" href="resume.pdf" target="_blank" rel="noopener">Résumé</a>
@@ -1455,12 +1477,12 @@ html.v3 .b-play #hoopCanvas{border-radius:14px}
   <div class="s2-label"><h2>Projects</h2></div>
   <div class="s2-body">
     <div class="pfilter" role="group" aria-label="Filter projects"><button type="button" aria-pressed="true" data-f="all">All<span>12</span></button><button type="button" aria-pressed="false" data-f="data">Data<span>6</span></button><button type="button" aria-pressed="false" data-f="ai">AI &amp; security<span>2</span></button><button type="button" aria-pressed="false" data-f="apps">Apps &amp; games<span>4</span></button></div>
-    <div class="proj-grid">
-<article class="pcard" data-cat="ai">
+    <div class="proj-grid is-featured">
+<article class="pcard feat feat-main" data-cat="ai">
 <a class="proj-art" href="/projects/ai-vision/" aria-label="Open AI Vision 6.0" style="background:#202421;color:#fff">
 <svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M145 55H255L355 250H45Z" fill="#343a38"/><path d="M145 55L45 250M255 55L355 250" stroke="#a3a19b" stroke-width="2"/><path d="M200 65V250" stroke="#a3a19b" stroke-dasharray="12 12"/><rect x="177" y="83" width="46" height="54" rx="8" fill="#a3a19b"/><rect x="169" y="75" width="62" height="70" fill="none" stroke="#ff6b5e" stroke-width="2"/><text x="169" y="68" fill="#ff9b90" font-size="11">OBJECT DETECTION</text><rect x="177" y="170" width="46" height="62" rx="10" fill="#edece8"/><rect x="184" y="183" width="32" height="20" rx="4" fill="#59615e"/><text x="380" y="30" text-anchor="end" fill="#a3a19b" font-size="11" letter-spacing="1">SIMULATION / V6.0</text></svg><span class="proj-mark" style="color:white">AI Vision</span></a>
-<h3 class="pcard-title"><a href="/projects/ai-vision/">AI Vision 6.0</a></h3><p class="pcard-desc">A car in the CARLA simulator that spots obstacles with YOLO11 and brakes on its own. Watch the demo, try the braking math, or follow my plain-English guide to every file.</p><div class="pcard-meta"><span class="pcard-cat">AI &amp; Computer Vision · 2026</span><span class="pcard-links"><a href="/projects/ai-vision/">Try the lab&nbsp;↗</a><a href="/projects/ai-vision/learn/">Build guide&nbsp;↗</a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div></article>
-    <article class="pcard" data-cat="ai">
+<span class="feat-tag">Featured</span><h3 class="pcard-title"><a href="/projects/ai-vision/">AI Vision 6.0</a></h3><p class="pcard-desc">A car in the CARLA simulator that spots obstacles with YOLO11 and brakes on its own. Watch the demo, try the braking math, or follow my plain-English guide to every file.</p><div class="pcard-meta"><span class="pcard-cat">AI &amp; Computer Vision · 2026</span><span class="pcard-links"><a href="/projects/ai-vision/">Try the lab&nbsp;↗</a><a href="/projects/ai-vision/learn/">Build guide&nbsp;↗</a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/projects/ai-vision/code" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div></article>
+    <article class="pcard feat feat-side" data-cat="ai">
       <a class="proj-art proj-art-bm" href="/breachmeter" aria-label="Open Breachmeter">
         <span class="team-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project</span>
         <span class="bm-loss" aria-hidden="true">$1.1M / yr at risk</span>
@@ -1468,11 +1490,11 @@ html.v3 .b-play #hoopCanvas{border-radius:14px}
         <span class="bm-heat" aria-hidden="true"><i class="m"></i><i class="h"></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i class="m"></i><i class="h"></i><i class="c"></i><i class="c"></i><i></i><i class="m"></i><i class="m"></i><i class="h"></i><i class="c"></i><i></i><i></i><i class="m"></i><i class="m"></i><i class="h"></i><i></i><i></i><i></i><i></i><i class="m"></i></span>
         <span class="proj-mark bm-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 12 15.5v14.2C12 42.4 20.6 52.9 32 56c11.4-3.1 20-13.6 20-26.3V15.5Z" fill="none" stroke="#f3f2ee" stroke-width="5" stroke-linejoin="round"/><path d="M32 8v48c11.4-3.1 20-13.6 20-26.3V15.5Z" fill="#d4472b"/></svg>Breachmeter</span>
       </a>
-      <h3 class="pcard-title"><a href="/breachmeter">Breachmeter</a></h3>
+      <span class="feat-tag">Featured</span><h3 class="pcard-title"><a href="/breachmeter">Breachmeter</a></h3>
       <p class="pcard-desc">A cyber risk app: answer 19 questions about a company&rsquo;s security and it scores the gaps, prices each threat in dollars a year, and ranks the fixes worth paying for.</p>
       <div class="pcard-meta"><span class="pcard-cat">Cybersecurity Risk Management · 2026 · <b class="team-by">With Manvir Saini</b></span><span class="pcard-links"><a href="/breachmeter">Try the demo<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/duo" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div>
     </article>
-    <article class="pcard" data-cat="data">
+    <article class="pcard feat feat-side" data-cat="data">
       <a class="proj-art proj-art-fe" href="floe/" aria-label="Open Floe">
         <svg class="fe-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <g class="fe-dots">
@@ -1493,7 +1515,7 @@ html.v3 .b-play #hoopCanvas{border-radius:14px}
         </svg>
         <span class="proj-mark fe-mark">Floe</span>
       </a>
-      <h3 class="pcard-title"><a href="floe/">Floe</a></h3>
+      <span class="feat-tag">Featured</span><h3 class="pcard-title"><a href="floe/">Floe</a></h3>
       <p class="pcard-desc">A lakehouse table you can watch work. Run SQL against a working model of an Apache Iceberg table and see every snapshot, manifest and file it writes, with time travel, schema changes, compaction and branches.</p>
       <div class="pcard-meta"><span class="pcard-cat">Data Platforms &amp; Lakehouse · 2026</span><span class="pcard-links"><a href="floe/">Open Floe<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/AK47445.github.io/tree/main/floe" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div>
     </article>
@@ -2805,7 +2827,7 @@ var MiniGame={
 (function(){var f=document.querySelector('.pfilter');if(!f)return;var cards=[].slice.call(document.querySelectorAll('#projects .pcard'));
 f.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.getAttribute('data-f');
 f.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
-cards.forEach(function(c){c.classList.toggle('is-hidden',v!=='all'&&c.getAttribute('data-cat')!==v)});});})();
+cards.forEach(function(c){c.classList.toggle('is-hidden',v!=='all'&&c.getAttribute('data-cat')!==v)});var g=document.querySelector('#projects .proj-grid');if(g)g.classList.toggle('is-featured',v==='all');});})();
 </script>
 <script>
 (function(){var h=document.querySelector('.hero-big'),r=document.documentElement;if(!h||!('IntersectionObserver' in window))return;
