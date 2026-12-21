@@ -2915,13 +2915,14 @@ new IntersectionObserver(function(es){es.forEach(function(e){r.classList.toggle(
 </script>
 <script>
 (function(){var f=document.querySelector('.b-photo');if(!f)return;var im=[].slice.call(f.querySelectorAll('.slides img')),cap=f.querySelector('figcaption'),dots=f.querySelector('.s-dots');if(im.length<2)return;
-var i=0,t=null,hover=false,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var i=0,t=null,hover=false,vis=true;
 im.forEach(function(m,k){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Photo '+(k+1)+': '+m.dataset.cap);b.addEventListener('click',function(){go(k);restart();});dots.appendChild(b);});
 function go(k){im[i].classList.remove('is-on');i=(k+im.length)%im.length;var m=im[i];if(m.loading==='lazy')m.loading='eager';m.classList.add('is-on');cap.textContent=m.dataset.cap;
 [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false');});}
-function tick(){if(!hover&&!document.hidden)go(i+1);}
-function restart(){clearInterval(t);if(!rm)t=setInterval(tick,4500);}
-f.addEventListener('mouseenter',function(){hover=true;});f.addEventListener('mouseleave',function(){hover=false;});
+function tick(){if(vis&&!document.hidden)go(i+1);}
+function restart(){clearInterval(t);t=setInterval(tick,4000);}
+if('IntersectionObserver' in window)new IntersectionObserver(function(en){vis=en[0].isIntersecting;}).observe(f);
+
 var sx=null;f.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
 f.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40){go(i+(dx<0?1:-1));restart();}sx=null;});
 im.slice(1).forEach(function(m){setTimeout(function(){m.loading='eager';},1500);});
