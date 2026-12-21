@@ -1214,13 +1214,19 @@ html.v3 .nav-brand:hover .nb-mono{transform:rotate(-8deg) scale(1.05)}
 html.v3 .nb-name{display:inline-block;max-width:120px;overflow:hidden;white-space:nowrap;transition:opacity .25s,max-width .3s}
 html.v3.name-visible .nb-name{opacity:0;max-width:0}
 html.v3 .nav-inner{padding-left:8px}
+html.v3 .nb-logos{display:inline-flex;align-items:center;gap:6px;flex:none}
+html.v3 .nbl{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line)}
+html.v3 .nbl img{width:22px;height:22px;object-fit:contain;display:block}
+html.v3 .nb-logos i{font-style:normal;font-size:13px;color:var(--steel);font-weight:500}
+html.v3 .nav-brand:hover .nbl{transform:translateY(-1px)}
+html.v3 .nbl{transition:transform .2s}
 </style>
 </head>
 <body>
 
 <nav>
   <div class="nav-inner">
-    <a class="nav-brand" href="#top" aria-label="Ayan Khan, back to top"><span class="nb-mono" aria-hidden="true">AK</span><span class="nb-name">Ayan Khan</span></a>
+    <a class="nav-brand" href="#top" aria-label="Ayan Khan, back to top"><span class="nb-logos" aria-hidden="true"><span class="nbl"><img src="assets/logos/ibm.png" alt=""></span><i>×</i><span class="nbl"><img src="assets/logos/psu.png" alt=""></span></span><span class="nb-name">Ayan Khan</span></a>
     <ul class="nav-links">
       <li><a href="#ayangpt">Ask me</a></li>
       <li><a href="#about">About</a></li>
