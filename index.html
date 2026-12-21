@@ -2105,7 +2105,7 @@ html.v3 .ak-photos figcaption{font-size:12px;color:var(--steel);margin-top:4px}
       clearBtn.hidden=true;
     }
     function save(){ try{ sessionStorage.setItem('ak-v3',JSON.stringify({h:log.innerHTML,ctx,hist:history.slice(-20)})); }catch(e){} }
-    function restore(){ try{ const s=JSON.parse(sessionStorage.getItem('ak-v3')||'null'); if(s&&s.h&&s.h.includes('ak-entry')){ log.innerHTML=s.h; ctx=s.ctx||ctx; history=s.hist||[]; hIdx=history.length; clearBtn.hidden=false; return true; } }catch(e){} return false; }
+    function restore(){ try{ const s=JSON.parse(sessionStorage.getItem('ak-v3')||'null'); if(s&&s.h&&s.h.includes('ak-entry')){ log.innerHTML=s.h; log.querySelectorAll('.ak-copy').forEach(b=>b.remove()); ctx=s.ctx||ctx; history=s.hist||[]; hIdx=history.length; clearBtn.hidden=false; return true; } }catch(e){} return false; }
 
     /* ================= suggestions as you type ================= */
     const CANON=[...new Set(T.filter(t=>t.q&&!['hi','thanks','bye'].includes(t.id)).map(t=>t.q).concat(['Compare Floe and Upstream','Which projects use SQL?','Which projects are about security?','Which projects were team builds?','How many projects have you built?','When did you work at ADP?','Where is IBM?']))];
