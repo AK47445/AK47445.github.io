@@ -1322,8 +1322,12 @@ html.v3 #engagements .xdrop{margin:4px 18px 14px 74px}
 @media(max-width:600px){html.v3 #engagements .xdrop{margin-right:0}html.v3 .xd-logos .xd-l{width:30px;height:30px;border-radius:9px}html.v3 .xd-logos .xd-ccso{font-size:7.5px}html.v3 .xdrop summary{gap:12px;padding:12px 14px}}
 html.v3 .b-photo{position:relative;overflow:hidden}
 html.v3 .b-photo .slides{position:absolute;inset:0}
-html.v3 .b-photo .slides img{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
-html.v3 .b-photo .slides img.is-on{opacity:1}
+html.v3 .b-photo .slides>*{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s ease}
+html.v3 .b-photo .slides>.is-on{opacity:1}
+html.v3 .b-photo .s-wide{background:#111;overflow:hidden}
+html.v3 .b-photo .s-wide img{position:absolute;inset:0;width:100%;height:100%}
+html.v3 .b-photo .s-wide .s-bg{object-fit:cover;filter:blur(22px) brightness(.55);transform:scale(1.2)!important}
+html.v3 .b-photo .s-wide .s-fg{object-fit:contain;transform:none!important}
 html.v3 .b-photo .slides img:not(.s-grad){transform:scale(1.04);transition:opacity .9s ease,transform 6s ease-out}
 html.v3 .b-photo .slides img:not(.s-grad).is-on{transform:scale(1.1)}
 html.v3 .b-photo figcaption{z-index:2;transition:opacity .3s}
@@ -1397,6 +1401,7 @@ html.v3 .s-dots button[aria-current=true]{width:20px;background:#fff}
         <img class="s-grad is-on" src="assets/grad.jpg" alt="Ayan Khan sitting on the Penn State sign outside Beaver Stadium" width="682" height="1024" data-cap="Penn State · Class of 2026">
         <img src="assets/photos/old-main-cap.jpg" alt="Ayan in his graduation gown tossing his cap in front of Old Main at Penn State" loading="lazy" data-cap="Cap toss at Old Main" style="object-position:50% 15%">
         <img src="assets/photos/nyc-radio-city.jpg" alt="Ayan with friends outside Radio City Music Hall at Christmas" loading="lazy" data-cap="Radio City at Christmas" style="object-position:30% 55%">
+        <div class="s-wide" data-cap="Road trip, ball in the back"><img class="s-bg" src="assets/photos/car-crew.jpg" alt="" loading="lazy"><img class="s-fg" src="assets/photos/car-crew.jpg" alt="Ayan and two friends giving thumbs up in a car, basketball in the back seat" loading="lazy"></div>
         <img src="assets/photos/pickup.jpg" alt="Ayan going up for a shot in a pickup basketball game" loading="lazy" data-cap="Pickup, most weeks" style="object-position:40% 40%">
         <img src="assets/photos/nyc-soho.jpg" alt="Ayan hanging off a crosswalk signal at Broome St and West Broadway in SoHo at night" loading="lazy" data-cap="SoHo, NYC" style="object-position:45% 50%">
         <img src="assets/photos/climb.jpg" alt="Ayan on an indoor climbing wall" loading="lazy" data-cap="Halfway up" style="object-position:55% 60%">
@@ -2916,10 +2921,10 @@ r.classList.add('name-visible');
 new IntersectionObserver(function(es){es.forEach(function(e){r.classList.toggle('name-visible',e.isIntersecting)})},{rootMargin:'-70px 0px 0px 0px'}).observe(h);})();
 </script>
 <script>
-(function(){var f=document.querySelector('.b-photo');if(!f)return;var im=[].slice.call(f.querySelectorAll('.slides img')),cap=f.querySelector('figcaption'),dots=f.querySelector('.s-dots');if(im.length<2)return;
+(function(){var f=document.querySelector('.b-photo');if(!f)return;var im=[].slice.call(f.querySelectorAll('.slides > *')),cap=f.querySelector('figcaption'),dots=f.querySelector('.s-dots');if(im.length<2)return;
 var i=0,t=null,hover=false,vis=true;
 im.forEach(function(m,k){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Photo '+(k+1)+': '+m.dataset.cap);b.addEventListener('click',function(){go(k);restart();});dots.appendChild(b);});
-function go(k){im[i].classList.remove('is-on');i=(k+im.length)%im.length;var m=im[i];if(m.loading==='lazy')m.loading='eager';m.classList.add('is-on');cap.textContent=m.dataset.cap;
+function go(k){im[i].classList.remove('is-on');i=(k+im.length)%im.length;var m=im[i];[].forEach.call(m.tagName==='IMG'?[m]:m.querySelectorAll('img'),function(x){if(x.loading==='lazy')x.loading='eager';});m.classList.add('is-on');cap.textContent=m.dataset.cap;
 [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false');});}
 function tick(){if(vis&&!document.hidden)go(i+1);}
 function restart(){clearInterval(t);t=setInterval(tick,4000);}
@@ -2927,7 +2932,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(function(en){vis=en
 
 var sx=null;f.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
 f.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40){go(i+(dx<0?1:-1));restart();}sx=null;});
-im.slice(1).forEach(function(m){setTimeout(function(){m.loading='eager';},1500);});
+[].forEach.call(f.querySelectorAll('.slides img'),function(m){setTimeout(function(){m.loading='eager';},1500);});
 go(0);restart();})();
 </script>
 </body>
