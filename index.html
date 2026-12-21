@@ -1208,15 +1208,19 @@ html.v3 .b-photo img{object-position:50% 62%;transform:scale(1.3);transform-orig
 html.v3 .b-honor .arrow{position:absolute;right:18px;top:18px;color:var(--steel);transition:transform .2s}
 html.v3 .b-honor:hover{border-color:var(--red)}
 html.v3 .b-honor:hover .arrow{transform:translate(3px,-3px);color:var(--ink)}
-html.v3 .nav-brand{transition:opacity .25s,transform .25s}
-html.v3.name-visible .nav-brand{opacity:0;transform:translateY(-4px);pointer-events:none}
+html.v3 .nav-brand{display:inline-flex;align-items:center;gap:10px}
+html.v3 .nb-mono{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:12.5px;font-weight:700;letter-spacing:.02em;flex:none;transition:transform .25s}
+html.v3 .nav-brand:hover .nb-mono{transform:rotate(-8deg) scale(1.05)}
+html.v3 .nb-name{display:inline-block;max-width:120px;overflow:hidden;white-space:nowrap;transition:opacity .25s,max-width .3s}
+html.v3.name-visible .nb-name{opacity:0;max-width:0}
+html.v3 .nav-inner{padding-left:8px}
 </style>
 </head>
 <body>
 
 <nav>
   <div class="nav-inner">
-    <a class="nav-brand" href="#top">Ayan Khan</a>
+    <a class="nav-brand" href="#top" aria-label="Ayan Khan, back to top"><span class="nb-mono" aria-hidden="true">AK</span><span class="nb-name">Ayan Khan</span></a>
     <ul class="nav-links">
       <li><a href="#ayangpt">Ask me</a></li>
       <li><a href="#about">About</a></li>
