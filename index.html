@@ -1287,6 +1287,36 @@ html.v3 .proj-grid.is-featured .feat-main .feat-tag{margin-top:22px}
 html.v3 .proj-grid.is-featured .pcard>.feat-tag{padding:4px 9px;margin-left:20px;justify-self:start}
 @media(min-width:641px){html.v3 .proj-grid.is-featured .feat-main>.feat-tag{padding:4px 9px;margin-left:30px}}
 @media(min-width:641px) and (max-width:1060px){html.v3 .proj-grid.is-featured .feat-main>.feat-tag{margin-left:22px}}
+html.v3 .xdrop{margin-top:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+html.v3 .xdrop summary{list-style:none;display:flex;align-items:center;gap:16px;padding:14px 18px;cursor:pointer;user-select:none}
+html.v3 .xdrop summary::-webkit-details-marker{display:none}
+html.v3 .xdrop summary:hover{background:color-mix(in srgb,var(--paper) 50%,transparent)}
+html.v3 .xd-logos{display:flex}
+html.v3 .xd-logos .xd-l{width:40px;height:40px;border-radius:12px;box-shadow:0 0 0 3px var(--card)}
+html.v3 .xd-logos{gap:6px}html.v3 .xd-logos .xd-l{box-shadow:none}
+html.v3 .xd-l{display:grid;place-items:center;background:#fff;border:1px solid var(--line);overflow:hidden}
+html.v3 .xd-l img{width:82%;height:82%;object-fit:contain}
+html.v3 .xd-ccso{background:#0E1B2E;color:#fff;font:800 11px 'Instrument Sans',system-ui,sans-serif;letter-spacing:.04em;border-color:#0E1B2E}
+html.v3 .xd-txt{flex:1;display:flex;flex-direction:column;gap:2px}
+html.v3 .xd-txt b{font-size:17px;font-weight:650}
+html.v3 .xd-txt small{font-size:13.5px;color:var(--steel)}
+html.v3 .xd-chev svg{width:20px;height:20px;fill:none;stroke:var(--steel);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+html.v3 .xdrop[open] .xd-chev svg{transform:rotate(180deg)}
+html.v3 .xd-body{padding:4px 18px 10px;border-top:1px solid var(--line)}
+html.v3 .xdrop[open] .xd-body{animation:xd-in .25s ease}
+@keyframes xd-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+html.v3 .xjob{display:grid;grid-template-columns:52px 1fr;gap:20px;padding:18px 0}
+html.v3 .xjob+.xjob{border-top:1px solid var(--line)}
+html.v3 .xjob .job-logo{width:52px;height:52px;border-radius:14px}
+html.v3 .xjob .xd-ccso{font-size:13px}
+html.v3 .xjob .job-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+html.v3 .xjob .job-top h3{font-family:'Instrument Sans',system-ui,sans-serif;font-size:19px}
+html.v3 .xjob p{font-size:16px;margin-top:8px;color:var(--steel);line-height:1.6}
+html.v3 .xd-links{margin-top:12px}
+@media(max-width:600px){html.v3 .xjob{grid-template-columns:42px 1fr;gap:14px}html.v3 .xjob .job-logo{width:42px;height:42px}html.v3 .xjob .job-top{flex-direction:column;gap:6px}}
+html.v3 .xdrop{position:relative;z-index:2;margin-top:22px}
+html.v3 .xd-logos .xd-ccso{font-size:9.5px;letter-spacing:.02em}
+html.v3 .xd-logos .xd-l{flex:none}
 </style>
 </head>
 <body>
@@ -1470,6 +1500,33 @@ html.v3 .proj-grid.is-featured .pcard>.feat-tag{padding:4px 9px;margin-left:20px
           <p>Helped the security team keep the network locked down and keep an eye on new threats. I also built Power BI and Tableau dashboards, with plenty of SQL and Excel behind them, so the team could track KPIs and see where work was getting stuck.</p>
         </div>
       </article>
+      <details class="xdrop">
+        <summary>
+          <span class="xd-logos" aria-hidden="true"><span class="xd-l xd-ccso">CCSO</span><span class="xd-l"><img src="assets/logos/oss.png" alt=""></span></span>
+          <span class="xd-txt"><b>Clubs &amp; honors</b><small>CCSO · Order of the Sword &amp; Shield</small></span>
+          <span class="xd-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+        </summary>
+        <div class="xd-body">
+          <article class="xjob">
+            <div class="job-logo xd-l xd-ccso" aria-hidden="true">CCSO</div>
+            <div class="job-main">
+              <div class="job-top"><h3>Competitive Cyber Security Organization</h3><span class="job-when">Penn State</span></div>
+              <div class="job-role">Member <span>· State College, PA</span></div>
+              <p>Penn State&rsquo;s hands-on security club. Offense meetings on ethical hacking and pen testing, defense meetings on network security, incident response and hardening, plus Capture the Flag practice and lockpicking workshops. Its teams compete nationally in CyberForce, CPTC and MACCDC.</p>
+              <div class="ak-links xd-links"><a href="https://psuccso.org/" target="_blank" rel="noopener">psuccso.org ↗</a></div>
+            </div>
+          </article>
+          <article class="xjob">
+            <div class="job-logo xd-l" aria-hidden="true"><img src="assets/logos/oss.png" alt=""></div>
+            <div class="job-main">
+              <div class="job-top"><h3>Order of the Sword &amp; Shield</h3><span class="job-when">Nov 2026</span></div>
+              <div class="job-role">National Honor Society, Omicron Sigma Sigma <span>· Penn State</span></div>
+              <p>Inducted for academic excellence in cybersecurity and protective studies. Members need at least a 3.25 GPA and half of a security-related program completed.</p>
+              <div class="ak-links xd-links"><a href="https://www.psu.edu/news/information-sciences-and-technology/story/21-college-ist-students-inducted-national-honor-society" target="_blank" rel="noopener">Penn State News ↗</a></div>
+            </div>
+          </article>
+        </div>
+      </details>
   </div>
 </section>
 
