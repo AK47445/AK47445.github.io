@@ -1248,6 +1248,11 @@ html.v3 .ak-photos figure{margin:0}
 html.v3 .ak-photos img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block}
 html.v3 .ak-photos figcaption{font-size:12px;color:var(--steel);margin-top:4px}
 @media(max-width:600px){html.v3 .ak-photos.n4{grid-template-columns:repeat(2,1fr)}}
+html.v3 .ak-links{gap:8px;margin-top:18px}
+html.v3 .ak-links a,html.v3 .ak-links button{display:inline-flex;align-items:center;gap:6px;font:600 14.5px 'Instrument Sans',system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;transition:background .15s,border-color .15s,transform .15s}
+html.v3 .ak-links a:hover,html.v3 .ak-links button:hover{border-color:var(--ink);transform:translateY(-1px)}
+html.v3 .ak-links button[data-jump]{background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 35%,transparent);color:var(--red)}
+html.v3 .ak-links button[data-jump]:hover{border-color:var(--red)}
 </style>
 </head>
 <body>
@@ -2008,7 +2013,7 @@ html.v3 .ak-photos figcaption{font-size:12px;color:var(--steel);margin-top:4px}
     const STARTS=['What have you built?','What did you do at IBM?','Which project should I look at first?','Compare Floe and Upstream','How can I reach you?'];
     const SECTION={about:'About',experience:'Experience',projects:'Projects',capabilities:'Skills',education:'Education',contact:'Contact'};
     const clearBtn=document.getElementById('akClear');
-    function linksHTML(links){ if(!links||!links.length) return ''; return '<div class="ak-links">'+links.map(l=>l.jump?'<button type="button" data-jump="'+esc(l.jump)+'">'+esc(l.label)+' ↓</button>':l.knicks?'<button type="button" data-knicks="1">'+esc(l.label)+'</button>':'<a href="'+esc(l.href)+'"'+(/^https?:/.test(l.href)?' target="_blank" rel="noopener"':'')+'>'+esc(l.label)+(/^mailto:/.test(l.href)?'':' ↗')+'</a>').join('')+'</div>'; }
+    function linksHTML(links,src){ links=(links||[]).slice(); const have=new Set(links.filter(l=>l.jump).map(l=>({engagements:'experience'})[l.jump]||l.jump)); (src||[]).filter(k=>SECTION[k]&&!have.has(k)).forEach(k=>links.push({jump:k,label:SECTION[k]})); if(!links.length) return ''; return '<div class="ak-links">'+links.map(l=>l.jump?'<button type="button" data-jump="'+esc(l.jump)+'">'+esc(l.label)+' ↓</button>':l.knicks?'<button type="button" data-knicks="1">'+esc(l.label)+'</button>':'<a href="'+esc(l.href)+'"'+(/^https?:/.test(l.href)?' target="_blank" rel="noopener"':'')+'>'+esc(l.label)+(/^mailto:/.test(l.href)?'':' ↗')+'</a>').join('')+'</div>'; }
     function metaHTML(r){ const src=(r.src||[]).filter(s=>SECTION[s]); return '<div class="ak-meta">'+(src.length?'<span>From '+src.map(s=>'<button type="button" data-jump="'+s+'">'+SECTION[s]+'</button>').join(', ')+'</span>':'')+'</div>'; }
     const chipsHTML=list=>list&&list.length?'<div class="ak-next"><span>Keep going</span>'+list.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'<i aria-hidden="true">→</i></button>').join('')+'</div>':'';
     const clearChips=()=>log.querySelectorAll('.ak-next,.ak-start').forEach(n=>n.remove());
@@ -2092,7 +2097,7 @@ html.v3 .ak-photos figcaption{font-size:12px;color:var(--steel);margin-top:4px}
           html=(r.fixed&&r.fixed.length?'<p class="ak-fix">Read as: '+r.fixed.map(f=>'<s>'+esc(f[0])+'</s> '+esc(f[1])).join(', ')+'</p>':'')+r.html; links=r.links; next=r.next; meta=metaHTML(r);
           remember(r);
         }
-        entry.querySelector('.ak-a').innerHTML=html+linksHTML(links)+meta;
+        entry.querySelector('.ak-a').innerHTML=html+linksHTML(links,r&&!r.miss?r.src:null);
         try{ decorate(entry,r); }catch(err){}
         entry.insertAdjacentHTML('beforeend',chipsHTML((next||[]).slice(0,3)));
         busy=false; log.removeAttribute('aria-busy'); save();
@@ -2105,7 +2110,7 @@ html.v3 .ak-photos figcaption{font-size:12px;color:var(--steel);margin-top:4px}
       clearBtn.hidden=true;
     }
     function save(){ try{ sessionStorage.setItem('ak-v3',JSON.stringify({h:log.innerHTML,ctx,hist:history.slice(-20)})); }catch(e){} }
-    function restore(){ try{ const s=JSON.parse(sessionStorage.getItem('ak-v3')||'null'); if(s&&s.h&&s.h.includes('ak-entry')){ log.innerHTML=s.h; log.querySelectorAll('.ak-copy').forEach(b=>b.remove()); ctx=s.ctx||ctx; history=s.hist||[]; hIdx=history.length; clearBtn.hidden=false; return true; } }catch(e){} return false; }
+    function restore(){ try{ const s=JSON.parse(sessionStorage.getItem('ak-v3')||'null'); if(s&&s.h&&s.h.includes('ak-entry')){ log.innerHTML=s.h; log.querySelectorAll('.ak-copy,.ak-meta').forEach(b=>b.remove()); ctx=s.ctx||ctx; history=s.hist||[]; hIdx=history.length; clearBtn.hidden=false; return true; } }catch(e){} return false; }
 
     /* ================= suggestions as you type ================= */
     const CANON=[...new Set(T.filter(t=>t.q&&!['hi','thanks','bye'].includes(t.id)).map(t=>t.q).concat(['Compare Floe and Upstream','Which projects use SQL?','Which projects are about security?','Which projects were team builds?','How many projects have you built?','When did you work at ADP?','Where is IBM?']))];
