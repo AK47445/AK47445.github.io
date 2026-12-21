@@ -1208,6 +1208,8 @@ html.v3 .b-photo img{object-position:50% 62%;transform:scale(1.3);transform-orig
 html.v3 .b-honor .arrow{position:absolute;right:18px;top:18px;color:var(--steel);transition:transform .2s}
 html.v3 .b-honor:hover{border-color:var(--red)}
 html.v3 .b-honor:hover .arrow{transform:translate(3px,-3px);color:var(--ink)}
+html.v3 .nav-brand{transition:opacity .25s,transform .25s}
+html.v3.name-visible .nav-brand{opacity:0;transform:translateY(-4px);pointer-events:none}
 </style>
 </head>
 <body>
@@ -2699,6 +2701,11 @@ var MiniGame={
 f.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.getAttribute('data-f');
 f.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
 cards.forEach(function(c){c.classList.toggle('is-hidden',v!=='all'&&c.getAttribute('data-cat')!==v)});});})();
+</script>
+<script>
+(function(){var h=document.querySelector('.hero-big'),r=document.documentElement;if(!h||!('IntersectionObserver' in window))return;
+r.classList.add('name-visible');
+new IntersectionObserver(function(es){es.forEach(function(e){r.classList.toggle('name-visible',e.isIntersecting)})},{rootMargin:'-70px 0px 0px 0px'}).observe(h);})();
 </script>
 </body>
 </html>
