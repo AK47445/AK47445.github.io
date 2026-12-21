@@ -2009,7 +2009,7 @@ html.v3 .ak-photos figcaption{font-size:12px;color:var(--steel);margin-top:4px}
     const SECTION={about:'About',experience:'Experience',projects:'Projects',capabilities:'Skills',education:'Education',contact:'Contact'};
     const clearBtn=document.getElementById('akClear');
     function linksHTML(links){ if(!links||!links.length) return ''; return '<div class="ak-links">'+links.map(l=>l.jump?'<button type="button" data-jump="'+esc(l.jump)+'">'+esc(l.label)+' ↓</button>':l.knicks?'<button type="button" data-knicks="1">'+esc(l.label)+'</button>':'<a href="'+esc(l.href)+'"'+(/^https?:/.test(l.href)?' target="_blank" rel="noopener"':'')+'>'+esc(l.label)+(/^mailto:/.test(l.href)?'':' ↗')+'</a>').join('')+'</div>'; }
-    function metaHTML(r){ const src=(r.src||[]).filter(s=>SECTION[s]); return '<div class="ak-meta">'+(src.length?'<span>From '+src.map(s=>'<button type="button" data-jump="'+s+'">'+SECTION[s]+'</button>').join(', ')+'</span>':'')+'<button type="button" class="ak-copy" data-copy="1">Copy</button></div>'; }
+    function metaHTML(r){ const src=(r.src||[]).filter(s=>SECTION[s]); return '<div class="ak-meta">'+(src.length?'<span>From '+src.map(s=>'<button type="button" data-jump="'+s+'">'+SECTION[s]+'</button>').join(', ')+'</span>':'')+'</div>'; }
     const chipsHTML=list=>list&&list.length?'<div class="ak-next"><span>Keep going</span>'+list.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'<i aria-hidden="true">→</i></button>').join('')+'</div>':'';
     const clearChips=()=>log.querySelectorAll('.ak-next,.ak-start').forEach(n=>n.remove());
     // reuse the page's own project artwork and experience rows inside answers
