@@ -1204,6 +1204,10 @@ html.v3 .photo-row{grid-template-columns:repeat(3,1fr)}
 html.v3 .duo section.s2{align-content:start}
 html.v3 .b-photo img{object-position:50% 62%;transform:scale(1.3);transform-origin:50% 64%}
 @media(max-width:600px){html.v3 .b-photo figcaption{font-size:11px;padding:4px 9px;left:8px;bottom:8px}}
+@media(min-width:1100px){html.v3 body{zoom:1.1}}
+html.v3 .b-honor .arrow{position:absolute;right:18px;top:18px;color:var(--steel);transition:transform .2s}
+html.v3 .b-honor:hover{border-color:var(--red)}
+html.v3 .b-honor:hover .arrow{transform:translate(3px,-3px);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1298,7 +1302,7 @@ html.v3 .b-photo img{object-position:50% 62%;transform:scale(1.3);transform-orig
     </div>
     <a class="b-next tile" href="#engagements"><small><span class="dot"></span>Up next · Feb 2027</small><span class="big">Data Platforms Consultant at IBM</span><span class="sub">Dallas, TX</span><span class="arrow" aria-hidden="true">↗</span></a>
     <div class="b-grad tile"><small>Just graduated · Dec 2026</small><span class="big">B.S. Cyber Security &amp; Analytics</span><span class="sub">Penn State · GPA 3.6</span></div>
-    <div class="b-honor tile"><small>Honor society · Nov 2026</small><span class="big">Order of the Sword &amp; Shield</span><span class="sub">Inducted at Penn State for cyber and protective studies</span></div>
+    <a class="b-honor tile" href="https://www.psu.edu/news/information-sciences-and-technology/story/21-college-ist-students-inducted-national-honor-society" target="_blank" rel="noopener" aria-label="Order of the Sword &amp; Shield honor society: read the Penn State News article"><small>Honor society · Nov 2026</small><span class="big">Order of the Sword &amp; Shield</span><span class="sub">Inducted at Penn State · read the article</span><span class="arrow" aria-hidden="true">↗</span></a>
   </div>
 </header>
 
