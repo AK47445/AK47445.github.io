@@ -2234,7 +2234,7 @@ html.v3 .b-play #hoopCanvas{border-radius:14px}
     var r=cv.getBoundingClientRect(); if(!r.width) return; dpr=Math.min(window.devicePixelRatio||1,2);
     W=r.width;H=r.height; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
     floorY=H*0.86; start={x:W*0.2,y:floorY-R};
-    var rimW=Math.max(64,Math.min(96,H*0.26)); hoop={l:W*0.7-rimW/2,r:W*0.7+rimW/2,y:H*0.34,bx:W*0.7+rimW/2+10};
+    var rimW=Math.round(R*3.6); hoop={l:W*0.7-rimW/2,r:W*0.7+rimW/2,y:H*0.34,bx:W*0.7+rimW/2+10};
     if(state!=='flying') resetBall();
   }
   function resetBall(){ball={x:start.x,y:start.y,vx:0,vy:0,a:ball?ball.a:0};state='ready';scored=false;}
