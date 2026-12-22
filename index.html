@@ -1557,6 +1557,13 @@ html.v3 .gh-skel{height:46px;margin:8px 0;border-radius:12px;background:linear-g
 @keyframes gh-sk{to{background-position:-200% 0}}
 html.v3 .gh-empty{padding:16px 0;color:var(--steel);font-size:15px}
 @media(max-width:600px){html.v3 .gh2-log .gh2-it:nth-of-type(n+6){display:none}}
+html.v3 .gh2{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}
+html.v3 .gh2-right{align-self:center}
+html.v3 .gh2-right .gh2-strip{margin-top:0}
+html.v3 .gh2-right .gh2-heat span{height:13px;border-radius:3px}
+html.v3 .gh2-right .gh2-heat{gap:4px}
+@media(max-width:900px){html.v3 .gh2{grid-template-columns:minmax(0,1fr)}html.v3 .gh2-right .gh2-heat span{height:10px}}
+html.v3 .gh2-sum b{white-space:nowrap}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Ayan Khan","url":"https://ayank.org/","image":"https://ayank.org/assets/grad.jpg",
@@ -1989,15 +1996,15 @@ html.v3 .gh-empty{padding:16px 0;color:var(--steel);font-size:15px}
           <img src="assets/photos/grad-face.jpg" alt="" width="48" height="48">
           <div><b>What I've been working on</b><small id="ghStatus"><i></i>Checking GitHub…</small></div>
         </div>
-        <p class="gh2-sum" id="ghSum">Pulling my latest commits from GitHub…</p>
+        <p class="gh2-sum" id="ghSum">Pulling my latest activity from GitHub…</p>
+        <a class="gh2-btn" href="https://github.com/AK47445" target="_blank" rel="noopener">Everything's on my GitHub ↗</a>
+      </div>
+      <div class="gh2-right">
         <div class="gh2-strip">
           <div class="gh2-heat" id="ghHeat" role="img" aria-label="Days I committed code over the last 13 weeks"></div>
           <div class="gh2-legend"><span>3 months ago</span><span>today</span></div>
         </div>
-        <a class="gh2-btn" href="https://github.com/AK47445" target="_blank" rel="noopener">Everything's on my GitHub ↗</a>
       </div>
-      <div class="gh2-log" id="ghList" aria-live="polite">
-        <div class="gh-skel"></div><div class="gh-skel"></div><div class="gh-skel"></div><div class="gh-skel"></div>
       </div>
     </div>
   </div>
@@ -3446,15 +3453,8 @@ else{var t=document.createElement('textarea');t.value=v;document.body.appendChil
     for(var i=90-(6-dow);i>=-(6-dow);i--){var x=Date.now()-i*864e5,k=parts(x).key,v=days[k]||0;var l=v?Math.min(4,Math.ceil(v/max*4)):0;
       html+='<span class="'+(l?'l'+l:'')+'"'+(i<0?' style="visibility:hidden"':'')+' title="'+new Date(x).toLocaleDateString('en-US',{timeZone:TZ,month:'short',day:'numeric'})+(v?': '+v+' commit'+(v>1?'s':''):'')+'"></span>';}
     heat.innerHTML=html;
-    // journal of recent commits, grouped by day
-    var list=$('ghList');if(!d.commits.length){list.innerHTML='<div class="gh-empty">No public commits to show right now.</div>';return;}
-    var out='',last='';
-    d.commits.slice(0,7).forEach(function(c){var lab=dayLabel(c.date);if(lab!==last){out+='<div class="gh2-day">'+lab+'</div>';last=lab;}
-      var r=(c.repo||'').toLowerCase();
-      out+='<a class="gh2-it" href="'+esc(c.url)+'" target="_blank" rel="noopener" style="--c:'+(COL[r]||'#53B1FD')+'"><b>'+esc(tidy(c.msg))+'</b><small>on <span>'+esc(pname(c.repo))+'</span> · '+when(parts(c.date).h)+'</small></a>';});
-    list.innerHTML=out;
   }
-  function fail(){var st=$('ghStatus');st.classList.add('off');st.innerHTML='<i></i>Couldn’t reach GitHub just now';$('ghSum').innerHTML='Everything I build lives on GitHub. The link below has all of it.';$('ghList').innerHTML='';$('ghHeat').innerHTML='';}
+  function fail(){var st=$('ghStatus');st.classList.add('off');st.innerHTML='<i></i>Couldn’t reach GitHub just now';$('ghSum').innerHTML='Everything I build lives on GitHub. The link below has all of it.';$('ghHeat').innerHTML='';}
   var started=false;function go(){if(started)return;started=true;load().then(render).catch(fail);}
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){if(en[0].isIntersecting){go();io.disconnect();}},{rootMargin:'400px'});io.observe(card);}else go();
 })();
