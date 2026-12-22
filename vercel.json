@@ -34,11 +34,11 @@
   "rewrites": [
     {
       "source": "/roll-and-draft/",
-      "destination": "https://ak47445.github.io/fantasy-nfl-game/"
+      "destination": "https://fantasy-nfl-game.vercel.app/"
     },
     {
       "source": "/roll-and-draft/:path*",
-      "destination": "https://ak47445.github.io/fantasy-nfl-game/:path*"
+      "destination": "https://fantasy-nfl-game.vercel.app/:path*"
     },
     {
       "source": "/dayframe/",
