@@ -1,8 +1,18 @@
 {
   "redirects": [
     {
+      "source": "/roll-and-draft",
+      "destination": "/roll-and-draft/",
+      "permanent": false
+    },
+    {
       "source": "/fantasy",
-      "destination": "/fantasy/",
+      "destination": "/roll-and-draft/",
+      "permanent": false
+    },
+    {
+      "source": "/fantasy/:path*",
+      "destination": "/roll-and-draft/:path*",
       "permanent": false
     },
     {
@@ -23,11 +33,11 @@
   ],
   "rewrites": [
     {
-      "source": "/fantasy/",
+      "source": "/roll-and-draft/",
       "destination": "https://ak47445.github.io/fantasy-nfl-game/"
     },
     {
-      "source": "/fantasy/:path*",
+      "source": "/roll-and-draft/:path*",
       "destination": "https://ak47445.github.io/fantasy-nfl-game/:path*"
     },
     {
