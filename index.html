@@ -1482,6 +1482,49 @@ html.v3 .nav-k kbd,html.v3 .cmdk kbd{font:600 11px ui-monospace,'SF Mono',Menlo,
 @media(max-width:640px){.cmdk{padding-top:8vh}.cmdk-foot{display:none}}
 .sk-card.cmdk-flash{animation:cmdk-flash 1.6s ease}
 @keyframes cmdk-flash{0%,100%{box-shadow:none}20%{box-shadow:0 0 0 3px var(--c)}}
+html.v3 .gh{border:1px solid var(--line);border-radius:26px;background:var(--card);padding:26px 28px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px}
+@media(max-width:900px){html.v3 .gh{grid-template-columns:minmax(0,1fr);gap:24px;padding:22px 18px}}
+html.v3 .gh-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+html.v3 .gh-logo{flex:none;width:42px;height:42px;border-radius:12px;background:var(--mono-bg);display:grid;place-items:center}
+html.v3 .gh-logo svg{width:22px;height:22px;fill:var(--ink)}
+html.v3 .gh-title{min-width:0}
+html.v3 .gh-title b{display:block;font-size:19px;font-weight:650}
+html.v3 .gh-title small{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--steel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v3 .gh-title small i{flex:none;width:8px;height:8px;border-radius:50%;background:#2EAD62;box-shadow:0 0 0 4px rgba(46,173,98,.18)}
+html.v3 .gh-title small.off i{background:var(--steel);box-shadow:none}
+html.v3 .gh-btn{margin-left:auto;flex:none;white-space:nowrap;font-size:13.5px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:border-color .15s}
+html.v3 .gh-btn:hover{border-color:var(--ink)}
+html.v3 .gh-heat{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:4px}
+html.v3 .gh-heat span,html.v3 .gh-scale i{aspect-ratio:1;border-radius:3px;background:var(--mono-bg)}
+html.v3 .gh-heat span{opacity:0;animation:gh-in .4s ease forwards}
+@keyframes gh-in{to{opacity:1}}
+html.v3 .gh-heat .l1,html.v3 .gh-scale .l1{background:color-mix(in srgb,#2EAD62 32%,var(--mono-bg))}
+html.v3 .gh-heat .l2,html.v3 .gh-scale .l2{background:color-mix(in srgb,#2EAD62 56%,var(--mono-bg))}
+html.v3 .gh-heat .l3,html.v3 .gh-scale .l3{background:color-mix(in srgb,#2EAD62 80%,var(--mono-bg))}
+html.v3 .gh-heat .l4,html.v3 .gh-scale .l4{background:#2EAD62}
+html.v3 .gh-heat .today{box-shadow:0 0 0 1.5px var(--ink)}
+html.v3 .gh-legend{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;color:var(--steel)}
+html.v3 .gh-scale{display:inline-flex;align-items:center;gap:3px}
+html.v3 .gh-scale i{width:10px;display:inline-block}
+html.v3 .gh-stats{display:flex;gap:10px;margin-top:16px}
+html.v3 .gh-stats div{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+html.v3 .gh-stats b{display:block;font-size:22px;letter-spacing:-.02em;font-weight:700}
+html.v3 .gh-stats small{font-size:12px;color:var(--steel)}
+html.v3 .gh-feed h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);font-weight:600;margin:0 0 6px}
+html.v3 .gh-c{display:flex;gap:12px;padding:11px 8px;margin:0;border-radius:12px;color:var(--ink);text-decoration:none;transition:background .15s}
+html.v3 .gh-c:hover{background:var(--mono-bg)}
+html.v3 .gh-c+.gh-c{border-top:1px solid var(--line)}
+html.v3 .gh-c:hover+.gh-c,html.v3 .gh-c:hover{border-color:transparent}
+html.v3 .gh-c i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px;background:var(--c,#8E8C86)}
+html.v3 .gh-c div{flex:1;min-width:0}
+html.v3 .gh-c b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v3 .gh-c small{font-size:12.5px;color:var(--steel)}
+html.v3 .gh-c small em{font-style:normal;color:var(--ink);font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px}
+html.v3 .gh-skel{height:46px;margin:6px 0;border-radius:12px;background:linear-gradient(90deg,var(--mono-bg),color-mix(in srgb,var(--mono-bg) 50%,var(--card)),var(--mono-bg));background-size:200% 100%;animation:gh-sk 1.2s linear infinite}
+@keyframes gh-sk{to{background-position:-200% 0}}
+html.v3 .gh-empty{padding:16px 0;color:var(--steel);font-size:14.5px}
+html.v3 .gh-heat span{aspect-ratio:auto;height:16px;border-radius:4px}
+@media(max-width:600px){html.v3 .gh-heat span{height:13px}html.v3 .gh-stats small{font-size:11px}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Ayan Khan","url":"https://ayank.org/","image":"https://ayank.org/assets/grad.jpg",
@@ -1905,6 +1948,31 @@ html.v3 .nav-k kbd,html.v3 .cmdk kbd{font:600 11px ui-monospace,'SF Mono',Menlo,
   </div>
 </section>
 
+<section id="github" class="s2 s2-wide reveal">
+  <div class="s2-label"><h2>On GitHub</h2></div>
+  <div class="s2-body">
+    <div class="gh" id="ghCard" data-user="AK47445">
+      <div class="gh-left">
+        <div class="gh-top">
+          <span class="gh-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 00-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 015.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0012 .5z"/></svg></span>
+          <div class="gh-title"><b>Building lately</b><small id="ghStatus"><i></i>Loading from github.com/AK47445…</small></div>
+          <a class="gh-btn" href="https://github.com/AK47445" target="_blank" rel="noopener">See GitHub ↗</a>
+        </div>
+        <div class="gh-heat" id="ghHeat" aria-label="Activity over the last 13 weeks" role="img"></div>
+        <div class="gh-legend"><span>13 weeks ago</span><span class="gh-scale">Less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span><span>Today</span></div>
+        <div class="gh-stats">
+          <div><b id="ghCommits">–</b><small>commits in 30 days</small></div>
+          <div><b id="ghRepos">–</b><small>repos active</small></div>
+          <div><b id="ghStreak">–</b><small>day streak</small></div>
+        </div>
+      </div>
+      <div class="gh-feed">
+        <h4>Latest commits</h4>
+        <div id="ghList"><div class="gh-skel"></div><div class="gh-skel"></div><div class="gh-skel"></div><div class="gh-skel"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
 <section id="capabilities" class="s2 s2-wide reveal">
   <div class="s2-label"><h2>Skills</h2></div>
   <div class="s2-body">
@@ -3242,7 +3310,7 @@ else{var t=document.createElement('textarea');t.value=v;document.body.appendChil
   function add(g,label,sub,act,ic,c,kw,glyph){items.push({g:g,label:label,sub:sub||'',act:act,ic:ic||'',c:c||'',kw:(kw||'').toLowerCase(),glyph:glyph!==false});}
   function jump(id){return function(){var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});};}
   function ext(href){return function(){window.open(href,'_blank','noopener');};}
-  [['ayangpt','Ask me','Questions about my work, answered from this site'],['engagements','Experience','IBM, Penn State, ADP, Auntim'],['projects','Projects','All 12 projects'],['capabilities','Skills','Tools, linked to where I used them'],['education','Education','Penn State · honor society · CCSO'],['contact','Contact','Email, LinkedIn, GitHub']].forEach(function(s){
+  [['ayangpt','Ask me','Questions about my work, answered from this site'],['engagements','Experience','IBM, Penn State, ADP, Auntim'],['projects','Projects','All 12 projects'],['github','On GitHub','What I’ve been building lately'],['capabilities','Skills','Tools, linked to where I used them'],['education','Education','Penn State · honor society · CCSO'],['contact','Contact','Email, LinkedIn, GitHub']].forEach(function(s){
     if(document.getElementById(s[0]))add('Sections',s[1],s[2],jump(s[0]),G('<path d="M4 6h16M4 12h16M4 18h10"/>'),'#8E8C86','section');});
   add('Sections','Projects explained','Every project in plain English','projects/',G('<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/>'),'#8E8C86','page explained');
   [].forEach.call(document.querySelectorAll('.nav-dd-panel li a:not(.nav-dd-all)'),function(a){
@@ -3292,6 +3360,56 @@ else{var t=document.createElement('textarea');t.value=v;document.body.appendChil
   var b=document.getElementById('cmdkBtn');if(b)b.addEventListener('click',open);
   [].forEach.call(document.querySelectorAll('[data-cmdk]'),function(a){a.addEventListener('click',function(e){e.preventDefault();setTimeout(open,50);});});
   if(!/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)){[].forEach.call(document.querySelectorAll('.nav-k kbd,.cmdk-foot kbd'),function(k){if(k.textContent==='⌘K')k.textContent='Ctrl K';});}
+})();
+</script>
+<script>
+/* "Building lately": live public activity from GitHub, cached for 20 minutes per visitor */
+(function(){
+  var card=document.getElementById('ghCard');if(!card)return;
+  var U=card.getAttribute('data-user'),API='https://api.github.com',KEY='ghcache-v2',TTL=20*60*1000;
+  var COL={'ak47445.github.io':'#8E8C86','duo':'#D4472B','dayframe':'#F2727F','sales-performance-demo':'#3FB6A8','onlyus':'#F2727F'};
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function ago(d){var s=(Date.now()-new Date(d))/1000;if(s<60)return 'just now';var m=s/60;if(m<60)return Math.round(m)+' min ago';var h=m/60;if(h<24)return Math.round(h)+' hr ago';var dd=h/24;if(dd<30)return Math.round(dd)+(Math.round(dd)===1?' day ago':' days ago');return new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});}
+  function dayKey(d){var x=new Date(d);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();}
+  function get(p){return fetch(API+p,{headers:{'Accept':'application/vnd.github+json'}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+  function load(){
+    try{var c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&Date.now()-c.t<TTL)return Promise.resolve(c.d);}catch(e){}
+    return Promise.all([get('/users/'+U+'/events/public?per_page=100').catch(function(){return [];}),get('/users/'+U+'/repos?sort=pushed&per_page=8')]).then(function(r){
+      var events=r[0]||[],repos=(r[1]||[]).filter(function(x){return !x.fork;});
+      var top=repos.slice(0,4);
+      return Promise.all(top.map(function(rp){return get('/repos/'+rp.full_name+'/commits?per_page=4').then(function(cs){return cs.map(function(c){return{repo:rp.name,url:c.html_url,msg:(c.commit.message||'').split('\n')[0],date:(c.commit.author&&c.commit.author.date)||(c.commit.committer&&c.commit.committer.date)};});}).catch(function(){return [];});})).then(function(lists){
+        var commits=[].concat.apply([],lists).sort(function(a,b){return new Date(b.date)-new Date(a.date);});
+        var days={},repos30={},since=Date.now()-30*864e5,count30=0;
+        events.forEach(function(e){if(e.type!=='PushEvent'&&e.type!=='CreateEvent'&&e.type!=='PullRequestEvent')return;var n=e.type==='PushEvent'?(e.payload&&(e.payload.distinct_size||e.payload.size))||1:1;var k=dayKey(e.created_at);days[k]=(days[k]||0)+n;if(new Date(e.created_at)>since){if(e.type==='PushEvent')count30+=n;repos30[(e.repo.name||'').split('/').pop().toLowerCase()]=1;}});
+        // fill gaps from the commit lists (events can be sparse)
+        commits.forEach(function(c){var k=dayKey(c.date);if(!days[k])days[k]=1;if(new Date(c.date)>since)repos30[c.repo.toLowerCase()]=1;});
+        if(!count30)count30=commits.filter(function(c){return new Date(c.date)>since;}).length;
+        var d={days:days,commits:commits.slice(0,5),count30:count30,repos30:Object.keys(repos30).length,pushed:repos[0]?repos[0].pushed_at:null};
+        try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),d:d}));}catch(e){}
+        return d;});
+    });
+  }
+  function render(d){
+    // heatmap: 13 weeks, columns are weeks, rows are Sun..Sat
+    var heat=$('ghHeat'),now=new Date(),start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-start.getDay()-7*12);
+    var max=1;Object.keys(d.days).forEach(function(k){max=Math.max(max,d.days[k]);});
+    var html='',active=0;
+    for(var i=0;i<91;i++){var x=new Date(start);x.setDate(start.getDate()+i);var k=dayKey(x),v=d.days[k]||0,future=x>now;
+      var l=v?Math.min(4,Math.ceil(v/max*4)):0;if(v)active++;
+      html+='<span class="'+(l?'l'+l:'')+(k===dayKey(now)?' today':'')+'" style="animation-delay:'+(i*6)+'ms'+(future?';visibility:hidden':'')+'" title="'+x.toLocaleDateString(undefined,{month:'short',day:'numeric'})+(v?': '+v+' commit'+(v>1?'s':''):'')+'"></span>';}
+    heat.innerHTML=html;
+    // streak: consecutive active days ending today (or yesterday)
+    var s=0,t=new Date(now);if(!d.days[dayKey(t)])t.setDate(t.getDate()-1);while(d.days[dayKey(t)]){s++;t.setDate(t.getDate()-1);}
+    $('ghCommits').textContent=d.count30;$('ghRepos').textContent=d.repos30;$('ghStreak').textContent=s;
+    var st=$('ghStatus');st.innerHTML='<i></i>Live from github.com/'+U+(d.pushed?' · pushed '+ago(d.pushed):'');
+    var list=$('ghList');
+    if(!d.commits.length){list.innerHTML='<div class="gh-empty">No public commits to show right now.</div>';return;}
+    list.innerHTML=d.commits.map(function(c){return '<a class="gh-c" href="'+esc(c.url)+'" target="_blank" rel="noopener" style="--c:'+(COL[c.repo.toLowerCase()]||'#53B1FD')+'"><i></i><div><b>'+esc(c.msg)+'</b><small><em>'+esc(c.repo)+'</em> · '+ago(c.date)+'</small></div></a>';}).join('');
+  }
+  function fail(){var st=$('ghStatus');st.classList.add('off');st.innerHTML='<i></i>Couldn’t reach GitHub just now';$('ghList').innerHTML='<div class="gh-empty">Everything I build is on <a href="https://github.com/'+U+'" target="_blank" rel="noopener">github.com/'+U+'</a>.</div>';$('ghHeat').innerHTML='';}
+  var started=false;function go(){if(started)return;started=true;load().then(render).catch(fail);}
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){if(en[0].isIntersecting){go();io.disconnect();}},{rootMargin:'400px'});io.observe(card);}else go();
 })();
 </script>
 </body>
