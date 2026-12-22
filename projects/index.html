@@ -73,7 +73,7 @@
 
   /* Previews: the same artwork as the home page gallery */
 .team-badge{position:absolute;right:14px;top:14px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#161615;font:600 13px 'Instrument Sans',system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.team-badge svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tb-with{display:none}@media (max-width:420px){.tb-long{display:none}.tb-with{display:inline}}.team-badge svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .li-ico{width:1.05em;height:1.05em;flex:none;fill:currentColor;transition:transform .2s ease}
 .contact-mail .li-ico{width:.85em;height:.85em}
 .hero-links a:hover .li-ico,.contact-row a:hover .li-ico{transform:translateY(-1px) scale(1.08)}
@@ -582,7 +582,7 @@ footer{margin-top:24px}
       <p class="links"><a href="/roll-and-draft/">Play<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/fantasy-nfl-game" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a><a href="https://arjitnayak.com/" target="_blank" rel="noopener">Arjit’s site<span aria-hidden="true">&nbsp;↗</span></a></p>
       </div>
       <div class="preview"><a class="proj-art proj-art-rd" href="/roll-and-draft/" aria-label="Play Roll &amp; Draft">
-        <span class="team-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project</span>
+        <span class="team-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg><span class="tb-long">Team project · </span><span class="tb-with">With </span>Arjit Nayak</span>
         <span class="rd-lines" aria-hidden="true"></span>
         <span class="rd-die" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <span class="rd-card" aria-hidden="true"><b>KC</b><small>QB · 24.1</small></span>

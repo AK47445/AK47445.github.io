@@ -397,7 +397,7 @@
   .proj-links a.code-link:hover{color:var(--red)}
   .team-badge{position:absolute;right:14px;top:14px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#161615;font:600 13px 'Instrument Sans',system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18)}
   .team-badge svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-  .team-by{font-weight:600;color:var(--ink)}
+  .tb-with{display:none}@media (max-width:420px){.tb-long{display:none}.tb-with{display:inline}}.team-by{font-weight:600;color:var(--ink)}
   .team-by a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
   .proj-art.proj-art-rd,html:not([data-theme="light"]) .proj-art.proj-art-rd{background:linear-gradient(165deg,#1F7A3F 0%,#14582C 60%,#0E3F20 100%);overflow:hidden}
   .rd-lines{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.16) 46px 48px)}
@@ -1979,7 +1979,7 @@ html.v3 .gh2-hlogo svg{width:.62em;height:.62em;fill:var(--paper)}
     </article>
     <article class="pcard" data-cat="apps">
       <a class="proj-art proj-art-rd" href="/roll-and-draft/" aria-label="Play Roll &amp; Draft">
-        <span class="team-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project</span>
+        <span class="team-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg><span class="tb-long">Team project · </span><span class="tb-with">With </span>Arjit Nayak</span>
         <span class="rd-lines" aria-hidden="true"></span>
         <span class="rd-die" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <span class="rd-card" aria-hidden="true"><b>KC</b><small>QB · 24.1</small></span>
