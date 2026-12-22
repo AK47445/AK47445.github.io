@@ -1525,6 +1525,38 @@ html.v3 .gh-skel{height:46px;margin:6px 0;border-radius:12px;background:linear-g
 html.v3 .gh-empty{padding:16px 0;color:var(--steel);font-size:14.5px}
 html.v3 .gh-heat span{aspect-ratio:auto;height:16px;border-radius:4px}
 @media(max-width:600px){html.v3 .gh-heat span{height:13px}html.v3 .gh-stats small{font-size:11px}}
+html.v3 .gh2{border:1px solid var(--line);border-radius:26px;background:var(--card);padding:28px 30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px}
+@media(max-width:900px){html.v3 .gh2{grid-template-columns:minmax(0,1fr);gap:26px;padding:22px 18px}}
+html.v3 .gh2-who{display:flex;align-items:center;gap:12px}
+html.v3 .gh2-who img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+html.v3 .gh2-who b{display:block;font-size:18px;font-weight:650}
+html.v3 .gh2-who small{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--steel)}
+html.v3 .gh2-who small i{flex:none;width:8px;height:8px;border-radius:50%;background:#2EAD62;box-shadow:0 0 0 4px rgba(46,173,98,.18)}
+html.v3 .gh2-who small.off i{background:var(--steel);box-shadow:none}
+html.v3 .gh2-sum{margin:20px 0 0;font-size:20px;line-height:1.55;letter-spacing:-.01em;color:var(--steel)}
+html.v3 .gh2-sum b{color:var(--ink);font-weight:650}
+html.v3 .gh2-strip{margin-top:22px}
+html.v3 .gh2-heat{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:3px}
+html.v3 .gh2-heat span{height:9px;border-radius:2px;background:var(--mono-bg)}
+html.v3 .gh2-heat .l1{background:color-mix(in srgb,#2EAD62 35%,var(--mono-bg))}
+html.v3 .gh2-heat .l2{background:color-mix(in srgb,#2EAD62 60%,var(--mono-bg))}
+html.v3 .gh2-heat .l3{background:color-mix(in srgb,#2EAD62 82%,var(--mono-bg))}
+html.v3 .gh2-heat .l4{background:#2EAD62}
+html.v3 .gh2-legend{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--steel)}
+html.v3 .gh2-btn{display:inline-flex;margin-top:20px;font-size:14px;font-weight:600;padding:9px 15px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:border-color .15s}
+html.v3 .gh2-btn:hover{border-color:var(--ink)}
+html.v3 .gh2-day{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--steel)}
+html.v3 .gh2-day:not(:first-child){margin-top:16px}
+html.v3 .gh2-it{position:relative;display:block;padding:8px 10px 8px 22px;margin-left:4px;border-left:2px solid var(--line);color:var(--ink);text-decoration:none;border-radius:0 12px 12px 0;transition:background .15s}
+html.v3 .gh2-it::before{content:"";position:absolute;left:-6px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--c,#8E8C86)}
+html.v3 .gh2-it:hover{background:var(--mono-bg)}
+html.v3 .gh2-it b{display:block;font-size:15.5px;font-weight:550;line-height:1.4}
+html.v3 .gh2-it small{font-size:13px;color:var(--steel)}
+html.v3 .gh2-it small span{color:var(--c);font-weight:600}
+html.v3 .gh-skel{height:46px;margin:8px 0;border-radius:12px;background:linear-gradient(90deg,var(--mono-bg),color-mix(in srgb,var(--mono-bg) 50%,var(--card)),var(--mono-bg));background-size:200% 100%;animation:gh-sk 1.2s linear infinite}
+@keyframes gh-sk{to{background-position:-200% 0}}
+html.v3 .gh-empty{padding:16px 0;color:var(--steel);font-size:15px}
+@media(max-width:600px){html.v3 .gh2-log .gh2-it:nth-of-type(n+6){display:none}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Ayan Khan","url":"https://ayank.org/","image":"https://ayank.org/assets/grad.jpg",
@@ -1949,26 +1981,23 @@ html.v3 .gh-heat span{aspect-ratio:auto;height:16px;border-radius:4px}
 </section>
 
 <section id="github" class="s2 s2-wide reveal">
-  <div class="s2-label"><h2>On GitHub</h2></div>
+  <div class="s2-label"><h2>Lately</h2></div>
   <div class="s2-body">
-    <div class="gh" id="ghCard" data-user="AK47445">
-      <div class="gh-left">
-        <div class="gh-top">
-          <span class="gh-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 00-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 015.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0012 .5z"/></svg></span>
-          <div class="gh-title"><b>Building lately</b><small id="ghStatus"><i></i>Loading from github.com/AK47445…</small></div>
-          <a class="gh-btn" href="https://github.com/AK47445" target="_blank" rel="noopener">See GitHub ↗</a>
+    <div class="gh2" id="ghCard" data-user="AK47445" data-tz="America/New_York">
+      <div class="gh2-left">
+        <div class="gh2-who">
+          <img src="assets/photos/grad-face.jpg" alt="" width="48" height="48">
+          <div><b>What I've been working on</b><small id="ghStatus"><i></i>Checking GitHub…</small></div>
         </div>
-        <div class="gh-heat" id="ghHeat" aria-label="Activity over the last 13 weeks" role="img"></div>
-        <div class="gh-legend"><span>13 weeks ago</span><span class="gh-scale">Less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span><span>Today</span></div>
-        <div class="gh-stats">
-          <div><b id="ghCommits">–</b><small>commits in 30 days</small></div>
-          <div><b id="ghRepos">–</b><small>repos active</small></div>
-          <div><b id="ghStreak">–</b><small>day streak</small></div>
+        <p class="gh2-sum" id="ghSum">Pulling my latest commits from GitHub…</p>
+        <div class="gh2-strip">
+          <div class="gh2-heat" id="ghHeat" role="img" aria-label="Days I committed code over the last 13 weeks"></div>
+          <div class="gh2-legend"><span>3 months ago</span><span>today</span></div>
         </div>
+        <a class="gh2-btn" href="https://github.com/AK47445" target="_blank" rel="noopener">Everything's on my GitHub ↗</a>
       </div>
-      <div class="gh-feed">
-        <h4>Latest commits</h4>
-        <div id="ghList"><div class="gh-skel"></div><div class="gh-skel"></div><div class="gh-skel"></div><div class="gh-skel"></div></div>
+      <div class="gh2-log" id="ghList" aria-live="polite">
+        <div class="gh-skel"></div><div class="gh-skel"></div><div class="gh-skel"></div><div class="gh-skel"></div>
       </div>
     </div>
   </div>
@@ -3310,7 +3339,7 @@ else{var t=document.createElement('textarea');t.value=v;document.body.appendChil
   function add(g,label,sub,act,ic,c,kw,glyph){items.push({g:g,label:label,sub:sub||'',act:act,ic:ic||'',c:c||'',kw:(kw||'').toLowerCase(),glyph:glyph!==false});}
   function jump(id){return function(){var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});};}
   function ext(href){return function(){window.open(href,'_blank','noopener');};}
-  [['ayangpt','Ask me','Questions about my work, answered from this site'],['engagements','Experience','IBM, Penn State, ADP, Auntim'],['projects','Projects','All 12 projects'],['github','On GitHub','What I’ve been building lately'],['capabilities','Skills','Tools, linked to where I used them'],['education','Education','Penn State · honor society · CCSO'],['contact','Contact','Email, LinkedIn, GitHub']].forEach(function(s){
+  [['ayangpt','Ask me','Questions about my work, answered from this site'],['engagements','Experience','IBM, Penn State, ADP, Auntim'],['projects','Projects','All 12 projects'],['github','Lately','What I’ve been building on GitHub'],['capabilities','Skills','Tools, linked to where I used them'],['education','Education','Penn State · honor society · CCSO'],['contact','Contact','Email, LinkedIn, GitHub']].forEach(function(s){
     if(document.getElementById(s[0]))add('Sections',s[1],s[2],jump(s[0]),G('<path d="M4 6h16M4 12h16M4 18h10"/>'),'#8E8C86','section');});
   add('Sections','Projects explained','Every project in plain English','projects/',G('<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/>'),'#8E8C86','page explained');
   [].forEach.call(document.querySelectorAll('.nav-dd-panel li a:not(.nav-dd-all)'),function(a){
@@ -3363,51 +3392,69 @@ else{var t=document.createElement('textarea');t.value=v;document.body.appendChil
 })();
 </script>
 <script>
-/* "Building lately": live public activity from GitHub, cached for 20 minutes per visitor */
+/* "Lately": my public GitHub activity, written the way I'd say it. Cached 20 minutes per visitor. */
 (function(){
   var card=document.getElementById('ghCard');if(!card)return;
-  var U=card.getAttribute('data-user'),API='https://api.github.com',KEY='ghcache-v2',TTL=20*60*1000;
-  var COL={'ak47445.github.io':'#8E8C86','duo':'#D4472B','dayframe':'#F2727F','sales-performance-demo':'#3FB6A8','onlyus':'#F2727F'};
+  var U=card.getAttribute('data-user'),TZ=card.getAttribute('data-tz')||undefined,API='https://api.github.com',KEY='ghcache-v3',TTL=20*60*1000;
+  var NAME={'ak47445.github.io':'my website','duo':'Breachmeter','dayframe':'Dayframe','sales-performance-demo':'the sales dashboard','learn-it':'Learn IT','floe':'Floe','upstream':'Upstream','flowline':'Flowline','scrubbed':'Scrubbed','plain-sql':'Plain SQL'};
+  var COL={'ak47445.github.io':'#8E8C86','duo':'#D4472B','dayframe':'#F2727F','sales-performance-demo':'#3FB6A8'};
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function ago(d){var s=(Date.now()-new Date(d))/1000;if(s<60)return 'just now';var m=s/60;if(m<60)return Math.round(m)+' min ago';var h=m/60;if(h<24)return Math.round(h)+' hr ago';var dd=h/24;if(dd<30)return Math.round(dd)+(Math.round(dd)===1?' day ago':' days ago');return new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});}
-  function dayKey(d){var x=new Date(d);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();}
+  function pname(r){r=(r||'').toLowerCase();return NAME[r]||r.replace(/[-_]+/g,' ');}
+  function parts(d){var f=new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hour12:false,weekday:'long'}).formatToParts(new Date(d)),o={};f.forEach(function(p){o[p.type]=p.value;});o.h=+o.hour%24;o.key=o.year+'-'+o.month+'-'+o.day;return o;}
+  function dayLabel(d){var k=parts(d).key,t=parts(Date.now()).key,y=parts(Date.now()-864e5).key;if(k===t)return 'Today';if(k===y)return 'Yesterday';
+    var diff=(Date.now()-new Date(d))/864e5;if(diff<7)return parts(d).weekday;return new Date(d).toLocaleDateString('en-US',{timeZone:TZ,month:'long',day:'numeric'});}
+  function when(h){return h<5?'late at night':h<12?'in the morning':h<17?'in the afternoon':h<22?'in the evening':'late at night';}
+  function ago(d){var s=(Date.now()-new Date(d))/1000,m=s/60,h=m/60,dd=h/24;return s<90?'a minute ago':m<60?Math.round(m)+' minutes ago':h<24?(Math.round(h)===1?'an hour ago':Math.round(h)+' hours ago'):Math.round(dd)===1?'yesterday':Math.round(dd)+' days ago';}
+  function tidy(m){m=(m||'').split('\n')[0].trim();
+    m=m.replace(/^(feat|feature)(\(.+?\))?:\s*/i,'Added ').replace(/^fix(\(.+?\))?:\s*/i,'Fixed ').replace(/^(chore|refactor|docs|style)(\(.+?\))?:\s*/i,'');
+    return m.charAt(0).toUpperCase()+m.slice(1);}
   function get(p){return fetch(API+p,{headers:{'Accept':'application/vnd.github+json'}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
   function load(){
     try{var c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&Date.now()-c.t<TTL)return Promise.resolve(c.d);}catch(e){}
     return Promise.all([get('/users/'+U+'/events/public?per_page=100').catch(function(){return [];}),get('/users/'+U+'/repos?sort=pushed&per_page=8')]).then(function(r){
       var events=r[0]||[],repos=(r[1]||[]).filter(function(x){return !x.fork;});
-      var top=repos.slice(0,4);
-      return Promise.all(top.map(function(rp){return get('/repos/'+rp.full_name+'/commits?per_page=4').then(function(cs){return cs.map(function(c){return{repo:rp.name,url:c.html_url,msg:(c.commit.message||'').split('\n')[0],date:(c.commit.author&&c.commit.author.date)||(c.commit.committer&&c.commit.committer.date)};});}).catch(function(){return [];});})).then(function(lists){
+      return Promise.all(repos.slice(0,4).map(function(rp){return get('/repos/'+rp.full_name+'/commits?per_page=6').then(function(cs){return cs.map(function(c){return{repo:rp.name,url:c.html_url,msg:c.commit.message,date:(c.commit.author&&c.commit.author.date)||(c.commit.committer&&c.commit.committer.date)};});}).catch(function(){return [];});})).then(function(lists){
         var commits=[].concat.apply([],lists).sort(function(a,b){return new Date(b.date)-new Date(a.date);});
-        var days={},repos30={},since=Date.now()-30*864e5,count30=0;
-        events.forEach(function(e){if(e.type!=='PushEvent'&&e.type!=='CreateEvent'&&e.type!=='PullRequestEvent')return;var n=e.type==='PushEvent'?(e.payload&&(e.payload.distinct_size||e.payload.size))||1:1;var k=dayKey(e.created_at);days[k]=(days[k]||0)+n;if(new Date(e.created_at)>since){if(e.type==='PushEvent')count30+=n;repos30[(e.repo.name||'').split('/').pop().toLowerCase()]=1;}});
-        // fill gaps from the commit lists (events can be sparse)
-        commits.forEach(function(c){var k=dayKey(c.date);if(!days[k])days[k]=1;if(new Date(c.date)>since)repos30[c.repo.toLowerCase()]=1;});
-        if(!count30)count30=commits.filter(function(c){return new Date(c.date)>since;}).length;
-        var d={days:days,commits:commits.slice(0,5),count30:count30,repos30:Object.keys(repos30).length,pushed:repos[0]?repos[0].pushed_at:null};
+        var pushes=events.filter(function(e){return e.type==='PushEvent';}).map(function(e){return{date:e.created_at,repo:(e.repo.name||'').split('/').pop(),n:(e.payload&&(e.payload.distinct_size||e.payload.size))||1};});
+        var d={commits:commits.slice(0,12),pushes:pushes,pushed:repos[0]?repos[0].pushed_at:null};
         try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),d:d}));}catch(e){}
         return d;});
     });
   }
   function render(d){
-    // heatmap: 13 weeks, columns are weeks, rows are Sun..Sat
-    var heat=$('ghHeat'),now=new Date(),start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-start.getDay()-7*12);
-    var max=1;Object.keys(d.days).forEach(function(k){max=Math.max(max,d.days[k]);});
-    var html='',active=0;
-    for(var i=0;i<91;i++){var x=new Date(start);x.setDate(start.getDate()+i);var k=dayKey(x),v=d.days[k]||0,future=x>now;
-      var l=v?Math.min(4,Math.ceil(v/max*4)):0;if(v)active++;
-      html+='<span class="'+(l?'l'+l:'')+(k===dayKey(now)?' today':'')+'" style="animation-delay:'+(i*6)+'ms'+(future?';visibility:hidden':'')+'" title="'+x.toLocaleDateString(undefined,{month:'short',day:'numeric'})+(v?': '+v+' commit'+(v>1?'s':''):'')+'"></span>';}
+    var since=Date.now()-30*864e5,days={},repoCount={},hours=[0,0,0,0],wd={},n30=0;
+    function note(date,repo,n){var p=parts(date);days[p.key]=(days[p.key]||0)+n;
+      if(new Date(date)>since){n30+=n;repoCount[repo.toLowerCase()]=(repoCount[repo.toLowerCase()]||0)+n;hours[p.h<5?3:p.h<12?0:p.h<17?1:p.h<22?2:3]+=n;wd[p.weekday]=(wd[p.weekday]||0)+n;}}
+    if(d.pushes.length)d.pushes.forEach(function(p){note(p.date,p.repo,p.n);});else d.commits.forEach(function(c){note(c.date,c.repo,1);});
+    d.commits.forEach(function(c){var k=parts(c.date).key;if(!days[k])days[k]=1;});
+    // streak
+    var s=0,t=Date.now();if(!days[parts(t).key])t-=864e5;while(days[parts(t).key]){s++;t-=864e5;}
+    // summary in plain words
+    var top=Object.keys(repoCount).sort(function(a,b){return repoCount[b]-repoCount[a];}).slice(0,2).map(pname);
+    var slot=['in the morning','in the afternoon','in the evening','late at night'][hours.indexOf(Math.max.apply(null,hours))];
+    var sum='';
+    if(n30>0){sum='Over the last month I pushed <b>'+n30+' commit'+(n30>1?'s':'')+'</b>'+(top.length?', mostly to <b>'+top.join('</b> and <b>')+'</b>':'')+'. ';
+      sum+=(s>1?'I\'m on '+(/^(8|11|18)(\d\d)?$/.test(String(s))||/^8/.test(String(s))?'an':'a')+' <b>'+s+'-day streak</b> right now, and ':'')+(s>1?'I':'I')+' tend to code <b>'+slot+'</b>.';}
+    else if(d.commits.length){var c0=d.commits[0];sum='The last thing I pushed was to <b>'+pname(c0.repo)+'</b>, '+ago(c0.date)+'.';}
+    else sum='Nothing public in the last little while. Most of what I build lives on GitHub.';
+    $('ghSum').innerHTML=sum;
+    var st=$('ghStatus');st.innerHTML='<i></i>'+(d.pushed?'Last pushed '+ago(d.pushed):'Live from GitHub');
+    // quiet activity strip
+    var heat=$('ghHeat'),html='',today=new Date(),max=1;Object.keys(days).forEach(function(k){max=Math.max(max,days[k]);});
+    var dow=new Date(new Date().toLocaleString('en-US',{timeZone:TZ})).getDay();
+    for(var i=90-(6-dow);i>=-(6-dow);i--){var x=Date.now()-i*864e5,k=parts(x).key,v=days[k]||0;var l=v?Math.min(4,Math.ceil(v/max*4)):0;
+      html+='<span class="'+(l?'l'+l:'')+'"'+(i<0?' style="visibility:hidden"':'')+' title="'+new Date(x).toLocaleDateString('en-US',{timeZone:TZ,month:'short',day:'numeric'})+(v?': '+v+' commit'+(v>1?'s':''):'')+'"></span>';}
     heat.innerHTML=html;
-    // streak: consecutive active days ending today (or yesterday)
-    var s=0,t=new Date(now);if(!d.days[dayKey(t)])t.setDate(t.getDate()-1);while(d.days[dayKey(t)]){s++;t.setDate(t.getDate()-1);}
-    $('ghCommits').textContent=d.count30;$('ghRepos').textContent=d.repos30;$('ghStreak').textContent=s;
-    var st=$('ghStatus');st.innerHTML='<i></i>Live from github.com/'+U+(d.pushed?' · pushed '+ago(d.pushed):'');
-    var list=$('ghList');
-    if(!d.commits.length){list.innerHTML='<div class="gh-empty">No public commits to show right now.</div>';return;}
-    list.innerHTML=d.commits.map(function(c){return '<a class="gh-c" href="'+esc(c.url)+'" target="_blank" rel="noopener" style="--c:'+(COL[c.repo.toLowerCase()]||'#53B1FD')+'"><i></i><div><b>'+esc(c.msg)+'</b><small><em>'+esc(c.repo)+'</em> · '+ago(c.date)+'</small></div></a>';}).join('');
+    // journal of recent commits, grouped by day
+    var list=$('ghList');if(!d.commits.length){list.innerHTML='<div class="gh-empty">No public commits to show right now.</div>';return;}
+    var out='',last='';
+    d.commits.slice(0,7).forEach(function(c){var lab=dayLabel(c.date);if(lab!==last){out+='<div class="gh2-day">'+lab+'</div>';last=lab;}
+      var r=(c.repo||'').toLowerCase();
+      out+='<a class="gh2-it" href="'+esc(c.url)+'" target="_blank" rel="noopener" style="--c:'+(COL[r]||'#53B1FD')+'"><b>'+esc(tidy(c.msg))+'</b><small>on <span>'+esc(pname(c.repo))+'</span> · '+when(parts(c.date).h)+'</small></a>';});
+    list.innerHTML=out;
   }
-  function fail(){var st=$('ghStatus');st.classList.add('off');st.innerHTML='<i></i>Couldn’t reach GitHub just now';$('ghList').innerHTML='<div class="gh-empty">Everything I build is on <a href="https://github.com/'+U+'" target="_blank" rel="noopener">github.com/'+U+'</a>.</div>';$('ghHeat').innerHTML='';}
+  function fail(){var st=$('ghStatus');st.classList.add('off');st.innerHTML='<i></i>Couldn’t reach GitHub just now';$('ghSum').innerHTML='Everything I build lives on GitHub. The link below has all of it.';$('ghList').innerHTML='';$('ghHeat').innerHTML='';}
   var started=false;function go(){if(started)return;started=true;load().then(render).catch(fail);}
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){if(en[0].isIntersecting){go();io.disconnect();}},{rootMargin:'400px'});io.observe(card);}else go();
 })();
