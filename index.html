@@ -1337,6 +1337,13 @@ html.v3 .s-dots button[aria-current=true]{width:20px;background:#fff}
 @media(max-width:600px){html.v3 .s-dots{right:8px;top:9px;bottom:auto;padding:6px 7px}}
 @media(prefers-reduced-motion:reduce){html.v3 .b-photo .slides img{transition:opacity .2s}html.v3 .b-photo .slides img:not(.s-grad).is-on{transform:scale(1.04)}}
 html.v3 .b-photo{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+html.v3 .nav-links>li>a{white-space:nowrap}
+@media(max-width:1000px){html.v3 .nav-links>li>a{padding:7px 8px;font-size:14px}html.v3 .nav-brand .nb-logos{display:none}}
+html.v3 .pexplained{display:inline-flex;align-items:center;gap:6px;margin:-6px 0 18px;padding:9px 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--red) 35%,transparent);background:var(--red-soft);color:var(--red);font-weight:600;font-size:14.5px;text-decoration:none;transition:transform .15s,border-color .15s}
+html.v3 .pexplained:hover{transform:translateY(-1px);border-color:var(--red)}
+html.v3 .ptools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+html.v3 .ptools .pfilter{margin:0}
+html.v3 .ptools .pexplained{margin:0}
 </style>
 </head>
 <body>
@@ -1369,6 +1376,7 @@ html.v3 .b-photo{cursor:pointer;-webkit-tap-highlight-color:transparent;user-sel
           </ul>
         </div>
       </li>
+      <li><a href="projects/">Explained</a></li>
       <li><a href="#capabilities">Skills</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
@@ -1562,7 +1570,8 @@ html.v3 .b-photo{cursor:pointer;-webkit-tap-highlight-color:transparent;user-sel
 <section id="projects" class="s2 s2-wide reveal">
   <div class="s2-label"><h2>Projects</h2></div>
   <div class="s2-body">
-    <div class="pfilter" role="group" aria-label="Filter projects"><button type="button" aria-pressed="true" data-f="all">All<span>12</span></button><button type="button" aria-pressed="false" data-f="data">Data<span>6</span></button><button type="button" aria-pressed="false" data-f="ai">AI &amp; security<span>2</span></button><button type="button" aria-pressed="false" data-f="apps">Apps &amp; games<span>4</span></button></div>
+    <div class="ptools"><div class="pfilter" role="group" aria-label="Filter projects"><button type="button" aria-pressed="true" data-f="all">All<span>12</span></button><button type="button" aria-pressed="false" data-f="data">Data<span>6</span></button><button type="button" aria-pressed="false" data-f="ai">AI &amp; security<span>2</span></button><button type="button" aria-pressed="false" data-f="apps">Apps &amp; games<span>4</span></button></div>
+    <a class="pexplained" href="projects/">Every project, explained in plain English <span aria-hidden="true">→</span></a></div>
     <div class="proj-grid is-featured">
 <article class="pcard feat feat-main" data-cat="ai">
 <a class="proj-art" href="/projects/ai-vision/" aria-label="Open AI Vision 6.0" style="background:#202421;color:#fff">
