@@ -1447,6 +1447,41 @@ html.v3 .c3-links i{font-style:normal;color:var(--steel)}
 @media(max-width:420px){html.v3 .c3-links{grid-template-columns:1fr}html.v3 .c3-mail-txt a{font-size:15px}}
 @media(max-width:640px){html.v3 .nav-brand .nb-logos{display:inline-flex}html.v3 .theme-toggle{margin-left:auto}}
 @media(max-width:480px){html.v3 .c3-mail{gap:10px;padding:12px}html.v3 .c3-mail-ico{width:38px;height:38px}html.v3 .c3-mail-txt a{white-space:normal;font-size:15px}html.v3 .c3-copy{min-width:0;padding:9px 13px}}
+html.v3 .nav-k{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding:6px 8px 6px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--steel);cursor:pointer;font:inherit;transition:border-color .15s,color .15s}
+html.v3 .nav-k:hover{border-color:var(--steel);color:var(--ink)}
+html.v3 .nav-k svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html.v3 .nav-k kbd,html.v3 .cmdk kbd{font:600 11px ui-monospace,'SF Mono',Menlo,monospace;padding:2px 6px;border-radius:6px;border:1px solid var(--line);background:var(--mono-bg);color:var(--steel)}
+@media(max-width:1100px){html.v3 .nav-k kbd{display:none}html.v3 .nav-k{padding:7px}}
+@media(max-width:640px){html.v3 .nav-k{display:none}}
+.cmdk{font-family:'Instrument Sans',system-ui,sans-serif;position:fixed;inset:0;z-index:200;display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 16px;background:rgba(8,8,8,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:cmdk-fade .15s ease}
+.cmdk[hidden]{display:none}
+@keyframes cmdk-fade{from{opacity:0}to{opacity:1}}
+.cmdk-box{width:100%;max-width:640px;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:0 40px 80px -30px rgba(0,0,0,.6);overflow:hidden;animation:cmdk-pop .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes cmdk-pop{from{transform:translateY(-8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.cmdk-in{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.cmdk-in svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--steel);stroke-width:2;stroke-linecap:round}
+.cmdk-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 18px 'Instrument Sans',system-ui,sans-serif}
+.cmdk-in input::placeholder{color:var(--steel)}
+.cmdk-list{max-height:min(56vh,460px);overflow-y:auto;padding:8px}
+.cmdk-g{padding:10px 10px 4px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}
+.cmdk-it{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;cursor:pointer;color:var(--ink)}
+.cmdk-it[aria-selected="true"]{background:var(--mono-bg)}
+.cmdk-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c,#888) 16%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,#888) 30%,transparent)}
+.cmdk-ic svg{width:18px;height:18px;fill:var(--c,currentColor)}
+.cmdk-ic.glyph svg{fill:none;stroke:var(--c,currentColor);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cmdk-ic i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.cmdk-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.cmdk-tx b{font-weight:600;font-size:15px}
+.cmdk-tx small{font-size:13px;color:var(--steel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmdk-tx mark{background:none;color:var(--red);font-weight:700}
+.cmdk-go{font-size:12px;color:var(--steel);opacity:0}
+.cmdk-it[aria-selected="true"] .cmdk-go{opacity:1}
+.cmdk-empty{padding:26px 12px;text-align:center;color:var(--steel)}
+.cmdk-foot{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--steel)}
+.cmdk-foot span{display:inline-flex;align-items:center;gap:4px}
+@media(max-width:640px){.cmdk{padding-top:8vh}.cmdk-foot{display:none}}
+.sk-card.cmdk-flash{animation:cmdk-flash 1.6s ease}
+@keyframes cmdk-flash{0%,100%{box-shadow:none}20%{box-shadow:0 0 0 3px var(--c)}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Ayan Khan","url":"https://ayank.org/","image":"https://ayank.org/assets/grad.jpg",
@@ -1491,6 +1526,7 @@ html.v3 .c3-links i{font-style:normal;color:var(--steel)}
       <li><a href="#capabilities">Skills</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
+    <button class="nav-k" id="cmdkBtn" type="button" aria-label="Search the site (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><kbd>⌘K</kbd></button>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" title="Switch theme">
       <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -1499,6 +1535,7 @@ html.v3 .c3-links i{font-style:normal;color:var(--steel)}
     <button class="nav-burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
   </div>
   <div class="mnav" id="mnav" hidden>
+    <a href="#search" data-cmdk><b>Search</b><small>Jump to any project, skill or section</small></a>
     <a href="#ayangpt"><b>Ask me</b><small>Questions about my work</small></a>
     <a href="#engagements"><b>Experience</b><small>IBM, Penn State, ADP, Auntim</small></a>
     <a href="#projects"><b>Projects</b><small>12 things I've built</small></a>
@@ -3186,6 +3223,76 @@ addEventListener('resize',function(){if(innerWidth>640)set(false);});})();
 function ok(){b.textContent='Copied ✓';b.classList.add('done');setTimeout(function(){b.textContent='Copy';b.classList.remove('done');},1800);}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(ok,function(){location.href='mailto:'+v;});}
 else{var t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok();}catch(e){location.href='mailto:'+v;}t.remove();}});})();
+</script>
+<div class="cmdk" id="cmdk" hidden role="dialog" aria-modal="true" aria-label="Search the site">
+  <div class="cmdk-box">
+    <div class="cmdk-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="cmdkQ" type="text" placeholder="Jump to a project, skill or section…" autocomplete="off" spellcheck="false" aria-controls="cmdkList" aria-autocomplete="list" role="combobox" aria-expanded="true"><kbd>esc</kbd></div>
+    <div class="cmdk-list" id="cmdkList" role="listbox"></div>
+    <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>⌘K</kbd> toggle</span></div>
+  </div>
+</div>
+<script>
+/* ⌘K: jump anywhere on the site */
+(function(){
+  var box=document.getElementById('cmdk'),q=document.getElementById('cmdkQ'),list=document.getElementById('cmdkList');if(!box)return;document.documentElement.appendChild(box);
+  var items=[],sel=0,shown=[],lastFocus=null;
+  var cp=document.querySelector('.c3-copy'),mailAddr=cp?cp.getAttribute('data-copy'):'';
+  function G(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';}
+  function add(g,label,sub,act,ic,c,kw,glyph){items.push({g:g,label:label,sub:sub||'',act:act,ic:ic||'',c:c||'',kw:(kw||'').toLowerCase(),glyph:glyph!==false});}
+  function jump(id){return function(){var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});};}
+  function ext(href){return function(){window.open(href,'_blank','noopener');};}
+  [['ayangpt','Ask me','Questions about my work, answered from this site'],['engagements','Experience','IBM, Penn State, ADP, Auntim'],['projects','Projects','All 12 projects'],['capabilities','Skills','Tools, linked to where I used them'],['education','Education','Penn State · honor society · CCSO'],['contact','Contact','Email, LinkedIn, GitHub']].forEach(function(s){
+    if(document.getElementById(s[0]))add('Sections',s[1],s[2],jump(s[0]),G('<path d="M4 6h16M4 12h16M4 18h10"/>'),'#8E8C86','section');});
+  add('Sections','Projects explained','Every project in plain English','projects/',G('<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/>'),'#8E8C86','page explained');
+  [].forEach.call(document.querySelectorAll('.nav-dd-panel li a:not(.nav-dd-all)'),function(a){
+    var b=a.querySelector('b'),sm=a.querySelector('small'),i=a.querySelector('i');
+    var it={g:'Projects',label:b?b.textContent:a.textContent,sub:sm?sm.textContent:'',act:a.getAttribute('href'),ext:a.target==='_blank',ic:'<i></i>',c:i?i.style.getPropertyValue('--c'):'#888',kw:'project',glyph:false};
+    items.push(it);});
+  var seen={};[].forEach.call(document.querySelectorAll('.sk-card:not([aria-hidden])'),function(card){
+    var n=card.querySelector('h3').textContent;if(seen[n])return;seen[n]=1;
+    var used=[].map.call(card.querySelectorAll('.sk-used a'),function(a){return a.textContent.replace(/[↗↓]/g,'').trim();}).join(', ');
+    var logo=card.querySelector('.sk-logo');
+    items.push({g:'Skills',label:n,sub:'Used in '+used,ic:logo?logo.innerHTML:'',glyph:!!(logo&&logo.classList.contains('glyph')),c:card.style.getPropertyValue('--c'),kw:('skill '+card.getAttribute('data-cat')+' '+used).toLowerCase(),
+      act:function(){var f=document.querySelector('.sk-filter button[data-f="all"]');if(f&&f.getAttribute('aria-pressed')!=='true')f.click();
+        document.getElementById('capabilities').scrollIntoView({behavior:'smooth',block:'start'});
+        setTimeout(function(){[].forEach.call(document.querySelectorAll('.sk-card'),function(k){if(k.querySelector('h3').textContent===n){k.classList.remove('cmdk-flash');void k.offsetWidth;k.classList.add('cmdk-flash');}});},700);}});});
+  add('Actions','Open my résumé','PDF, opens in a new tab',ext('resume.pdf'),G('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'),'#FF6B5E','resume cv pdf');
+  if(mailAddr)add('Actions','Copy my email',mailAddr,function(){if(navigator.clipboard)navigator.clipboard.writeText(mailAddr);toast('Email copied');},G('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>'),'#FF6B5E','email mail contact copy');
+  add('Actions','LinkedIn','Opens my profile',ext('https://www.linkedin.com/in/ayan-khan-58477b301/'),G('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v6M8 7v.5M12 16v-3.5a2 2 0 014 0V16M12 10v6"/>'),'#0A66C2','linkedin social');
+  add('Actions','GitHub','github.com/AK47445',ext('https://github.com/AK47445'),G('<path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.2 4.2 0 00-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 00-6 0C6.8 2.8 5.8 3.1 5.8 3.1a4.2 4.2 0 00-.1 3.2A4.6 4.6 0 004.4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>'),'#8E8C86','github code');
+  add('Actions','Switch light / dark','Change the theme',function(){var t=document.getElementById('themeToggle');if(t)t.click();},G('<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>'),'#8E7CFF','theme dark light mode');
+  function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:210;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:600;font-size:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5)';document.body.appendChild(d);setTimeout(function(){d.remove();},1600);}
+  function score(it,t){if(!t)return 1;var hay=it.label.toLowerCase(),all=hay+' '+it.sub.toLowerCase()+' '+it.kw;
+    if(hay.indexOf(t)===0)return 100-hay.length*0.1;if(hay.indexOf(t)>-1)return 70;if(all.indexOf(t)>-1)return 40;
+    if(t.length>5)return 0;var j=0;for(var i=0;i<hay.length&&j<t.length;i++)if(hay[i]===t[j])j++;return j===t.length?20:0;}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function hl(s,t){var e=esc(s);if(!t)return e;var i=s.toLowerCase().indexOf(t);return i<0?e:esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+t.length))+'</mark>'+esc(s.slice(i+t.length));}
+  function render(){var raw=q.value.trim(),t=raw.toLowerCase();
+    var sc=items.map(function(it){return{it:it,s:score(it,t)};}).filter(function(x){return x.s>0;});
+    if(t)sc.sort(function(a,b){return b.s-a.s;});else sc=sc.filter(function(x){return x.it.g!=='Skills';});
+    shown=sc.slice(0,t?14:40).map(function(x){return x.it;});
+    if(t){var order=['Sections','Projects','Skills','Actions'];shown.sort(function(a,b){return order.indexOf(a.g)-order.indexOf(b.g);});}
+    if(t)shown.push({g:'Ask',label:'Ask: “'+raw+'”',sub:'Send this to the Ask me chat',ic:G('<path d="M4 5h16v11H9l-5 4z"/>'),c:'#2EAD62',glyph:true,act:function(){var i=document.getElementById('akIn'),f=document.getElementById('akForm');if(!i||!f)return;document.getElementById('ayangpt').scrollIntoView({behavior:'smooth'});i.value=raw;setTimeout(function(){if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}));},350);}});
+    sel=0;var html='',g='';
+    shown.forEach(function(it,i){if(it.g!==g){g=it.g;html+='<div class="cmdk-g">'+g+'</div>';}
+      html+='<div class="cmdk-it" role="option" id="cmdk-o'+i+'" data-i="'+i+'" aria-selected="'+(i===0)+'"><span class="cmdk-ic'+(it.glyph?' glyph':'')+'" style="--c:'+(it.c||'#888')+'">'+it.ic+'</span><span class="cmdk-tx"><b>'+hl(it.label,t)+'</b>'+(it.sub?'<small>'+esc(it.sub)+'</small>':'')+'</span><span class="cmdk-go">↵</span></div>';});
+    list.innerHTML=html||'<div class="cmdk-empty">Nothing matches. Try a project or a tool like “SQL”.</div>';
+    q.setAttribute('aria-activedescendant',shown.length?'cmdk-o0':'');}
+  function move(d){if(!shown.length)return;var o=list.querySelector('[data-i="'+sel+'"]');if(o)o.setAttribute('aria-selected','false');sel=(sel+d+shown.length)%shown.length;var n=list.querySelector('[data-i="'+sel+'"]');n.setAttribute('aria-selected','true');n.scrollIntoView({block:'nearest'});q.setAttribute('aria-activedescendant',n.id);}
+  function run(i){var it=shown[i];if(!it)return;close();var a=it.act;if(typeof a==='string'){if(it.ext)window.open(a,'_blank','noopener');else location.href=a;}else if(a)setTimeout(a,60);}
+  function open(){lastFocus=document.activeElement;box.hidden=false;q.value='';render();q.focus();document.documentElement.style.overflow='hidden';}
+  function close(){box.hidden=true;document.documentElement.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+  q.addEventListener('input',render);
+  q.addEventListener('keydown',function(e){if(e.key==='ArrowDown'){e.preventDefault();move(1);}else if(e.key==='ArrowUp'){e.preventDefault();move(-1);}else if(e.key==='Enter'){e.preventDefault();run(sel);}else if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='Tab'){e.preventDefault();move(e.shiftKey?-1:1);}});
+  list.addEventListener('mousemove',function(e){var o=e.target.closest('.cmdk-it');if(!o)return;var i=+o.getAttribute('data-i');if(i!==sel)move(i-sel);});
+  list.addEventListener('click',function(e){var o=e.target.closest('.cmdk-it');if(o)run(+o.getAttribute('data-i'));});
+  box.addEventListener('mousedown',function(e){if(e.target===box)close();});
+  document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();box.hidden?open():close();}});
+  var b=document.getElementById('cmdkBtn');if(b)b.addEventListener('click',open);
+  [].forEach.call(document.querySelectorAll('[data-cmdk]'),function(a){a.addEventListener('click',function(e){e.preventDefault();setTimeout(open,50);});});
+  if(!/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)){[].forEach.call(document.querySelectorAll('.nav-k kbd,.cmdk-foot kbd'),function(k){if(k.textContent==='⌘K')k.textContent='Ctrl K';});}
+})();
 </script>
 </body>
 </html>
