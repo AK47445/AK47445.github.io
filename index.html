@@ -1353,7 +1353,6 @@ html.v3 .ptools .pexplained{margin:0}
     <a class="nav-brand" href="#top" aria-label="Ayan Khan, back to top"><span class="nb-logos" aria-hidden="true"><span class="nbl"><img src="assets/logos/ibm.png" alt=""></span><i>×</i><span class="nbl"><img src="assets/logos/psu.png" alt=""></span></span><span class="nb-name">Ayan Khan</span></a>
     <ul class="nav-links">
       <li><a href="#ayangpt">Ask me</a></li>
-      <li><a href="#about">About</a></li>
       <li><a href="#engagements">Experience</a></li>
       <li class="nav-dd" id="navProjects">
         <a href="#projects">Projects</a>
@@ -1477,12 +1476,6 @@ html.v3 .ptools .pexplained{margin:0}
       <div class="ak-sub"><button class="ak-reset" id="akClear" type="button" hidden>Clear answers</button></div>
       <div class="ak-log" id="akLog" aria-live="polite"></div>
     </div>
-  </div>
-</section>
-<section id="about" class="s2 reveal">
-  <div class="s2-label"><h2>About</h2></div>
-  <div class="s2-body">
-    <p class="lede">I graduated from Penn State in December 2026 with a B.S. in Cyber Security and Analytics. I got into security because I like knowing how things work underneath. Somewhere along the way I ended up spending just as much time on data: cleaning it, modeling it, and getting it in front of the people who need it.</p>
   </div>
 </section>
 
@@ -1868,7 +1861,7 @@ html.v3 .ptools .pexplained{margin:0}
     /* ================= knowledge base ================= */
     // q: the question this answers (used for suggestions and "did you mean"); src: section on this page it comes from
     const T=[
-      {id:'about',q:'Who are you?',src:['about'],keys:['who are you','about you','about yourself','tell me about you','introduce','yourself','background','who is ayan','summary','elevator pitch','who am i talking to'],
+      {id:'about',q:'Who are you?',src:[],keys:['who are you','about you','about yourself','tell me about you','introduce','yourself','background','who is ayan','summary','elevator pitch','who am i talking to'],
         a:`<p>I'm Ayan Khan. I graduated from Penn State in December 2026 with a B.S. in <b>Cyber Security and Analytics</b>.</p><p>This past summer I interned at <b>IBM</b> on the data platforms side, and I'm going back to Dallas in <b>February 2027 as a Data Platforms Consultant</b>. Before that I worked on network security at Auntim and outbound sales at ADP.</p>`,
         more:`<p>I got into security because I like knowing how things work underneath. Somewhere along the way I ended up spending just as much time on data: cleaning it, modeling it, and getting it in front of the people who need it. I like the moment a security finding turns into a decision someone actually makes.</p>`,
         next:['What did you do at IBM?','Which project should I look at first?','What are your skills?']},
@@ -1913,7 +1906,7 @@ html.v3 .ptools .pexplained{margin:0}
       {id:'datatools',q:'What are your data skills?',src:['capabilities','projects'],keys:['data skills','python','sql','excel','analytics','data engineering','data tools','etl','pipelines','data experience'],
         a:`<p>On the data side: <b>Python, SQL, Power BI, Tableau, Excel and Snowflake</b>. The best place to see it in action is my data projects: <b>Floe</b> (an Iceberg lakehouse table you can watch work), <b>Upstream</b> (column lineage), <b>Flowline</b> (a pipeline builder), <b>Plain SQL</b> (explains and reviews queries) and <b>Scrubbed</b> (cleans messy CSVs).</p>`,
         next:['Tell me about Floe','Compare Floe and Flowline','Which projects use SQL?']},
-      {id:'why',q:'Why data and security?',src:['about'],keys:['why security','why data','why cyber','why both','why analytics','interested in','passion','motivat','why ibm','why this field'],
+      {id:'why',q:'Why data and security?',src:[],keys:['why security','why data','why cyber','why both','why analytics','interested in','passion','motivat','why ibm','why this field'],
         a:`<p>I got into security because I like knowing how things work underneath. Along the way I ended up spending just as much time on data: cleaning it, modeling it, and getting it in front of the people who need it.</p><p>What I like most is the moment a security finding turns into a decision someone actually makes. That's a big part of why the data platforms role at IBM fits.</p>`,
         next:["What's next after graduation?",'Which project should I look at first?']},
       // projects
@@ -1970,7 +1963,7 @@ html.v3 .ptools .pexplained{margin:0}
       // personal + logistics
       {id:'languages',q:'What languages do you speak?',keys:['languages do you speak','speak','spanish','hindi','urdu','arabic','bilingual','multilingual','spoken languages'],a:`<p>Five: <b>English, Spanish, Hindi, Urdu and Arabic</b>. It comes in handy more than you'd think.</p>`,next:['What are your hobbies?','Where are you based?']},
       {id:'location',q:'Where are you based?',keys:['location','located','where are you','where do you live','live','based','allentown','dallas','relocate','relocating','move','moving','texas','pennsylvania'],a:`<p>I'm in <b>Allentown, PA</b> right now and moving to <b>Dallas, TX</b> for IBM in February 2027.</p>`,next:["What's next after graduation?",'How can I reach you?']},
-      {id:'hobbies',q:'What are your hobbies?',src:['about'],keys:['hobbies','hobby','free time','for fun','outside of work','basketball','climbing','climb','golf','sports','pickup'],a:`<p>Basketball (pickup, most weeks), climbing, and golf when it's warm, rarely as well as I'd like. You can also take a shot in the basketball game at the top of the page.</p>`,next:['Are you a Knicks fan?','Tell me about the Arcade']},
+      {id:'hobbies',q:'What are your hobbies?',src:[],keys:['hobbies','hobby','free time','for fun','outside of work','basketball','climbing','climb','golf','sports','pickup'],a:`<p>Basketball (pickup, most weeks), climbing, and golf when it's warm, rarely as well as I'd like. You can also take a shot in the basketball game at the top of the page.</p>`,next:['Are you a Knicks fan?','Tell me about the Arcade']},
       {id:'fun',q:'Tell me a fun fact',keys:['fun fact','fun facts','something interesting','interesting fact','random fact','surprise me','something about you','personal'],a:`<p>A few things:</p><ul><li>I speak <b>five languages</b>: English, Spanish, Hindi, Urdu and Arabic.</li><li>I play pickup basketball most weeks, climb, and golf when it's warm.</li><li>I wrote a <b>chess engine from scratch</b> for my Arcade.</li><li>Knicks fan, through everything.</li></ul>`,next:['Tell me about the Arcade','What are your hobbies?'],links:[L('Play the Arcade','games/',true)]},
       {id:'knicks',q:'Are you a Knicks fan?',keys:['knicks','nba','new york','favorite team'],a:`<p>Knicks fan, through everything. 🏀🟠🔵</p>`,next:['What are your hobbies?'],links:[{label:'Go Knicks',knicks:true}]},
       {id:'contact',q:'How can I reach you?',src:['contact'],keys:['contact','email','e-mail','reach','reach out','get in touch','linkedin','connect','message you','hire you','talk','socials','phone'],
@@ -2142,7 +2135,7 @@ html.v3 .ptools .pexplained{margin:0}
 
     /* ================= rendering ================= */
     const STARTS=['What have you built?','What did you do at IBM?','Which project should I look at first?','Compare Floe and Upstream','How can I reach you?'];
-    const SECTION={about:'About',experience:'Experience',projects:'Projects',capabilities:'Skills',education:'Education',contact:'Contact'};
+    const SECTION={experience:'Experience',projects:'Projects',capabilities:'Skills',education:'Education',contact:'Contact'};
     const clearBtn=document.getElementById('akClear');
     function linksHTML(links,src){ links=(links||[]).slice(); const have=new Set(links.filter(l=>l.jump).map(l=>({engagements:'experience'})[l.jump]||l.jump)); (src||[]).filter(k=>SECTION[k]&&!have.has(k)).forEach(k=>links.push({jump:k,label:SECTION[k]})); if(!links.length) return ''; return '<div class="ak-links">'+links.map(l=>l.jump?'<button type="button" data-jump="'+esc(l.jump)+'">'+esc(l.label)+' ↓</button>':l.knicks?'<button type="button" data-knicks="1">'+esc(l.label)+'</button>':'<a href="'+esc(l.href)+'"'+(/^https?:/.test(l.href)?' target="_blank" rel="noopener"':'')+'>'+esc(l.label)+(/^mailto:/.test(l.href)?'':' ↗')+'</a>').join('')+'</div>'; }
     function metaHTML(r){ const src=(r.src||[]).filter(s=>SECTION[s]); return '<div class="ak-meta">'+(src.length?'<span>From '+src.map(s=>'<button type="button" data-jump="'+s+'">'+SECTION[s]+'</button>').join(', ')+'</span>':'')+'</div>'; }
