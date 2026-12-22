@@ -2490,6 +2490,7 @@ html.v3 .gh2-sum b{white-space:nowrap}
       clearChips(); history.push(text); hIdx=history.length; input.value='';
       const entry=document.createElement('article'); entry.className='ak-entry';
       entry.innerHTML='<h3 class="ak-q">'+esc(nice(text))+'</h3><div class="ak-a"><div class="ak-typing" aria-label="Thinking"><i></i><i></i><i></i></div></div>';
+      log.querySelectorAll('.ak-cards,.ak-start-more').forEach(n=>n.remove());
       log.prepend(entry); clearBtn.hidden=false; collapse(); busy=true; log.setAttribute('aria-busy','true');
       setTimeout(()=>{
         let html, links, next, meta='';
@@ -2514,7 +2515,7 @@ html.v3 .gh2-sum b{white-space:nowrap}
       clearBtn.hidden=true;
     }
     function save(){ try{ sessionStorage.setItem('ak-v3',JSON.stringify({h:log.innerHTML,ctx,hist:history.slice(-20)})); }catch(e){} }
-    function restore(){ try{ const s=JSON.parse(sessionStorage.getItem('ak-v3')||'null'); if(s&&s.h&&s.h.includes('ak-entry')){ log.innerHTML=s.h; log.querySelectorAll('.ak-copy,.ak-meta').forEach(b=>b.remove()); ctx=s.ctx||ctx; history=s.hist||[]; hIdx=history.length; clearBtn.hidden=false; return true; } }catch(e){} return false; }
+    function restore(){ try{ const s=JSON.parse(sessionStorage.getItem('ak-v3')||'null'); if(s&&s.h&&s.h.includes('ak-entry')){ log.innerHTML=s.h; log.querySelectorAll('.ak-copy,.ak-meta,.ak-cards,.ak-start-more').forEach(b=>b.remove()); ctx=s.ctx||ctx; history=s.hist||[]; hIdx=history.length; clearBtn.hidden=false; return true; } }catch(e){} return false; }
 
     /* ================= suggestions as you type ================= */
     const CANON=[...new Set(T.filter(t=>t.q&&!['hi','thanks','bye'].includes(t.id)).map(t=>t.q).concat(['Compare Floe and Upstream','Which projects use SQL?','Which projects are about security?','Which projects were team builds?','How many projects have you built?','When did you work at ADP?','Where is IBM?']))];
