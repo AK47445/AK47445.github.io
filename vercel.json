@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/fantasy",
+      "destination": "/fantasy/",
+      "permanent": false
+    },
+    {
       "source": "/dayframe",
       "destination": "/dayframe/",
       "permanent": false
@@ -17,6 +22,14 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/fantasy/",
+      "destination": "https://ak47445.github.io/fantasy-nfl-game/"
+    },
+    {
+      "source": "/fantasy/:path*",
+      "destination": "https://ak47445.github.io/fantasy-nfl-game/:path*"
+    },
     {
       "source": "/dayframe/",
       "destination": "https://ak47445.github.io/dayframe/"
