@@ -60,6 +60,7 @@
   .area{margin-top:10px;font-size:15px;color:var(--steel);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
   .team{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 9px;border-radius:999px;background:var(--soft);color:var(--ink);font-weight:600;font-size:14px}
   .team svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .team a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
   .toc em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--steel);border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:2px}
   .one{margin-top:22px;max-width:30em;font-size:clamp(21px,2.3vw,26px);line-height:1.4;letter-spacing:-.01em}
   .proj dl{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:32px}
@@ -88,6 +89,15 @@
 .pcard .proj-art{aspect-ratio:16/10;border-radius:18px;width:100%}
 .pcard .proj-art:hover{transform:translateY(-3px);box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
 @media (prefers-reduced-motion:reduce){.pcard .proj-art:hover{transform:none}}
+.proj-art-rd{background:linear-gradient(165deg,#1F7A3F 0%,#14582C 60%,#0E3F20 100%);overflow:hidden}
+.rd-lines{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.16) 46px 48px)}
+.rd-die{position:absolute;left:22%;top:36%;width:64px;height:64px;border-radius:14px;background:#fff;box-shadow:0 12px 26px rgba(0,0,0,.35);transform:rotate(-12deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.rd-die i{position:absolute;width:11px;height:11px;border-radius:50%;background:#161615}
+.rd-die i:nth-child(1){left:11px;top:11px}.rd-die i:nth-child(2){right:11px;top:11px}.rd-die i:nth-child(3){left:26.5px;top:26.5px;background:#E23B2E}.rd-die i:nth-child(4){left:11px;bottom:11px}.rd-die i:nth-child(5){right:11px;bottom:11px}
+.rd-card{position:absolute;right:18%;top:28%;width:92px;padding:12px 10px;border-radius:10px;background:#E31837;color:#fff;box-shadow:0 12px 26px rgba(0,0,0,.35);transform:rotate(7deg);display:flex;flex-direction:column;gap:4px;font:800 26px var(--f-head,'Archivo',system-ui,sans-serif);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.rd-card small{font:600 11px 'Instrument Sans',system-ui,sans-serif;opacity:.9}
+.proj-art-rd:hover .rd-die{transform:rotate(200deg) translateY(-6px)}
+.proj-art-rd:hover .rd-card{transform:rotate(2deg) translateY(-4px)}
 .proj-art-ou{background:linear-gradient(160deg,#FCE3D6 0%,#F6CFE0 50%,#D9D2F5 100%)}
 html:not([data-theme="light"]) .proj-art-ou{background:linear-gradient(160deg,#3A2A33 0%,#3B2A44 50%,#2A2C4A 100%)}
 .ou-frame{position:absolute;width:42%;aspect-ratio:4/5;background:#fff;padding:7px 7px 20px;border-radius:6px;box-shadow:0 10px 24px rgba(40,20,40,.18);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
@@ -278,7 +288,7 @@ footer{margin-top:24px}
   </section>
 
   <div class="wrap layout">
-    <ol class="toc" aria-label="Projects on this page"><li><a href="#ai-vision"><i style="--c:#FF6B5E" aria-hidden="true"></i>AI Vision</a></li><li><a href="#breachmeter"><i style="--c:#D4472B" aria-hidden="true"></i>Breachmeter<em>Team</em></a></li><li><a href="#floe"><i style="--c:#2DD4BF" aria-hidden="true"></i>Floe</a></li><li><a href="#upstream"><i style="--c:#53B1FD" aria-hidden="true"></i>Upstream</a></li><li><a href="#flowline"><i style="--c:#F2610D" aria-hidden="true"></i>Flowline</a></li><li><a href="#sales-performance"><i style="--c:#3FB6A8" aria-hidden="true"></i>Sales Performance</a></li><li><a href="#plain-sql"><i style="--c:#2747D8" aria-hidden="true"></i>Plain SQL</a></li><li><a href="#scrubbed"><i style="--c:#17855A" aria-hidden="true"></i>Scrubbed</a></li><li><a href="#learn-it"><i style="--c:#4B8BBE" aria-hidden="true"></i>Learn IT the Real Way</a></li><li><a href="#sunup"><i style="--c:#FFB347" aria-hidden="true"></i>Sunup</a></li><li><a href="#dayframe"><i style="--c:#F2727F" aria-hidden="true"></i>Dayframe<em>Team</em></a></li><li><a href="#arcade"><i style="--c:#B9A6FF" aria-hidden="true"></i>Arcade</a></li></ol>
+    <ol class="toc" aria-label="Projects on this page"><li><a href="#ai-vision"><i style="--c:#FF6B5E" aria-hidden="true"></i>AI Vision</a></li><li><a href="#breachmeter"><i style="--c:#D4472B" aria-hidden="true"></i>Breachmeter<em>Team</em></a></li><li><a href="#floe"><i style="--c:#2DD4BF" aria-hidden="true"></i>Floe</a></li><li><a href="#upstream"><i style="--c:#53B1FD" aria-hidden="true"></i>Upstream</a></li><li><a href="#flowline"><i style="--c:#F2610D" aria-hidden="true"></i>Flowline</a></li><li><a href="#sales-performance"><i style="--c:#3FB6A8" aria-hidden="true"></i>Sales Performance</a></li><li><a href="#plain-sql"><i style="--c:#2747D8" aria-hidden="true"></i>Plain SQL</a></li><li><a href="#scrubbed"><i style="--c:#17855A" aria-hidden="true"></i>Scrubbed</a></li><li><a href="#learn-it"><i style="--c:#4B8BBE" aria-hidden="true"></i>Learn IT the Real Way</a></li><li><a href="#sunup"><i style="--c:#FFB347" aria-hidden="true"></i>Sunup</a></li><li><a href="#dayframe"><i style="--c:#F2727F" aria-hidden="true"></i>Dayframe<em>Team</em></a></li><li><a href="#roll-and-draft"><i style="--c:#1F7A3F" aria-hidden="true"></i>Roll &amp; Draft<em>Team</em></a></li><li><a href="#arcade"><i style="--c:#B9A6FF" aria-hidden="true"></i>Arcade</a></li></ol>
     <div>
         <article class="proj" id="ai-vision" style="--c:#FF6B5E">
       <div class="top">
@@ -559,6 +569,30 @@ footer{margin-top:24px}
         <div><dt>What it is</dt><dd>Everyone in your group posts one photo a day, and you all see each other’s days in one feed. Only people in the group can see anything, and the database itself enforces that.</dd></div>
         <div><dt>Why we built it</dt><dd>Group chats bury photos, and social media is for everyone. We wanted something small and private, and we wanted to prove the privacy with real security rules on the database instead of just promising it.</dd></div>
         <div><dt>When you’d use it</dt><dd>A family spread across three states each posts one photo a day, and grandma sees everyone’s day in one place without joining Instagram.</dd></div>
+      </dl>
+    </article>
+    <article class="proj" id="roll-and-draft" style="--c:#1F7A3F">
+      <div class="top">
+      <div class="lead">
+      <header>
+        <h2><i aria-hidden="true"></i>Roll &amp; Draft</h2>
+        <p class="area"><span class="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project with <a href="https://arjitnayak.com/" target="_blank" rel="noopener">Arjit Nayak</a></span>Game development</p>
+      </header>
+      <p class="one">A fantasy football draft where a random roll decides which team you pick from.</p>
+      <p class="links"><a href="/roll-and-draft/">Play<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/fantasy-nfl-game" target="_blank" rel="noopener">Code<span aria-hidden="true">&nbsp;↗</span></a><a href="https://arjitnayak.com/" target="_blank" rel="noopener">Arjit’s site<span aria-hidden="true">&nbsp;↗</span></a></p>
+      </div>
+      <div class="preview"><a class="proj-art proj-art-rd" href="/roll-and-draft/" aria-label="Play Roll &amp; Draft">
+        <span class="team-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project</span>
+        <span class="rd-lines" aria-hidden="true"></span>
+        <span class="rd-die" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="rd-card" aria-hidden="true"><b>KC</b><small>QB · 24.1</small></span>
+        <span class="proj-mark rd-mark">Roll &amp; Draft</span>
+      </a></div>
+      </div>
+      <dl>
+        <div><dt>What it is</dt><dd>Each turn you roll a random NFL team and draft one of its players into an open spot on your 9-player lineup. When everyone’s lineup is full, the team with the most fantasy points from the 2024 season wins.</dd></div>
+        <div><dt>Why we built it</dt><dd>Arjit came up with the idea: a regular draft rewards whoever studied the most, and the roll makes it about luck and quick decisions. He wrote the rules and the original engine, and I brought it to the browser so anyone can play.</dd></div>
+        <div><dt>When you’d use it</dt><dd>Four friends on one couch pass a phone around and finish a full draft in ten minutes, or you play a quick round alone against the computer.</dd></div>
       </dl>
     </article>
     <article class="proj" id="arcade" style="--c:#B9A6FF">

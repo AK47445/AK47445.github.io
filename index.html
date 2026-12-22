@@ -398,6 +398,17 @@
   .team-badge{position:absolute;right:14px;top:14px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#161615;font:600 13px 'Instrument Sans',system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18)}
   .team-badge svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
   .team-by{font-weight:600;color:var(--ink)}
+  .team-by a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  .proj-art.proj-art-rd,html:not([data-theme="light"]) .proj-art.proj-art-rd{background:linear-gradient(165deg,#1F7A3F 0%,#14582C 60%,#0E3F20 100%);overflow:hidden}
+  .rd-lines{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.16) 46px 48px)}
+  .rd-die{position:absolute;left:22%;top:36%;width:64px;height:64px;border-radius:14px;background:#fff;box-shadow:0 12px 26px rgba(0,0,0,.35);transform:rotate(-12deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .rd-die i{position:absolute;width:11px;height:11px;border-radius:50%;background:#161615}
+  .rd-die i:nth-child(1){left:11px;top:11px}.rd-die i:nth-child(2){right:11px;top:11px}.rd-die i:nth-child(3){left:26.5px;top:26.5px;background:#E23B2E}.rd-die i:nth-child(4){left:11px;bottom:11px}.rd-die i:nth-child(5){right:11px;bottom:11px}
+  .rd-card{position:absolute;right:18%;top:28%;width:92px;padding:12px 10px;border-radius:10px;background:#E31837;color:#fff;box-shadow:0 12px 26px rgba(0,0,0,.35);transform:rotate(7deg);display:flex;flex-direction:column;gap:4px;font:800 26px var(--f-head,'Archivo',system-ui,sans-serif);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .rd-card small{font:600 11px 'Instrument Sans',system-ui,sans-serif;opacity:.9}
+  .proj-art-rd:hover .rd-die{transform:rotate(200deg) translateY(-6px)}
+  .proj-art-rd:hover .rd-card{transform:rotate(2deg) translateY(-4px)}
+
   .gh-note{margin-top:28px;font-size:15px;color:var(--steel)}
   .gh-note a{color:var(--ink);text-underline-offset:4px}
   .gh-note a:hover{color:var(--red)}
@@ -1610,6 +1621,7 @@ html.v3 .gh2-hlogo svg{width:.62em;height:.62em;fill:var(--paper)}
             <li><a href="learn-it/"><i style="--c:#4B8BBE"></i><span><b>Learn IT the Real Way</b><small>Free interactive coding lessons</small></span></a></li>
             <li><a href="https://sunup-wheat.vercel.app/" target="_blank" rel="noopener"><i style="--c:#FFB347"></i><span><b>Sunup</b><small>Job applications, prepped overnight</small></span></a></li>
             <li><a href="dayframe/"><i style="--c:#F2727F"></i><span><b>Dayframe</b><small>Team project · a photo a day with your people</small></span></a></li>
+            <li><a href="/roll-and-draft/"><i style="--c:#1F7A3F"></i><span><b>Roll &amp; Draft</b><small>Team project · a fantasy football draft game</small></span></a></li>
             <li><a href="games/"><i style="--c:#B9A6FF"></i><span><b>Arcade</b><small>Browser games, including chess vs. AI</small></span></a></li>
             <li><a class="nav-dd-all" href="projects/">Every project in plain English &rarr;</a></li>
           </ul>
@@ -1816,7 +1828,7 @@ html.v3 .gh2-hlogo svg{width:.62em;height:.62em;fill:var(--paper)}
 <section id="projects" class="s2 s2-wide reveal">
   <div class="s2-label"><h2>Projects</h2></div>
   <div class="s2-body">
-    <div class="ptools"><div class="pfilter" role="group" aria-label="Filter projects"><button type="button" aria-pressed="true" data-f="all">All<span>12</span></button><button type="button" aria-pressed="false" data-f="data">Data<span>6</span></button><button type="button" aria-pressed="false" data-f="ai">AI &amp; security<span>2</span></button><button type="button" aria-pressed="false" data-f="apps">Apps &amp; games<span>4</span></button></div>
+    <div class="ptools"><div class="pfilter" role="group" aria-label="Filter projects"><button type="button" aria-pressed="true" data-f="all">All<span>13</span></button><button type="button" aria-pressed="false" data-f="data">Data<span>6</span></button><button type="button" aria-pressed="false" data-f="ai">AI &amp; security<span>2</span></button><button type="button" aria-pressed="false" data-f="apps">Apps &amp; games<span>5</span></button></div>
     <a class="pexplained" href="projects/">Every project, explained in plain English <span aria-hidden="true">→</span></a></div>
     <div class="proj-grid is-featured">
 <article class="pcard feat feat-main" data-cat="ai">
@@ -1964,6 +1976,18 @@ html.v3 .gh2-hlogo svg{width:.62em;height:.62em;fill:var(--paper)}
       <h3 class="pcard-title"><a href="dayframe/">Dayframe</a></h3>
       <p class="pcard-desc">A photo-a-day feed for a private circle of up to 8 people, where the database rules keep photos private.</p>
       <div class="pcard-meta"><span class="pcard-cat">Cloud &amp; App Security · 2026 · <b class="team-by">With Manvir Saini</b></span><span class="pcard-links"><a href="dayframe/">Try Dayframe<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/dayframe" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div>
+    </article>
+    <article class="pcard" data-cat="apps">
+      <a class="proj-art proj-art-rd" href="/roll-and-draft/" aria-label="Play Roll &amp; Draft">
+        <span class="team-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14.6 14.2c2.6-.3 4.9 1.2 5.6 4.3"/></svg>Team project</span>
+        <span class="rd-lines" aria-hidden="true"></span>
+        <span class="rd-die" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="rd-card" aria-hidden="true"><b>KC</b><small>QB · 24.1</small></span>
+        <span class="proj-mark rd-mark">Roll &amp; Draft</span>
+      </a>
+      <h3 class="pcard-title"><a href="/roll-and-draft/">Roll &amp; Draft</a></h3>
+      <p class="pcard-desc">A fantasy football draft game: roll a random NFL team, pick one of its players for your 9-slot roster, and the most 2024 fantasy points wins. Play friends or the computer.</p>
+      <div class="pcard-meta"><span class="pcard-cat">Game Development · 2026 · <b class="team-by">With <a href="https://arjitnayak.com/" target="_blank" rel="noopener">Arjit Nayak</a></b></span><span class="pcard-links"><a href="/roll-and-draft/">Play now<span aria-hidden="true">&nbsp;↗</span></a><a href="https://github.com/AK47445/fantasy-nfl-game" target="_blank" rel="noopener">Source<span aria-hidden="true">&nbsp;↗</span></a></span></div>
     </article>
     <article class="pcard" data-cat="apps">
       <a class="proj-art proj-art-ga" href="games/" aria-label="Open the Arcade">
@@ -2143,6 +2167,7 @@ html.v3 .gh2-hlogo svg{width:.62em;height:.62em;fill:var(--paper)}
       {id:'learnit',name:'Learn IT the Real Way',alias:['learn it','learnit','learn-it','learn it the real way'],line:'95 free interactive coding lessons',area:'Education',team:'Solo',tags:['education','python','javascript','java','sql','html','coding','teaching'],href:'learn-it/'},
       {id:'sunup',name:'Sunup',alias:['sunup','sun up'],line:'Job applications, prepped overnight',area:'Automation',team:'Solo',tags:['automation','jobs','startup','ai','business'],href:'https://sunup-wheat.vercel.app/'},
       {id:'dayframe',name:'Dayframe',alias:['dayframe','day frame'],line:'A photo a day with your people',area:'Cloud & app security',team:'With Manvir Saini',tags:['app','security','privacy','cloud','firebase','team','social','photos'],href:'dayframe/'},
+      {id:'rolldraft',name:'Roll & Draft',alias:['roll & draft','roll and draft','roll-and-draft','fantasy','fantasy football','fantasy nfl','arjit'],line:'A fantasy football draft game',area:'Game development',team:'With Arjit Nayak',tags:['games','football','nfl','fantasy','team','fun','javascript','python'],href:'roll-and-draft/',src:'https://github.com/AK47445/fantasy-nfl-game'},
       {id:'arcade',name:'Arcade',alias:['arcade','games','chess'],line:'Browser games, including chess vs. AI',area:'Game development',team:'Solo',tags:['games','chess','ai','javascript','fun'],href:'games/'},
     ];
     const ORGS={
@@ -2250,12 +2275,15 @@ html.v3 .gh2-hlogo svg{width:.62em;height:.62em;fill:var(--paper)}
       {id:'dayframe',q:'Tell me about Dayframe',src:['projects'],keys:['dayframe','day frame','photo app','photo a day','circle'],
         a:`<p><b>Dayframe</b>, built with Manvir Saini, is a photo-a-day app for small groups. You start a circle of up to 8 people, send an invite link, and everyone posts photos of their day to a feed only that circle can see. The database rules do the privacy work, so even a broken page couldn't show your photos to strangers.</p>`,
         next:['Tell me about Breachmeter','Tell me about the Arcade'],links:[L('Try Dayframe','dayframe/'),L('How privacy works','dayframe/privacy.html',true)]},
+      {id:'rolldraft',q:'Tell me about Roll & Draft',src:['projects'],keys:['roll & draft','roll and draft','fantasy','fantasy football','fantasy nfl','nfl','football','draft game','arjit'],
+        a:`<p><b>Roll &amp; Draft</b> is a fantasy football draft game I'm building with my friend <a href="https://arjitnayak.com/" target="_blank" rel="noopener"><b>Arjit Nayak</b></a>. Each turn you roll a random NFL team and draft one of its players into your 9-slot lineup. When every roster is full, the most 2024 fantasy points wins. You can play friends on one screen or the computer.</p><p class="dim">Arjit came up with the game and wrote the original Python engine. I ported it to the browser and run the website side.</p>`,
+        next:['Tell me about the Arcade','Do you work well on a team?'],links:[L('Play now','roll-and-draft/'),L('Source','https://github.com/AK47445/fantasy-nfl-game',true)]},
       {id:'arcade',q:'Tell me about the Arcade',src:['projects'],keys:['arcade','games','game','chess','snake','glowbug','hoops','brick break','mines','four in a row','doubles','chess engine'],
         a:`<p>The <b>Arcade</b> has Snake, Glowbug (my own maze chase), Hoops (a 60-second basketball shootout), Chess against an AI with three difficulty levels, plus Brick Break, Mines, Four in a Row and Doubles.</p><p>I wrote the <b>chess engine from scratch</b>, including castling, en passant, promotion and draw rules, and checked its move generation against standard test positions.</p>`,
         next:['Which project should I look at first?','What are your hobbies?'],links:[L('Play now','games/'),L('Challenge the chess AI','games/#chess',true)]},
       {id:'team',q:'Do you work well on a team?',src:['projects'],keys:['team','teamwork','collaborate','collaboration','work with others','group project','team projects'],
-        a:`<p>Yes. Two of my projects are team builds with <b>Manvir Saini</b>: <b>Breachmeter</b> (cyber risk in dollars) and <b>Dayframe</b> (a private photo-a-day app). At IBM I worked inside client teams, and the Consultant Training Program at Smeal is built around team case work.</p>`,
-        next:['Tell me about Breachmeter','Tell me about Dayframe']},
+        a:`<p>Yes. Three of my projects are team builds: <b>Breachmeter</b> (cyber risk in dollars) and <b>Dayframe</b> (a private photo-a-day app) with <b>Manvir Saini</b>, and <b>Roll &amp; Draft</b> (a fantasy football game) with <b>Arjit Nayak</b>. At IBM I worked inside client teams, and the Consultant Training Program at Smeal is built around team case work.</p>`,
+        next:['Tell me about Breachmeter','Tell me about Roll & Draft']},
       // personal + logistics
       {id:'languages',q:'What languages do you speak?',keys:['languages do you speak','speak','spanish','hindi','urdu','arabic','bilingual','multilingual','spoken languages'],a:`<p>Five: <b>English, Spanish, Hindi, Urdu and Arabic</b>. It comes in handy more than you'd think.</p>`,next:['What are your hobbies?','Where are you based?']},
       {id:'location',q:'Where are you based?',keys:['location','located','where are you','where do you live','live','based','allentown','dallas','relocate','relocating','move','moving','texas','pennsylvania'],a:`<p>I'm in <b>Allentown, PA</b> right now and moving to <b>Dallas, TX</b> for IBM in February 2027.</p>`,next:["What's next after graduation?",'How can I reach you?']},
@@ -2283,7 +2311,7 @@ html.v3 .gh2-hlogo svg{width:.62em;height:.62em;fill:var(--paper)}
       {id:'bye',q:'Bye!',keys:['bye','goodbye','see you','later','cya'],a:`<p>Thanks for stopping by! 👋</p>`}
     ];
     const byId=Object.fromEntries(T.map(t=>[t.id,t]));
-    const FAM=[['projects','best','aivision','breachmeter','floe','upstream','flowline','sales','plainsql','scrubbed','learnit','sunup','dayframe','arcade','datatools','team'],['school','gpa','grad'],['next','ibm','hiring'],['skills','sectools','datatools','certs'],['exp','ibm','adp','auntim','la','ctp'],['hobbies','fun','knicks']];
+    const FAM=[['projects','best','aivision','breachmeter','floe','upstream','flowline','sales','plainsql','scrubbed','learnit','sunup','dayframe','rolldraft','arcade','datatools','team'],['school','gpa','grad'],['next','ibm','hiring'],['skills','sectools','datatools','certs'],['exp','ibm','adp','auntim','la','ctp'],['hobbies','fun','knicks']];
     const sameFamily=(a,b)=>FAM.some(f=>f.includes(a)&&f.includes(b));
 
     /* ================= text processing ================= */
@@ -2336,7 +2364,7 @@ html.v3 .gh2-hlogo svg{width:.62em;height:.62em;fill:var(--paper)}
     /* ================= understanding ================= */
     const findProjects=q=>{ const out=[]; PROJ.forEach(p=>{ const hit=p.alias.map(a=>q.indexOf(' '+norm(a).trim()+' ')).filter(i=>i>=0); if(hit.length) out.push({p,at:Math.min(...hit)}); }); return out.sort((a,b)=>a.at-b.at).map(x=>x.p); };
     const findOrg=q=>{ for(const k in ORGS){ if(ORGS[k].alias.some(a=>q.includes(' '+a+' '))) return k; } return null; };
-    const TAGWORDS={vision:['vision','computer vision','self driving','autonomous','cars','car'],ml:['machine learning','ml','deep learning','pytorch','model'],security:['security','cyber','cybersecurity','secure','risk','grc','privacy','pii','hacking'],data:['data','analytics','database','databases','data engineering'],sql:['sql','query','queries'],team:['team','teams','group','manvir','collab','collaboration','partner'],ai:['ai','assistant','chat','smart'],games:['game','games','gaming','fun'],education:['learn','learning','teach','teaching','education','lessons'],csv:['csv','spreadsheet','spreadsheets','excel'],privacy:['privacy','private','pii','personal data'],dbt:['dbt'],python:['python'],javascript:['javascript','js'],cloud:['cloud','firebase'],automation:['automation','automate','automated'],dashboard:['dashboard','dashboards','bi','charts']};
+    const TAGWORDS={vision:['vision','computer vision','self driving','autonomous','cars','car'],ml:['machine learning','ml','deep learning','pytorch','model'],security:['security','cyber','cybersecurity','secure','risk','grc','privacy','pii','hacking'],data:['data','analytics','database','databases','data engineering'],sql:['sql','query','queries'],team:['team','teams','group','manvir','arjit','collab','collaboration','partner'],ai:['ai','assistant','chat','smart'],games:['game','games','gaming','fun','football','fantasy'],education:['learn','learning','teach','teaching','education','lessons'],csv:['csv','spreadsheet','spreadsheets','excel'],privacy:['privacy','private','pii','personal data'],dbt:['dbt'],python:['python'],javascript:['javascript','js'],cloud:['cloud','firebase'],automation:['automation','automate','automated'],dashboard:['dashboard','dashboards','bi','charts']};
     function tagIn(q){ for(const tag in TAGWORDS){ if(TAGWORDS[tag].some(w=>q.includes(' '+w+' '))) return tag; } return null; }
     const isList=p=>'<div class="ak-plist">'+p.map(x=>'<a href="'+esc(x.href)+'"'+(/^https?:/.test(x.href)?' target="_blank" rel="noopener"':'')+'><b>'+esc(x.name)+'</b><span>'+esc(x.line)+'</span><em>'+esc(x.area)+(x.team!=='Solo'?' · '+esc(x.team):'')+'</em></a>').join('')+'</div>';
 
@@ -2371,7 +2399,7 @@ html.v3 .gh2-hlogo svg{width:.62em;height:.62em;fill:var(--paper)}
       if(projs.length===1&&/ (compare|vs|versus|difference|differ) /.test(q)&&ctx.proj&&ctx.proj!==projs[0].id) return res(compare([PROJ.find(p=>p.id===ctx.proj),projs[0]]));
       // how many
       if(/ how many /.test(q)){
-        if(/ project| app| thing| build/.test(q)) return res({html:`<p><b>${PROJ.length} projects</b>, ${PROJ.filter(p=>p.team!=='Solo').length} of them team builds with Manvir Saini.</p>`+isList(PROJ),next:['Which project should I look at first?','Which projects are about security?'],src:['projects']});
+        if(/ project| app| thing| build/.test(q)) return res({html:`<p><b>${PROJ.length} projects</b>, ${PROJ.filter(p=>p.team!=='Solo').length} of them team builds with friends.</p>`+isList(PROJ),next:['Which project should I look at first?','Which projects are about security?'],src:['projects']});
         if(/ language/.test(q)&&!/ programming| coding/.test(q)) return res(topicAnswer(byId.languages));
         if(/ cert/.test(q)) return res({html:`<p><b>Four</b>: CompTIA PenTest+, Security+ and A+, plus Microsoft Office Specialist.</p>`,next:['What certifications do you have?'],src:['capabilities'],topic:'certs'});
         if(/ intern/.test(q)) return res({html:`<p><b>Three internships</b>: IBM (2026), ADP (2025) and Auntim (2025). Plus a year as a Learning Assistant at Penn State.</p>`,next:['Walk me through your experience'],src:['experience'],topic:'exp'});
@@ -3420,7 +3448,7 @@ else{var t=document.createElement('textarea');t.value=v;document.body.appendChil
 (function(){
   var card=document.getElementById('ghCard');if(!card)return;
   var U=card.getAttribute('data-user'),TZ=card.getAttribute('data-tz')||undefined,API='https://api.github.com',KEY='ghcache-v3',TTL=20*60*1000;
-  var NAME={'ak47445.github.io':'my website','duo':'Breachmeter','dayframe':'Dayframe','sales-performance-demo':'the sales dashboard','learn-it':'Learn IT','floe':'Floe','upstream':'Upstream','flowline':'Flowline','scrubbed':'Scrubbed','plain-sql':'Plain SQL'};
+  var NAME={'ak47445.github.io':'my website','duo':'Breachmeter','dayframe':'Dayframe','sales-performance-demo':'the sales dashboard','learn-it':'Learn IT','floe':'Floe','upstream':'Upstream','flowline':'Flowline','scrubbed':'Scrubbed','plain-sql':'Plain SQL','fantasy-nfl-game':'Roll & Draft'};
   var COL={'ak47445.github.io':'#8E8C86','duo':'#D4472B','dayframe':'#F2727F','sales-performance-demo':'#3FB6A8'};
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
