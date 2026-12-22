@@ -1564,6 +1564,9 @@ html.v3 .gh2-right .gh2-heat span{height:13px;border-radius:3px}
 html.v3 .gh2-right .gh2-heat{gap:4px}
 @media(max-width:900px){html.v3 .gh2{grid-template-columns:minmax(0,1fr)}html.v3 .gh2-right .gh2-heat span{height:10px}}
 html.v3 .gh2-sum b{white-space:nowrap}
+html.v3 .gh2-stats{margin-top:18px}
+html.v3 .gh2-stats div{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--paper) 45%,transparent)}
+html.v3 .gh2-stats b{font-size:24px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Ayan Khan","url":"https://ayank.org/","image":"https://ayank.org/assets/grad.jpg",
@@ -2003,6 +2006,11 @@ html.v3 .gh2-sum b{white-space:nowrap}
         <div class="gh2-strip">
           <div class="gh2-heat" id="ghHeat" role="img" aria-label="Days I committed code over the last 13 weeks"></div>
           <div class="gh2-legend"><span>3 months ago</span><span>today</span></div>
+        </div>
+        <div class="gh-stats gh2-stats">
+          <div><b id="ghCommits">–</b><small>commits this month</small></div>
+          <div><b id="ghRepos">–</b><small>repos active</small></div>
+          <div><b id="ghStreak">–</b><small>day streak</small></div>
         </div>
       </div>
       </div>
@@ -3447,6 +3455,7 @@ else{var t=document.createElement('textarea');t.value=v;document.body.appendChil
     else if(d.commits.length){var c0=d.commits[0];sum='The last thing I pushed was to <b>'+pname(c0.repo)+'</b>, '+ago(c0.date)+'.';}
     else sum='Nothing public in the last little while. Most of what I build lives on GitHub.';
     $('ghSum').innerHTML=sum;
+    $('ghCommits').textContent=n30;$('ghRepos').textContent=Object.keys(repoCount).length;$('ghStreak').textContent=s;
     var st=$('ghStatus');st.innerHTML='<i></i>'+(d.pushed?'Last pushed '+ago(d.pushed):'Live from GitHub');
     // quiet activity strip
     var heat=$('ghHeat'),html='',today=new Date(),max=1;Object.keys(days).forEach(function(k){max=Math.max(max,days[k]);});
