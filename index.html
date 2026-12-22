@@ -1344,6 +1344,9 @@ html.v3 .pexplained:hover{transform:translateY(-1px);border-color:var(--red)}
 html.v3 .ptools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px}
 html.v3 .ptools .pfilter{margin:0}
 html.v3 .ptools .pexplained{margin:0}
+html.v3 header{background:transparent}
+#bgfx{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+@media(max-width:1000px){#bgfx{display:none}}
 </style>
 </head>
 <body>
@@ -2940,6 +2943,71 @@ var swiped=0;f.addEventListener('click',function(e){if(e.target.closest('.s-dots
 function warm(k){var m=im[(k+im.length)%im.length];[].forEach.call(m.tagName==='IMG'?[m]:m.querySelectorAll('img'),function(x){if(x.dataset.src&&!x.getAttribute('src'))x.src=x.dataset.src;});}
 setTimeout(function(){warm(1);},1200);
 go(0);restart();})();
+</script>
+<script>
+/* Side effects: dot grid that lights up near the cursor, two rails with data pulses, all faded out behind the content */
+(function(){
+  if(innerWidth<1000) return;
+  var c=document.createElement('canvas');c.id='bgfx';c.setAttribute('aria-hidden','true');document.documentElement.appendChild(c);
+  var x=c.getContext('2d'),W,H,D=Math.min(devicePixelRatio||1,1.5),L=0,R=0,mx=-999,my=-999,tmx=-999,tmy=-999;
+  var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,pulses=[],parts=[],last=0,t0=performance.now();
+  function edges(){var b=document.querySelector('.bento')||document.querySelector('#engagements');if(!b)return;var r=b.getBoundingClientRect();L=r.left;R=r.right;}
+  function size(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);edges();}
+  function col(){var cs=getComputedStyle(document.documentElement),light=document.documentElement.getAttribute('data-theme')==='light';
+    return{dot:light?'20,20,20':'255,255,255',a:light?0.16:0.13,red:(cs.getPropertyValue('--red')||'#FF6B5E').trim(),light:light};}
+  function side(px){ // 0 inside content, 1 far out in the margins
+    var g=36; if(px<L-g) return Math.min(1,(L-g-px)/90+0.35); if(px>R+g) return Math.min(1,(px-R-g)/90+0.35); return 0;}
+  function rgba(hex,a){hex=hex.replace('#','');if(hex.length===3)hex=hex.split('').map(function(h){return h+h}).join('');var n=parseInt(hex,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+  function frame(now){
+    var k=col(),t=(now-t0)/1000,sp=26,sy=(scrollY*0.15)%sp;
+    x.clearRect(0,0,W,H);
+    mx+=(tmx-mx)*0.15;my+=(tmy-my)*0.15;
+    // soft glows drifting in the margins
+    [[L*0.45,0.28,0],[W-(W-R)*0.45,0.72,2.1]].forEach(function(o){if(o[0]<-50)return;var oy=H*o[1]+Math.sin(t*0.35+o[2])*H*0.12,rad=Math.max(120,Math.min(260,(W-R)*1.3));
+      var g=x.createRadialGradient(o[0],oy,0,o[0],oy,rad);g.addColorStop(0,rgba(k.red,k.light?0.10:0.13));g.addColorStop(1,rgba(k.red,0));x.fillStyle=g;x.fillRect(o[0]-rad,oy-rad,rad*2,rad*2);});
+    // particle network
+    if(!parts.length){for(var n=0;n<34;n++){var lft=n%2===0;parts.push({lft:lft,u:Math.random(),y:Math.random()*H,vx:(Math.random()-.5)*0.25,vy:(Math.random()-.5)*0.35});}}
+    var P=parts.map(function(q){if(!rm){q.u+=q.vx/Math.max(40,(q.lft?L:W-R));q.y+=q.vy;if(q.u<0.05||q.u>0.85)q.vx*=-1;if(q.y<-20)q.y=H+20;if(q.y>H+20)q.y=-20;}
+      var span=q.lft?L-50:W-R-50;return{x:q.lft?10+q.u*span:R+40+q.u*span,y:q.y,ok:span>40};}).filter(function(q){return q.ok;});
+    for(var i1=0;i1<P.length;i1++){for(var j1=i1+1;j1<P.length;j1++){var dd=Math.hypot(P[i1].x-P[j1].x,P[i1].y-P[j1].y);if(dd<130){x.strokeStyle='rgba('+k.dot+','+(k.a*1.3*(1-dd/130))+')';x.lineWidth=1;x.beginPath();x.moveTo(P[i1].x,P[i1].y);x.lineTo(P[j1].x,P[j1].y);x.stroke();}}
+      var dm=Math.hypot(P[i1].x-mx,P[i1].y-my);if(dm<180){x.strokeStyle=rgba(k.red,0.45*(1-dm/180));x.beginPath();x.moveTo(P[i1].x,P[i1].y);x.lineTo(mx,my);x.stroke();}
+      x.fillStyle='rgba('+k.dot+','+(k.a*3)+')';x.beginPath();x.arc(P[i1].x,P[i1].y,1.6,0,7);x.fill();}
+    // dot grid
+    for(var gx=sp/2;gx<W;gx+=sp){var f=side(gx);if(!f)continue;
+      for(var gy=sp/2-sy;gy<H+sp;gy+=sp){
+        var d=Math.hypot(gx-mx,gy-my),glow=d<200?(1-d/200):0;
+        var wave=rm?0:0.5+0.5*Math.sin(gy*0.012+t*1.2+gx*0.004);
+        var a=f*(k.a*(0.55+0.45*wave))+glow*0.55*f;
+        x.fillStyle=glow>0.02?rgba(k.red,a):'rgba('+k.dot+','+a+')';
+        var r=1+glow*1.6;x.fillRect(gx-r/2,gy-r/2,r,r);}}
+    // rails
+    var rails=[L-28,R+28];
+    rails.forEach(function(rx){if(rx<6||rx>W-6)return;
+      var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba('+k.dot+',0)');g.addColorStop(.5,'rgba('+k.dot+','+(k.a*1.4)+')');g.addColorStop(1,'rgba('+k.dot+',0)');
+      x.fillStyle=g;x.fillRect(rx-0.5,0,1,H);
+      for(var ny=((-scrollY*0.3)%120+120)%120;ny<H;ny+=120){x.fillStyle='rgba('+k.dot+','+(k.a*2.2)+')';x.fillRect(rx-2,ny-2,4,4);}
+    });
+    // data pulses traveling along the rails
+    if(!rm){
+      if(now-last>900&&pulses.length<6){last=now;pulses.push({r:Math.random()<.5?0:1,y:-60,v:120+Math.random()*160,len:50+Math.random()*60});}
+      pulses=pulses.filter(function(p){p.y+=p.v/60;var rx=rails[p.r];if(rx<6||rx>W-6)return p.y<H+100;
+        var g=x.createLinearGradient(0,p.y-p.len,0,p.y);g.addColorStop(0,rgba(k.red,0));g.addColorStop(1,rgba(k.red,k.light?0.75:0.9));
+        x.fillStyle=g;x.fillRect(rx-1,p.y-p.len,2,p.len);
+        x.fillStyle=rgba(k.red,0.25);x.beginPath();x.arc(rx,p.y,6,0,7);x.fill();
+        x.fillStyle=rgba(k.red,0.95);x.beginPath();x.arc(rx,p.y,1.8,0,7);x.fill();
+        return p.y<H+100;});
+    }
+  }
+  var raf=0,lt=0;
+  function loop(now){raf=requestAnimationFrame(loop);if(document.hidden||now-lt<33)return;lt=now;frame(now);}
+  size();
+  addEventListener('resize',function(){if(innerWidth<1000){cancelAnimationFrame(raf);x.clearRect(0,0,W,H);return;}size();if(rm)frame(performance.now());});
+  addEventListener('mousemove',function(e){tmx=e.clientX;tmy=e.clientY;if(rm)frame(performance.now());},{passive:true});
+  document.addEventListener('mouseleave',function(){tmx=tmy=-999;});
+  if(rm){mx=tmx;my=tmy;frame(performance.now());addEventListener('scroll',function(){frame(performance.now());},{passive:true});}
+  else raf=requestAnimationFrame(loop);
+  new MutationObserver(function(){if(rm)frame(performance.now());}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
 </script>
 </body>
 </html>
