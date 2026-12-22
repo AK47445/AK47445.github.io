@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ayank.org/</loc><lastmod>2026-12-21</lastmod><priority>1.0</priority></url>
+  <url><loc>https://ayank.org/floe/</loc><lastmod>2026-12-21</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ayank.org/flowline/</loc><lastmod>2026-12-21</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ayank.org/games/</loc><lastmod>2026-12-21</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ayank.org/learn-it/</loc><lastmod>2026-12-21</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ayank.org/plain-sql/</loc><lastmod>2026-12-21</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ayank.org/projects/</loc><lastmod>2026-12-21</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ayank.org/scrubbed/</loc><lastmod>2026-12-21</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ayank.org/upstream/</loc><lastmod>2026-12-21</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ayank.org/floe/how-to-use/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/flowline/how-to-use/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/upstream/how-to-use/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/1-tools/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/2-carla/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/3-ai-server/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/4-connect/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/5-first-drive/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/6-how-it-thinks/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/7-read-the-code/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/8-make-it-yours/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/ai-server/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/brake-controller/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/claude/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/glossary/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/interview/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/lane-detection/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/live-ai/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/pedestrian-prediction/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/python-basics/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/safety-system/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/traffic-light/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+  <url><loc>https://ayank.org/projects/ai-vision/learn/troubleshooting/</loc><lastmod>2026-12-21</lastmod><priority>0.5</priority></url>
+</urlset>
